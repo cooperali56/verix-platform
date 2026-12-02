@@ -1,0 +1,44 @@
+# 10 · 分批实施计划
+
+每个批次独立验收并保存证据。实际进度以 [TASKS](../../TASKS.md) 和 [PROJECT_STATUS](../../PROJECT_STATUS.md) 为准。明确阻塞时可在现有授权内完成独立工作。按脚手架、基础服务和首个业务模块的顺序推进。
+
+| ID | 工作内容 | 产物/验收 |
+|---|---|---|
+| P04-01 | Monorepo、工具版本验证、根配置、.gitignore、.env.example、Make 入口 | Git 状态清晰，依赖版本与许可决策可追溯，目录规范一致 |
+| P04-02 | AI 规范归档、工具规则适配、ADR、状态文件、最小模板 | AI 从仓库读取规范，文档引用有效，保留单一规范源 |
+| P04-03 | Compose PostgreSQL、Redis、RabbitMQ | 健康检查、持久卷、私网、开发凭据、重启保留数据 |
+| P04-04 | FastAPI、SQLAlchemy、Alembic、配置、日志、错误、探针 | 空库迁移，服务可启动，探针真实，最小 API 测试通过 |
+| P04-05 | React、Vite、shadcn、Tailwind、路由、主题、基础组件 | 双主题、基本工作台、Storybook、类型检查 |
+| P04-06 | Axios、Query、OpenAPI 生成、前端健康状态 | 浏览器调用真实 API，契约生成无漂移，错误态可用 |
+| P04-07 | CI 配置、本地 hooks、静态、架构、安全、自动化与视觉检查 | 本地结果及开发风险台账可追溯，命令保留严格扫描失败状态 |
+| P04-08 | 本地脚手架最终验收 | 新的隔离工程从初始化到启动、测试的可复现记录，GitHub 接入及生产待验清单 |
+| P05-01 | 用户体系与登录认证，覆盖后端身份模块和前端登录入口 | 登录、退出、刷新、恢复、拒绝与重放测试，双主题截图 |
+| P05-02 | 角色权限与 RBAC | 多角色、角色权限矩阵、即时撤销、越权防护和视觉回归 |
+| P05-03 | 用户管理与个人中心 | 分页查询、角色分配、密码重置、活动会话管理与视觉回归 |
+| P05-04 | 系统设置与配置管理 | 配置版本、权限、动态策略、重启恢复和浏览器验收 |
+| P05-05 | 操作审计与安全日志 | 事务一致性、追加保护、检索与导出、视觉回归 |
+| P05-06 | Celery 异步任务、定时调度、维护任务和任务中心 | 投递一致性、故障恢复、数据保留、SSE、权限及视觉回归 |
+| P06-01 | 首个业务模块需求设计 | 默认建议项目管理；确认范围、权限、验收后才编码 |
+
+## 统一命令
+
+`make help` 和 `make init` 在 P04-01 实现。P04-03 提供基础设施的 `make dev`、`make stop`、`make logs` 和 `make doctor`。P04-04 提供后端构建、迁移、质量检查及契约导出，见 [P04-04 验证记录](p04-04.md)。P04-06 提供 `make app-dev` / `make app-stop`、`make gateway-start` / `make gateway-stop` 和 `make api-generate` / `make api-check`。P04-07 通过 `make ci` 运行综合门禁，`make verify` 为同一入口。
+
+| 命令 | 行为 |
+|---|---|
+| make init | 校验工具、安装锁定依赖、准备本地配置，不覆盖已有 .env |
+| make dev | 后台启动基础设施并等待健康，后端单独通过 `make backend-dev` 启动 |
+| make stop | 停止开发服务，不删除数据卷 |
+| make check | 静态、类型与架构检查 |
+| make format | 格式化受控源码 |
+| make test | 执行测试，失败返回非零 |
+| make migrate | 当前升级开发 PostgreSQL 到 Alembic head，生产需审批 |
+| make build | 构建前端、Storybook、后端镜像与网关镜像 |
+| make doctor | 检查依赖、配置和服务健康，不泄露密钥 |
+| make logs | 查看最近的基础设施日志，遮蔽当前配置的密码 |
+| make ci / make verify | 执行隔离集成、浏览器、视觉和安全门禁 |
+
+GitHub/GitHub Actions、Make 为暂定基线；Windows 如无 Make，优先验证 WSL2 或提供等价脚本（不维护两套业务逻辑）。不未经确认安装全局工具或改变主机环境。开发启动方式、端口等在实际环境验证后记录。
+
+## 退出条件
+按[验收标准](11-ACCEPTANCE-CRITERIA.md)完成 P04 和 P05 的必需项，获授权后方可进入 P06。模拟数据、占位页面和未运行检查须显式标明。

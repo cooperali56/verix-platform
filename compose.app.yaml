@@ -1,0 +1,23 @@
+services:
+  backend:
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=4).close()"]
+  gateway:
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 15s
+  worker:
+    healthcheck:
+      test: [CMD, python, -m, verix.workers.healthcheck, worker]
+      interval: 5s
+      timeout: 4s
+      retries: 6
+      start_period: 10s
+  beat:
+    healthcheck:
+      test: [CMD, python, -m, verix.workers.healthcheck, beat]
+      interval: 5s
+      timeout: 4s
+      retries: 6
+      start_period: 10s

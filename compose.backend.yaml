@@ -1,0 +1,85 @@
+x-runtime-env: &runtime-env
+  VERIX_DB_HOST: postgres
+  VERIX_REDIS_HOST: redis
+  VERIX_AMQP_HOST: rabbitmq
+  POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+  POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+  RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?Set RABBITMQ_DEFAULT_USER in .env}
+  RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS in .env}
+
+x-task-runtime: &task-runtime
+  image: ${COMPOSE_PROJECT_NAME:-verix-platform}-backend:0.1.0-dev
+  environment: *runtime-env
+  depends_on:
+    backend:
+      condition: service_started
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    rabbitmq:
+      condition: service_healthy
+  networks: [infra]
+  init: true
+  restart: unless-stopped
+
+services:
+  backend:
+    image: ${COMPOSE_PROJECT_NAME:-verix-platform}-backend:0.1.0-dev
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    environment:
+      <<: *runtime-env
+      VERIX_AUTH_SIGNING_KEY: ${VERIX_AUTH_SIGNING_KEY:?Set VERIX_AUTH_SIGNING_KEY in .env}
+      VERIX_AUTH_ORIGIN: ${VERIX_AUTH_ORIGIN:?Set VERIX_AUTH_ORIGIN in .env}
+      VERIX_ENV: development
+      VERIX_LISTEN_HOST: 0.0.0.0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks: [infra, api]
+    ports:
+      - "127.0.0.1:${VERIX_BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3).close()"
+      interval: 5s
+      timeout: 5s
+      retries: 6
+    stop_grace_period: 15s
+    init: true
+    mem_limit: 256m
+    cpus: 1.0
+
+  worker:
+    <<: *task-runtime
+    command:
+      - celery
+      - --app=verix.workers.celery_app:app
+      - worker
+      - --loglevel=INFO
+      - --pool=prefork
+      - --concurrency=${VERIX_WORKER_CONCURRENCY:-2}
+      - --queues=maintenance,health
+    stop_grace_period: 40s
+    mem_limit: 384m
+    cpus: 1.0
+  beat:
+    <<: *task-runtime
+    command: [celery, "--app=verix.workers.celery_app:app", beat, "--loglevel=INFO"]
+    stop_grace_period: 15s
+    mem_limit: 192m
+    cpus: 0.5
+
+networks:
+  api:

@@ -1,0 +1,18 @@
+[project]
+name = "verix-platform"
+version = "0.1.0"
+requires-python = ">=3.12.16,<3.13"
+dependencies = []
+
+[tool.uv]
+package = false
+required-version = "==0.13.10"
+
+[tool.uv.workspace]
+members = ["apps/backend"]
+
+[dependency-groups]
+quality = [
+    "pip-audit==2.10.0",
+    "pre-commit==4.6.0",
+]

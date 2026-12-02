@@ -1,0 +1,45 @@
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.import_linter_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+
+# Node and build output
+node_modules/
+.pnpm-store/
+.vite/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+storybook-static/
+*.tsbuildinfo
+
+# Local tooling and logs
+.DS_Store
+*.log
+
+# Share project rules even when a developer globally ignores .cursor.
+!/.cursor/
+/.cursor/*
+!/.cursor/rules/
+
+# Local quality evidence
+/artifacts/
+
+# Local platform backups and operation lock
+/backups/
+.verix-app.lock

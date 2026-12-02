@@ -1,0 +1,6 @@
+---
+description: VERIX 工程规则入口
+alwaysApply: true
+---
+
+开始任务前读取仓库根目录的 @AGENTS.md，并沿其引用查阅适用规范。

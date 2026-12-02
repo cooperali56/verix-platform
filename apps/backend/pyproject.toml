@@ -1,0 +1,159 @@
+[project]
+name = "verix"
+version = "0.1.0"
+requires-python = ">=3.12.16,<3.13"
+dependencies = [
+    "aio-pika==10.2.3",
+    "alembic==1.20.1",
+    "anyio==4.16.0",
+    "celery==5.7.0",
+    "fastapi==0.165.0",
+    "httpx==0.28.1",
+    "psycopg[binary]==3.3.9",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.3",
+    "pwdlib[argon2]==0.4.2",
+    "pyjwt==2.15.1",
+    "redis==8.2.0",
+    "sqlalchemy[asyncio]==2.0.58",
+    "structlog==26.1.0",
+    "uvicorn==0.55.0",
+]
+
+[build-system]
+requires = ["uv-build==0.13.10"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "celery-types==0.26.0",
+    "import-linter==2.17",
+    "pyright==1.1.414",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.6",
+]
+
+[tool.ruff]
+target-version = "py312"
+src = ["src", "tests", "migrations"]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]
+
+[tool.pyright]
+include = ["src", "tests", "migrations"]
+typeCheckingMode = "strict"
+pythonVersion = "3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--strict-markers"
+
+[tool.importlinter]
+root_package = "verix"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Application composition owns wiring"
+type = "layers"
+layers = [
+    "verix.__main__ | verix.openapi | verix.admin",
+    "verix.main",
+    "verix.workers",
+    "verix.infrastructure | verix.modules | verix.module_manifest",
+    "verix.core | verix.shared",
+]
+
+[[tool.importlinter.contracts]]
+name = "System API depends on application contracts"
+type = "layers"
+containers = ["verix.modules.system"]
+layers = ["api", "application"]
+
+[[tool.importlinter.contracts]]
+name = "System application stays independent of web and data drivers"
+type = "forbidden"
+source_modules = ["verix.modules.system.application"]
+forbidden_modules = ["fastapi", "starlette", "sqlalchemy", "psycopg", "redis", "aio_pika"]
+
+[[tool.importlinter.contracts]]
+name = "Platform infrastructure stays independent of business modules"
+type = "forbidden"
+source_modules = ["verix.infrastructure", "verix.module_manifest"]
+forbidden_modules = ["verix.modules", "verix.workers", "verix.main"]
+
+[[tool.importlinter.contracts]]
+name = "Business modules use injected infrastructure adapters"
+type = "forbidden"
+source_modules = ["verix.modules"]
+forbidden_modules = ["verix.infrastructure", "verix.workers", "verix.main", "verix.module_manifest"]
+
+[[tool.importlinter.contracts]]
+name = "Audit implementation is private"
+type = "protected"
+protected_modules = [
+    "verix.modules.audit.api",
+    "verix.modules.audit.models",
+    "verix.modules.audit.registry",
+    "verix.modules.audit.retention",
+    "verix.modules.audit.service",
+]
+allowed_importers = ["verix.modules.audit", "verix.main", "verix.admin"]
+
+[[tool.importlinter.contracts]]
+name = "Identity implementation is private"
+type = "protected"
+protected_modules = [
+    "verix.modules.identity.api",
+    "verix.modules.identity.accounts_api",
+    "verix.modules.identity.rbac_api",
+    "verix.modules.identity.application",
+    "verix.modules.identity.accounts",
+    "verix.modules.identity.rbac",
+    "verix.modules.identity.authorization",
+    "verix.modules.identity.credentials",
+    "verix.modules.identity.tokens",
+    "verix.modules.identity.rate_limit",
+    "verix.modules.identity.models",
+    "verix.modules.identity.maintenance",
+]
+allowed_importers = ["verix.modules.identity", "verix.main", "verix.admin"]
+
+[[tool.importlinter.contracts]]
+name = "Audit contracts contain transport independent values"
+type = "forbidden"
+source_modules = ["verix.modules.audit.contracts"]
+forbidden_modules = ["fastapi", "starlette", "sqlalchemy", "redis", "celery"]
+
+[[tool.importlinter.contracts]]
+name = "Domain layers stay independent of application and adapters"
+type = "layers"
+containers = ["verix.modules.*"]
+layers = ["(api)", "(infrastructure)", "(application)", "(domain)", "(contracts)"]
+
+[[tool.importlinter.contracts]]
+name = "Tasks and system internals belong to their modules"
+type = "protected"
+protected_modules = ["verix.modules.tasks", "verix.modules.system"]
+allowed_importers = ["verix.main", "verix.workers"]
+
+[[tool.importlinter.contracts]]
+name = "Event dispatcher is independent of business and transport"
+type = "forbidden"
+source_modules = ["verix.shared.events"]
+forbidden_modules = ["verix.modules", "verix.infrastructure", "verix.workers", "fastapi", "celery"]
+
+[[tool.importlinter.contracts]]
+name = "Project implementation is private"
+type = "protected"
+protected_modules = [
+    "verix.modules.projects.api",
+    "verix.modules.projects.application",
+    "verix.modules.projects.models",
+]
+allowed_importers = ["verix.modules.projects", "verix.main"]

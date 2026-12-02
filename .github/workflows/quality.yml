@@ -1,0 +1,89 @@
+name: VERIX CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verix-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Quality gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check native runner
+        run: |
+          test "$(uname -sm)" = 'Linux x86_64'
+          test "$(docker info --format '{{.OSType}}/{{.Architecture}}')" = 'linux/x86_64'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Install pinned pnpm
+        run: |
+          prefix="$RUNNER_TEMP/verix-pnpm"
+          package_manager=$(node -p "require('./package.json').packageManager")
+          npm install --global --prefix "$prefix" "$package_manager"
+          echo "$prefix/bin" >> "$GITHUB_PATH"
+      - name: Locate pnpm cache
+        id: pnpm
+        run: echo "store=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ steps.pnpm.outputs.store }}
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.nvmrc', 'package.json', 'pnpm-lock.yaml') }}
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: '0.13.10'
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install locked dependencies
+        run: |
+          uv python install "$(cat .python-version)"
+          uv sync --locked --all-packages --group quality
+          uv lock --check
+          pnpm install --frozen-lockfile
+          pnpm --filter @verix/frontend exec playwright install --with-deps chromium firefox webkit
+      - name: Install locked quality tools
+        run: |
+          sh scripts/quality/install-tools.sh "$RUNNER_TEMP/verix-tools"
+          echo "$RUNNER_TEMP/verix-tools" >> "$GITHUB_PATH"
+      - name: Validate workflow and hook configuration
+        run: |
+          actionlint
+          uv run --locked --group quality pre-commit validate-config
+      - name: Check pull request commit subjects
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git log --no-merges --format=%s "$BASE_SHA..$HEAD_SHA" > "$RUNNER_TEMP/commit-subjects"
+          if test -s "$RUNNER_TEMP/commit-subjects"; then
+            python3 scripts/quality/commit-message.py < "$RUNNER_TEMP/commit-subjects"
+          fi
+      - name: Run engineering gates
+        if: ${{ !cancelled() }}
+        run: make ci
+      - name: Archive reports and build outputs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: verix-quality-${{ github.run_attempt }}
+          path: |
+            artifacts/
+            apps/frontend/dist/
+            apps/frontend/storybook-static/
+          if-no-files-found: warn
+          retention-days: 14

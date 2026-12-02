@@ -1,0 +1,16 @@
+{
+  "title": "System health",
+  "refresh": "Refresh status",
+  "loading": "Checking system health…",
+  "ready": "System healthy",
+  "unavailable": "Some dependencies are unavailable",
+  "healthy": "Healthy",
+  "offline": "Unavailable",
+  "connecting": "Connecting to live updates…",
+  "connected": "Live updates connected",
+  "reconnecting": "Reconnecting to live updates…",
+  "updated": "System status refreshed",
+  "postgres": "PostgreSQL",
+  "redis": "Redis",
+  "rabbitmq": "RabbitMQ"
+}

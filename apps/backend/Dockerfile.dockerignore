@@ -1,0 +1,14 @@
+**
+!.python-version
+!pyproject.toml
+!uv.lock
+!apps/
+!apps/backend/
+!apps/backend/Dockerfile
+!apps/backend/pyproject.toml
+!apps/backend/src/
+!apps/backend/src/**
+!apps/backend/alembic.ini
+!apps/backend/migrations/
+!apps/backend/migrations/**
+**/__pycache__/

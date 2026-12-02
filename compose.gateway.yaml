@@ -1,0 +1,24 @@
+services:
+  backend:
+    environment:
+      # In this isolated stack the gateway overwrites forwarded IP headers.
+      VERIX_TRUSTED_PROXIES: "*"
+    ports: !reset []
+  gateway:
+    image: ${COMPOSE_PROJECT_NAME:-verix-platform}-gateway:0.1.0
+
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+      target: gateway
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [api]
+    ports:
+      - "127.0.0.1:${VERIX_GATEWAY_PORT:-8080}:8080"
+    healthcheck:
+      test: [CMD, wget, -q, --spider, "http://127.0.0.1:8080/"]
+      interval: 3s
+      timeout: 3s
+      retries: 12

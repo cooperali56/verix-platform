@@ -1,0 +1,12 @@
+packages:
+  - apps/frontend
+  - packages/*
+
+engineStrict: true
+pmOnFail: error
+
+allowBuilds:
+  "esbuild@0.28.2": true
+
+overrides:
+  "@joshwooding/vite-plugin-react-docgen-typescript@0.7.0>glob": 14.0.6
