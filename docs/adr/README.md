@@ -21,3 +21,5 @@
 [ADR-0009 UI/UX 设计体系与组件治理](0009-ui-system-governance.md) · Proposed
 
 [ADR-0010 平台分组与 URL 驱动的页面标签](0010-route-driven-platform-navigation.md) · Proposed
+
+[ADR-0011 开发栈与发布工作区隔离](0011-dev-and-release-isolation.md) · Proposed

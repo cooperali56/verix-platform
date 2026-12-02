@@ -168,3 +168,10 @@ ci-integration:
 	sh scripts/quality/ci.sh integration
 
 verify: ci
+
+.PHONY: dev-up dev-down dev-restart dev-logs dev-status dev-migrate dev-admin
+dev-up dev-down dev-restart dev-logs dev-status dev-migrate:
+	@sh scripts/dev-compose.sh $(@:dev-%=%) $(SERVICES)
+
+dev-admin:
+	@sh scripts/dev-compose.sh admin "$(or $(USERNAME),operator)"

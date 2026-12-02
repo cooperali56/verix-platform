@@ -4,16 +4,16 @@
 
 新会话从 [START-HERE](START-HERE.md) 开始。了解当前进度请查看 [PROJECT_STATUS](PROJECT_STATUS.md) 和 [TASKS](TASKS.md)。
 
-## V0.1 Foundation 本地平台
+## 本地开发
 
-先启动 Docker Desktop 或本地 Docker Engine。在仓库根目录运行：
+在原项目目录的 `dev` 分支使用唯一常驻开发栈。
 
 ```sh
-make app-up
-make app-admin-init USERNAME=operator
+make dev-up
+make dev-migrate
 ```
 
-统一入口为 [http://127.0.0.1:8080/](http://127.0.0.1:8080/)。启动时生成私有配置、创建数据卷并迁移空库，管理员密码在终端交互设置。长期运行、升级、备份、恢复和故障排查见[本地运维手册](docs/foundation-local.md)。当前验收结果见 [P05-07](docs/progress/p05-07.md)。
+登录入口为 [8080](http://127.0.0.1:8080/login)。空库使用 `make dev-admin USERNAME=operator` 初始化管理员。历史账号沿用已迁移的数据。发布演练使用独立项目，参见[开发与发布规范](docs/standards/16-DEVELOPMENT-RELEASE.md)。
 
 ## 规范索引
 
@@ -109,21 +109,11 @@ Vite 默认监听 `127.0.0.1:5173`，Storybook 监听 `127.0.0.1:6006`。工作�
 
 ## P04-06 前后端集成
 
-按前文准备本地 `.env` 后，运行 `make app-dev` 后台启动 Vite、FastAPI 及三项依赖，在 [本地工作台](http://127.0.0.1:5173/) 查看概览页的系统健康状态。运行 `make app-dev-stop` 停止整套开发服务并保留数据卷。Vite 容器监听前端源文件，修改依赖或 Vite 配置后重跑 `make app-dev` 重建。需要在宿主机直接运行 Vite 时，使用 `make backend-dev` 和 `pnpm --filter @verix/frontend dev`。后端端口改动时，在前端本地环境设置 `VERIX_API_PROXY_TARGET`。
-
-在开发栈停止后，将 `VERIX_AUTH_ORIGIN` 设为 Nginx 的公开入口（默认 `http://127.0.0.1:8081`），再运行 `make gateway-start` 启动 Nginx 与生产构建，在 [开发 Nginx 入口](http://127.0.0.1:8081/) 验收。运行 `make gateway-stop` 停止该模式。两种开发模式共享默认开发项目。Foundation 使用独立 Compose 项目、凭据、网络和命名卷。
+当前集成入口为 8080，使用上述开发命令。
 
 `make api-generate` 根据后端实际导出的 OpenAPI 重生 TypeScript，`make api-check` 比对生成结果并在漂移时返回非零。后端代码改动后先用 `make backend-build` 更新后端镜像。两条契约命令可在服务停止时执行，仍需有效的 Compose 环境配置。完整验证见 [P04-06 记录](docs/progress/p04-06.md)。
 
 ## P05-01 本地登录
-
-在权限为 600 的 `.env` 中设置 `VERIX_AUTH_SIGNING_KEY` 和 `VERIX_AUTH_ORIGIN`。用 `openssl rand -hex 32` 生成专用签名密钥。同源入口要与浏览器地址完全匹配，例如 Vite 的 `http://127.0.0.1:5173` 或开发 Nginx 的 `http://127.0.0.1:8081`。切换入口后重启后端。
-
-```sh
-make app-dev
-make migrate
-make admin-init USERNAME=operator
-```
 
 初始化命令在终端隐藏输入并要求确认密码。首个管理员建成后，重复运行会拒绝创建新管理员。打开配置的入口，登录并进入工作台。生产配置要求 HTTPS。认证流程、安全决策与验证记录见 [P05-01](docs/progress/p05-01.md)。
 

@@ -25,6 +25,7 @@ export default defineConfig(({ mode }) => {
       proxy: {
         [`^${base}(?:/|$)`]: {
           target,
+          ws: true,
           rewrite: (path) => API_PREFIX + path.slice(base.length),
         },
       },

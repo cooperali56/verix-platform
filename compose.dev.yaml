@@ -1,0 +1,30 @@
+services:
+  backend:
+    build:
+      target: development
+    ports: !reset []
+    environment:
+      PYTHONPATH: /app/apps/backend/src
+      WATCHFILES_FORCE_POLLING: "true"
+    volumes:
+      - ./apps/backend/src:/app/apps/backend/src:ro
+      - ./apps/backend/migrations:/app/apps/backend/migrations:ro
+    command: [uvicorn, verix.main:create_app, --factory, --host, 0.0.0.0, --port, "8000", --reload, --reload-dir, /app/apps/backend/src]
+  frontend:
+    ports: !override
+      - "127.0.0.1:8080:5173"
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+      CHOKIDAR_INTERVAL: "300"
+  worker:
+    environment:
+      PYTHONPATH: /app/apps/backend/src
+      WATCHFILES_FORCE_POLLING: "true"
+    volumes:
+      - ./apps/backend/src:/app/apps/backend/src:ro
+  beat:
+    environment:
+      PYTHONPATH: /app/apps/backend/src
+      WATCHFILES_FORCE_POLLING: "true"
+    volumes:
+      - ./apps/backend/src:/app/apps/backend/src:ro
