@@ -1,6 +1,5 @@
-// This read-only JSON inventory is the portal's source of truth outside src/.
-// eslint-disable-next-line boundaries/no-unknown-dependencies, boundaries/dependencies
-import manifest from '../../../../../docs/progress/p06-fe-01/frontend-asset-manifest.json'
+import { assetManifest as manifest } from '@/design-system/asset-inventory'
+export { assetCount } from '@/design-system/asset-inventory'
 
 export const assetManifest = manifest
 
@@ -53,8 +52,3 @@ export const assetGroups: Record<
   pages: manifest.pages,
   guidelines: manifest.guidelines,
 }
-
-export const assetCount = Object.values(assetGroups).reduce(
-  (sum, items) => sum + items.length,
-  0,
-)

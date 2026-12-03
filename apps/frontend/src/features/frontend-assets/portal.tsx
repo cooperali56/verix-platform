@@ -18,6 +18,7 @@ import { PatternGallery } from './pattern-gallery'
 import { TemplateGallery } from './template-demos'
 import { TaskDemo } from './task-demo'
 import type { rules } from '@/i18n/frontend-assets/zh-CN.json'
+import './orbit-assets.css'
 
 import {
   assetCount,
@@ -27,6 +28,15 @@ import {
   type AssetRecord,
   type AssetSection,
 } from './registry'
+
+const orbitPalette = [
+  'lime',
+  'violet',
+  'cyan',
+  'orange',
+  'pink',
+  'titanium',
+] as const
 
 const componentLevels = Object.values(componentDemoCoverage)
 const groupNames = assetSections.filter((section) => section !== 'overview')
@@ -171,11 +181,11 @@ function Overview({
               asset && (
                 <article
                   key={assetId}
-                  className="min-w-0 overflow-hidden rounded-lg border bg-card"
+                  className="orbit-studio-card min-w-0 overflow-hidden border bg-card"
                 >
                   <div
                     inert
-                    className="flex min-h-24 items-center justify-center bg-muted/40 p-4"
+                    className="orbit-studio-canvas flex min-h-24 items-center justify-center p-4"
                   >
                     <ComponentPreviewCard assetId={assetId} />
                   </div>
@@ -235,7 +245,7 @@ function Overview({
             )}
           </div>
         </section>
-        <aside className="h-fit rounded-md border bg-card p-4">
+        <aside className="orbit-studio-panel h-fit">
           <h3 className="font-medium">{t('stack')}</h3>
           <p className="mt-2 text-sm text-muted-foreground">
             {t('stackValue')}
@@ -444,22 +454,22 @@ export function FrontendAssetsPage({
   }
   return (
     <div
-      className="page page-layout-workspace"
+      className="page page-layout-workspace orbit-assets-studio"
       data-testid="frontend-assets-page"
     >
-      <header className="mb-4 flex flex-wrap items-end justify-between gap-4">
+      <header className="orbit-studio-header">
         <div>
-          <h1 className="page-title">{t('title')}</h1>
+          <h1 className="page-title">
+            {t('title')}
+            <span aria-hidden="true">.</span>
+          </h1>
           <p className="page-description">{t('subtitle')}</p>
         </div>
-        <span className="font-mono text-xs text-muted-foreground">
+        <span className="orbit-studio-count">
           {assetCount} · {t('assetCount')}
         </span>
       </header>
-      <nav
-        aria-label={t('title')}
-        className="mb-5 flex gap-1 overflow-x-auto border-b pb-2"
-      >
+      <nav aria-label={t('title')} className="orbit-studio-tabs">
         {assetSections.map((item) => (
           <Button
             key={item}
@@ -473,7 +483,7 @@ export function FrontendAssetsPage({
           </Button>
         ))}
       </nav>
-      <div className="relative mb-6 max-w-xl">
+      <div className="orbit-studio-search relative">
         <Search
           aria-hidden="true"
           className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground"
@@ -547,11 +557,11 @@ export function FrontendAssetsPage({
               {galleryItems.map((asset) => (
                 <article
                   key={asset.assetId}
-                  className="min-w-0 overflow-hidden rounded-lg border bg-card"
+                  className="orbit-studio-card min-w-0 overflow-hidden border bg-card"
                 >
                   <div
                     inert
-                    className="flex min-h-28 min-w-0 items-center justify-center bg-muted/40 p-4"
+                    className="orbit-studio-canvas flex min-h-28 min-w-0 items-center justify-center p-4"
                   >
                     <ComponentPreviewCard assetId={asset.assetId} />
                   </div>
@@ -574,11 +584,28 @@ export function FrontendAssetsPage({
         </section>
       ) : (
         <div
-          className={`grid min-w-0 gap-6 ${['layouts', 'pages', 'visualization', 'patterns', 'design'].includes(section) ? '' : 'xl:grid-cols-[minmax(0,1fr)_minmax(15rem,19rem)]'}`}
+          data-asset-section={section}
+          className={`orbit-studio-workspace grid min-w-0 gap-6 ${['layouts', 'pages', 'visualization', 'patterns', 'design'].includes(section) ? '' : 'xl:grid-cols-[minmax(0,1fr)_minmax(15rem,19rem)]'}`}
         >
-          <section className="min-w-0">
+          <section className="orbit-studio-panel min-w-0">
             <SectionHead title={t(`sections.${section}`)} />
-            {section === 'design' && <DesignShowcase />}
+            {section === 'design' && (
+              <>
+                <h3 className="mb-3 text-sm font-semibold">
+                  {t('orbitPaletteTitle')}
+                </h3>
+                <ul className="orbit-studio-swatches">
+                  {orbitPalette.map((tone) => (
+                    <li key={tone}>
+                      <span data-tone={tone} aria-hidden="true" />
+                      <strong>{t(`orbitPalette.${tone}`)}</strong>
+                      <code>--orbit-{tone}</code>
+                    </li>
+                  ))}
+                </ul>
+                <DesignShowcase />
+              </>
+            )}
             {section === 'visualization' && (
               <VisualizationGallery key={assetId} assetId={assetId} />
             )}
@@ -614,7 +641,7 @@ export function FrontendAssetsPage({
                     </div>
                     <div
                       ref={detail}
-                      className={`grid w-full min-w-0 gap-4 bg-background fullscreen:h-full fullscreen:max-w-none fullscreen:overflow-auto fullscreen:p-6 ${compact ? 'max-w-[24rem]' : ''}`}
+                      className={`grid w-full min-w-0 gap-4 orbit-studio-canvas orbit-studio-panel fullscreen:h-full fullscreen:max-w-none fullscreen:overflow-auto fullscreen:p-6 ${compact ? 'max-w-[24rem]' : ''}`}
                     >
                       <Button
                         size="sm"
@@ -683,7 +710,7 @@ export function FrontendAssetsPage({
               </article>
             )}
             {selected && (
-              <div className="mt-6 border-t pt-4 text-sm">
+              <div className="orbit-studio-panel mt-6 text-sm">
                 <h3 className="font-medium">{selected?.name}</h3>
                 <p className="mt-2 text-muted-foreground">
                   {selected?.description ??
@@ -703,7 +730,7 @@ export function FrontendAssetsPage({
             )}
           </section>
           {section !== 'visualization' && (
-            <aside className="min-w-0">
+            <aside className="orbit-studio-panel min-w-0">
               <div className="mb-3 flex items-baseline justify-between">
                 <h3 className="text-sm font-semibold">{t('all')}</h3>
                 <span className="text-xs tabular-nums text-muted-foreground">

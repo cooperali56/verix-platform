@@ -32,7 +32,7 @@
 - [x] P06-FE-01 前端架构与资产全面盘点（人工有条件审核通过，采用独立 P06-FE 编号，见 [摘要](docs/progress/p06-fe-01/summary.md)）
 - [x] P06-FE-02 前端资产 V0.1（功能主体审核通过，最终验收转 P06-FE-03）
 - [x] P06-FE-03 Design System 与 Visual Playground（人工视觉确认，正式视觉门禁复验，见 [实施与验收](docs/progress/p06-fe-03/playground.md)）
-- [ ] P06-FE-04 ORBIT V3 Chromatic 全局设计体系升级（样板实施中，视觉确认后迁移现有页面）
+- [ ] P06-FE-04 ORBIT V3 Chromatic 设计体系升级（[首批应用框架与工作台](docs/progress/p06-fe-04/first-wave.md)已验收；前端资产与复用规则已更新，后续页面待迁移）
 
 本表跟踪实际批次交付与授权。阶段整体验收见[验收标准](docs/progress/11-ACCEPTANCE-CRITERIA.md)。完成批次时附实际证据，并在记录中保留未完成项与阻塞。
 

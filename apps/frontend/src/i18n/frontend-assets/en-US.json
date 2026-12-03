@@ -1,4 +1,13 @@
 {
+  "orbitPaletteTitle": "ORBIT scene colors",
+  "orbitPalette": {
+    "lime": "Brand and primary action",
+    "violet": "Intelligence",
+    "cyan": "Connections and data",
+    "orange": "Execution",
+    "pink": "Quality insights",
+    "titanium": "Platform neutral"
+  },
   "title": "Frontend assets",
   "subtitle": "VERIX production assets, live examples, and development rules",
   "sections": {
@@ -104,7 +113,10 @@
     ],
     "design": [
       "Use existing semantic tokens for color, type and spacing. Check both themes and visible focus.",
-      "Reuse motion duration and easing. Decorative animation respects prefers-reduced-motion and textual feedback remains available."
+      "Reuse motion duration and easing. Decorative animation respects prefers-reduced-motion and textual feedback remains available.",
+      "Choose a registered page pattern based on the task. Use asymmetric Bento for overviews, a reading width for forms and details, and a collapsible workspace for asset and editing views.",
+      "The app provides the shell, navigation, and command dock. Use ORBIT semantic tokens for surfaces and scene colors, pair status colors with text, and reserve dot textures for preview canvases.",
+      "The component lab uses production components. Label example data and isolate demos from business writes. For complex pages, compare light and dark screenshots at the same viewport before updating the visual baseline."
     ],
     "components": [
       "Check the shared component directory before building. Use public props and existing variants.",

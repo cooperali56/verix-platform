@@ -2,6 +2,12 @@
 
 日常 Vibe Coding 在原项目目录的 `dev` 分支进行。 `main` 保存已验收源码，独立工作可从 dev 建立 `feature/*`。基线标签记录源码身份。发布时从候选提交建立 detached Git Worktree，记录提交 SHA、镜像 ID、架构、迁移版本和验收日志。未经授权不得推动远程分支或晋升常驻版本。
 
+## Git 提交
+
+提交标题采用 Conventional Commits 格式 `type(scope): 简体中文描述`。`type` 使用 `feat`、`fix`、`docs` 等标准英文类型，`scope` 可省略。标题描述及正文使用简体中文，模块名、代码标识符和必要的技术术语可保留原文。
+
+示例为 `fix(api): 修复请求超时处理` 和 `docs: 更新 Git 提交规范`。
+
 ## 开发环境
 
 在仓库根目录执行 `make dev-up`，随后显式执行 `make dev-migrate`，需要登录时执行 `make dev-admin`。入口为 http://127.0.0.1:8080。Vite 提供 HMR 和同源 API 代理，后端由 Uvicorn 监听源码。修改 Worker 或 Beat 代码后执行 `make dev-restart SERVICES='worker beat'`。修改锁文件、Dockerfile 或容器内配置后重新执行 `make dev-up` 构建。用 `make dev-status` 和 `make dev-logs` 排查。 `make dev-down` 保留命名卷。

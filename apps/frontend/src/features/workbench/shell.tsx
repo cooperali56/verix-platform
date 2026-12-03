@@ -5,7 +5,15 @@ import {
   Outlet,
   useRouterState,
 } from '@tanstack/react-router'
-import { ChevronDown, PanelLeft, Search, Sparkles, X } from 'lucide-react'
+import {
+  ChevronDown,
+  Command,
+  House,
+  PanelLeft,
+  Search,
+  Sparkles,
+  X,
+} from 'lucide-react'
 import { type ComponentProps, type ReactNode, useRef, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 import {
@@ -36,12 +44,13 @@ import {
 } from './navigation'
 import { useWorkspaceStore } from './store'
 import { ThemeMenu } from '@/components/ui/theme-menu'
+import './orbit.css'
 
 function CopilotNotice() {
   const { t } = useTranslation('workbench')
   return (
     <div className="copilot-notice flex min-h-0 flex-1 flex-col items-center justify-center text-center">
-      <div className="copilot-emblem grid place-items-center rounded-lg border border-dashed border-input text-muted-foreground">
+      <div className="copilot-emblem orbit-copilot-emblem grid place-items-center">
         <Sparkles aria-hidden="true" className="size-9" strokeWidth={1.75} />
       </div>
       <div className="grid gap-3">
@@ -109,6 +118,7 @@ export function WorkbenchShell({
   const setPaletteOpen = useWorkspaceStore((state) => state.setPaletteOpen)
   const wide = useLayoutBreakpoint('panel')
   const canExpandRail = useLayoutBreakpoint('rail')
+  const [overviewRailOpen, setOverviewRailOpen] = useState(false)
   const [mobileCopilotOpen, setMobileCopilotOpen] = useState(false)
   const search = useRef<HTMLButtonElement>(null)
   const copilotTrigger = useRef<HTMLButtonElement>(null)
@@ -122,10 +132,25 @@ export function WorkbenchShell({
     enabled: canExpandRail,
   })
 
-  const showCopilot = wide && copilotOpen
+  const capsulePages = [
+    '/',
+    '/projects/',
+    '/frontend-assets',
+    '/system-monitoring',
+    '/users',
+  ].flatMap((id) => allowedPages.filter((entry) => entry.routeId === id))
+  const dockPages = ['/frontend-assets', '/settings'].flatMap((id) =>
+    allowedPages.filter((entry) => entry.routeId === id),
+  )
+  const overview = routeId === '/'
+  const immersive = overview || routeId === '/frontend-assets'
+  const dockCopilot = immersive || !wide
+  const showCopilot = !dockCopilot && copilotOpen
   return (
     <div
-      className="workbench text-foreground"
+      className="workbench orbit-shell text-foreground"
+      data-immersive={immersive}
+      data-overview-rail={overviewRailOpen}
       data-collapsed={!canExpandRail || railCollapsed}
     >
       <a
@@ -135,21 +160,75 @@ export function WorkbenchShell({
       >
         {t('skip')}
       </a>
+      <header className="workspace-header orbit-header">
+        <div className="orbit-header-brand">
+          <Link
+            to="/"
+            className="orbit-brand"
+            aria-label={`${t('common:brand')}. ${t('orbitBrand')} · ${t('workbench')}`}
+          >
+            <VerixMark className="verix-mark" />
+            <span>
+              <strong>
+                {t('common:brand')}
+                <i aria-hidden="true">.</i>
+              </strong>
+              <small>{t('orbitBrand')}</small>
+            </span>
+          </Link>
+          {immersive && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t('workspace')}
+              aria-expanded={overviewRailOpen}
+              aria-controls="workspace-navigation"
+              onClick={() => setOverviewRailOpen(!overviewRailOpen)}
+            >
+              <PanelLeft aria-hidden="true" />
+            </Button>
+          )}
+        </div>
+        <nav className="orbit-capsule" aria-label={t('primaryNavigation')}>
+          {capsulePages.map(({ routeId: id, path, label, icon: Icon }) => (
+            <SidebarAnchor
+              key={id}
+              to={path}
+              current={
+                id === routeId || (id === '/projects/' && inProject)
+                  ? 'page'
+                  : undefined
+              }
+              title={t(label)}
+              aria-label={t(label)}
+            >
+              <Icon aria-hidden="true" />
+              <span>{t(label)}</span>
+            </SidebarAnchor>
+          ))}
+        </nav>
+        <div className="toolbar-actions">
+          <Button
+            variant="outline"
+            className="orbit-header-search"
+            ref={search}
+            aria-label={t('search')}
+            aria-keyshortcuts="Control+K Meta+K"
+            onClick={() => setPaletteOpen(true)}
+          >
+            <Search aria-hidden="true" />
+            <span>{t('search')}</span>
+          </Button>
+          <ThemeMenu />
+          <LanguageMenu />
+          {sessionAction}
+        </div>
+      </header>
       <aside
         className="flex min-h-0 flex-col border-r bg-sidebar"
         aria-label={t('sidebar')}
       >
         <div className="rail-header">
-          <Link
-            to="/"
-            className="rail-brand rounded-md"
-            aria-label={t('brandOverview')}
-          >
-            <VerixMark className="verix-mark" />
-            <span className="rail-label text-2xl font-bold tracking-tight">
-              {t('common:brand')}
-            </span>
-          </Link>
           {canExpandRail && (
             <Button
               size="icon-sm"
@@ -204,75 +283,6 @@ export function WorkbenchShell({
       </aside>
 
       <section className="workspace">
-        <header className="workspace-header border-b bg-card">
-          <nav
-            aria-label={t('breadcrumb')}
-            className="flex min-w-0 items-center gap-2.5 text-sm"
-          >
-            <Link
-              to="/"
-              className="toolbar-label rounded text-muted-foreground hover:text-foreground"
-            >
-              {t('workbench')}
-            </Link>
-            <span
-              aria-hidden="true"
-              className="toolbar-label text-muted-foreground"
-            >
-              /
-            </span>
-            <span
-              className="workspace-location font-semibold"
-              aria-current="page"
-            >
-              {project
-                ? project.name
-                : inProject
-                  ? t('projectSpace')
-                  : page
-                    ? t(page.label)
-                    : t('common:notFound')}
-            </span>
-          </nav>
-          <div className="toolbar-actions">
-            <div className="relative">
-              <Button
-                className="toolbar-search"
-                variant="outline"
-                ref={search}
-                aria-label={t('search')}
-                aria-keyshortcuts="Control+K Meta+K"
-                onClick={() => setPaletteOpen(true)}
-              >
-                <Search data-icon="inline-start" aria-hidden="true" />
-                <span className="toolbar-label">{t('search')}</span>
-              </Button>
-              <kbd
-                aria-hidden="true"
-                className="toolbar-shortcut pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded-sm border bg-muted px-1 text-xs text-muted-foreground"
-              >
-                ⌘/Ctrl K
-              </kbd>
-            </div>
-            <ThemeMenu />
-            <LanguageMenu />
-            {sessionAction}
-            <Button
-              variant="outline"
-              className="toolbar-icon"
-              ref={copilotTrigger}
-              aria-label={t('copilot')}
-              aria-expanded={wide ? copilotOpen : mobileCopilotOpen}
-              onClick={() => {
-                if (wide) setCopilotOpen(!copilotOpen)
-                else setMobileCopilotOpen(!mobileCopilotOpen)
-              }}
-            >
-              <Sparkles aria-hidden="true" data-icon="inline-start" />
-              <span className="toolbar-label">{t('copilot')}</span>
-            </Button>
-          </div>
-        </header>
         <div className="workspace-body">
           <Group
             orientation="horizontal"
@@ -288,6 +298,37 @@ export function WorkbenchShell({
                 id="workspace-content"
                 tabIndex={-1}
               >
+                {!overview && (
+                  <nav
+                    aria-label={t('breadcrumb')}
+                    className="orbit-breadcrumb flex min-w-0 items-center gap-2.5 text-sm"
+                  >
+                    <Link
+                      to="/"
+                      className="toolbar-label rounded text-muted-foreground hover:text-foreground"
+                    >
+                      {t('workbench')}
+                    </Link>
+                    <span
+                      aria-hidden="true"
+                      className="toolbar-label text-muted-foreground"
+                    >
+                      /
+                    </span>
+                    <span
+                      className="workspace-location font-semibold"
+                      aria-current="page"
+                    >
+                      {project
+                        ? project.name
+                        : inProject
+                          ? t('projectSpace')
+                          : page
+                            ? t(page.label)
+                            : t('common:notFound')}
+                    </span>
+                  </nav>
+                )}
                 <PlatformPageTabs>
                   <Outlet />
                 </PlatformPageTabs>
@@ -332,6 +373,50 @@ export function WorkbenchShell({
               </>
             )}
           </Group>
+          <nav className="orbit-command-dock" aria-label={t('commandDock')}>
+            <Button
+              variant="ghost"
+              className="orbit-dock-search"
+              aria-label={t('palette')}
+              onClick={() => setPaletteOpen(true)}
+            >
+              <Command aria-hidden="true" />
+              <span>{t('palette')}</span>
+            </Button>
+            <Button asChild variant="ghost" size="icon" title={t('workbench')}>
+              <Link to="/" aria-label={t('workbench')}>
+                <House aria-hidden="true" />
+              </Link>
+            </Button>
+            <Button
+              variant="ghost"
+              className="orbit-dock-copilot"
+              ref={copilotTrigger}
+              aria-label={t('copilot')}
+              aria-expanded={dockCopilot ? mobileCopilotOpen : copilotOpen}
+              onClick={() => {
+                if (!dockCopilot) setCopilotOpen(!copilotOpen)
+                else setMobileCopilotOpen(!mobileCopilotOpen)
+              }}
+            >
+              <Sparkles aria-hidden="true" />
+              <span>{t('copilot')}</span>
+            </Button>
+            <span className="orbit-dock-divider" aria-hidden="true" />
+            {dockPages.map(({ routeId: id, path, label, icon: Icon }) => (
+              <Button
+                key={id}
+                asChild
+                variant="ghost"
+                size="icon"
+                title={t(label)}
+              >
+                <Link to={path} aria-label={t(label)}>
+                  <Icon aria-hidden="true" />
+                </Link>
+              </Button>
+            ))}
+          </nav>
         </div>
       </section>
       <CommandPalette
@@ -340,7 +425,7 @@ export function WorkbenchShell({
         pages={visiblePages}
         project={project}
       />
-      {!wide && (
+      {dockCopilot && (
         <Dialog open={mobileCopilotOpen} onOpenChange={setMobileCopilotOpen}>
           <DialogContent
             onCloseAutoFocus={(event) => {

@@ -66,6 +66,21 @@ test('opens and filters command palette from the keyboard, restores focus and na
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/')
   await expect(heading(page, 'Overview')).toBeVisible()
+  const primary = page.getByRole('navigation', { name: 'Primary navigation' })
+  await expect(primary.getByRole('link', { name: 'Overview' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await expect(
+    primary.getByRole('link', { name: 'Frontend assets' }),
+  ).toHaveCount(0)
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Command dock' })
+      .getByRole('button', { name: 'Command palette' }),
+  ).toBeVisible()
+  const health = page.getByRole('region', { name: 'System health' })
+  await expect(health.getByText('3 / 3 services healthy')).toBeVisible()
   await expect(page).toHaveTitle(/VERIX/)
   await page.keyboard.press('Tab')
   await expect(
@@ -104,6 +119,7 @@ test('restores the current route, collapsed rail, Copilot visibility and resized
   page,
 }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Workspace', exact: true }).click()
   await page.getByRole('button', { name: 'Collapse sidebar' }).click()
   await expect(
     page.getByRole('button', { name: 'Expand sidebar' }),
@@ -176,7 +192,7 @@ test('switches, persists, and follows the system theme and captures the desktop 
   await expect(title).toHaveCSS('color', 'rgb(23, 23, 23)')
   await expect(page.locator('body')).toHaveCSS(
     'background-color',
-    'rgb(250, 249, 246)',
+    'rgb(237, 238, 239)',
   )
   await saveScreenshot(page, 'light.png')
   await checkAccessibility(page)

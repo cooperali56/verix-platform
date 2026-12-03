@@ -142,11 +142,10 @@ test.describe('Responsive workbench', () => {
               await expect(root).toHaveAttribute('data-density', density)
               for (const [path, zh, en] of routes) {
                 if (path === '/') {
-                  const nav = page.getByRole('navigation', {
-                    name: locale === 'zh-CN' ? '工作区' : 'Workspace',
-                    exact: true,
-                  })
-                  await nav
+                  await page
+                    .getByRole('navigation', {
+                      name: locale === 'zh-CN' ? '悬浮命令栏' : 'Command dock',
+                    })
                     .getByRole('link', {
                       name: locale === 'zh-CN' ? '工作台' : 'Workbench',
                       exact: true,
@@ -186,6 +185,17 @@ test.describe('Responsive workbench', () => {
 test('defaults to Chinese and automatically compresses a laptop workbench', async ({
   page,
 }) => {
+  await page.route('**/api/v1/system/defaults', (route) =>
+    route.fulfill({
+      json: {
+        version: 1,
+        platform_name: 'VERIX',
+        default_theme: 'system',
+        default_locale: 'zh-CN',
+        default_density: 'auto',
+      },
+    }),
+  )
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto('/')
   const root = page.locator('html')

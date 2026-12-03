@@ -5,10 +5,6 @@ import { expect } from '@playwright/test'
 
 import { test } from './fixtures'
 
-const evidence = resolve(
-  import.meta.dirname,
-  '../../../artifacts/p06-fe-03/playground/screenshots',
-)
 const sections = [
   'overview',
   'design',
@@ -58,6 +54,7 @@ test('eight asset sections render with live isolated controls and screenshots', 
     )
       businessWrites.push(`${request.method()} ${request.url()}`)
   })
+  const evidence = test.info().outputPath('screenshots')
   await mkdir(evidence, { recursive: true })
   for (const section of sections) {
     await page.goto(`/frontend-assets?section=${section}`)
@@ -161,6 +158,7 @@ test('eight asset sections render with live isolated controls and screenshots', 
 test('width strategies remain left aligned and do not overflow the workspace', async ({
   page,
 }) => {
+  const evidence = test.info().outputPath('screenshots')
   await mkdir(evidence, { recursive: true })
   const measurements = []
   for (const width of [390, 1024, 1280, 1440, 1920, 2560]) {

@@ -11,10 +11,11 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/ui/feedback'
 
 import { healthDependencies, healthQuery, isHeartbeat } from './health'
 
-export function SystemHealth() {
+export function SystemHealth({ variant }: { variant?: 'topology' }) {
   const { t } = useTranslation(['system', 'common'])
   const client = useQueryClient()
   const query = useQuery(healthQuery)
+  const dependencies = query.data?.dependencies
   const [stream, setStream] = useState<
     'connecting' | 'connected' | 'reconnecting'
   >('connecting')
@@ -55,6 +56,7 @@ export function SystemHealth() {
     <section
       className="page-section page-card rounded-lg border bg-card"
       aria-labelledby="system-health"
+      data-health-view={variant}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="section-title" id="system-health">
@@ -70,7 +72,10 @@ export function SystemHealth() {
           {t('refresh')}
         </Button>
       </div>
-      <p role="status" className="text-sm text-muted-foreground">
+      <p
+        role="status"
+        className="orbit-health-stream text-sm text-muted-foreground"
+      >
         {t(stream)}
       </p>
       {query.isPending ? (
@@ -81,9 +86,34 @@ export function SystemHealth() {
         </ErrorState>
       ) : query.data ? (
         <>
-          <p role="status" className="text-sm font-semibold">
+          <p
+            role="status"
+            className="orbit-health-status text-sm font-semibold"
+          >
             {t(query.data.status)}
           </p>
+          {variant === 'topology' && dependencies && (
+            <>
+              <div className="orbit-health-summary">
+                <span>
+                  {t('dependencySummary', {
+                    healthy: healthDependencies.filter(
+                      (key) => dependencies[key],
+                    ).length,
+                    total: healthDependencies.length,
+                  })}
+                </span>
+              </div>
+              <div className="orbit-health-bars" aria-hidden="true">
+                {healthDependencies.map((key) => (
+                  <span
+                    key={key}
+                    data-health={dependencies[key] ? 'up' : 'down'}
+                  />
+                ))}
+              </div>
+            </>
+          )}
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
             {healthDependencies.map((dependency) => {
               const healthy = query.data.dependencies[dependency]
@@ -92,6 +122,7 @@ export function SystemHealth() {
                 <li
                   className="flex items-center gap-2 text-sm"
                   key={dependency}
+                  data-health={healthy ? 'up' : 'down'}
                 >
                   <Icon
                     aria-hidden="true"
@@ -101,7 +132,9 @@ export function SystemHealth() {
                         : 'size-4 text-destructive'
                     }
                   />
-                  {t(dependency)} · {t(healthy ? 'healthy' : 'offline')}
+                  <span>
+                    {t(dependency)} · {t(healthy ? 'healthy' : 'offline')}
+                  </span>
                 </li>
               )
             })}

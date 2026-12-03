@@ -4,6 +4,7 @@
   "loading": "Checking system health…",
   "ready": "System healthy",
   "unavailable": "Some dependencies are unavailable",
+  "dependencySummary": "{{healthy}} / {{total}} services healthy",
   "healthy": "Healthy",
   "offline": "Unavailable",
   "connecting": "Connecting to live updates…",

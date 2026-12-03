@@ -1859,7 +1859,7 @@
         "apps/frontend/src/features/system/index.tsx",
         "apps/frontend/src/features/workbench/overview.tsx"
       ],
-      "api": "无 Props",
+      "api": "variant?: topology；默认视图适用于系统监控，topology 用于工作台",
       "reusability": "cross_module_via_public_api",
       "testCoverage": {
         "directUnit": [],
@@ -2588,7 +2588,7 @@
       "name": "OverviewPage",
       "route": "/",
       "sourcePath": "apps/frontend/src/features/workbench/overview.tsx",
-      "composition": "Application Shell；快捷入口、SystemHealth；状态刷新",
+      "composition": "ORBIT Application Shell；非对称 Bento、品牌轨道、快捷入口、SystemHealth 服务拓扑与状态刷新",
       "status": "implemented",
       "reusability": "page_example_candidate"
     },
@@ -2723,7 +2723,7 @@
       "name": "FrontendAssetsPage",
       "route": "/frontend-assets",
       "sourcePath": "apps/frontend/src/features/frontend-assets/portal.tsx",
-      "composition": "工作区布局；八分类、资产检索、生产组件与隔离 Mock 演示",
+      "composition": "ORBIT Design Studio；分类胶囊、资产检索、组件索引与点阵预览画布、开发规范、隔离演示",
       "status": "implemented",
       "reusability": "internal_asset_portal"
     },
@@ -2803,7 +2803,7 @@
       "assetId": "layout.application-shell",
       "name": "application-shell",
       "sourcePath": "apps/frontend/src/features/workbench/shell.tsx",
-      "description": "共享侧栏、工具栏、面包屑、主面板、Copilot",
+      "description": "共享侧栏、顶部胶囊导航、悬浮 Command Dock、面包屑、主面板、Copilot",
       "status": "implemented"
     },
     {

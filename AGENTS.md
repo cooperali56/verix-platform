@@ -14,6 +14,8 @@
 
 ## UI/UX 与公共组件
 
+P06-FE-04 的 ORBIT V3 独立样板已下线，应用框架与工作台首批改造方向已确认。后续全局视觉变更先提供预览，取得人工确认后再迁移。新增页面和改造现有页面时，按 [ORBIT 页面复用规则](docs/design/PAGE-PATTERNS.md#orbit-新页面复用规则)选择模式，参考工作台和前端资产中的已登记实现。
+
 开发页面前查询 [DESIGN](DESIGN.md)、[公共组件目录](docs/design/COMPONENTS.md)与[页面模式](docs/design/PAGE-PATTERNS.md)。优先复用既有模式、公共组件和 Design Token。新增公共组件须说明已有能力缺口和真实复用场景，并补充参数用法、示例和测试。
 
 开发前端业务模块时，先查询[前端资产清单](docs/progress/p06-fe-01/frontend-asset-manifest.json)与平台管理中的「前端资产」，确认已有设计语言、组件、布局及交互模式。具有跨模块复用价值的新资产须登记同一清单，补充生产源码路径、示例和必要测试，运行 `pnpm --filter @verix/frontend assets:check`。
@@ -47,5 +49,7 @@
 导航入口由前端模块清单声明，按业务空间、平台管理及底部个人中心布局。新增业务模块通过声明加入业务空间。平台组内切换由 URL 驱动并保留原深链接，每个入口继续使用现有权限。页面入口、标题与面包屑按导航规范维护，共享工作台偏好只保存布局相关状态。涉及项目路由、项目归属、权限和缓存时，遵循[导航与项目上下文规范](docs/standards/15-NAVIGATION-AND-PROJECT-CONTEXT.md)。接入前后端模块时分别验证权限、项目切换和跨项目访问。
 
 ## 日常开发与发布
+
+Git 提交的标题描述和正文使用简体中文，提交格式遵循[开发与版本发布规范](docs/standards/16-DEVELOPMENT-RELEASE.md#git-提交)。
 
 日常 Vibe Coding 默认在原项目目录的 `dev` 分支与 8080 开发环境进行。开发命令、固定提交工作区和版本晋升见[开发与版本发布规范](docs/standards/16-DEVELOPMENT-RELEASE.md)。

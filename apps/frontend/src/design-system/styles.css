@@ -6,6 +6,49 @@
 :root,
 [data-theme='light'] {
   color-scheme: light;
+  --orbit-canvas: #edeeef;
+  --orbit-surface: #fafbfc;
+  --orbit-raised: #fff;
+  --orbit-line: #d6d9e1;
+  --orbit-lime: #486011;
+  --orbit-violet: #5946bf;
+  --orbit-cyan: #096a7f;
+  --orbit-orange: #9e4726;
+  --orbit-pink: #a13a74;
+  --orbit-titanium: #516580;
+  --orbit-shadow: 0 12px 36px rgb(30 34 58 / 10%);
+  --orbit-hero-foreground: #f5efff;
+  --orbit-hero-muted: #c4badb;
+  --orbit-hero-canvas: #201932;
+  --orbit-hero-gradient-start: #2b214a;
+  --orbit-hero-gradient-end: #1f1c36;
+  --orbit-hero-glow: #45387c;
+  --orbit-field-halo: #b69aff;
+  --orbit-field-glow: #7e62e7;
+  --orbit-field-highlight: #f5e9ff;
+  --orbit-hero-line: #51446e;
+  --orbit-hero-control-line: #776399;
+  --orbit-ink: #242b13;
+  --orbit-asset-muted: #40511c;
+  --orbit-health-canvas: #172128;
+  --orbit-health-glow: #183b4a;
+  --orbit-health-line: #304854;
+  --orbit-health-text: #e9f9ff;
+  --orbit-health-muted: #9fbac7;
+  --orbit-health-value: #c8f7ff;
+  --orbit-quick-start: #32251f;
+  --orbit-quick-end: #211d23;
+  --orbit-quick-line: #554039;
+  --orbit-quick-text: #f3e8e3;
+  --orbit-quick-accent: #ffb699;
+  --orbit-dock-ai: #33284f;
+  --orbit-dock-ai-text: #d6c9ff;
+  --orbit-hero-action: #d4fa55;
+  --orbit-hero-action-foreground: #171d09;
+  --orbit-hero-action-hover: #e2ff85;
+  --orbit-field-violet: #c5b4ff;
+  --orbit-field-cyan: #51d9f6;
+  --orbit-field-grid: #c8b8ff2a;
   --background: #faf9f6;
   --foreground: #171717;
   --sidebar: #f0eee9;
@@ -35,6 +78,17 @@
 
 [data-theme='dark'] {
   color-scheme: dark;
+  --orbit-canvas: #101116;
+  --orbit-surface: #191b22;
+  --orbit-raised: #20232c;
+  --orbit-line: #353947;
+  --orbit-lime: #d4fa55;
+  --orbit-violet: #a79aff;
+  --orbit-cyan: #51d9f6;
+  --orbit-orange: #ff926b;
+  --orbit-pink: #f178b6;
+  --orbit-titanium: #a4b1c8;
+  --orbit-shadow: 0 14px 36px rgb(0 0 0 / 32%);
   --background: #101010;
   --foreground: #eeeeec;
   --sidebar: #171717;
