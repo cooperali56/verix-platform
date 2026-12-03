@@ -3,15 +3,13 @@
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-:root {
+:root,
+[data-theme='light'] {
   color-scheme: light;
   --background: #faf9f6;
   --foreground: #171717;
   --sidebar: #f0eee9;
   --card: #ffffff;
-  --card-foreground: var(--foreground);
-  --popover: var(--card);
-  --popover-foreground: var(--foreground);
   --muted: #efede8;
   --muted-foreground: #6a675f;
   --border: #e1ded8;
@@ -19,10 +17,6 @@
   --brand: #d35400;
   --primary: #a44000;
   --primary-foreground: #ffffff;
-  --secondary: var(--muted);
-  --secondary-foreground: var(--foreground);
-  --accent: var(--muted);
-  --accent-foreground: var(--foreground);
   --selected: #f5e4d7;
   --ring: #a44000;
   --destructive: #a92f35;
@@ -59,6 +53,17 @@
   --warning: #f2c46d;
   --info: #8ab4f8;
   --shadow-overlay: 0 14px 40px rgb(0 0 0 / 50%);
+}
+
+:root,
+[data-theme] {
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
 }
 
 @theme inline {
@@ -357,10 +362,49 @@
 }
 
 .page {
+  width: 100%;
+  min-width: 0;
   padding: var(--page-top) var(--page-gutter) var(--section-gap);
+  overflow-wrap: anywhere;
+}
+
+/* Choose the content width at the page level. Reading and form pages stay
+   bounded and left aligned; only independent scenes opt into centering. */
+.page-layout-fluid,
+.page-layout-workspace {
+  max-width: none;
+  margin-inline: 0;
+}
+
+.page-layout-dashboard {
+  max-width: 100rem;
+  margin-inline: 0;
+}
+
+.dashboard-grid {
+  display: grid;
+  min-width: 0;
+  gap: var(--layout-gap);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+}
+
+.dashboard-grid > .page-section {
+  margin-top: 0;
+}
+
+.page-layout-reading {
+  max-width: 52rem;
+  margin-inline: 0;
+}
+
+.page-layout-form {
+  max-width: 64rem;
+  margin-inline: 0;
+}
+
+.page-layout-centered {
   max-width: 72rem;
   margin-inline: auto;
-  overflow-wrap: anywhere;
 }
 
 .page-title {
@@ -642,9 +686,6 @@
 .role-page {
   display: grid;
   gap: 1.25rem;
-  width: 100%;
-  min-width: 0;
-  max-width: 90rem;
   grid-template-columns: minmax(0, 1fr);
   container-type: inline-size;
 }
@@ -652,7 +693,7 @@
 .role-columns {
   display: grid;
   gap: 1.25rem;
-  grid-template-columns: minmax(12rem, 0.75fr) minmax(0, 2.25fr);
+  grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
 }
 
 .role-input {

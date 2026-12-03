@@ -51,3 +51,12 @@
 - 操作通知使用根级 Sonner Toaster 与 `toast.success(t(...))` 等方法。可恢复错误和字段错误保留在相关区域内。危险操作复用 Dialog 组合，功能模块负责动作权限、影响说明、等待状态及取消和确认。
 - `components/ui` 层承载无业务依赖的原语与通用组合，角色分配、任务详情等业务组件属于其 feature。新增共享组件先核对已有组合和真实调用场景。
 - 用 `pnpm --filter @verix/frontend storybook` 在本机预览，配合组件展示页核对应用上下文。运行 `make test-storybook` 检查列表模式的交互与无障碍。新增公共组件同时提供本目录入口、参数示例及测试。
+
+## 质量工程工作台
+
+| 源码 | 用途 | 可执行示例 |
+|---|---|---|
+| [quality-chart.tsx](../../apps/frontend/src/components/ui/quality-chart.tsx) | 标准化质量数据可视化。调用方传入时序数据、图形种类、状态和本地化标签 | [QualityChart Story](../../apps/frontend/src/components/ui/quality-chart.stories.tsx) |
+| [workspace-panels.tsx](../../apps/frontend/src/components/ui/workspace-panels.tsx) | 响应式可调工作台。调用方提供各面板的内容、标题和初始尺寸 | [Workspace Story](../../apps/frontend/src/components/ui/workspace.stories.tsx) |
+| [workspace-inspection.tsx](../../apps/frontend/src/components/ui/workspace-inspection.tsx) | 日志及属性检查。调用方提供日志等级、行数据和详情区域 | [Workspace Story](../../apps/frontend/src/components/ui/workspace.stories.tsx) |
+| [form-field.tsx](../../apps/frontend/src/components/ui/form-field.tsx) | 共享字段标签、提示与错误关联，复用原生输入语义 | [FormField Story](../../apps/frontend/src/components/ui/form-field.stories.tsx) |

@@ -3,6 +3,7 @@ from enum import StrEnum
 
 class Permission(StrEnum):
     SYSTEM_READ = "system:read"
+    FRONTEND_ASSET_READ = "frontend_asset:read"
     ROLE_READ = "role:read"
     ROLE_CREATE = "role:create"
     ROLE_UPDATE = "role:update"

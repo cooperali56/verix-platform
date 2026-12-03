@@ -1,11 +1,17 @@
 from datetime import UTC, datetime, timedelta
 from secrets import token_bytes
-from uuid import uuid4
+from types import SimpleNamespace
+from typing import cast
+from unittest.mock import AsyncMock, Mock
+from uuid import UUID, uuid4
 
-from pytest import raises
+from pytest import mark, raises
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from verix.core.config import Settings
+from verix.modules.identity.authorization import access_for
 from verix.modules.identity.credentials import normalize_username
+from verix.modules.identity.permissions import Permission
 from verix.modules.identity.tokens import AccessTokens, new_refresh_token, refresh_digest
 
 
@@ -56,3 +62,18 @@ def test_refresh_tokens_are_random_and_digestible() -> None:
     assert first_digest is not None and len(first_digest) == 64
     assert first_digest != refresh_digest(second)
     assert refresh_digest("malformed") is None
+
+
+@mark.asyncio
+async def test_frontend_asset_access_requires_an_explicit_role_grant() -> None:
+    user_id = UUID(int=42)
+    for grants, expected in (
+        ([("super-admin", True, "frontend_asset:read")], True),
+        ([("system-viewer", True, "system:read")], False),
+        ([("role-admin", True, "role:read")], False),
+    ):
+        db = SimpleNamespace(
+            execute=AsyncMock(return_value=SimpleNamespace(all=Mock(return_value=grants)))
+        )
+        access = await access_for(cast(AsyncSession, db), user_id)
+        assert access.allows(Permission.FRONTEND_ASSET_READ) is expected

@@ -16,6 +16,8 @@
 
 开发页面前查询 [DESIGN](DESIGN.md)、[公共组件目录](docs/design/COMPONENTS.md)与[页面模式](docs/design/PAGE-PATTERNS.md)。优先复用既有模式、公共组件和 Design Token。新增公共组件须说明已有能力缺口和真实复用场景，并补充参数用法、示例和测试。
 
+开发前端业务模块时，先查询[前端资产清单](docs/progress/p06-fe-01/frontend-asset-manifest.json)与平台管理中的「前端资产」，确认已有设计语言、组件、布局及交互模式。具有跨模块复用价值的新资产须登记同一清单，补充生产源码路径、示例和必要测试，运行 `pnpm --filter @verix/frontend assets:check`。
+
 复杂页面、新交互和全局视觉变更先提供预览并取得人工确认。禁止擅自修改全局样式、导航、主题或引入 UI 组件库。正式视觉差异先排查原因，禁止通过更新截图基线掩盖缺陷。按 [UI/UX 开发与验收清单](docs/design/UI-DELIVERY-CHECKLIST.md)记录检查证据。
 
 ## 前端国际化

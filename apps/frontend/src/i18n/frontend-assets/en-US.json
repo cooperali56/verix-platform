@@ -1,0 +1,140 @@
+{
+  "title": "Frontend assets",
+  "subtitle": "VERIX production assets, live examples, and development rules",
+  "sections": {
+    "overview": "Overview",
+    "design": "Design language",
+    "components": "Components",
+    "layouts": "Layouts",
+    "motion": "Motion",
+    "patterns": "Patterns",
+    "pages": "Page examples",
+    "guidelines": "Guidelines",
+    "visualization": "Visualization"
+  },
+  "search": "Search name, ID, source path, or description",
+  "all": "All assets",
+  "results": "Matching assets",
+  "empty": "No matching assets. Try another keyword.",
+  "source": "Source",
+  "status": "Status",
+  "implemented": "Implemented",
+  "partial": "Partial",
+  "planned": "Planned",
+  "assetCount": "Registered assets",
+  "production": "Production asset",
+  "demo": "Isolated demo",
+  "stack": "Stack",
+  "stackValue": "React 19 · TypeScript · Vite 8 · Tailwind 4",
+  "registryNote": "The portal reads the P06-FE-01 manifest directly; demos use local mock data.",
+  "sampleTitle": "Live preview",
+  "sampleDescription": "Uses actual VERIX production components. Actions only change local demo state.",
+  "variant": "Variant",
+  "size": "Size",
+  "disabled": "Disabled",
+  "buttonLabel": "Sample action",
+  "clickCount": "Clicks: {{count}}",
+  "code": "Code example",
+  "copy": "Copy code",
+  "copied": "Copied",
+  "colors": "Semantic colors",
+  "typography": "Typography",
+  "spacing": "Spacing and shape",
+  "themeNote": "Values come from the current theme's CSS variables and update with the global theme.",
+  "layoutsIntro": "Select a page width strategy to compare available space and content alignment.",
+  "motionIntro": "Shows existing Button, Spinner, and transition tokens; controls affect only this demo.",
+  "play": "Play",
+  "pause": "Pause",
+  "duration": "Duration",
+  "patternsIntro": "Filtering, paging, confirmation, and feedback use isolated local mock data.",
+  "filter": "Filter by name",
+  "next": "Next page",
+  "previous": "Previous page",
+  "confirm": "Simulate submit",
+  "confirmed": "Simulation complete. No business request was sent.",
+  "pageIntro": "Available page previews use local mock data. Actual pages retain their existing access rules.",
+  "openPage": "Open actual page",
+  "preview": "Page structure preview",
+  "guidelinesIntro": "These files are the common entry point for people and AI agents.",
+  "noPreview": "This asset has a source record but no interactive portal preview yet.",
+  "reading": "Reading area",
+  "workspace": "Workspace",
+  "mockUsers": "Sample users",
+  "mockStatus": "Active",
+  "details": "Details",
+  "record": "Record",
+  "copyFailed": "Copy failed. Select the code to copy it manually.",
+  "role": "Role",
+  "critical": "Error state",
+  "demoAccount": "Sample account",
+  "demoPassword": "Sample password",
+  "layouts": {
+    "standard": "SaaS Standard",
+    "dashboard": "Overview Dashboard",
+    "master": "Master–Detail",
+    "developer": "Developer Workspace",
+    "documentation": "Documentation",
+    "canvas": "Full Canvas"
+  },
+  "layoutUse": {
+    "standard": "Use Fluid for management tables and align the toolbar and scroll region.",
+    "dashboard": "Production dashboard-grid changes columns with the preview container.",
+    "master": "Choose a record to update its detail panel. Panels stack in a narrow container.",
+    "developer": "Place navigation, editor and inspector side by side. Panels stack in reading order in narrow containers.",
+    "documentation": "Use Reading for a comfortable line length and give the contents its own scroll region.",
+    "canvas": "Use the full available canvas and scroll within it. Press Esc to leave fullscreen."
+  },
+  "narrowPreview": "Simulate narrow container",
+  "fullCanvas": "Toggle fullscreen",
+  "fullscreenError": "This browser or container could not enter fullscreen.",
+  "easing": "Easing",
+  "replay": "Replay",
+  "taskDemo": "Task form and execution feedback",
+  "taskName": "Task name",
+  "taskRequired": "Enter a task name.",
+  "taskFailSwitch": "Simulate execution failure",
+  "taskRun": "Run sample task",
+  "taskProgress": "Execution progress",
+  "taskFailure": "The sample task failed. You can submit it again.",
+  "taskSuccess": "The sample task completed successfully.",
+  "rules": {
+    "frontend": [
+      "Export features through their public entry points. Compose routes in App and preserve API authorization for business code.",
+      "Choose Fluid, Dashboard, Reading, Form or Workspace based on content. Reserve Centered for standalone screens."
+    ],
+    "design": [
+      "Use existing semantic tokens for color, type and spacing. Check both themes and visible focus.",
+      "Reuse motion duration and easing. Decorative animation respects prefers-reduced-motion and textual feedback remains available."
+    ],
+    "components": [
+      "Check the shared component directory before building. Use public props and existing variants.",
+      "Register reusable assets with a unique ID, source path, status, Story and verification evidence. Import production components directly in demos."
+    ],
+    "page-patterns": [
+      "Align title, tabs, toolbar and table at the left content edge. Keep horizontal overflow inside dense tables.",
+      "Prevent repeated submissions. Place errors by the field and announce progress and completion."
+    ],
+    "ui-delivery": [
+      "Check wide and narrow containers in the actual workbench and both themes. Verify keyboard paths and disabled and loading states. Distinguish actual screenshots from reconstructed comparisons."
+    ],
+    "navigation": [
+      "Declare entries through the module manifest. Keep sections in the URL for back, reload and direct links. Check menu visibility and route authorization."
+    ],
+    "testing": [
+      "Check critical production component behavior in Storybook or browser tests. Fix viewport, theme and environment for visual checks.",
+      "Save screenshots as candidates and review them before promoting baselines. Explain visual differences before accepting them."
+    ],
+    "agents": [
+      "AI agents check the portal, inventory and repository rules before implementing. Reuse existing components, patterns, widths and tokens.",
+      "Update the inventory and run assets:check. Review screenshots and verification results before delivery."
+    ]
+  },
+  "componentPreviews": "Component previews",
+  "componentInteractive": "Interactive components",
+  "componentIndexOnly": "Index-only components",
+  "coverage": "Coverage",
+  "galleryView": "Gallery",
+  "listView": "List",
+  "backToGallery": "Back to component gallery",
+  "resetPreview": "Reset preview"
+}

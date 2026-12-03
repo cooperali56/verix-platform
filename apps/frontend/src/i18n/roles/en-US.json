@@ -45,6 +45,7 @@
   "denied": "Access denied",
   "deniedDescription": "Your current roles do not grant access to this page.",
   "system:read": "View system health",
+  "frontend_asset:read": "View frontend assets",
   "role:read": "View roles",
   "role:create": "Create roles",
   "role:update": "Edit roles",

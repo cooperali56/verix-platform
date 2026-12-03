@@ -187,7 +187,7 @@ export function ProfilePage() {
   const client = useQueryClient()
   const profile = useQuery(profileQuery)
   return (
-    <div className="page grid gap-6">
+    <div className="page page-layout-form grid gap-6">
       <header>
         <h1 className="page-title">{t('profile')}</h1>
         <p className="page-description">{t('profileIntro')}</p>

@@ -154,10 +154,30 @@ test('restores the current route, collapsed rail, Copilot visibility and resized
 test('switches, persists, and follows the system theme and captures the desktop views', async ({
   page,
 }) => {
+  await page.route('**/api/v1/system/defaults', (route) =>
+    route.fulfill({
+      json: {
+        version: 1,
+        platform_name: 'VERIX',
+        default_theme: 'dark',
+        default_locale: 'en-US',
+        default_density: 'standard',
+      },
+    }),
+  )
   await page.goto('/')
   const root = page.locator('html')
+  const title = heading(page, 'Overview')
+  await expect(root).toHaveAttribute('data-theme', 'dark')
+  await expect(title).toHaveCSS('color', 'rgb(238, 238, 236)')
   await selectTheme(page, 'Light')
   await expect(root).toHaveAttribute('data-theme', 'light')
+  // WebKit can update data-theme before recalculating inherited text color.
+  await expect(title).toHaveCSS('color', 'rgb(23, 23, 23)')
+  await expect(page.locator('body')).toHaveCSS(
+    'background-color',
+    'rgb(250, 249, 246)',
+  )
   await saveScreenshot(page, 'light.png')
   await checkAccessibility(page)
 

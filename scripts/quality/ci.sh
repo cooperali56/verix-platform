@@ -64,6 +64,7 @@ export VERIX_E2E_PASSWORD="$(openssl rand -hex 24)"
 compose exec -T -e VERIX_E2E_PASSWORD backend python - < scripts/quality/identity-probe.py
 compose exec -T -e VERIX_E2E_PASSWORD backend python - < scripts/quality/rbac-probe.py
 compose exec -T -e VERIX_E2E_PASSWORD backend python - < scripts/quality/accounts-probe.py
+compose exec -T -e VERIX_E2E_PASSWORD backend python - < scripts/quality/frontend-assets-probe.py
 result=0
 make test-e2e || result=1
 compose exec -T -e VERIX_E2E_PASSWORD backend python - < scripts/quality/configuration-probe.py

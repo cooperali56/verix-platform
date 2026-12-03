@@ -85,7 +85,7 @@ export function PlatformPageTabs({ children }: { children: ReactNode }) {
         if (tab) void navigate(tab)
       }}
     >
-      <div className="mx-auto w-full max-w-[72rem] px-(--page-gutter) pt-(--layout-gap)">
+      <div className="w-full min-w-0 px-(--page-gutter) pt-(--layout-gap)">
         <TabsList
           aria-label={t(isIdentity ? 'identityAndAccess' : 'systemOperations')}
         >

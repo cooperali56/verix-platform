@@ -12,11 +12,12 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm typecheck && pnpm lint && pnpm format:check",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm assets:check",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "storybook": "storybook dev --host 127.0.0.1 --port 6006 --ci",
     "storybook:build": "storybook build",
+    "assets:check": "python3 ../../scripts/check-frontend-assets.py",
     "api:generate": "openapi-typescript"
   },
   "dependencies": {

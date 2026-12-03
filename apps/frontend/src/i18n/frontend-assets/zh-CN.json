@@ -1,0 +1,140 @@
+{
+  "title": "前端资产",
+  "subtitle": "VERIX 生产资产、交互示例与开发约束",
+  "sections": {
+    "overview": "资产总览",
+    "design": "设计语言",
+    "components": "组件库",
+    "layouts": "布局系统",
+    "motion": "动效系统",
+    "patterns": "交互模式",
+    "pages": "页面范例",
+    "guidelines": "开发规范",
+    "visualization": "数据可视化"
+  },
+  "search": "搜索名称、ID、源码路径或说明",
+  "all": "全部资产",
+  "results": "匹配资产",
+  "empty": "没有匹配的资产。试试其他关键词。",
+  "source": "源码",
+  "status": "状态",
+  "implemented": "已实现",
+  "partial": "部分实现",
+  "planned": "规划中",
+  "assetCount": "已登记资产",
+  "production": "生产资产",
+  "demo": "隔离演示",
+  "stack": "技术栈",
+  "stackValue": "React 19 · TypeScript · Vite 8 · Tailwind 4",
+  "registryNote": "清单直接读取 P06-FE-01 资产登记；演示使用本地 Mock 数据。",
+  "sampleTitle": "实时预览",
+  "sampleDescription": "使用 VERIX 实际生产组件。操作只改变本页演示状态。",
+  "variant": "样式",
+  "size": "尺寸",
+  "disabled": "禁用",
+  "buttonLabel": "示例操作",
+  "clickCount": "点击次数：{{count}}",
+  "code": "代码示例",
+  "copy": "复制代码",
+  "copied": "已复制",
+  "colors": "语义色",
+  "typography": "字体与排版",
+  "spacing": "间距与形状",
+  "themeNote": "色值与形状从当前主题的 CSS 变量读取；切换全局主题后实时更新。",
+  "layoutsIntro": "选择页面级宽度策略，比较可用空间与内容起点。",
+  "motionIntro": "使用现有 Button、Spinner 和过渡 Token 演示；参数只作用于演示区域。",
+  "play": "播放",
+  "pause": "暂停",
+  "duration": "时长",
+  "patternsIntro": "筛选、分页、确认和状态反馈均使用隔离的本地 Mock 数据。",
+  "filter": "筛选名称",
+  "next": "下一页",
+  "previous": "上一页",
+  "confirm": "模拟提交",
+  "confirmed": "已完成模拟提交，没有发送业务请求。",
+  "pageIntro": "使用本地 Mock 数据预览已接入的页面结构。实际页面保留原有访问权限。",
+  "openPage": "打开实际页面",
+  "preview": "页面结构预览",
+  "guidelinesIntro": "这些规范文件是人工开发与 AI Agent 的共同入口。",
+  "noPreview": "该资产目前只有源码记录，尚无门户交互预览。",
+  "reading": "阅读区",
+  "workspace": "工作区",
+  "mockUsers": "示例用户",
+  "mockStatus": "活跃",
+  "details": "详情",
+  "record": "记录",
+  "copyFailed": "复制失败，请手动选择代码",
+  "role": "角色",
+  "critical": "错误状态",
+  "demoAccount": "示例账号",
+  "demoPassword": "示例密码",
+  "layouts": {
+    "standard": "SaaS 标准管理",
+    "dashboard": "概览仪表盘",
+    "master": "主从布局",
+    "developer": "开发工作台",
+    "documentation": "文档布局",
+    "canvas": "全屏画布"
+  },
+  "layoutUse": {
+    "standard": "管理列表沿用 Fluid，工具栏与滚动区共享起点。",
+    "dashboard": "指标卡片使用生产 dashboard-grid，依据预览区宽度自动换列。",
+    "master": "选择左侧记录，右侧显示对应详情，窄屏时上下排布。",
+    "developer": "目录、主编辑区、检查器并列，在窄屏中按阅读顺序堆叠。",
+    "documentation": "以 Reading 限制正文行长，目录独立滚动。",
+    "canvas": "画布占满可用区域，内容可局部滚动，Esc 退出全屏。"
+  },
+  "narrowPreview": "模拟窄容器",
+  "fullCanvas": "切换全屏",
+  "fullscreenError": "当前浏览器或容器无法进入全屏。",
+  "easing": "缓动",
+  "replay": "重播",
+  "taskDemo": "任务表单与执行反馈",
+  "taskName": "任务名称",
+  "taskRequired": "请输入任务名称。",
+  "taskFailSwitch": "模拟执行失败",
+  "taskRun": "运行示例任务",
+  "taskProgress": "执行进度",
+  "taskFailure": "示例任务执行失败，可再次提交。",
+  "taskSuccess": "示例任务执行成功。",
+  "rules": {
+    "frontend": [
+      "功能由 feature 公开入口导出。路由在 App 组装，业务代码继续使用原有 API 权限检查。",
+      "根据内容选择 Fluid、Dashboard、Reading、Form 或 Workspace。只有独立场景使用 Centered。"
+    ],
+    "design": [
+      "颜色、排版和留白优先使用现有语义 Token。新增界面同时验证浅色、深色以及可见焦点。",
+      "动效复用现有时长和缓动。装饰动画要尊重 prefers-reduced-motion，状态的文字反馈在减少动画时仍应完整。"
+    ],
+    "components": [
+      "开发前查询共享组件目录。使用组件的公开属性及已有样式变体。",
+      "跨模块可复用的资产登记唯一 ID、源路径、状态、Story 与验证证据。演示直接导入生产组件。"
+    ],
+    "page-patterns": [
+      "数据管理页使标题、Tab、工具栏和表格左边缘一致。密集表格在自身容器横向滚动。",
+      "提交时禁用重复操作。校验错误靠近输入，进度及完成状态提供可访问的状态反馈。"
+    ],
+    "ui-delivery": [
+      "在实际工作台检查宽容器、窄容器及两种主题。验证键盘路径、禁用和加载状态，区分实际截图和重建对比。"
+    ],
+    "navigation": [
+      "入口通过 module manifest 提供。功能标签使用 URL，保持返回、刷新与直接访问行为。实际授权由导航可见性与访问守卫共同检查。"
+    ],
+    "testing": [
+      "生产组件的关键交互通过 Storybook 或浏览器测试。视觉检查使用固定视口、主题及稳定环境。",
+      "截图先作为候选保存并审核。只采用已批准的截图作为基线。差异须先说明原因。"
+    ],
+    "agents": [
+      "AI Agent 开发前查阅门户、资产清单和仓库规范，优先复用可用组件、交互模式、宽度策略与 Token。",
+      "更新登记并运行 assets:check。审核截图与验证结果后再交付。"
+    ]
+  },
+  "componentPreviews": "可预览组件",
+  "componentInteractive": "可交互组件",
+  "componentIndexOnly": "仅索引组件",
+  "coverage": "展示范围",
+  "galleryView": "图库",
+  "listView": "列表",
+  "backToGallery": "返回组件图库",
+  "resetPreview": "重置预览"
+}

@@ -254,7 +254,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 ),
                 permissions=tuple(
                     code for code in Permission if code.startswith(("role:", "user:"))
-                ),
+                )
+                + (Permission.FRONTEND_ASSET_READ,),
             ),
             ModuleManifest(
                 "audit",

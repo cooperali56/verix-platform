@@ -3,6 +3,7 @@ import {
   Box,
   ClipboardList,
   Folder,
+  GalleryVerticalEnd,
   House,
   LayoutDashboard,
   ListChecks,
@@ -79,6 +80,23 @@ export const modules = [
           order: 70,
           label: 'systemSettings',
           icon: SlidersHorizontal,
+        },
+      },
+    ],
+  },
+  {
+    id: 'frontend-assets',
+    dependencies: ['auth'],
+    routes: [
+      {
+        id: '/frontend-assets',
+        permission: 'frontend_asset:read',
+        navigation: {
+          scope: 'global',
+          group: 'platform',
+          order: 90,
+          label: 'frontendAssets',
+          icon: GalleryVerticalEnd,
         },
       },
     ],

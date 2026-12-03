@@ -20,7 +20,7 @@ export function ComponentGallery() {
   const [state, setState] = useState<(typeof states)[number]>('empty')
 
   return (
-    <div className="page">
+    <div className="page page-layout-reading">
       <h1 className="page-title">{t('workbench:components')}</h1>
       <p className="page-description">{t('description')}</p>
       <div className="page-section page-stack">

@@ -117,7 +117,7 @@ export function SystemHealth() {
 export function SystemMonitoringPage() {
   const { t } = useTranslation('workbench')
   return (
-    <div className="page">
+    <div className="page page-layout-dashboard">
       <h1 className="page-title">{t('systemMonitoring')}</h1>
       <SystemHealth />
     </div>

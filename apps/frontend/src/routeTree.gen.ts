@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuditRouteImport } from './routes/audit'
 import { Route as ComponentsRouteImport } from './routes/components'
+import { Route as FrontendAssetsRouteImport } from './routes/frontend-assets'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RecoverRouteImport } from './routes/recover'
@@ -38,6 +39,11 @@ const AuditRoute = AuditRouteImport.update({
 const ComponentsRoute = ComponentsRouteImport.update({
   id: '/components',
   path: '/components',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FrontendAssetsRoute = FrontendAssetsRouteImport.update({
+  id: '/frontend-assets',
+  path: '/frontend-assets',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -105,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/audit': typeof AuditRoute
   '/components': typeof ComponentsRoute
+  '/frontend-assets': typeof FrontendAssetsRoute
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/recover': typeof RecoverRoute
@@ -122,6 +129,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/audit': typeof AuditRoute
   '/components': typeof ComponentsRoute
+  '/frontend-assets': typeof FrontendAssetsRoute
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/recover': typeof RecoverRoute
@@ -139,6 +147,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/audit': typeof AuditRoute
   '/components': typeof ComponentsRoute
+  '/frontend-assets': typeof FrontendAssetsRoute
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/recover': typeof RecoverRoute
@@ -158,6 +167,7 @@ export interface FileRouteTypes {
     | '/'
     | '/audit'
     | '/components'
+    | '/frontend-assets'
     | '/login'
     | '/profile'
     | '/recover'
@@ -175,6 +185,7 @@ export interface FileRouteTypes {
     | '/'
     | '/audit'
     | '/components'
+    | '/frontend-assets'
     | '/login'
     | '/profile'
     | '/recover'
@@ -191,6 +202,7 @@ export interface FileRouteTypes {
     | '/'
     | '/audit'
     | '/components'
+    | '/frontend-assets'
     | '/login'
     | '/profile'
     | '/recover'
@@ -209,6 +221,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuditRoute: typeof AuditRoute
   ComponentsRoute: typeof ComponentsRoute
+  FrontendAssetsRoute: typeof FrontendAssetsRoute
   LoginRoute: typeof LoginRoute
   ProfileRoute: typeof ProfileRoute
   RecoverRoute: typeof RecoverRoute
@@ -243,6 +256,13 @@ declare module '@tanstack/react-router' {
       path: '/components'
       fullPath: '/components'
       preLoaderRoute: typeof ComponentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/frontend-assets': {
+      id: '/frontend-assets'
+      path: '/frontend-assets'
+      fullPath: '/frontend-assets'
+      preLoaderRoute: typeof FrontendAssetsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -347,6 +367,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuditRoute: AuditRoute,
   ComponentsRoute: ComponentsRoute,
+  FrontendAssetsRoute: FrontendAssetsRoute,
   LoginRoute: LoginRoute,
   ProfileRoute: ProfileRoute,
   RecoverRoute: RecoverRoute,

@@ -12,6 +12,8 @@ Axios 统一实例、错误映射、超时及认证；普通 API 通过 feature 
 ## 组件与复用
 shadcn/ui 源码纳入项目，统一公共组件所有权。业务组件复用 DataTable（TanStack Table/Virtual）、Form（React Hook Form/Zod）、WorkspaceLayout/Tabs/Panel、状态反馈、加载/空/错误态。按需建设 Chart（ECharts）、CodeEditor/DiffEditor（Monaco）、工作流画布（React Flow）、RichTextEditor/MarkdownRenderer（Tiptap + react-markdown/remark-gfm/rehype-sanitize）。重型组件路由级懒加载，不在 P0 安装所有业务库。禁止无需求的抽象及同类库重复引入。
 
+开发业务页面前查询[资产清单](../progress/p06-fe-01/frontend-asset-manifest.json)、[公共组件目录](../design/COMPONENTS.md)和[页面模式](../design/PAGE-PATTERNS.md)，选择已实现的 Design Token、组件、布局策略与交互模式。资产门户读取同一份 JSON 清单，Storybook Story 直接引用生产组件；业务 feature 不依赖门户 feature。跨模块复用的新增资产登记唯一 ID、源码路径、状态和使用场景，并提供示例与必要测试。运行 `pnpm --filter @verix/frontend assets:check` 校验 ID、源码、Story 关联及依赖方向。演示数据与业务请求隔离；规划资产须标明状态。
+
 ## 工作台
 工作台由侧栏、页面标题与必要面包屑、主内容、可调整分栏、Copilot 面板和命令面板组成。管理功能在页面内通过 URL 驱动的 Tab 切换，全局工作台标签及其持久化已移除。侧栏与面板可保存非敏感布局偏好。关键交互验证键盘焦点、快捷键冲突和未保存提醒。见 [导航与项目上下文规范](15-NAVIGATION-AND-PROJECT-CONTEXT.md#平台分组与页面内-tab)。
 
@@ -61,3 +63,9 @@ pnpm + Node LTS；锁文件纳入版本控制，CI frozen install。ESLint、Pre
 - 查询键使用资源前缀、查询类型和可序列化的参数。现有 `identity`、`account`、`system`、`audit`、`tasks` 前缀保持兼容。Mutation 成功后由资源拥有者或公开协作契约失效列表、详情或关联查询。局部编辑副本与服务端缓存分开。
 - Query 请求应向 API Client 传递消费方的 `signal`。保护请求绑定发出时的会话，身份变化同步取消 Axios 请求和 SSE，旧响应不进入新会话的缓存或认证处理。UI 的异步后续操作应保持发起时的缓存引用，并在后续调用或外部副作用前确认作用域有效。
 - 登录、退出、失效及身份变化更换缓存和受保护页面实例。同身份正常刷新复用当前域。Zustand 保存共享工作台状态和偏好，QueryClient 为服务端数据的单一缓存来源。未来项目上下文进入查询键及生命周期，同样必须由后端校验项目归属。
+
+### 前端资产生命周期
+
+设计和开发前通过资产图库、源码清单及 Storybook 检查可用能力与适用边界。先组合使用现有资产。出现稳定的跨模块需求时，扩展共享组件或将业务专用实现提取到 Shared，由业务模块继续拥有数据合同和业务规则。
+
+新增或变更资产时，维护稳定的资产 ID、实现路径、公共 API、展示状态、可运行示例和适用测试。门户及 Storybook 导入同一生产模块，样例使用确定性的本地数据。废弃时先记录替代资产及影响范围，再迁移实际消费者并在清单中保留变更依据。详见设计规范及前端资产验收清单。

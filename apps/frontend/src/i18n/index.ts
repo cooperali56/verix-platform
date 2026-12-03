@@ -3,6 +3,12 @@ import { initReactI18next, useTranslation } from 'react-i18next'
 
 import accountsEn from './accounts/en-US.json'
 import accountsZh from './accounts/zh-CN.json'
+import assetComponentsEn from './asset-components/en-US.json'
+import assetComponentsZh from './asset-components/zh-CN.json'
+import assetPlaygroundEn from './asset-playground/en-US.json'
+import assetPlaygroundZh from './asset-playground/zh-CN.json'
+import assetWorkspacesEn from './asset-workspaces/en-US.json'
+import assetWorkspacesZh from './asset-workspaces/zh-CN.json'
 import auditEn from './audit/en-US.json'
 import auditZh from './audit/zh-CN.json'
 import authEn from './auth/en-US.json'
@@ -11,6 +17,8 @@ import commonEn from './common/en-US.json'
 import commonZh from './common/zh-CN.json'
 import configurationEn from './configuration/en-US.json'
 import configurationZh from './configuration/zh-CN.json'
+import frontendAssetsEn from './frontend-assets/en-US.json'
+import frontendAssetsZh from './frontend-assets/zh-CN.json'
 import galleryEn from './gallery/en-US.json'
 import galleryZh from './gallery/zh-CN.json'
 import projectsEn from './projects/en-US.json'
@@ -33,6 +41,9 @@ const storageKey = 'verix-language'
 const resources = {
   'zh-CN': {
     accounts: accountsZh,
+    assetComponents: assetComponentsZh,
+    assetWorkspaces: assetWorkspacesZh,
+    assetPlayground: assetPlaygroundZh,
     audit: auditZh,
     configuration: configurationZh,
     auth: authZh,
@@ -40,6 +51,7 @@ const resources = {
     roles: rolesZh,
     common: commonZh,
     gallery: galleryZh,
+    frontendAssets: frontendAssetsZh,
     settings: settingsZh,
     system: systemZh,
     tasks: tasksZh,
@@ -47,6 +59,9 @@ const resources = {
   },
   'en-US': {
     accounts: accountsEn,
+    assetComponents: assetComponentsEn,
+    assetWorkspaces: assetWorkspacesEn,
+    assetPlayground: assetPlaygroundEn,
     audit: auditEn,
     configuration: configurationEn,
     auth: authEn,
@@ -54,6 +69,7 @@ const resources = {
     roles: rolesEn,
     common: commonEn,
     gallery: galleryEn,
+    frontendAssets: frontendAssetsEn,
     settings: settingsEn,
     system: systemEn,
     tasks: tasksEn,

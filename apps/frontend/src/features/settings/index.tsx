@@ -107,7 +107,7 @@ export function Preferences() {
 export function SettingsPage() {
   const { t } = useTranslation(['settings', 'workbench'])
   return (
-    <div className="page">
+    <div className="page page-layout-form">
       <h1 className="page-title">{t('workbench:settings')}</h1>
       <p className="page-description">{t('description')}</p>
       <Preferences />

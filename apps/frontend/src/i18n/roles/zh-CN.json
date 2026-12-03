@@ -45,6 +45,7 @@
   "denied": "无权访问",
   "deniedDescription": "你的当前角色没有此页面的访问权限。",
   "system:read": "查看系统健康",
+  "frontend_asset:read": "查看前端资产",
   "role:read": "查看角色",
   "role:create": "新建角色",
   "role:update": "编辑角色",

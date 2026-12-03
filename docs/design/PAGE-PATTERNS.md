@@ -2,6 +2,23 @@
 
 开发前选择最相近的模式，沿用既有工作台布局、导航与 Token。将权限、远端请求和业务决策留在所属 feature。以下结构可直接组合使用。
 
+## 页面宽度策略
+
+工作台页面以 `page` 提供统一内边距，再按内容用途显式增加一种宽度类。主内容随可调整面板的可用宽度变化；表格和矩阵继续在各自命名区域内横向滚动。
+
+| 类名 | 用途 | 当前参考 |
+|---|---|---|
+| `page-layout-fluid` | 用户、角色、任务、审计等列表和数据管理页，占用主区可用宽度 | [用户管理](../../apps/frontend/src/features/accounts/users-page.tsx) |
+| `page-layout-dashboard` | 概览页，宽度上限 100rem，配合 `dashboard-grid` 自适应排列卡片 | [工作台](../../apps/frontend/src/features/workbench/overview.tsx) |
+| `page-layout-reading` | 简短说明、文档和状态页面，正文区域左对齐并限制宽度 | [无权访问](../../apps/frontend/src/features/auth/access-denied.tsx) |
+| `page-layout-form` | 设置、个人资料等表单页，左对齐并限制表单区域宽度 | [系统设置](../../apps/frontend/src/features/settings/index.tsx) |
+| `page-layout-workspace` | 配置和多面板工作区，占用主区可用宽度 | [配置管理](../../apps/frontend/src/features/configuration/index.tsx) |
+| `page-layout-centered` | 登录等独立场景，需要主动选择居中 | 预留策略；现有登录使用独立的 `login-layout` |
+
+宽度类定义在 [styles.css](../../apps/frontend/src/design-system/styles.css)。`page-layout-centered` 仅提供独立场景的选择，不作为管理页默认值。平台页内 Tab 与内容共用 `page-gutter`，不会再使用单独的居中上限。
+
+## 页面结构模式
+
 | 模式 | 可复用结构 | 在仓库中参考 |
 |---|---|---|
 | 列表管理页 | 页面标题和主操作 → 有标签的筛选 → 加载、错误或结果 → 表格与分页。用 `DataTable` 的命名滚动区域展示简单列表。筛选生效时重置分页，保留窗内可达性 | [用户管理](../../apps/frontend/src/features/accounts/users-page.tsx)、[审计中心](../../apps/frontend/src/features/audit/index.tsx) |

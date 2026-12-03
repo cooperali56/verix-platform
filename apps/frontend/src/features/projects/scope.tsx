@@ -44,7 +44,7 @@ export function ProjectScope({ projectId }: { projectId: string }) {
 function MissingProject() {
   const { t } = useTranslation('projects')
   return (
-    <div className="page">
+    <div className="page page-layout-reading">
       <EmptyState title={t('missing')} description={t('missingHint')}>
         <Button asChild variant="outline">
           <Link to="/projects">{t('returnToProjects')}</Link>
@@ -64,7 +64,7 @@ function ActiveProject({ projectId }: { projectId: string }) {
   if (error instanceof ApiError && error.status === 404)
     return <MissingProject />
   return (
-    <div className="page grid min-w-0 gap-5">
+    <div className="page page-layout-workspace grid min-w-0 gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b pb-3">
         <Button asChild variant="outline" size="sm">
           <Link to="/projects">{t('returnToProjects')}</Link>

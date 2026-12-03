@@ -1,0 +1,3302 @@
+{
+  "schemaVersion": 2,
+  "auditDate": "2026-12-02",
+  "sourceRevision": "fd6c543e06c54455b2c5f53aa034c9f8a6baf221",
+  "countingRule": "共享组件按生产 TSX 文件/组件族计数，feature 组件按具名 React 函数及 SidebarAnchor 计数；页面范例、布局、动效、模式单列。Story、理论可用第三方组件不计入组件资产数。",
+  "counts": {
+    "sharedComponentFamilies": 22,
+    "featureComponents": 66,
+    "pageExamples": 27,
+    "layoutAssets": 26,
+    "motionAssets": 8,
+    "interactionPatterns": 10,
+    "designTokenGroups": 7,
+    "guidelines": 8,
+    "visualizationAssets": 9
+  },
+  "components": [
+    {
+      "assetId": "component.shared.alert",
+      "name": "Alert",
+      "kind": "component_family",
+      "category": "feedback",
+      "source": "Radix/shadcn-style VERIX wrapper",
+      "sourcePath": "apps/frontend/src/components/ui/alert.tsx",
+      "usage": "语义提示",
+      "consumers": [
+        "apps/frontend/src/components/ui/feedback.tsx"
+      ],
+      "api": "variant; AlertTitle; AlertDescription",
+      "reusability": "cross_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [
+          "apps/frontend/src/components/ui/alert.stories.tsx"
+        ],
+        "e2e": [],
+        "visualBaseline": [],
+        "storybookBrowser": [
+          "apps/frontend/storybook-tests/shared-controls.spec.ts"
+        ]
+      },
+      "status": "implemented",
+      "issues": [
+        "独立组件行为测试覆盖有限；具体使用以源码核对"
+      ],
+      "recommendation": "保留现有共享实现"
+    },
+    {
+      "assetId": "component.shared.button",
+      "name": "Button",
+      "kind": "component_family",
+      "category": "control",
+      "source": "shadcn-style VERIX wrapper",
+      "sourcePath": "apps/frontend/src/components/ui/button.tsx",
+      "usage": "主要与次要操作",
+      "consumers": [
+        "apps/frontend/src/app/error-boundary.tsx",
+        "apps/frontend/src/components/ui/dialog.tsx",
+        "apps/frontend/src/components/ui/entity-id.tsx",
+        "apps/frontend/src/components/ui/language-menu.tsx",
+        "apps/frontend/src/components/ui/theme-menu.tsx",
+        "apps/frontend/src/features/accounts/fields.tsx",
+        "apps/frontend/src/features/accounts/profile-page.tsx",
+        "apps/frontend/src/features/accounts/recovery-page.tsx",
+        "apps/frontend/src/features/accounts/users-page.tsx",
+        "apps/frontend/src/features/audit/index.tsx",
+        "apps/frontend/src/features/auth/access-denied.tsx",
+        "apps/frontend/src/features/auth/login-page.tsx",
+        "apps/frontend/src/features/auth/sign-out-button.tsx",
+        "apps/frontend/src/features/configuration/index.tsx",
+        "apps/frontend/src/features/gallery/index.tsx",
+        "apps/frontend/src/features/projects/list.tsx",
+        "apps/frontend/src/features/projects/scope.tsx",
+        "apps/frontend/src/features/roles/index.tsx",
+        "apps/frontend/src/features/roles/member-assignment.tsx",
+        "apps/frontend/src/features/roles/role-dialog.tsx",
+        "apps/frontend/src/features/system/index.tsx",
+        "apps/frontend/src/features/tasks/details.tsx",
+        "apps/frontend/src/features/tasks/dialogs.tsx",
+        "apps/frontend/src/features/tasks/index.tsx",
+        "apps/frontend/src/features/workbench/overview.tsx",
+        "apps/frontend/src/features/workbench/shell.tsx",
+        "apps/frontend/src/routes/__root.tsx"
+      ],
+      "api": "native button props; variant; size; asChild",
+      "reusability": "cross_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [
+          "apps/frontend/src/components/ui/button.stories.tsx",
+          "apps/frontend/src/components/ui/feedback.stories.tsx",
+          "apps/frontend/src/components/ui/list-management.stories.tsx"
+        ],
+        "e2e": [],
+        "visualBaseline": [],
+        "storybookBrowser": [
+          "apps/frontend/storybook-tests/list-management.spec.ts",
+          "apps/frontend/storybook-tests/shared-controls.spec.ts"
+        ]
+      },
+      "status": "implemented",
+      "issues": [
+        "独立组件行为测试覆盖有限；具体使用以源码核对"
+      ],
+      "recommendation": "保留现有共享实现"
+    },
+    {
+      "assetId": "component.shared.command",
+      "name": "Command",
+      "kind": "component_family",
+      "category": "navigation",
+      "source": "cmdk VERIX wrapper",
+      "sourcePath": "apps/frontend/src/components/ui/command.tsx",
+      "usage": "命令面板",
+      "consumers": [
+        "apps/frontend/src/features/workbench/command-palette.tsx"
+      ],
+      "api": "CommandInput; CommandList; CommandGroup; CommandItem; CommandDialog",
+      "reusability": "cross_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [
+          "apps/frontend/src/components/ui/shared-assets.stories.tsx"
+        ],
+        "e2e": [],
+        "visualBaseline": [],
+        "storybookBrowser": [
+          "apps/frontend/storybook-tests/shared-controls.spec.ts"
+        ]
+      },
+      "status": "implemented",
+      "issues": [
+        "独立组件行为测试覆盖有限；具体使用以源码核对"
+      ],
+      "recommendation": "保留现有共享实现"
+    },
+    {
+      "assetId": "component.shared.data-table",
+      "name": "DataTable",
+      "kind": "component_family",
+      "category": "data_display",
+      "source": "VERIX shared composition",
+      "sourcePath": "apps/frontend/src/components/ui/data-table.tsx",
+      "usage": "只读数据表及命名横向滚动区",
+      "consumers": [
+        "apps/frontend/src/features/accounts/profile-page.tsx",
+        "apps/frontend/src/features/accounts/users-page.tsx",
+        "apps/frontend/src/features/audit/index.tsx",
+        "apps/frontend/src/features/projects/list.tsx",
+        "apps/frontend/src/features/tasks/details.tsx",
+        "apps/frontend/src/features/tasks/index.tsx"
+      ],
+      "api": "label; rows; columns[{key,label,render}]; rowKey; empty",
+      "reusability": "cross_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [
+          "apps/frontend/src/components/ui/list-management.stories.tsx",
+          "apps/frontend/src/components/ui/shared-assets.stories.tsx"
+        ],
+        "e2e": [
+          "apps/frontend/e2e/frontend-asset-components.spec.ts"
+        ],
+        "visualBaseline": [],
+        "storybookBrowser": [
+          "apps/frontend/storybook-tests/list-management.spec.ts",
+          "apps/frontend/storybook-tests/shared-controls.spec.ts"
+        ]
+      },
+      "status": "implemented",
+      "issues": [
+        "只读渲染；排序、筛选和分页位于各 feature，规范中“基于 TanStack Table/Virtual”的描述与源码不符"
+      ],
+      "recommendation": "保留；规范其边界，等稳定重复需求再考虑查询工具栏"
+    },
+    {
+      "assetId": "component.shared.dialog",
+      "name": "Dialog",
+      "kind": "component_family",
+      "category": "overlay",
+      "source": "Radix/shadcn-style VERIX wrapper",
+      "sourcePath": "apps/frontend/src/components/ui/dialog.tsx",
+      "usage": "编辑、确认与详情弹窗",
+      "consumers": [
+        "apps/frontend/src/components/ui/command.tsx",
+        "apps/frontend/src/features/accounts/users-page.tsx",
+        "apps/frontend/src/features/audit/index.tsx",
+        "apps/frontend/src/features/configuration/index.tsx",
+        "apps/frontend/src/features/projects/list.tsx",
+        "apps/frontend/src/features/roles/role-dialog.tsx",
+        "apps/frontend/src/features/tasks/details.tsx",
+        "apps/frontend/src/features/tasks/dialogs.tsx",
+        "apps/frontend/src/features/tasks/index.tsx",
+        "apps/frontend/src/features/workbench/command-palette.tsx",
+        "apps/frontend/src/features/workbench/shell.tsx"
+      ],
+      "api": "open; onOpenChange; DialogTrigger; DialogContent(showCloseButton); DialogTitle; DialogDescription",
+      "reusability": "cross_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [
+          "apps/frontend/src/components/ui/list-management.stories.tsx",
+          "apps/frontend/src/components/ui/shared-assets.stories.tsx"
+        ],
+        "e2e": [
+          "apps/frontend/e2e/frontend-asset-components.spec.ts"
+        ],
+        "visualBaseline": [],
+        "storybookBrowser": [
+          "apps/frontend/storybook-tests/list-management.spec.ts",
+          "apps/frontend/storybook-tests/shared-controls.spec.ts"
+        ]
+      },
+      "status": "implemented",
+      "issues": [
+        "时长 duration-200 与全局 motion-fast Token 分离"
+      ],
+      "recommendation": "保留；动效审计后再决定是否收敛时长"
+    },
+    {
+      "assetId": "component.shared.diff-editor",
+      "name": "DiffEditor",
+      "kind": "component_family",
+      "category": "data_display",
+      "source": "VERIX shared composition",
+      "sourcePath": "apps/frontend/src/components/ui/diff-editor.tsx",
+      "usage": "审计快照对比",
+      "consumers": [
+        "apps/frontend/src/features/audit/index.tsx"
+      ],
+      "api": "before; after; beforeLabel; afterLabel; label; empty",
+      "reusability": "cross_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [
+          "apps/frontend/src/components/ui/shared-assets.stories.tsx"
+        ],
+        "e2e": [],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "独立组件行为测试覆盖有限；具体使用以源码核对"
+      ],
+      "recommendation": "保留现有共享实现"
+    },
+    {
+      "assetId": "component.shared.dropdown-menu",
+      "name": "DropdownMenu",
+      "kind": "component_family",
+      "category": "navigation",
+      "source": "Radix/shadcn-style VERIX wrapper",
+      "sourcePath": "apps/frontend/src/components/ui/dropdown-menu.tsx",
+      "usage": "主题和语言菜单",
+      "consumers": [
+        "apps/frontend/src/components/ui/language-menu.tsx",
+        "apps/frontend/src/components/ui/theme-menu.tsx"
+      ],
+      "api": "Trigger; Content; Item; CheckboxItem; RadioItem; SubMenu",
+      "reusability": "cross_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [
+          "apps/frontend/src/components/ui/shared-assets.stories.tsx"
+        ],
+        "e2e": [],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "独立组件行为测试覆盖有限；具体使用以源码核对"
+      ],
+      "recommendation": "保留现有共享实现"
+    },
+    {
+      "assetId": "component.shared.empty",
+      "name": "Empty",
+      "kind": "component_family",
+      "category": "feedback",
+      "source": "shadcn-style VERIX wrapper",
+      "sourcePath": "apps/frontend/src/components/ui/empty.tsx",
+      "usage": "空状态布局原语",
+      "consumers": [
+        "apps/frontend/src/components/ui/feedback.tsx"
+      ],
+      "api": "Header; Media; Title; Description; Content",
+      "reusability": "cross_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [
+          "apps/frontend/src/components/ui/shared-assets.stories.tsx"
+        ],
+        "e2e": [],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "独立组件行为测试覆盖有限；具体使用以源码核对"
+      ],
+      "recommendation": "保留现有共享实现"
+    },
+    {
+      "assetId": "component.shared.entity-id",
+      "name": "BusinessNumber / TechnicalID",
+      "kind": "component_family",
+      "category": "data_display",
+      "source": "VERIX shared composition",
+      "sourcePath": "apps/frontend/src/components/ui/entity-id.tsx",
+      "usage": "业务编号和技术 ID 展示",
+      "consumers": [
+        "apps/frontend/src/features/accounts/users-page.tsx",
+        "apps/frontend/src/features/projects/list.tsx",
+        "apps/frontend/src/features/projects/scope.tsx",
+        "apps/frontend/src/features/roles/index.tsx",
+        "apps/frontend/src/features/tasks/details.tsx",
+        "apps/frontend/src/features/tasks/index.tsx"
+      ],
+      "api": "value:string; copy interaction",
+      "reusability": "cross_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [
+          "apps/frontend/src/components/ui/shared-assets.stories.tsx"
+        ],
+        "e2e": [],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "独立组件行为测试覆盖有限；具体使用以源码核对"
+      ],
+      "recommendation": "保留现有共享实现"
+    },
+    {
+      "assetId": "component.shared.feedback",
+      "name": "LoadingState / EmptyState / ErrorState",
+      "kind": "component_family",
+      "category": "feedback",
+      "source": "VERIX shared composition",
+      "sourcePath": "apps/frontend/src/components/ui/feedback.tsx",
+      "usage": "页面加载、空与错误状态",
+      "consumers": [
+        "apps/frontend/src/app/error-boundary.tsx",
+        "apps/frontend/src/features/accounts/profile-page.tsx",
+        "apps/frontend/src/features/accounts/users-page.tsx",
+        "apps/frontend/src/features/audit/index.tsx",
+        "apps/frontend/src/features/auth/access-denied.tsx",
+        "apps/frontend/src/features/configuration/index.tsx",
+        "apps/frontend/src/features/gallery/index.tsx",
+        "apps/frontend/src/features/projects/list.tsx",
+        "apps/frontend/src/features/projects/scope.tsx",
+        "apps/frontend/src/features/roles/index.tsx",
+        "apps/frontend/src/features/roles/member-assignment.tsx",
+        "apps/frontend/src/features/system/index.tsx",
+        "apps/frontend/src/features/tasks/details.tsx",
+        "apps/frontend/src/features/tasks/dialogs.tsx",
+        "apps/frontend/src/features/tasks/index.tsx",
+        "apps/frontend/src/features/tasks/overview.tsx",
+        "apps/frontend/src/features/tasks/presentation.tsx",
+        "apps/frontend/src/routes/__root.tsx"
+      ],
+      "api": "label; title; description; children",
+      "reusability": "cross_module",
+      "testCoverage": {
+        "directUnit": [
+          "apps/frontend/tests/foundation.test.tsx"
+        ],
+        "storybook": [
+          "apps/frontend/src/components/ui/feedback.stories.tsx",
+          "apps/frontend/src/components/ui/list-management.stories.tsx"
+        ],
+        "e2e": [],
+        "visualBaseline": [],
+        "storybookBrowser": [
+          "apps/frontend/storybook-tests/list-management.spec.ts"
+        ]
+      },
+      "status": "implemented",
+      "issues": [
+        "账号字段错误另有 FormError，使用边界需解释"
+      ],
+      "recommendation": "保留并明确页面错误、字段错误和 toast 的使用场景"
+    },
+    {
+      "assetId": "component.shared.language-menu",
+      "name": "LanguageMenu",
+      "kind": "component_family",
+      "category": "navigation",
+      "source": "VERIX shared composition",
+      "sourcePath": "apps/frontend/src/components/ui/language-menu.tsx",
+      "usage": "语言切换",
+      "consumers": [
+        "apps/frontend/src/features/accounts/recovery-page.tsx",
+        "apps/frontend/src/features/auth/login-page.tsx",
+        "apps/frontend/src/features/workbench/shell.tsx"
+      ],
+      "api": "无 Props；读取 i18n 上下文",
+      "reusability": "cross_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [
+          "apps/frontend/src/components/ui/shared-assets.stories.tsx"
+        ],
+        "e2e": [],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "独立组件行为测试覆盖有限；具体使用以源码核对"
+      ],
+      "recommendation": "保留现有共享实现"
+    },
+    {
+      "assetId": "component.shared.localization-preview",
+      "name": "LocalizationPreview",
+      "kind": "component_family",
+      "category": "data_display",
+      "source": "VERIX shared composition",
+      "sourcePath": "apps/frontend/src/components/ui/localization-preview.tsx",
+      "usage": "本地化格式展示",
+      "consumers": [
+        "apps/frontend/src/features/gallery/index.tsx"
+      ],
+      "api": "无 Props；读取当前语言",
+      "reusability": "cross_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [
+          "apps/frontend/src/components/ui/feedback.stories.tsx"
+        ],
+        "e2e": [],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "当前仅组件展示/Story 示例使用"
+      ],
+      "recommendation": "保留为演示资产，不作为业务控件推广"
+    },
+    {
+      "assetId": "component.shared.skeleton",
+      "name": "Skeleton",
+      "kind": "component_family",
+      "category": "feedback",
+      "source": "shadcn-style VERIX wrapper",
+      "sourcePath": "apps/frontend/src/components/ui/skeleton.tsx",
+      "usage": "加载骨架",
+      "consumers": [
+        "apps/frontend/src/components/ui/feedback.tsx"
+      ],
+      "api": "native div props",
+      "reusability": "cross_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [
+          "apps/frontend/src/components/ui/shared-assets.stories.tsx"
+        ],
+        "e2e": [],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "独立组件行为测试覆盖有限；具体使用以源码核对"
+      ],
+      "recommendation": "保留现有共享实现"
+    },
+    {
+      "assetId": "component.shared.tabs",
+      "name": "Tabs",
+      "kind": "component_family",
+      "category": "navigation",
+      "source": "Radix VERIX wrapper",
+      "sourcePath": "apps/frontend/src/components/ui/tabs.tsx",
+      "usage": "平台页内导航",
+      "consumers": [
+        "apps/frontend/src/features/workbench/platform-page-tabs.tsx"
+      ],
+      "api": "value; onValueChange; activationMode; TabsList; TabsTrigger; TabsContent",
+      "reusability": "cross_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [
+          "apps/frontend/src/components/ui/tabs.stories.tsx"
+        ],
+        "e2e": [],
+        "visualBaseline": [],
+        "storybookBrowser": [
+          "apps/frontend/storybook-tests/shared-controls.spec.ts"
+        ]
+      },
+      "status": "implemented",
+      "issues": [
+        "独立组件行为测试覆盖有限；具体使用以源码核对"
+      ],
+      "recommendation": "保留现有共享实现"
+    },
+    {
+      "assetId": "component.shared.theme-menu",
+      "name": "ThemeMenu",
+      "kind": "component_family",
+      "category": "navigation",
+      "source": "VERIX shared composition",
+      "sourcePath": "apps/frontend/src/components/ui/theme-menu.tsx",
+      "usage": "主题切换",
+      "consumers": [
+        "apps/frontend/src/features/accounts/recovery-page.tsx",
+        "apps/frontend/src/features/auth/login-page.tsx",
+        "apps/frontend/src/features/workbench/shell.tsx"
+      ],
+      "api": "无 Props；读取主题 Store",
+      "reusability": "cross_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [
+          "apps/frontend/src/components/ui/shared-assets.stories.tsx"
+        ],
+        "e2e": [],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "独立组件行为测试覆盖有限；具体使用以源码核对"
+      ],
+      "recommendation": "保留现有共享实现"
+    },
+    {
+      "assetId": "component.shared.toggle",
+      "name": "Toggle",
+      "kind": "component_family",
+      "category": "control",
+      "source": "Radix/shadcn-style VERIX wrapper",
+      "sourcePath": "apps/frontend/src/components/ui/toggle.tsx",
+      "usage": "单项切换",
+      "consumers": [
+        "apps/frontend/src/components/ui/toggle-group.tsx",
+        "apps/frontend/src/features/gallery/index.tsx",
+        "apps/frontend/src/features/settings/index.tsx"
+      ],
+      "api": "pressed; onPressedChange; variant; size",
+      "reusability": "cross_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [
+          "apps/frontend/src/components/ui/toggle.stories.tsx"
+        ],
+        "e2e": [],
+        "visualBaseline": [],
+        "storybookBrowser": [
+          "apps/frontend/storybook-tests/shared-controls.spec.ts"
+        ]
+      },
+      "status": "implemented",
+      "issues": [
+        "独立组件行为测试覆盖有限；具体使用以源码核对"
+      ],
+      "recommendation": "保留现有共享实现"
+    },
+    {
+      "assetId": "component.shared.toggle-group",
+      "name": "ToggleGroup",
+      "kind": "component_family",
+      "category": "control",
+      "source": "Radix/shadcn-style VERIX wrapper",
+      "sourcePath": "apps/frontend/src/components/ui/toggle-group.tsx",
+      "usage": "密度、反馈状态等选项切换",
+      "consumers": [
+        "apps/frontend/src/features/gallery/index.tsx",
+        "apps/frontend/src/features/settings/index.tsx"
+      ],
+      "api": "type; value; onValueChange; ToggleGroupItem",
+      "reusability": "cross_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [
+          "apps/frontend/src/components/ui/shared-assets.stories.tsx"
+        ],
+        "e2e": [],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "独立组件行为测试覆盖有限；具体使用以源码核对"
+      ],
+      "recommendation": "保留现有共享实现"
+    },
+    {
+      "assetId": "component.shared.verix-mark",
+      "name": "VerixMark",
+      "kind": "component_family",
+      "category": "branding",
+      "source": "VERIX shared component",
+      "sourcePath": "apps/frontend/src/components/ui/verix-mark.tsx",
+      "usage": "登录和侧栏品牌标记",
+      "consumers": [
+        "apps/frontend/src/features/auth/login-page.tsx",
+        "apps/frontend/src/features/workbench/shell.tsx"
+      ],
+      "api": "className",
+      "reusability": "cross_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [
+          "apps/frontend/src/components/ui/shared-assets.stories.tsx"
+        ],
+        "e2e": [],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "独立组件行为测试覆盖有限；具体使用以源码核对"
+      ],
+      "recommendation": "保留现有共享实现"
+    },
+    {
+      "assetId": "component.feature.accounts.field",
+      "name": "Field",
+      "kind": "feature_component",
+      "category": "form",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/accounts/fields.tsx",
+      "sourceLine": 8,
+      "usage": "accounts 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/accounts/profile-page.tsx",
+        "apps/frontend/src/features/accounts/recovery-page.tsx",
+        "apps/frontend/src/features/accounts/users-page.tsx"
+      ],
+      "api": "{ label, ...input }: ComponentProps<'input'> & { label: string }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/accounts.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "已有近似交互或布局，建议先核对消费者和行为差异"
+      ],
+      "recommendation": "保留所属模块；出现稳定跨模块复用需求时评估提取"
+    },
+    {
+      "assetId": "component.feature.accounts.form-error",
+      "name": "FormError",
+      "kind": "feature_component",
+      "category": "form",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/accounts/fields.tsx",
+      "sourceLine": 20,
+      "usage": "accounts 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/accounts/fields.tsx",
+        "apps/frontend/src/features/accounts/profile-page.tsx",
+        "apps/frontend/src/features/accounts/users-page.tsx"
+      ],
+      "api": "{ error, badCredential, mismatch, }: { error: unknown badCredential?: string mismatch?: string }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/accounts.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "已有近似交互或布局，建议先核对消费者和行为差异"
+      ],
+      "recommendation": "保留所属模块；出现稳定跨模块复用需求时评估提取"
+    },
+    {
+      "assetId": "component.feature.accounts.account-form",
+      "name": "AccountForm",
+      "kind": "feature_component",
+      "category": "form",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/accounts/fields.tsx",
+      "sourceLine": 41,
+      "usage": "accounts 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/accounts/profile-page.tsx",
+        "apps/frontend/src/features/accounts/recovery-page.tsx",
+        "apps/frontend/src/features/accounts/users-page.tsx"
+      ],
+      "api": "{ children, submit, action, error, }: { children: ReactNode submit: (data: FormData, form: HTMLFormElement) => Promise<void> action: string error?: string }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/accounts.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "已有近似交互或布局，建议先核对消费者和行为差异"
+      ],
+      "recommendation": "保留所属模块；出现稳定跨模块复用需求时评估提取"
+    },
+    {
+      "assetId": "component.feature.accounts.login-history",
+      "name": "LoginHistory",
+      "kind": "feature_component",
+      "category": "data_display",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/accounts/profile-page.tsx",
+      "sourceLine": 23,
+      "usage": "accounts 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/accounts/profile-page.tsx",
+        "apps/frontend/src/features/accounts/users-page.tsx"
+      ],
+      "api": "{ id }: { id?: string }",
+      "reusability": "cross_module_via_public_api",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/accounts.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.accounts.password-fields",
+      "name": "PasswordFields",
+      "kind": "feature_component",
+      "category": "form",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/accounts/profile-page.tsx",
+      "sourceLine": 58,
+      "usage": "accounts 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/accounts/profile-page.tsx",
+        "apps/frontend/src/features/accounts/recovery-page.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "cross_module_via_public_api",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/accounts.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.accounts.active-sessions",
+      "name": "ActiveSessions",
+      "kind": "feature_component",
+      "category": "business_component",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/accounts/profile-page.tsx",
+      "sourceLine": 106,
+      "usage": "accounts 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/accounts/profile-page.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/accounts.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.accounts.profile-page",
+      "name": "ProfilePage",
+      "kind": "feature_component",
+      "category": "page",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/accounts/profile-page.tsx",
+      "sourceLine": 185,
+      "usage": "页面主体",
+      "consumers": [
+        "apps/frontend/src/routes/profile.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "page",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/accounts.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.accounts.recovery-page",
+      "name": "RecoveryPage",
+      "kind": "feature_component",
+      "category": "page",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/accounts/recovery-page.tsx",
+      "sourceLine": 15,
+      "usage": "页面主体",
+      "consumers": [
+        "apps/frontend/src/routes/recover.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "page",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/accounts.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.accounts.account-inputs",
+      "name": "AccountInputs",
+      "kind": "feature_component",
+      "category": "form",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/accounts/users-page.tsx",
+      "sourceLine": 32,
+      "usage": "accounts 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/accounts/users-page.tsx"
+      ],
+      "api": "{ user }: { user?: Account }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/accounts.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.accounts.credential",
+      "name": "Credential",
+      "kind": "feature_component",
+      "category": "data_display",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/accounts/users-page.tsx",
+      "sourceLine": 56,
+      "usage": "accounts 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/accounts/users-page.tsx"
+      ],
+      "api": "{ code }: { code: string }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/accounts.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.accounts.new-user",
+      "name": "NewUser",
+      "kind": "feature_component",
+      "category": "form",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/accounts/users-page.tsx",
+      "sourceLine": 80,
+      "usage": "accounts 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/accounts/users-page.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/accounts.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.accounts.user-detail",
+      "name": "UserDetail",
+      "kind": "feature_component",
+      "category": "data_display",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/accounts/users-page.tsx",
+      "sourceLine": 126,
+      "usage": "accounts 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/accounts/users-page.tsx"
+      ],
+      "api": "{ id }: { id: string }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/accounts.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.accounts.users-page",
+      "name": "UsersPage",
+      "kind": "feature_component",
+      "category": "page",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/accounts/users-page.tsx",
+      "sourceLine": 222,
+      "usage": "页面主体",
+      "consumers": [
+        "apps/frontend/src/routes/users.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "page",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/accounts.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.audit.result",
+      "name": "Result",
+      "kind": "feature_component",
+      "category": "data_display",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/audit/index.tsx",
+      "sourceLine": 52,
+      "usage": "audit 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/audit/index.tsx"
+      ],
+      "api": "{ outcome }: { outcome: Event['outcome'] }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/audit.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.audit.details",
+      "name": "Details",
+      "kind": "feature_component",
+      "category": "data_display",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/audit/index.tsx",
+      "sourceLine": 68,
+      "usage": "audit 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/audit/index.tsx"
+      ],
+      "api": "{ id }: { id: string }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/audit.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.audit.event-filters",
+      "name": "EventFilters",
+      "kind": "feature_component",
+      "category": "data_display",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/audit/index.tsx",
+      "sourceLine": 126,
+      "usage": "audit 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/audit/index.tsx"
+      ],
+      "api": "{ category, options, apply, }: { category: Event['category'] options: Option[] apply: (filters: Filters) => void }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/audit.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "已有近似交互或布局，建议先核对消费者和行为差异"
+      ],
+      "recommendation": "保留所属模块；出现稳定跨模块复用需求时评估提取"
+    },
+    {
+      "assetId": "component.feature.audit.audit-center",
+      "name": "AuditCenter",
+      "kind": "feature_component",
+      "category": "business_component",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/audit/index.tsx",
+      "sourceLine": 259,
+      "usage": "audit 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/audit/index.tsx"
+      ],
+      "api": "{ mayExport }: { mayExport: boolean }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/audit.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.audit.audit-page",
+      "name": "AuditPage",
+      "kind": "feature_component",
+      "category": "page",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/audit/index.tsx",
+      "sourceLine": 459,
+      "usage": "页面主体",
+      "consumers": [
+        "apps/frontend/src/routes/audit.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "page",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/audit.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.auth.access-denied",
+      "name": "AccessDenied",
+      "kind": "feature_component",
+      "category": "feedback",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/auth/access-denied.tsx",
+      "sourceLine": 6,
+      "usage": "auth 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/audit/index.tsx",
+        "apps/frontend/src/features/configuration/index.tsx",
+        "apps/frontend/src/features/projects/list.tsx",
+        "apps/frontend/src/features/projects/scope.tsx",
+        "apps/frontend/src/features/roles/index.tsx",
+        "apps/frontend/src/features/tasks/index.tsx",
+        "apps/frontend/src/routes/roles.tsx",
+        "apps/frontend/src/routes/system-monitoring.tsx",
+        "apps/frontend/src/routes/users.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/identity.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.auth.login-page",
+      "name": "LoginPage",
+      "kind": "feature_component",
+      "category": "page",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/auth/login-page.tsx",
+      "sourceLine": 14,
+      "usage": "页面主体",
+      "consumers": [
+        "apps/frontend/src/routes/login.tsx"
+      ],
+      "api": "{ onSignedIn }: { onSignedIn: () => void }",
+      "reusability": "page",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/identity.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.auth.sign-out-button",
+      "name": "SignOutButton",
+      "kind": "feature_component",
+      "category": "business_component",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/auth/sign-out-button.tsx",
+      "sourceLine": 10,
+      "usage": "auth 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/routes/__root.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/identity.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.configuration.setting-field",
+      "name": "SettingField",
+      "kind": "feature_component",
+      "category": "form",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/configuration/index.tsx",
+      "sourceLine": 48,
+      "usage": "configuration 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/configuration/index.tsx"
+      ],
+      "api": "{ field, definition, value, change, }: { field: FieldKey definition: Definition value: string change: (value: string) => void }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/configuration.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.configuration.configuration-editor",
+      "name": "ConfigurationEditor",
+      "kind": "feature_component",
+      "category": "layout",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/configuration/index.tsx",
+      "sourceLine": 108,
+      "usage": "configuration 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/configuration/index.tsx"
+      ],
+      "api": "{ initial, canWrite, canReadStatus, }: { initial: Configuration canWrite: boolean canReadStatus: boolean }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/configuration.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.configuration.status-panel",
+      "name": "StatusPanel",
+      "kind": "feature_component",
+      "category": "data_display",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/configuration/index.tsx",
+      "sourceLine": 366,
+      "usage": "configuration 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/configuration/index.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/configuration.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.configuration.authorized-configuration",
+      "name": "AuthorizedConfiguration",
+      "kind": "feature_component",
+      "category": "business_component",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/configuration/index.tsx",
+      "sourceLine": 405,
+      "usage": "configuration 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/configuration/index.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/configuration.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.configuration.configuration-page",
+      "name": "ConfigurationPage",
+      "kind": "feature_component",
+      "category": "page",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/configuration/index.tsx",
+      "sourceLine": 437,
+      "usage": "页面主体",
+      "consumers": [
+        "apps/frontend/src/routes/system-settings.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "page",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/configuration.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.gallery.component-gallery",
+      "name": "ComponentGallery",
+      "kind": "feature_component",
+      "category": "page",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/gallery/index.tsx",
+      "sourceLine": 18,
+      "usage": "页面主体",
+      "consumers": [
+        "apps/frontend/src/routes/components.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "page",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/workbench.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.projects.projects-page",
+      "name": "ProjectsPage",
+      "kind": "feature_component",
+      "category": "page",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/projects/list.tsx",
+      "sourceLine": 24,
+      "usage": "页面主体",
+      "consumers": [
+        "apps/frontend/src/routes/projects/index.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "page",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/projects.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.projects.project-list",
+      "name": "ProjectList",
+      "kind": "feature_component",
+      "category": "data_display",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/projects/list.tsx",
+      "sourceLine": 33,
+      "usage": "projects 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/projects/list.tsx"
+      ],
+      "api": "{ canCreate }: { canCreate: boolean }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/projects.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.projects.create-project",
+      "name": "CreateProject",
+      "kind": "feature_component",
+      "category": "form",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/projects/list.tsx",
+      "sourceLine": 122,
+      "usage": "projects 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/projects/list.tsx"
+      ],
+      "api": "{ close, returnFocus, }: { close: () => void returnFocus: () => void }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/projects.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.projects.project-scope",
+      "name": "ProjectScope",
+      "kind": "feature_component",
+      "category": "layout",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/projects/scope.tsx",
+      "sourceLine": 38,
+      "usage": "projects 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/routes/projects/$projectId.tsx"
+      ],
+      "api": "{ projectId }: { projectId: string }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/projects.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.projects.missing-project",
+      "name": "MissingProject",
+      "kind": "feature_component",
+      "category": "feedback",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/projects/scope.tsx",
+      "sourceLine": 44,
+      "usage": "projects 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/projects/scope.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/projects.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.projects.active-project",
+      "name": "ActiveProject",
+      "kind": "feature_component",
+      "category": "layout",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/projects/scope.tsx",
+      "sourceLine": 57,
+      "usage": "projects 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/projects/scope.tsx"
+      ],
+      "api": "{ projectId }: { projectId: string }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/projects.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.projects.project-switcher",
+      "name": "ProjectSwitcher",
+      "kind": "feature_component",
+      "category": "navigation",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/projects/scope.tsx",
+      "sourceLine": 98,
+      "usage": "projects 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/projects/scope.tsx"
+      ],
+      "api": "{ projectId }: { projectId: string }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/projects.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.projects.project-overview",
+      "name": "ProjectOverview",
+      "kind": "feature_component",
+      "category": "page",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/projects/scope.tsx",
+      "sourceLine": 141,
+      "usage": "页面主体",
+      "consumers": [
+        "apps/frontend/src/routes/projects/$projectId/index.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "page",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/projects.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.roles.permission-matrix",
+      "name": "PermissionMatrix",
+      "kind": "feature_component",
+      "category": "data_display",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/roles/index.tsx",
+      "sourceLine": 18,
+      "usage": "roles 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/roles/index.tsx"
+      ],
+      "api": "{ data, standalone = false, }: { data: RoleCatalog standalone?: boolean }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/rbac.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "已有近似交互或布局，建议先核对消费者和行为差异"
+      ],
+      "recommendation": "保留所属模块；出现稳定跨模块复用需求时评估提取"
+    },
+    {
+      "assetId": "component.feature.roles.catalog",
+      "name": "Catalog",
+      "kind": "feature_component",
+      "category": "data_display",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/roles/index.tsx",
+      "sourceLine": 101,
+      "usage": "roles 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/roles/index.tsx"
+      ],
+      "api": "{ data }: { data: RoleCatalog }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/rbac.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.roles.roles-page",
+      "name": "RolesPage",
+      "kind": "feature_component",
+      "category": "page",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/roles/index.tsx",
+      "sourceLine": 249,
+      "usage": "页面主体",
+      "consumers": [
+        "apps/frontend/src/routes/roles.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "page",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/rbac.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.roles.member-editor",
+      "name": "MemberEditor",
+      "kind": "feature_component",
+      "category": "form",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/roles/member-assignment.tsx",
+      "sourceLine": 15,
+      "usage": "roles 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/accounts/users-page.tsx",
+        "apps/frontend/src/features/roles/member-assignment.tsx"
+      ],
+      "api": "{ member, roles, }: { member: Pick<Member, 'id' | 'roles'> roles: Role[] }",
+      "reusability": "cross_module_via_public_api",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/rbac.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.roles.member-assignment",
+      "name": "MemberAssignment",
+      "kind": "feature_component",
+      "category": "form",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/roles/member-assignment.tsx",
+      "sourceLine": 85,
+      "usage": "roles 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/roles/index.tsx"
+      ],
+      "api": "{ roles }: { roles: Role[] }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/rbac.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.roles.role-dialog",
+      "name": "RoleDialog",
+      "kind": "feature_component",
+      "category": "form",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/roles/role-dialog.tsx",
+      "sourceLine": 23,
+      "usage": "roles 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/roles/index.tsx"
+      ],
+      "api": "{ action, allowed, close, }: { action: RoleAction allowed: readonly Permission[] close: () => void }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/rbac.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.settings.preferences",
+      "name": "Preferences",
+      "kind": "feature_component",
+      "category": "data_display",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/settings/index.tsx",
+      "sourceLine": 11,
+      "usage": "settings 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/accounts/profile-page.tsx",
+        "apps/frontend/src/features/settings/index.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "cross_module_via_public_api",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [
+          "apps/frontend/src/features/settings/settings.stories.tsx"
+        ],
+        "e2e": [
+          "apps/frontend/e2e/workbench.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": [
+          "apps/frontend/e2e/visual-baselines/darwin/settings-zh-CN-light.png",
+          "apps/frontend/e2e/visual-baselines/darwin/settings-en-US-dark.png",
+          "apps/frontend/e2e/visual-baselines/darwin/settings-zh-CN-dark.png",
+          "apps/frontend/e2e/visual-baselines/darwin/settings-en-US-light.png"
+        ]
+      },
+      "status": "implemented",
+      "issues": [
+        "已有独立 Story；跨设置页与个人中心复用，业务偏好仍由 settings 模块拥有"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.settings.settings-page",
+      "name": "SettingsPage",
+      "kind": "feature_component",
+      "category": "page",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/settings/index.tsx",
+      "sourceLine": 107,
+      "usage": "页面主体",
+      "consumers": [
+        "apps/frontend/src/routes/settings.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "page",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/workbench.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": [
+          "apps/frontend/e2e/visual-baselines/darwin/settings-zh-CN-light.png",
+          "apps/frontend/e2e/visual-baselines/darwin/settings-en-US-dark.png",
+          "apps/frontend/e2e/visual-baselines/darwin/settings-zh-CN-dark.png",
+          "apps/frontend/e2e/visual-baselines/darwin/settings-en-US-light.png"
+        ]
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.system.system-health",
+      "name": "SystemHealth",
+      "kind": "feature_component",
+      "category": "data_display",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/system/index.tsx",
+      "sourceLine": 14,
+      "usage": "system 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/configuration/index.tsx",
+        "apps/frontend/src/features/system/index.tsx",
+        "apps/frontend/src/features/workbench/overview.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "cross_module_via_public_api",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/system-health.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.system.system-monitoring-page",
+      "name": "SystemMonitoringPage",
+      "kind": "feature_component",
+      "category": "page",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/system/index.tsx",
+      "sourceLine": 117,
+      "usage": "页面主体",
+      "consumers": [
+        "apps/frontend/src/routes/system-monitoring.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "page",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/system-health.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.tasks.task-details",
+      "name": "TaskDetails",
+      "kind": "feature_component",
+      "category": "data_display",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/tasks/details.tsx",
+      "sourceLine": 21,
+      "usage": "tasks 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/tasks/index.tsx"
+      ],
+      "api": "{ id }: { id: string }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/tasks.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.tasks.execution",
+      "name": "Execution",
+      "kind": "feature_component",
+      "category": "data_display",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/tasks/details.tsx",
+      "sourceLine": 53,
+      "usage": "tasks 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/tasks/details.tsx"
+      ],
+      "api": "{ task }: { task: TaskDetail }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/tasks.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.tasks.task-error-message",
+      "name": "TaskErrorMessage",
+      "kind": "feature_component",
+      "category": "feedback",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/tasks/details.tsx",
+      "sourceLine": 207,
+      "usage": "tasks 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/tasks/details.tsx"
+      ],
+      "api": "{ message }: { message: string }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/tasks.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.tasks.submit-task",
+      "name": "SubmitTask",
+      "kind": "feature_component",
+      "category": "form",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/tasks/dialogs.tsx",
+      "sourceLine": 18,
+      "usage": "tasks 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/tasks/index.tsx"
+      ],
+      "api": "{ queued }: { queued: (task: Task) => void }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/tasks.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.tasks.edit-schedule",
+      "name": "EditSchedule",
+      "kind": "feature_component",
+      "category": "form",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/tasks/dialogs.tsx",
+      "sourceLine": 86,
+      "usage": "tasks 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/tasks/index.tsx"
+      ],
+      "api": "{ schedule, saved, }: { schedule: Schedule saved: () => void }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/tasks.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.tasks.task-center",
+      "name": "TaskCenter",
+      "kind": "feature_component",
+      "category": "business_component",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/tasks/index.tsx",
+      "sourceLine": 75,
+      "usage": "tasks 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/tasks/index.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/tasks.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.tasks.tasks",
+      "name": "Tasks",
+      "kind": "feature_component",
+      "category": "layout",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/tasks/index.tsx",
+      "sourceLine": 162,
+      "usage": "tasks 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/tasks/index.tsx"
+      ],
+      "api": "{ openDetails, }: { openDetails: (event: MouseEvent<HTMLButtonElement>, id: string) => void }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/tasks.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.tasks.schedules",
+      "name": "Schedules",
+      "kind": "feature_component",
+      "category": "layout",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/tasks/index.tsx",
+      "sourceLine": 359,
+      "usage": "tasks 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/tasks/index.tsx"
+      ],
+      "api": "{ edit, }: { edit: (event: MouseEvent<HTMLButtonElement>, schedule: Schedule) => void }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/tasks.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.tasks.task-page",
+      "name": "TaskPage",
+      "kind": "feature_component",
+      "category": "page",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/tasks/index.tsx",
+      "sourceLine": 430,
+      "usage": "页面主体",
+      "consumers": [
+        "apps/frontend/src/routes/tasks.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "page",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/tasks.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.tasks.service-overview",
+      "name": "ServiceOverview",
+      "kind": "feature_component",
+      "category": "data_display",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/tasks/overview.tsx",
+      "sourceLine": 13,
+      "usage": "tasks 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/tasks/index.tsx"
+      ],
+      "api": "{ connected }: { connected: boolean }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/tasks.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.tasks.task-state",
+      "name": "TaskState",
+      "kind": "feature_component",
+      "category": "data_display",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/tasks/presentation.tsx",
+      "sourceLine": 46,
+      "usage": "tasks 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/tasks/details.tsx",
+        "apps/frontend/src/features/tasks/index.tsx"
+      ],
+      "api": "{ value }: { value: TaskStatus }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/tasks.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.tasks.task-progress",
+      "name": "TaskProgress",
+      "kind": "feature_component",
+      "category": "data_display",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/tasks/presentation.tsx",
+      "sourceLine": 62,
+      "usage": "tasks 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/tasks/details.tsx",
+        "apps/frontend/src/features/tasks/index.tsx"
+      ],
+      "api": "{ value }: { value: number }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/tasks.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "已有近似交互或布局，建议先核对消费者和行为差异"
+      ],
+      "recommendation": "保留所属模块；出现稳定跨模块复用需求时评估提取"
+    },
+    {
+      "assetId": "component.feature.tasks.task-error",
+      "name": "TaskError",
+      "kind": "feature_component",
+      "category": "feedback",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/tasks/presentation.tsx",
+      "sourceLine": 82,
+      "usage": "tasks 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/tasks/details.tsx",
+        "apps/frontend/src/features/tasks/dialogs.tsx",
+        "apps/frontend/src/features/tasks/index.tsx",
+        "apps/frontend/src/features/tasks/overview.tsx"
+      ],
+      "api": "{ error }: { error: unknown }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/tasks.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.workbench.command-palette",
+      "name": "CommandPalette",
+      "kind": "feature_component",
+      "category": "navigation",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/workbench/command-palette.tsx",
+      "sourceLine": 24,
+      "usage": "workbench 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/workbench/shell.tsx"
+      ],
+      "api": "{ searchButton, canExpandRail, pages, project, }: { searchButton: RefObject<HTMLButtonElement | null> canExpandRail: boolean pages: readonly WorkspacePage[] project?: ProjectLocation }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/workbench.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.workbench.overview-page",
+      "name": "OverviewPage",
+      "kind": "feature_component",
+      "category": "page",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/workbench/overview.tsx",
+      "sourceLine": 14,
+      "usage": "页面主体",
+      "consumers": [
+        "apps/frontend/src/routes/index.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "page",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/workbench.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.workbench.platform-page-tabs",
+      "name": "PlatformPageTabs",
+      "kind": "feature_component",
+      "category": "navigation",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/workbench/platform-page-tabs.tsx",
+      "sourceLine": 49,
+      "usage": "workbench 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/workbench/shell.tsx"
+      ],
+      "api": "{ children }: { children: ReactNode }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/workbench.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.workbench.copilot-notice",
+      "name": "CopilotNotice",
+      "kind": "feature_component",
+      "category": "layout",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/workbench/shell.tsx",
+      "sourceLine": 40,
+      "usage": "workbench 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/workbench/shell.tsx"
+      ],
+      "api": "无 Props",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/workbench.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.workbench.workbench-shell",
+      "name": "WorkbenchShell",
+      "kind": "feature_component",
+      "category": "layout",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/workbench/shell.tsx",
+      "sourceLine": 57,
+      "usage": "workbench 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/routes/__root.tsx"
+      ],
+      "api": "{ sessionAction, pages, project, }: { sessionAction: ReactNode pages: readonly WorkspacePage[] project?: ProjectLocation }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/workbench.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.workbench.navigation-section",
+      "name": "NavigationSection",
+      "kind": "feature_component",
+      "category": "navigation",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/workbench/shell.tsx",
+      "sourceLine": 365,
+      "usage": "workbench 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/workbench/shell.tsx"
+      ],
+      "api": "{ group, items, current, project, compact, }: { group: (typeof navigationGroups)[number] items: readonly SidebarItem[] current?: SidebarItem project?: ProjectLocation compact: boolean }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/workbench.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.workbench.sidebar-link",
+      "name": "SidebarLink",
+      "kind": "feature_component",
+      "category": "navigation",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/workbench/shell.tsx",
+      "sourceLine": 431,
+      "usage": "workbench 模块内部组合",
+      "consumers": [
+        "apps/frontend/src/features/workbench/shell.tsx"
+      ],
+      "api": "{ item, project, selected, }: { item: SidebarItem project?: ProjectLocation selected: boolean }",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/workbench.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.feature.workbench.sidebar-anchor",
+      "name": "SidebarAnchor",
+      "kind": "feature_component",
+      "category": "navigation",
+      "source": "VERIX feature implementation",
+      "sourcePath": "apps/frontend/src/features/workbench/shell.tsx",
+      "sourceLine": 419,
+      "usage": "TanStack Router 链接适配侧栏",
+      "consumers": [
+        "apps/frontend/src/features/workbench/shell.tsx"
+      ],
+      "api": "createLink 原生 anchor props；current",
+      "reusability": "within_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/workbench.spec.ts (页面间接覆盖)"
+        ],
+        "visualBaseline": []
+      },
+      "status": "implemented",
+      "issues": [
+        "与 Shell 内路由语义耦合"
+      ],
+      "recommendation": "保留所属模块实现"
+    },
+    {
+      "assetId": "component.shared.quality-chart",
+      "name": "QualityChart",
+      "category": "visualization",
+      "sourcePath": "apps/frontend/src/components/ui/quality-chart.tsx",
+      "status": "implemented",
+      "usage": "Reusable quality engineering workspace building block.",
+      "api": "kind, points, labels, state",
+      "testCoverage": {
+        "storybook": [
+          "apps/frontend/src/components/ui/quality-chart.stories.tsx"
+        ],
+        "storybookBrowser": [
+          "apps/frontend/storybook-tests/quality-chart.spec.ts"
+        ],
+        "e2e": [
+          "apps/frontend/e2e/frontend-asset-playground.spec.ts"
+        ]
+      }
+    },
+    {
+      "assetId": "component.shared.workspace-panels",
+      "name": "WorkspacePanels",
+      "category": "workspace",
+      "sourcePath": "apps/frontend/src/components/ui/workspace-panels.tsx",
+      "status": "implemented",
+      "usage": "Reusable quality engineering workspace building block.",
+      "api": "navigation, content, inspector, responsive panels",
+      "testCoverage": {
+        "storybook": [
+          "apps/frontend/src/components/ui/workspace.stories.tsx"
+        ]
+      }
+    },
+    {
+      "assetId": "component.shared.workspace-inspection",
+      "name": "WorkspaceInspection",
+      "category": "workspace",
+      "sourcePath": "apps/frontend/src/components/ui/workspace-inspection.tsx",
+      "status": "implemented",
+      "usage": "Reusable quality engineering workspace building block.",
+      "api": "WorkspaceLog, WorkspaceInspector",
+      "testCoverage": {
+        "storybook": [
+          "apps/frontend/src/components/ui/workspace.stories.tsx"
+        ]
+      }
+    },
+    {
+      "assetId": "component.shared.form-field",
+      "name": "FormField / TextInput / Textarea",
+      "kind": "component_family",
+      "category": "form",
+      "source": "VERIX shared wrapper over native controls",
+      "sourcePath": "apps/frontend/src/components/ui/form-field.tsx",
+      "usage": "标签、说明、错误与原生文本控件的表单组合",
+      "consumers": [
+        "apps/frontend/src/features/frontend-assets/component-demos.tsx"
+      ],
+      "api": "FormField: label, description, error, id, render control; TextInput and Textarea: native props",
+      "reusability": "cross_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [
+          "apps/frontend/src/components/ui/form-field.stories.tsx"
+        ],
+        "e2e": [
+          "apps/frontend/e2e/frontend-asset-foundations.spec.ts"
+        ],
+        "visualBaseline": [],
+        "storybookBrowser": []
+      },
+      "status": "implemented",
+      "issues": [],
+      "recommendation": "优先用于具有说明和校验反馈的文本输入"
+    }
+  ],
+  "pages": [
+    {
+      "assetId": "page.login",
+      "name": "LoginPage",
+      "route": "/login",
+      "sourcePath": "apps/frontend/src/features/auth/login-page.tsx",
+      "composition": "独立登录布局；账号表单、主题与语言；登录/异常",
+      "status": "implemented",
+      "reusability": "page_example_candidate"
+    },
+    {
+      "assetId": "page.workbench",
+      "name": "OverviewPage",
+      "route": "/",
+      "sourcePath": "apps/frontend/src/features/workbench/overview.tsx",
+      "composition": "Application Shell；快捷入口、SystemHealth；状态刷新",
+      "status": "implemented",
+      "reusability": "page_example_candidate"
+    },
+    {
+      "assetId": "page.users",
+      "name": "UsersPage",
+      "route": "/users",
+      "sourcePath": "apps/frontend/src/features/accounts/users-page.tsx",
+      "composition": "列表；筛选、分页、新建与详情 Dialog",
+      "status": "implemented",
+      "reusability": "page_example_candidate"
+    },
+    {
+      "assetId": "page.roles",
+      "name": "RolesPage",
+      "route": "/roles",
+      "sourcePath": "apps/frontend/src/features/roles/index.tsx",
+      "composition": "角色目录；新增/编辑、成员分配",
+      "status": "implemented",
+      "reusability": "page_example_candidate"
+    },
+    {
+      "assetId": "page.permission-matrix",
+      "name": "PermissionMatrix",
+      "route": "/roles#permission-matrix",
+      "sourcePath": "apps/frontend/src/features/roles/index.tsx",
+      "composition": "可横滚矩阵；角色权限只读查看",
+      "status": "implemented",
+      "reusability": "page_example_candidate"
+    },
+    {
+      "assetId": "page.system-monitoring",
+      "name": "SystemMonitoringPage",
+      "route": "/system-monitoring",
+      "sourcePath": "apps/frontend/src/features/system/index.tsx",
+      "composition": "监控概览；SSE 与手动刷新",
+      "status": "implemented",
+      "reusability": "page_example_candidate"
+    },
+    {
+      "assetId": "page.tasks",
+      "name": "TaskPage",
+      "route": "/tasks",
+      "sourcePath": "apps/frontend/src/features/tasks/index.tsx",
+      "composition": "任务列表；URL 分页、状态筛选、详情与进度",
+      "status": "implemented",
+      "reusability": "page_example_candidate"
+    },
+    {
+      "assetId": "page.maintenance",
+      "name": "Schedules",
+      "route": "/tasks?view=schedules",
+      "sourcePath": "apps/frontend/src/features/tasks/index.tsx",
+      "composition": "计划任务表；新增、编辑、停启",
+      "status": "implemented",
+      "reusability": "page_example_candidate"
+    },
+    {
+      "assetId": "page.audit",
+      "name": "AuditPage",
+      "route": "/audit",
+      "sourcePath": "apps/frontend/src/features/audit/index.tsx",
+      "composition": "审计列表；分类、筛选、分页、详情、导出",
+      "status": "implemented",
+      "reusability": "page_example_candidate"
+    },
+    {
+      "assetId": "page.system-settings",
+      "name": "ConfigurationPage",
+      "route": "/system-settings",
+      "sourcePath": "apps/frontend/src/features/configuration/index.tsx",
+      "composition": "双栏配置；保存、冲突和状态反馈",
+      "status": "implemented",
+      "reusability": "page_example_candidate"
+    },
+    {
+      "assetId": "page.profile",
+      "name": "ProfilePage",
+      "route": "/profile",
+      "sourcePath": "apps/frontend/src/features/accounts/profile-page.tsx",
+      "composition": "资料与偏好；改密、会话与登录历史",
+      "status": "implemented",
+      "reusability": "page_example_candidate"
+    },
+    {
+      "assetId": "page.recover",
+      "name": "RecoveryPage",
+      "route": "/recover",
+      "sourcePath": "apps/frontend/src/features/accounts/recovery-page.tsx",
+      "composition": "账号恢复表单",
+      "status": "implemented",
+      "reusability": "page_example_candidate"
+    },
+    {
+      "assetId": "page.settings",
+      "name": "SettingsPage",
+      "route": "/settings",
+      "sourcePath": "apps/frontend/src/features/settings/index.tsx",
+      "composition": "工作台偏好设置",
+      "status": "implemented",
+      "reusability": "page_example_candidate"
+    },
+    {
+      "assetId": "page.components",
+      "name": "ComponentGallery",
+      "route": "/components",
+      "sourcePath": "apps/frontend/src/features/gallery/index.tsx",
+      "composition": "已有组件与 Token 简单展示",
+      "status": "implemented",
+      "reusability": "page_example_candidate"
+    },
+    {
+      "assetId": "page.projects",
+      "name": "ProjectsPage",
+      "route": "/projects",
+      "sourcePath": "apps/frontend/src/features/projects/list.tsx",
+      "composition": "项目列表与创建",
+      "status": "implemented",
+      "reusability": "page_example_candidate"
+    },
+    {
+      "assetId": "page.project-overview",
+      "name": "ProjectOverview",
+      "route": "/projects/$projectId",
+      "sourcePath": "apps/frontend/src/features/projects/scope.tsx",
+      "composition": "项目上下文与概览",
+      "status": "implemented",
+      "reusability": "page_example_candidate"
+    },
+    {
+      "assetId": "page.frontend-assets",
+      "name": "FrontendAssetsPage",
+      "route": "/frontend-assets",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/portal.tsx",
+      "composition": "工作区布局；八分类、资产检索、生产组件与隔离 Mock 演示",
+      "status": "implemented",
+      "reusability": "internal_asset_portal"
+    },
+    {
+      "assetId": "page.template.standard",
+      "name": "SaaS Standard",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Isolated page template with deterministic mock data."
+    },
+    {
+      "assetId": "page.template.dashboard",
+      "name": "Overview Dashboard",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Isolated page template with deterministic mock data."
+    },
+    {
+      "assetId": "page.template.master",
+      "name": "Master Detail",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Isolated page template with deterministic mock data."
+    },
+    {
+      "assetId": "page.template.canvas",
+      "name": "Full Canvas",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Isolated page template with deterministic mock data."
+    },
+    {
+      "assetId": "page.template.shell",
+      "name": "Application Shell",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Isolated page template with deterministic mock data."
+    },
+    {
+      "assetId": "page.template.conversation",
+      "name": "AI Conversation",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Isolated page template with deterministic mock data."
+    },
+    {
+      "assetId": "page.template.board",
+      "name": "Execution Board",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Isolated page template with deterministic mock data."
+    },
+    {
+      "assetId": "page.template.settings",
+      "name": "Settings Workspace",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Isolated page template with deterministic mock data."
+    },
+    {
+      "assetId": "page.template.monitor",
+      "name": "Execution Monitor",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Isolated page template with deterministic mock data."
+    },
+    {
+      "assetId": "page.template.split",
+      "name": "Split Comparison",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Isolated page template with deterministic mock data."
+    }
+  ],
+  "layouts": [
+    {
+      "assetId": "layout.application-shell",
+      "name": "application-shell",
+      "sourcePath": "apps/frontend/src/features/workbench/shell.tsx",
+      "description": "共享侧栏、工具栏、面包屑、主面板、Copilot",
+      "status": "implemented"
+    },
+    {
+      "assetId": "layout.platform-tabs",
+      "name": "platform-tabs",
+      "sourcePath": "apps/frontend/src/features/workbench/platform-page-tabs.tsx",
+      "description": "身份与运维 URL 驱动 Tab",
+      "status": "implemented"
+    },
+    {
+      "assetId": "layout.page-container",
+      "name": "page-container",
+      "sourcePath": "apps/frontend/src/design-system/styles.css",
+      "description": "页面级宽度策略基础容器，默认左对齐流式布局",
+      "status": "implemented"
+    },
+    {
+      "assetId": "layout.data-table-scroll",
+      "name": "data-table-scroll",
+      "sourcePath": "apps/frontend/src/components/ui/data-table.tsx",
+      "description": "命名横向滚动区域",
+      "status": "implemented"
+    },
+    {
+      "assetId": "layout.role-matrix",
+      "name": "role-matrix",
+      "sourcePath": "apps/frontend/src/features/roles/index.tsx",
+      "description": "角色矩阵专用横向滚动",
+      "status": "implemented"
+    },
+    {
+      "assetId": "layout.configuration-split",
+      "name": "configuration-split",
+      "sourcePath": "apps/frontend/src/features/configuration/index.tsx",
+      "description": "配置目录与编辑区双栏",
+      "status": "implemented"
+    },
+    {
+      "assetId": "layout.project-scope",
+      "name": "project-scope",
+      "sourcePath": "apps/frontend/src/features/projects/scope.tsx",
+      "description": "项目父级上下文与切换",
+      "status": "implemented"
+    },
+    {
+      "assetId": "layout.responsive-account-grid",
+      "name": "responsive-account-grid",
+      "sourcePath": "apps/frontend/src/design-system/styles.css",
+      "description": "账号资料区容器查询双栏",
+      "status": "implemented"
+    },
+    {
+      "assetId": "layout.strategy-fluid",
+      "name": "page-layout-fluid",
+      "sourcePath": "apps/frontend/src/design-system/styles.css",
+      "description": "宽屏数据管理",
+      "status": "implemented"
+    },
+    {
+      "assetId": "layout.strategy-dashboard",
+      "name": "page-layout-dashboard",
+      "sourcePath": "apps/frontend/src/design-system/styles.css",
+      "description": "自适应仪表盘，最大 100rem",
+      "status": "implemented"
+    },
+    {
+      "assetId": "layout.strategy-reading",
+      "name": "page-layout-reading",
+      "sourcePath": "apps/frontend/src/design-system/styles.css",
+      "description": "左对齐阅读区域，最大 52rem",
+      "status": "implemented"
+    },
+    {
+      "assetId": "layout.strategy-form",
+      "name": "page-layout-form",
+      "sourcePath": "apps/frontend/src/design-system/styles.css",
+      "description": "左对齐表单区域，最大 64rem",
+      "status": "implemented"
+    },
+    {
+      "assetId": "layout.strategy-workspace",
+      "name": "page-layout-workspace",
+      "sourcePath": "apps/frontend/src/design-system/styles.css",
+      "description": "全宽多面板工作区",
+      "status": "implemented"
+    },
+    {
+      "assetId": "layout.strategy-centered",
+      "name": "page-layout-centered",
+      "sourcePath": "apps/frontend/src/design-system/styles.css",
+      "description": "独立居中场景，最大 72rem",
+      "status": "implemented"
+    },
+    {
+      "assetId": "layout.preview.standard",
+      "name": "SaaS Standard",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Interactive responsive preview built on shared components."
+    },
+    {
+      "assetId": "layout.preview.dashboard",
+      "name": "Overview Dashboard",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Interactive responsive preview built on shared components."
+    },
+    {
+      "assetId": "layout.preview.master",
+      "name": "Master Detail",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Interactive responsive preview built on shared components."
+    },
+    {
+      "assetId": "layout.preview.developer",
+      "name": "Developer Workspace",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Interactive responsive preview built on shared components."
+    },
+    {
+      "assetId": "layout.preview.documentation",
+      "name": "Documentation",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Interactive responsive preview built on shared components."
+    },
+    {
+      "assetId": "layout.preview.canvas",
+      "name": "Full Canvas",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Interactive responsive preview built on shared components."
+    },
+    {
+      "assetId": "layout.preview.shell",
+      "name": "Application Shell",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Interactive responsive preview built on shared components."
+    },
+    {
+      "assetId": "layout.preview.conversation",
+      "name": "AI Conversation",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Interactive responsive preview built on shared components."
+    },
+    {
+      "assetId": "layout.preview.board",
+      "name": "Execution Board",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Interactive responsive preview built on shared components."
+    },
+    {
+      "assetId": "layout.preview.settings",
+      "name": "Settings Workspace",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Interactive responsive preview built on shared components."
+    },
+    {
+      "assetId": "layout.preview.monitor",
+      "name": "Execution Monitor",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Interactive responsive preview built on shared components."
+    },
+    {
+      "assetId": "layout.preview.split",
+      "name": "Split Comparison",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/workspace-scenes.tsx",
+      "status": "implemented",
+      "description": "Interactive responsive preview built on shared components."
+    }
+  ],
+  "motions": [
+    {
+      "assetId": "motion.dialog-enter-exit",
+      "name": "dialog-enter-exit",
+      "sourcePath": "apps/frontend/src/components/ui/dialog.tsx",
+      "description": "tw-animate-css 淡入与缩放，200ms",
+      "status": "implemented"
+    },
+    {
+      "assetId": "motion.dropdown-enter-exit",
+      "name": "dropdown-enter-exit",
+      "sourcePath": "apps/frontend/src/components/ui/dropdown-menu.tsx",
+      "description": "淡入、缩放、方向滑入",
+      "status": "implemented"
+    },
+    {
+      "assetId": "motion.button-focus-hover",
+      "name": "button-focus-hover",
+      "sourcePath": "apps/frontend/src/components/ui/button.tsx",
+      "description": "颜色与阴影过渡、hover 与 focus",
+      "status": "implemented"
+    },
+    {
+      "assetId": "motion.tool-row-hover",
+      "name": "tool-row-hover",
+      "sourcePath": "apps/frontend/src/design-system/styles.css",
+      "description": "背景色 140ms 过渡",
+      "status": "implemented"
+    },
+    {
+      "assetId": "motion.loading-spin",
+      "name": "loading-spin",
+      "sourcePath": "apps/frontend/src/components/ui/feedback.tsx",
+      "description": "LoaderCircle animate-spin",
+      "status": "implemented"
+    },
+    {
+      "assetId": "motion.skeleton-pulse",
+      "name": "skeleton-pulse",
+      "sourcePath": "apps/frontend/src/components/ui/skeleton.tsx",
+      "description": "animate-pulse",
+      "status": "implemented"
+    },
+    {
+      "assetId": "motion.task-progress",
+      "name": "task-progress",
+      "sourcePath": "apps/frontend/src/features/tasks/presentation.tsx",
+      "description": "原生 progress 状态展示",
+      "status": "implemented"
+    },
+    {
+      "assetId": "motion.reduced-motion",
+      "name": "reduced-motion",
+      "sourcePath": "apps/frontend/src/design-system/styles.css",
+      "description": "prefers-reduced-motion 全局缩短动画",
+      "status": "implemented"
+    }
+  ],
+  "interactionPatterns": [
+    {
+      "assetId": "pattern.crud-dialog",
+      "name": "crud-dialog",
+      "sourcePath": "apps/frontend/src/features/accounts/users-page.tsx",
+      "description": "Dialog 中新建与详情",
+      "status": "implemented"
+    },
+    {
+      "assetId": "pattern.search-filter-pagination",
+      "name": "search-filter-pagination",
+      "sourcePath": "apps/frontend/src/features/audit/index.tsx",
+      "description": "本地筛选和分页",
+      "status": "implemented"
+    },
+    {
+      "assetId": "pattern.url-pagination",
+      "name": "url-pagination",
+      "sourcePath": "apps/frontend/src/features/tasks/index.tsx",
+      "description": "URL 中的页码和维护视图",
+      "status": "implemented"
+    },
+    {
+      "assetId": "pattern.permission-guard",
+      "name": "permission-guard",
+      "sourcePath": "apps/frontend/src/features/auth/access-denied.tsx",
+      "description": "权限拒绝状态",
+      "status": "implemented"
+    },
+    {
+      "assetId": "pattern.async-task",
+      "name": "async-task",
+      "sourcePath": "apps/frontend/src/features/tasks/index.tsx",
+      "description": "任务状态与异步刷新",
+      "status": "implemented"
+    },
+    {
+      "assetId": "pattern.form-validation",
+      "name": "form-validation",
+      "sourcePath": "apps/frontend/src/features/accounts/fields.tsx",
+      "description": "标签、关联错误和账号表单",
+      "status": "implemented"
+    },
+    {
+      "assetId": "pattern.feedback",
+      "name": "feedback",
+      "sourcePath": "apps/frontend/src/components/ui/feedback.tsx",
+      "description": "加载、空和错误状态",
+      "status": "implemented"
+    },
+    {
+      "assetId": "pattern.batch-undo-redo",
+      "name": "Batch undo and redo",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/pattern-gallery.tsx",
+      "status": "implemented"
+    },
+    {
+      "assetId": "pattern.streaming-response",
+      "name": "Streaming response",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/pattern-gallery.tsx",
+      "status": "implemented"
+    },
+    {
+      "assetId": "pattern.reorder-list",
+      "name": "Sortable list",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/pattern-gallery.tsx",
+      "status": "implemented"
+    }
+  ],
+  "externalDependenciesInUse": [
+    {
+      "package": "radix-ui",
+      "version": "1.8.1",
+      "usage": "Dialog、DropdownMenu、Toggle、Tabs 等现有 VERIX wrapper 的原语"
+    },
+    {
+      "package": "cmdk",
+      "version": "1.1.1",
+      "usage": "Command wrapper 的基础"
+    },
+    {
+      "package": "lucide-react",
+      "version": "1.84.0",
+      "usage": "页面与控件图标"
+    },
+    {
+      "package": "sonner",
+      "version": "2.0.8",
+      "usage": "操作通知"
+    },
+    {
+      "package": "tw-animate-css",
+      "version": "1.4.0",
+      "usage": "浮层状态动画工具类"
+    }
+  ],
+  "unimplemented": [
+    "Drawer/Sheet",
+    "chart component",
+    "page transition",
+    "shared sorting and bulk-action table",
+    "Frontend Assets Overview",
+    "machine-verified asset registry"
+  ],
+  "designTokens": [
+    {
+      "assetId": "token.colors",
+      "name": "主题与语义颜色",
+      "sourcePath": "apps/frontend/src/design-system/styles.css",
+      "status": "implemented"
+    },
+    {
+      "assetId": "token.typography",
+      "name": "字体与标题字号",
+      "sourcePath": "apps/frontend/src/design-system/styles.css",
+      "status": "implemented"
+    },
+    {
+      "assetId": "token.spacing",
+      "name": "布局间距与密度",
+      "sourcePath": "apps/frontend/src/design-system/styles.css",
+      "status": "implemented"
+    },
+    {
+      "assetId": "token.shape",
+      "name": "圆角、边框与阴影",
+      "sourcePath": "apps/frontend/src/design-system/styles.css",
+      "status": "implemented"
+    },
+    {
+      "assetId": "token.breakpoint",
+      "name": "工作台断点与容器查询",
+      "sourcePath": "apps/frontend/src/design-system/styles.css",
+      "status": "implemented"
+    },
+    {
+      "assetId": "token.layer",
+      "name": "Overlay 与跳转链接层级",
+      "sourcePath": "apps/frontend/src/design-system/styles.css",
+      "status": "implemented"
+    },
+    {
+      "assetId": "token.motion-fast",
+      "name": "快速过渡时长",
+      "sourcePath": "apps/frontend/src/design-system/styles.css",
+      "status": "implemented"
+    }
+  ],
+  "guidelines": [
+    {
+      "assetId": "guideline.frontend",
+      "name": "前端工程规范",
+      "sourcePath": "docs/standards/04-FRONTEND-STANDARD.md",
+      "status": "implemented"
+    },
+    {
+      "assetId": "guideline.design",
+      "name": "设计系统",
+      "sourcePath": "docs/design/05-UI-DESIGN-SYSTEM.md",
+      "status": "implemented"
+    },
+    {
+      "assetId": "guideline.components",
+      "name": "公共组件目录",
+      "sourcePath": "docs/design/COMPONENTS.md",
+      "status": "implemented"
+    },
+    {
+      "assetId": "guideline.page-patterns",
+      "name": "页面模式",
+      "sourcePath": "docs/design/PAGE-PATTERNS.md",
+      "status": "implemented"
+    },
+    {
+      "assetId": "guideline.ui-delivery",
+      "name": "UI/UX 验收清单",
+      "sourcePath": "docs/design/UI-DELIVERY-CHECKLIST.md",
+      "status": "implemented"
+    },
+    {
+      "assetId": "guideline.navigation",
+      "name": "导航与项目上下文",
+      "sourcePath": "docs/standards/15-NAVIGATION-AND-PROJECT-CONTEXT.md",
+      "status": "implemented"
+    },
+    {
+      "assetId": "guideline.testing",
+      "name": "测试与质量门禁",
+      "sourcePath": "docs/standards/08-TESTING-STANDARD.md",
+      "status": "implemented"
+    },
+    {
+      "assetId": "guideline.agents",
+      "name": "AI Agent 工程入口",
+      "sourcePath": "AGENTS.md",
+      "status": "implemented"
+    }
+  ],
+  "baseline": {
+    "sourceRevision": "fd6c543e06c54455b2c5f53aa034c9f8a6baf221",
+    "uniqueAssetIds": 138,
+    "sixCategorySubtotal": 123
+  },
+  "visualizations": [
+    {
+      "assetId": "visualization.line",
+      "name": "Line",
+      "sourcePath": "apps/frontend/src/components/ui/quality-chart.tsx",
+      "status": "implemented"
+    },
+    {
+      "assetId": "visualization.area",
+      "name": "Area",
+      "sourcePath": "apps/frontend/src/components/ui/quality-chart.tsx",
+      "status": "implemented"
+    },
+    {
+      "assetId": "visualization.bar",
+      "name": "Bar",
+      "sourcePath": "apps/frontend/src/components/ui/quality-chart.tsx",
+      "status": "implemented"
+    },
+    {
+      "assetId": "visualization.stacked",
+      "name": "Stacked",
+      "sourcePath": "apps/frontend/src/components/ui/quality-chart.tsx",
+      "status": "implemented"
+    },
+    {
+      "assetId": "visualization.donut",
+      "name": "Donut",
+      "sourcePath": "apps/frontend/src/components/ui/quality-chart.tsx",
+      "status": "implemented"
+    },
+    {
+      "assetId": "visualization.heatmap",
+      "name": "Heatmap",
+      "sourcePath": "apps/frontend/src/components/ui/quality-chart.tsx",
+      "status": "implemented"
+    },
+    {
+      "assetId": "visualization.kpi",
+      "name": "KPI",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/visualization-gallery.tsx",
+      "status": "implemented"
+    },
+    {
+      "assetId": "visualization.sparkline",
+      "name": "Sparkline",
+      "sourcePath": "apps/frontend/src/components/ui/quality-chart.tsx",
+      "status": "implemented"
+    },
+    {
+      "assetId": "visualization.scatter",
+      "name": "Scatter",
+      "sourcePath": "apps/frontend/src/components/ui/quality-chart.tsx",
+      "status": "implemented"
+    }
+  ]
+}

@@ -1016,7 +1016,7 @@ export interface components {
          * Permission
          * @enum {string}
          */
-        Permission: "system:read" | "role:read" | "role:create" | "role:update" | "role:delete" | "user:assign" | "user:status" | "user:read" | "user:create" | "user:update" | "audit:read" | "audit:export" | "config:read" | "config:update" | "task:read" | "task:submit" | "task:cancel" | "task:retry" | "task:schedule" | "project:read" | "project:create" | "user:reset-password";
+        Permission: "system:read" | "frontend_asset:read" | "role:read" | "role:create" | "role:update" | "role:delete" | "user:assign" | "user:status" | "user:read" | "user:create" | "user:update" | "audit:read" | "audit:export" | "config:read" | "config:update" | "task:read" | "task:submit" | "task:cancel" | "task:retry" | "task:schedule" | "project:read" | "project:create" | "user:reset-password";
         /** Profile */
         Profile: {
             /** Username */

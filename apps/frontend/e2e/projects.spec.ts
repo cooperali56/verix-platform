@@ -55,6 +55,7 @@ test('routes grouped platform navigation and preserves tab activation across dee
     'System operations',
     'Audit log',
     'System settings',
+    'Frontend assets',
   ])
   const account = sidebar.getByRole('link', { name: 'My account' })
   const identity = sidebar.getByRole('link', { name: 'Identity & access' })

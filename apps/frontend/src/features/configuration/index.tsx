@@ -412,7 +412,7 @@ function AuthorizedConfiguration() {
         .data,
   })
   return (
-    <div className="page grid min-w-0 gap-6">
+    <div className="page page-layout-workspace grid min-w-0 gap-6">
       <header>
         <h1 className="page-title">{t('title')}</h1>
         <p className="page-description">{t('intro')}</p>

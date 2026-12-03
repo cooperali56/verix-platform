@@ -24,23 +24,21 @@ function PermissionMatrix({
 }) {
   const { t } = useTranslation('roles')
   const roleName = useRoleName()
-  const Heading = standalone ? 'h1' : 'h2'
   return (
     <section
       className="min-w-0 overflow-hidden rounded-lg border bg-card"
       aria-labelledby="permission-matrix"
     >
-      <div className="grid gap-1 border-b p-4">
-        <Heading
-          id="permission-matrix"
-          className={standalone ? 'page-title' : 'section-title'}
-        >
-          {t('matrix')}
-        </Heading>
-        <p className="text-sm text-muted-foreground">
-          {t('matrixDescription')}
-        </p>
-      </div>
+      {!standalone && (
+        <div className="grid gap-1 border-b p-4">
+          <h2 id="permission-matrix" className="section-title">
+            {t('matrix')}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {t('matrixDescription')}
+          </p>
+        </div>
+      )}
       <div
         className="min-w-0 overflow-x-auto"
         role="region"
@@ -139,7 +137,7 @@ function Catalog({ data }: { data: RoleCatalog }) {
         : 'role:delete')
 
   return (
-    <div className="page role-page">
+    <div className="page page-layout-fluid role-page">
       <div className="role-page-header flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="page-title" ref={heading} tabIndex={-1}>
@@ -250,11 +248,11 @@ export function RolesPage() {
   const showMatrix = useRouterState({
     select: ({ location }) => location.hash === 'permission-matrix',
   })
-  const { t } = useTranslation('common')
+  const { t } = useTranslation(['common', 'roles'])
   const query = useQuery(rolesQuery)
   if (query.isPending)
     return (
-      <div className="page">
+      <div className="page page-layout-fluid">
         <LoadingState />
       </div>
     )
@@ -262,13 +260,19 @@ export function RolesPage() {
     if (query.error instanceof ApiError && query.error.status === 403)
       return <AccessDenied />
     return (
-      <div className="page">
+      <div className="page page-layout-fluid">
         <ErrorState>{t(apiErrorMessage(query.error))}</ErrorState>
       </div>
     )
   }
   return showMatrix ? (
-    <div className="page">
+    <div className="page page-layout-fluid grid gap-5">
+      <header>
+        <h1 id="permission-matrix" className="page-title">
+          {t('roles:matrix')}
+        </h1>
+        <p className="page-description">{t('roles:matrixDescription')}</p>
+      </header>
       <PermissionMatrix data={query.data} standalone />
     </div>
   ) : (

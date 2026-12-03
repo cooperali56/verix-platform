@@ -245,7 +245,7 @@ export function UsersPage() {
     setOffset(0)
   }
   return (
-    <div className="page grid min-w-0 gap-5">
+    <div className="page page-layout-fluid grid min-w-0 gap-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="page-title">{t('title')}</h1>

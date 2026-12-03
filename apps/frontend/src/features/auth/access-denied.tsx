@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/ui/feedback'
 export function AccessDenied() {
   const { t } = useTranslation(['roles', 'common'])
   return (
-    <div className="page">
+    <div className="page page-layout-reading">
       <h1 className="page-title">{t('denied')}</h1>
       <EmptyState description={t('deniedDescription')}>
         <Button asChild variant="outline">

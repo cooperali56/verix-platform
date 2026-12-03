@@ -22,7 +22,7 @@ function styleViolations(path: string, source: string) {
     if (path === stylesheet) {
       // The base palette and dark overrides own the concrete theme values.
       css = css.replace(
-        /(?:^|\n)(?::root|\[data-theme=['"]dark['"]\])\s*\{[^{}]*\}/g,
+        /(?:^|\n)(?::root(?:\s*,\s*\[data-theme=['"]light['"]\])?|\[data-theme=['"]dark['"]\])\s*\{[^{}]*\}/g,
         (block) => block.replace(/(--[\w-]+\s*):[^;]+;/g, '$1: var(--token);'),
       )
     }
@@ -136,9 +136,24 @@ describe('UI governance', () => {
     expect(
       styleViolations(
         stylesheet,
-        ':root { --foreground: #fff; }\n[data-theme="dark"] { --foreground: rgb(255 255 255); }\n.a { color: var(--foreground); }',
+        ':root,\n[data-theme="light"] { --foreground: #fff; }\n[data-theme="dark"] { --foreground: rgb(255 255 255); }\n.a { color: var(--foreground); }',
       ),
     ).toEqual([])
+  })
+
+  it('rejects palette literals in mixed and descendant selectors', () => {
+    expect(
+      styleViolations(stylesheet, ':root, .view { --foreground: #fff; }'),
+    ).toHaveLength(1)
+    expect(
+      styleViolations(
+        stylesheet,
+        "[data-theme='dark'] .view { --foreground: #fff; }",
+      ),
+    ).toHaveLength(1)
+    expect(
+      styleViolations(stylesheet, "[data-theme='dark'] { color: #fff; }"),
+    ).toHaveLength(1)
   })
 
   it('rejects direct primitive imports in features while allowing shared wrappers', async () => {
