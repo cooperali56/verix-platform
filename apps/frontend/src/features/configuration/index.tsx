@@ -1,11 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useBlocker } from '@tanstack/react-router'
-import {
-  Activity,
-  Settings2,
-  ShieldCheck,
-  SlidersHorizontal,
-} from 'lucide-react'
+import { Settings2, ShieldCheck, SlidersHorizontal } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -22,7 +17,6 @@ import {
 } from '@/components/ui/dialog'
 import { ErrorState, LoadingState } from '@/components/ui/feedback'
 import { AccessDenied, can, usePermissions } from '@/features/auth'
-import { SystemHealth } from '@/features/system'
 
 type Configuration = components['schemas']['Configuration']
 type Definition = components['schemas']['Definition']
@@ -33,7 +27,6 @@ const categories = [
   { key: 'platform', icon: Settings2 },
   { key: 'security', icon: ShieldCheck },
   { key: 'defaults', icon: SlidersHorizontal },
-  { key: 'status', icon: Activity },
 ] as const
 type Category = (typeof categories)[number]['key']
 const fieldKeys = [
@@ -108,11 +101,9 @@ function SettingField({
 function ConfigurationEditor({
   initial,
   canWrite,
-  canReadStatus,
 }: {
   initial: Configuration
   canWrite: boolean
-  canReadStatus: boolean
 }) {
   const { t } = useTranslation(['configuration', 'common'])
   const queryClient = useQueryClient()
@@ -125,7 +116,7 @@ function ConfigurationEditor({
     shouldBlockFn: ({ next }) =>
       dirty &&
       next.pathname !== '/login' &&
-      next.pathname !== '/system-settings',
+      next.pathname !== '/platform/settings',
     enableBeforeUnload: dirty,
     withResolver: true,
   })
@@ -187,126 +178,120 @@ function ConfigurationEditor({
   }
 
   return (
-    <div className="configuration-layout">
+    <div className="grid min-w-0 gap-4">
       <nav
         aria-label={t('categories')}
-        className="flex flex-wrap gap-2 self-start rounded-lg border bg-card p-2 sm:flex-col"
+        className="flex flex-wrap gap-2 rounded-lg border bg-card p-2"
       >
-        {categories
-          .filter(({ key }) => key !== 'status' || canReadStatus)
-          .map(({ key, icon: Icon }) => (
-            <Button
-              key={key}
-              variant={category === key ? 'secondary' : 'ghost'}
-              className="justify-start"
-              aria-current={category === key ? 'true' : undefined}
-              onClick={() => setCategory(key)}
-            >
-              <Icon data-icon="inline-start" aria-hidden="true" />
-              {t(key)}
-            </Button>
-          ))}
-      </nav>
-      {category === 'status' ? (
-        <StatusPanel />
-      ) : (
-        <form
-          className="grid min-w-0 gap-5 rounded-lg border bg-card p-5"
-          onSubmit={submit}
-        >
-          <header>
-            <h2 className="section-title">{t(category)}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t(hints[category])}
-            </p>
-          </header>
-          <fieldset
-            className="grid gap-4"
-            disabled={!canWrite || mutation.isPending || refresh.isPending}
+        {categories.map(({ key, icon: Icon }) => (
+          <Button
+            key={key}
+            variant={category === key ? 'secondary' : 'ghost'}
+            className="justify-start"
+            aria-current={category === key ? 'true' : undefined}
+            onClick={() => setCategory(key)}
           >
-            {activeFields.map((field) => {
-              const definition = base.definitions[field]
-              if (!definition) return null
-              const value = draft[field]
-              return (
-                <SettingField
-                  key={field}
-                  field={field}
-                  definition={definition}
-                  value={String(
-                    value === null
-                      ? definition.default
-                      : (value ?? base.values[field]),
-                  )}
-                  change={(next) =>
-                    setDraft((previous) => {
-                      const updated = { ...previous }
-                      if (String(base.values[field]) === next)
-                        delete updated[field]
-                      else updated[field] = next
-                      return updated
-                    })
-                  }
-                />
-              )
-            })}
-          </fieldset>
-          {mutation.error && (
-            <ErrorState>
-              {conflict
-                ? t('conflict')
-                : t(apiErrorMessage(mutation.error), { ns: 'common' })}
-            </ErrorState>
-          )}
-          {refresh.error && (
-            <ErrorState>
-              {t(apiErrorMessage(refresh.error), { ns: 'common' })}
-            </ErrorState>
-          )}
-          <footer className="grid gap-3 border-t pt-4">
-            <div role="status" className="text-sm text-muted-foreground">
-              {dirty ? t('dirty') : t('revision', { version: base.version })}
-            </div>
-            {canWrite ? (
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="submit"
-                  disabled={!dirty || mutation.isPending || conflict}
-                >
-                  {t('save')}
-                </Button>
+            <Icon data-icon="inline-start" aria-hidden="true" />
+            {t(key)}
+          </Button>
+        ))}
+      </nav>
+      <form
+        className="page-card min-w-0 rounded-lg border bg-card"
+        onSubmit={submit}
+      >
+        <header>
+          <h2 className="section-title">{t(category)}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t(hints[category])}
+          </p>
+        </header>
+        <fieldset
+          className="grid gap-4"
+          disabled={!canWrite || mutation.isPending || refresh.isPending}
+        >
+          {activeFields.map((field) => {
+            const definition = base.definitions[field]
+            if (!definition) return null
+            const value = draft[field]
+            return (
+              <SettingField
+                key={field}
+                field={field}
+                definition={definition}
+                value={String(
+                  value === null
+                    ? definition.default
+                    : (value ?? base.values[field]),
+                )}
+                change={(next) =>
+                  setDraft((previous) => {
+                    const updated = { ...previous }
+                    if (String(base.values[field]) === next)
+                      delete updated[field]
+                    else updated[field] = next
+                    return updated
+                  })
+                }
+              />
+            )
+          })}
+        </fieldset>
+        {mutation.error && (
+          <ErrorState>
+            {conflict
+              ? t('conflict')
+              : t(apiErrorMessage(mutation.error), { ns: 'common' })}
+          </ErrorState>
+        )}
+        {refresh.error && (
+          <ErrorState>
+            {t(apiErrorMessage(refresh.error), { ns: 'common' })}
+          </ErrorState>
+        )}
+        <footer className="grid gap-3 border-t pt-4">
+          <div role="status" className="text-sm text-muted-foreground">
+            {dirty ? t('dirty') : t('revision', { version: base.version })}
+          </div>
+          {canWrite ? (
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="submit"
+                disabled={!dirty || mutation.isPending || conflict}
+              >
+                {t('save')}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={mutation.isPending || conflict}
+                onClick={() =>
+                  setDraft((previous) => ({
+                    ...previous,
+                    ...Object.fromEntries(
+                      activeFields.map((field) => [field, null]),
+                    ),
+                  }))
+                }
+              >
+                {t('restore')}
+              </Button>
+              {conflict && (
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={mutation.isPending || conflict}
-                  onClick={() =>
-                    setDraft((previous) => ({
-                      ...previous,
-                      ...Object.fromEntries(
-                        activeFields.map((field) => [field, null]),
-                      ),
-                    }))
-                  }
+                  disabled={refresh.isPending}
+                  onClick={() => refresh.mutate()}
                 >
-                  {t('restore')}
+                  {t('loadLatest')}
                 </Button>
-                {conflict && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={refresh.isPending}
-                    onClick={() => refresh.mutate()}
-                  >
-                    {t('loadLatest')}
-                  </Button>
-                )}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">{t('readOnly')}</p>
-            )}
-          </footer>
-        </form>
-      )}
+              )}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">{t('readOnly')}</p>
+          )}
+        </footer>
+      </form>
       <Dialog
         open={confirming}
         onOpenChange={(open) => {
@@ -363,45 +348,6 @@ function ConfigurationEditor({
   )
 }
 
-function StatusPanel() {
-  const { t } = useTranslation(['configuration', 'common'])
-  const result = useQuery({
-    queryKey: ['system', 'version'],
-    queryFn: async ({ signal }) =>
-      (
-        await apiClient.get<components['schemas']['SystemVersion']>(
-          '/system/version',
-          { signal },
-        )
-      ).data,
-  })
-  return (
-    <div className="grid min-w-0 gap-4">
-      <SystemHealth />
-      <section
-        className="rounded-lg border bg-card p-5"
-        aria-label={t('status')}
-      >
-        <h2 className="section-title">{t('status')}</h2>
-        {result.isPending ? (
-          <LoadingState />
-        ) : result.isError ? (
-          <ErrorState>
-            {t(apiErrorMessage(result.error), { ns: 'common' })}
-          </ErrorState>
-        ) : (
-          <dl className="mt-3 grid grid-cols-[1fr_auto] gap-3 text-sm">
-            <dt>{t('platformVersion')}</dt>
-            <dd className="font-mono">{result.data.platform_version}</dd>
-            <dt>{t('apiVersion')}</dt>
-            <dd className="font-mono">{result.data.api_version}</dd>
-          </dl>
-        )}
-      </section>
-    </div>
-  )
-}
-
 function AuthorizedConfiguration() {
   const { t } = useTranslation(['configuration', 'common'])
   const permissions = usePermissions()
@@ -412,11 +358,7 @@ function AuthorizedConfiguration() {
         .data,
   })
   return (
-    <div className="page page-layout-workspace grid min-w-0 gap-6">
-      <header>
-        <h1 className="page-title">{t('title')}</h1>
-        <p className="page-description">{t('intro')}</p>
-      </header>
+    <div className="page page-layout-workspace grid min-w-0 gap-5">
       {result.isPending ? (
         <LoadingState />
       ) : result.isError ? (
@@ -427,7 +369,6 @@ function AuthorizedConfiguration() {
         <ConfigurationEditor
           initial={result.data}
           canWrite={can(permissions, 'config:update')}
-          canReadStatus={can(permissions, 'system:read')}
         />
       )}
     </div>

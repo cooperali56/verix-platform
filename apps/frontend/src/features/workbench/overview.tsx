@@ -1,71 +1,143 @@
-import { useTranslation } from 'react-i18next'
-import { Link } from '@tanstack/react-router'
+import { useQuery } from '@tanstack/react-query'
+import { Link, useNavigate } from '@tanstack/react-router'
 import {
-  Activity,
   ArrowUpRight,
   Box,
+  ChevronRight,
+  Clock,
   Command,
   Folder,
   Grid2X2,
   Layers,
-  Sun,
-  User,
+  Settings,
+  ShieldCheck,
+  UserRound,
 } from 'lucide-react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
-import { can, usePermissions } from '@/features/auth'
-import { SystemHealth } from '@/features/system'
 import { Button } from '@/components/ui/button'
+import { ManagementCard, MetricCard } from '@/components/ui/management-display'
+import { OrbitHomeLayout } from '@/design-system/orbit-home-layout'
+import { can, usePermissions, useSession } from '@/features/auth'
+import { projectsQuery } from '@/features/projects'
+import { SystemHealth } from '@/features/system'
 
+import type { WorkspacePage } from './navigation'
 import { OrbitField } from './orbit-field'
+import { readVisits } from './recent-visits'
 import { useWorkspaceStore } from './store'
 
-export function OverviewPage({ assetCount }: { assetCount: number }) {
-  const { t } = useTranslation(['workbench', 'settings'])
+export function OverviewPage({
+  assetCount,
+  pages,
+}: {
+  assetCount: number
+  pages: readonly WorkspacePage[]
+}) {
+  const { t, i18n } = useTranslation(['workbench', 'common'])
   const permissions = usePermissions()
-  const openPalette = useWorkspaceStore((state) => state.setPaletteOpen)
-  const showHealth = can(permissions, 'system:read')
-  const assetRoute = can(permissions, 'frontend_asset:read')
-    ? '/frontend-assets'
-    : '/components'
-
-  const assetLabel = t(
-    assetRoute === '/frontend-assets' ? 'frontendAssets' : 'components',
+  const user = useSession((state) =>
+    state.session.kind === 'authenticated' ? state.session.user : undefined,
   )
+  const [visits] = useState(() => (user ? readVisits(user.id) : []))
+  const openPalette = useWorkspaceStore((state) => state.setPaletteOpen)
+  const navigate = useNavigate()
+  const showProjects = can(permissions, 'project:read')
+  const showAssets = can(permissions, 'frontend_asset:read')
+  const showHealth = can(permissions, 'system:read')
+  const projects = useQuery({ ...projectsQuery, enabled: showProjects })
+  const visibleProjects =
+    showProjects && !projects.isError ? (projects.data ?? []) : []
+  const allowedPages = pages.filter((page) => can(permissions, page.permission))
+  const management = allowedPages.filter(({ group }) => group === 'platform')
+  const assetRoute = showAssets ? '/frontend-assets' : '/components'
+  const assetLabel = t(showAssets ? 'frontendAssets' : 'components')
+  const recent = visits
+    .flatMap((visit) => {
+      const page = allowedPages.find(({ routeId }) => visit.routeId === routeId)
+      const project = visibleProjects.find(({ id }) => id === visit.projectId)
+      if (!page || (page.scope === 'project' && !project)) return []
+      return [{ visit, page, project }]
+    })
+    .slice(0, 4)
+  const date = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+  })
+  const shortcuts = [
+    ...(showProjects
+      ? [{ to: '/projects', label: t('projects'), icon: Folder }]
+      : []),
+    ...(management[0]
+      ? [{ to: management[0].path, label: t('platform'), icon: ShieldCheck }]
+      : []),
+    { to: assetRoute, label: assetLabel, icon: Box },
+    { to: '/account/profile', label: t('profile'), icon: UserRound },
+    { to: '/account/preferences', label: t('settings'), icon: Settings },
+  ]
 
   return (
-    <div className="page orbit-overview">
-      <header className="orbit-overview-heading">
-        <div>
-          <p className="orbit-eyebrow">{t('workbench')}</p>
-          <h1 className="page-title">
-            {t('overview')}
-            <span aria-hidden="true">.</span>
-          </h1>
-          <p className="page-description">{t('overviewDescription')}</p>
-        </div>
-        <Link to="/profile" className="orbit-profile-link">
-          <User aria-hidden="true" /> {t('profile')}
-        </Link>
-      </header>
-      <div className="orbit-bento" data-system={showHealth}>
+    <OrbitHomeLayout
+      heading={
+        <header className="orbit-home-header">
+          <h1 className="section-title">{t('overview')}</h1>
+          {showProjects && (
+            <label className="flex flex-wrap items-center gap-2 text-sm">
+              <Folder className="size-4" aria-hidden="true" />
+              {t('projectSpace')}
+              <select
+                className="role-input max-w-56"
+                aria-label={t('projectSpace')}
+                value=""
+                disabled={visibleProjects.length === 0}
+                onChange={(event) => {
+                  const project = visibleProjects.find(
+                    ({ id }) => id === event.currentTarget.value,
+                  )
+                  if (project)
+                    void navigate({
+                      to: '/projects/$projectId',
+                      params: { projectId: project.id },
+                    })
+                }}
+              >
+                <option value="">{t('allProjects')}</option>
+                {visibleProjects.map(({ id, name }) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </header>
+      }
+      hero={
         <section
           className="orbit-hero orbit-surface"
           aria-labelledby="orbit-hero-title"
         >
           <OrbitField />
           <div className="orbit-hero-copy">
-            <div className="orbit-hero-labels">
-              <p className="orbit-eyebrow">{t('orbitIntelligence')}</p>
-              <span>{t('copilotDisconnected')}</span>
-            </div>
-            <h2 id="orbit-hero-title">{t('orbitHeadline')}</h2>
-            <p className="orbit-hero-description">{t('orbitDescription')}</p>
+            {user && (
+              <p className="orbit-eyebrow">
+                {t('welcome', { name: user.username })}
+              </p>
+            )}
+            <h2 id="orbit-hero-title">
+              {t('homeHeadline')}
+              <span>{t('homeAccent')}</span>
+            </h2>
+            <p className="orbit-hero-description">{t('homeDescription')}</p>
           </div>
           <div className="orbit-hero-actions">
             <Button asChild className="orbit-hero-primary">
-              <Link to={assetRoute}>
-                <Box aria-hidden="true" />
-                {assetLabel}
+              <Link to={showProjects ? '/projects' : assetRoute}>
+                <ArrowUpRight aria-hidden="true" />
+                {showProjects ? t('openProjects') : assetLabel}
               </Link>
             </Button>
             <Button
@@ -78,112 +150,145 @@ export function OverviewPage({ assetCount }: { assetCount: number }) {
             </Button>
           </div>
         </section>
-        {showHealth && <SystemHealth variant="topology" />}
-        <section className="orbit-tile orbit-quick orbit-surface">
-          <p className="orbit-eyebrow">{t('tools')}</p>
-          <h2>{t('quickActions')}</h2>
-          <div>
-            <Link to={assetRoute} className="orbit-action">
-              <Box aria-hidden="true" />
-              {assetLabel}
-              <ArrowUpRight aria-hidden="true" />
-            </Link>
-            <button
-              type="button"
-              className="orbit-action"
-              onClick={() => openPalette(true)}
-            >
-              <Command aria-hidden="true" />
-              {t('palette')}
-              <ArrowUpRight aria-hidden="true" />
-            </button>
-            <Link to="/settings" className="orbit-action">
-              <Sun aria-hidden="true" />
-              {t('settings:appearance')}
-              <ArrowUpRight aria-hidden="true" />
-            </Link>
-          </div>
-        </section>
+      }
+      recent={
         <section
-          className="orbit-tile orbit-assets orbit-surface"
-          aria-label={t('frontendAssets')}
+          className="orbit-home-recent"
+          aria-labelledby="orbit-home-recent"
         >
-          <div className="orbit-tile-heading">
-            <p className="orbit-eyebrow">{t('designSystem')}</p>
-            <Layers aria-hidden="true" />
-          </div>
-          <div className="orbit-asset-matrix" aria-hidden="true">
-            {Array.from({ length: 50 }, (_, cell) => (
-              <i key={cell} />
+          <h2 className="section-title" id="orbit-home-recent">
+            {t('continueWork')}
+          </h2>
+          <p className="text-sm text-muted-foreground">{t('recentVisits')}</p>
+          {recent.length === 0 ? (
+            <p className="orbit-home-recent-empty text-sm text-muted-foreground">
+              {t('noRecentVisits')}
+            </p>
+          ) : (
+            <ul className="grid min-w-0 gap-2">
+              {recent.map(({ visit, page, project }) => {
+                const Icon = page.icon
+                return (
+                  <li
+                    key={JSON.stringify([
+                      visit.routeId,
+                      visit.projectId,
+                      visit.schedules,
+                    ])}
+                    className="min-w-0"
+                  >
+                    <Link
+                      className="orbit-home-recent-link"
+                      to={page.path}
+                      params={project ? { projectId: project.id } : {}}
+                      search={
+                        page.path === '/platform/tasks' && visit.schedules
+                          ? { view: 'schedules' }
+                          : {}
+                      }
+                    >
+                      <Icon aria-hidden="true" />
+                      <strong>
+                        {project
+                          ? project.name
+                          : t(
+                              visit.schedules
+                                ? 'systemMaintenance'
+                                : page.label,
+                            )}
+                      </strong>
+                      <time dateTime={new Date(visit.time).toISOString()}>
+                        {date.format(visit.time)}
+                      </time>
+                      <ChevronRight aria-hidden="true" />
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </section>
+      }
+      metrics={
+        (showProjects || showAssets || management.length > 0) && (
+          <section className="grid min-w-0 gap-3">
+            <h2 className="section-title">{t('workspaceOverview')}</h2>
+            <div className="orbit-home-metrics">
+              {showProjects && (
+                <MetricCard
+                  label={t('visibleProjects')}
+                  value={
+                    projects.isPending || projects.isError
+                      ? '—'
+                      : visibleProjects.length
+                  }
+                  icon={Folder}
+                />
+              )}
+              {showAssets && (
+                <MetricCard
+                  label={t('registeredAssets')}
+                  value={assetCount}
+                  icon={Layers}
+                />
+              )}
+              {management.length > 0 && (
+                <MetricCard
+                  label={t('availableManagement')}
+                  value={management.length}
+                  icon={ShieldCheck}
+                />
+              )}
+            </div>
+          </section>
+        )
+      }
+      workspace={
+        <section className="grid min-w-0 gap-3">
+          <h2 className="section-title">{t('workspace')}</h2>
+          <div className="orbit-home-shortcuts">
+            {shortcuts.map(({ to, label, icon: Icon }) => (
+              <Link
+                className="orbit-home-shortcut rounded-lg focus-visible:outline-2 focus-visible:outline-ring"
+                to={to}
+                key={to}
+              >
+                <ManagementCard>
+                  <div>
+                    <Icon aria-hidden="true" />
+                  </div>
+                  <strong>{label}</strong>
+                  <ArrowUpRight
+                    className="orbit-home-shortcut-arrow"
+                    aria-hidden="true"
+                  />
+                </ManagementCard>
+              </Link>
             ))}
           </div>
-          <div>
-            <p className="orbit-asset-count">{assetCount}</p>
-            <p className="orbit-asset-caption">{t('registeredAssets')}</p>
-          </div>
-          <Link to={assetRoute} className="orbit-asset-link">
-            {assetLabel} <ArrowUpRight aria-hidden="true" />
-          </Link>
         </section>
-        <section className="orbit-tile orbit-spaces orbit-surface">
-          <div className="orbit-tile-heading">
-            <p className="orbit-eyebrow">{t('workspace')}</p>
-            <Grid2X2 aria-hidden="true" />
-          </div>
-          <h2>{t('workspace')}</h2>
-          <div>
-            {showHealth && (
-              <Link
-                to="/system-monitoring"
-                className="orbit-action"
-                data-tone="cyan"
-              >
-                <Activity aria-hidden="true" />
-                {t('systemMonitoring')}
-                <ArrowUpRight aria-hidden="true" />
-              </Link>
-            )}
-            <Link to={assetRoute} className="orbit-action" data-tone="lime">
-              <Layers aria-hidden="true" />
-              {t('frontendAssets')}
-              <ArrowUpRight aria-hidden="true" />
-            </Link>
-            {can(permissions, 'project:read') ? (
-              <Link to="/projects" className="orbit-action" data-tone="violet">
-                <Folder aria-hidden="true" />
-                {t('projects')}
-                <ArrowUpRight aria-hidden="true" />
-              </Link>
-            ) : (
-              <Link to="/profile" className="orbit-action" data-tone="violet">
-                <User aria-hidden="true" />
-                {t('profile')}
-                <ArrowUpRight aria-hidden="true" />
-              </Link>
-            )}
-          </div>
-        </section>
-        <section className="orbit-resource-strip orbit-surface">
-          <div>
-            <p className="orbit-eyebrow">{t('workbench')}</p>
-            <h2>{t('workbenchResources')}</h2>
-          </div>
-          <div className="orbit-resource-links">
-            <Link to="/components">
-              <Box aria-hidden="true" />
-              {t('components')}
-            </Link>
-            <button type="button" onClick={() => openPalette(true)}>
-              <Command aria-hidden="true" />
-              {t('palette')}
-            </button>
-            <Link to="/settings">
-              <Sun aria-hidden="true" />
-              {t('settings:appearance')}
-            </Link>
-          </div>
-        </section>
-      </div>
-    </div>
+      }
+      status={
+        showHealth ? (
+          <SystemHealth variant="topology" />
+        ) : (
+          <section className="orbit-home-tools">
+            <ManagementCard>
+              <h2 className="section-title">{t('workbenchResources')}</h2>
+              <Button variant="outline" onClick={() => openPalette(true)}>
+                <Clock aria-hidden="true" />
+                {t('palette')}
+              </Button>
+              <Button asChild variant="outline">
+                <Link to="/components">
+                  <Grid2X2 aria-hidden="true" />
+                  {t('components')}
+                </Link>
+              </Button>
+            </ManagementCard>
+          </section>
+        )
+      }
+    />
   )
 }

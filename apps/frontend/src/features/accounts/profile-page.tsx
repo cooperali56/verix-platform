@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -6,7 +7,6 @@ import { apiClient } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { DataTable } from '@/components/ui/data-table'
 import { LoadingState } from '@/components/ui/feedback'
-import { Preferences } from '@/features/settings'
 
 import { loginsQuery, profileQuery, sessionsQuery } from './api'
 import { AccountForm, Field, FormError } from './fields'
@@ -183,18 +183,23 @@ function ActiveSessions() {
 }
 
 export function ProfilePage() {
-  const { t } = useTranslation('accounts')
+  const { t } = useTranslation(['accounts', 'workbench'])
   const client = useQueryClient()
   const profile = useQuery(profileQuery)
   return (
-    <div className="page page-layout-form grid gap-6">
-      <header>
-        <h1 className="page-title">{t('profile')}</h1>
-        <p className="page-description">{t('profileIntro')}</p>
+    <div className="page page-layout-form grid min-w-0 gap-5">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="page-title">{t('profile')}</h1>
+          <p className="page-description">{t('profileIntro')}</p>
+        </div>
+        <Button asChild variant="outline">
+          <Link to="/account/preferences">{t('workbench:settings')}</Link>
+        </Button>
       </header>
       <div className="account-grid">
-        <section className="grid content-start gap-4 rounded-lg border bg-card p-4">
-          <h2 className="section-title">{t('profile')}</h2>
+        <section className="page-card content-start rounded-lg border bg-card">
+          <h2 className="section-title">{t('profileDetails')}</h2>
           {profile.isPending ? (
             <LoadingState />
           ) : profile.isError ? (
@@ -228,7 +233,7 @@ export function ProfilePage() {
             </AccountForm>
           )}
         </section>
-        <section className="grid content-start gap-4 rounded-lg border bg-card p-4">
+        <section className="page-card content-start rounded-lg border bg-card">
           <h2 className="section-title">{t('security')}</h2>
           <AccountForm
             action={t('changePassword')}
@@ -261,10 +266,6 @@ export function ProfilePage() {
       </div>
       <ActiveSessions />
       <LoginHistory />
-      <section>
-        <h2 className="section-title">{t('preferences')}</h2>
-        <Preferences />
-      </section>
     </div>
   )
 }

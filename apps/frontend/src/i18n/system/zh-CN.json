@@ -1,4 +1,8 @@
 {
+  "versionTitle": "版本信息",
+  "platformVersion": "平台版本",
+  "apiVersion": "API 版本",
+  "monitoringIntro": "查看数据库、缓存、消息队列和实时通道的状态。",
   "title": "系统健康状态",
   "refresh": "刷新状态",
   "loading": "正在检查系统健康状态…",

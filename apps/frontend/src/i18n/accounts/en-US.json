@@ -55,8 +55,15 @@
   "result": "Result",
   "success": "Succeeded",
   "failure": "Failed",
-  "preferences": "Workspace preferences",
+  "profileDetails": "Account details",
   "empty": "No records",
   "disableConfirm": "Disabling the account ends its active sessions.",
-  "noRoles": "No roles assigned"
+  "noRoles": "No roles assigned",
+  "userTotal": "Total users",
+  "userList": "User directory",
+  "resetFilters": "Reset filters",
+  "tableView": "Table view",
+  "cardView": "Card view",
+  "statusDistribution": "Status distribution",
+  "statusUnavailable": "Status distribution unavailable"
 }

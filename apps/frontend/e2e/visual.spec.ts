@@ -5,8 +5,8 @@ import { expect } from '@playwright/test'
 import { workbenchTest as test } from './fixtures'
 
 for (const [locale, heading] of [
-  ['zh-CN', '设置'],
-  ['en-US', 'Settings'],
+  ['zh-CN', '界面偏好'],
+  ['en-US', 'Interface preferences'],
 ] as const) {
   for (const theme of ['light', 'dark']) {
     test(`settings at 1366×768 in ${locale}, ${theme}`, async ({

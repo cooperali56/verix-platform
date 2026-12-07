@@ -8,7 +8,7 @@ import { isLocale, useLanguage } from '@/i18n'
 
 const themeIcons = { light: Sun, dark: Moon, system: Monitor }
 
-export function Preferences() {
+function Preferences() {
   const { t } = useTranslation(['settings', 'common'])
   const preference = useThemeStore((state) => state.preference)
   const setPreference = useThemeStore((state) => state.setPreference)
@@ -17,7 +17,7 @@ export function Preferences() {
   const { locale, setLocale } = useLanguage()
 
   return (
-    <div className="page-section settings-grid">
+    <div className="settings-grid">
       <section
         className="page-card rounded-lg border bg-card"
         aria-labelledby="appearance"
@@ -107,9 +107,11 @@ export function Preferences() {
 export function SettingsPage() {
   const { t } = useTranslation(['settings', 'workbench'])
   return (
-    <div className="page page-layout-form">
-      <h1 className="page-title">{t('workbench:settings')}</h1>
-      <p className="page-description">{t('description')}</p>
+    <div className="page page-layout-form grid min-w-0 gap-5">
+      <header>
+        <h1 className="page-title">{t('workbench:settings')}</h1>
+        <p className="page-description">{t('description')}</p>
+      </header>
       <Preferences />
     </div>
   )

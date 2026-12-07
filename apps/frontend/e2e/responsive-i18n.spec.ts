@@ -16,9 +16,9 @@ const viewports = [
 ] as const
 
 const routes = [
-  ['/', '概览', 'Overview'],
+  ['/', '工作台', 'Workbench'],
   ['/components', '组件', 'Components'],
-  ['/settings', '设置', 'Settings'],
+  ['/settings', '界面偏好', 'Interface preferences'],
 ] as const
 
 async function expectLayout(page: Page) {
@@ -141,19 +141,7 @@ test.describe('Responsive workbench', () => {
               await expect(root).toHaveAttribute('data-theme', theme)
               await expect(root).toHaveAttribute('data-density', density)
               for (const [path, zh, en] of routes) {
-                if (path === '/') {
-                  await page
-                    .getByRole('navigation', {
-                      name: locale === 'zh-CN' ? '悬浮命令栏' : 'Command dock',
-                    })
-                    .getByRole('link', {
-                      name: locale === 'zh-CN' ? '工作台' : 'Workbench',
-                      exact: true,
-                    })
-                    .click()
-                } else {
-                  await page.goto(path)
-                }
+                await page.goto(path)
                 await expect(
                   page.getByRole('heading', {
                     level: 1,
@@ -218,22 +206,25 @@ test('switches language, translates commands, and restores language and density 
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto('/')
   await expect(
-    page.getByRole('heading', { level: 1, name: '概览' }),
+    page.getByRole('heading', { level: 1, name: '工作台' }),
   ).toBeVisible()
   await page.getByRole('button', { name: '搜索命令' }).focus()
   await page.keyboard.press('ControlOrMeta+k')
   const palette = page.getByRole('dialog', { name: '命令面板' })
-  await palette.getByRole('combobox').fill('设置')
-  await expect(palette.getByRole('option', { name: '设置' })).toBeVisible()
+  await palette.getByRole('combobox').fill('界面偏好')
+  await expect(palette.getByRole('option', { name: '界面偏好' })).toBeVisible()
   await palette.getByRole('combobox').press('Enter')
-  await expect(page).toHaveURL(/\/settings$/)
+  await expect(page).toHaveURL(/\/account\/preferences$/)
 
   await page.getByRole('radio', { name: '舒适' }).click()
-  await page.getByRole('button', { name: '语言' }).press('Enter')
+  await page.getByRole('button', { name: '个人中心', exact: true }).click()
+  await page
+    .getByRole('menuitem', { name: '语言', exact: true })
+    .press('ArrowRight')
   await page.getByRole('menuitemradio', { name: 'English' }).press('Enter')
   await expect(page).toHaveTitle('VERIX Workbench')
   await expect(
-    page.getByRole('heading', { name: 'Settings', exact: true }),
+    page.getByRole('heading', { name: 'Interface preferences', exact: true }),
   ).toBeVisible()
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-US')
@@ -246,16 +237,16 @@ test('switches language, translates commands, and restores language and density 
     page
       .getByRole('navigation', { name: 'Breadcrumb' })
       .locator('[aria-current="page"]'),
-  ).toHaveText('Settings')
+  ).toHaveText('Interface preferences')
   await page.getByRole('radio', { name: '简体中文' }).click()
   await expect(
-    page.getByRole('heading', { name: '设置', exact: true }),
+    page.getByRole('heading', { name: '界面偏好', exact: true }),
   ).toBeVisible()
   await expect(
     page
       .getByRole('navigation', { name: '面包屑导航' })
       .locator('[aria-current="page"]'),
-  ).toHaveText('设置')
+  ).toHaveText('界面偏好')
   await page.getByRole('button', { name: '搜索命令' }).click()
   await palette.getByRole('combobox').fill('组件')
   await palette.getByRole('option', { name: '组件', exact: true }).click()
@@ -279,7 +270,7 @@ test('keeps the narrow toolbar reachable and opens Copilot as a dialog', async (
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('/settings')
   await expect(
-    page.getByRole('heading', { level: 1, name: '设置' }),
+    page.getByRole('heading', { level: 1, name: '界面偏好' }),
   ).toBeVisible()
   await expectLayout(page)
   const copilot = page.getByRole('button', { name: 'Copilot', exact: true })

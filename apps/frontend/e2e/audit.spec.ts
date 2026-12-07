@@ -26,9 +26,8 @@ test('filters audit events, opens a diff, switches language and theme, and expor
   page.on('pageerror', (error) => errors.push(error.name))
   await page.goto('/audit')
   await expect(
-    page.getByRole('heading', { level: 1, name: '审计中心' }),
+    page.getByRole('heading', { level: 1, name: '审计日志' }),
   ).toBeVisible()
-  await page.getByRole('button', { name: '关闭 Copilot' }).click()
   await page
     .getByRole('combobox', { name: '模块', exact: true })
     .selectOption('rbac')
@@ -55,13 +54,19 @@ test('filters audit events, opens a diff, switches language and theme, and expor
   await expect(dialog.getByRole('heading', { name: '变更后' })).toBeVisible()
   await dialog.getByRole('button', { name: '关闭' }).click()
   await expect(row).toBeFocused()
-  await page.getByRole('button', { name: '主题', exact: true }).click()
+  await page.getByRole('button', { name: '个人中心', exact: true }).click()
+  await page
+    .getByRole('menuitem', { name: '主题', exact: true })
+    .press('ArrowRight')
   await page.getByRole('menuitemradio', { name: '深色' }).click()
-  await page.getByRole('button', { name: '语言', exact: true }).click()
+  await page.getByRole('button', { name: '个人中心', exact: true }).click()
+  await page
+    .getByRole('menuitem', { name: '语言', exact: true })
+    .press('ArrowRight')
   await page.getByRole('menuitemradio', { name: 'English' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Audit center' }),
+    page.getByRole('heading', { level: 1, name: 'Audit log' }),
   ).toBeVisible()
   await table.getByRole('button', { name: 'Create role' }).first().click()
   await expect(dialog.getByRole('heading', { name: 'Before' })).toBeVisible()

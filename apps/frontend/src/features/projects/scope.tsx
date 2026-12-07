@@ -146,30 +146,34 @@ export function ProjectOverview() {
     timeStyle: 'short',
   })
   return (
-    <section className="grid min-w-0 gap-4">
+    <section className="grid min-w-0 gap-5" aria-labelledby="project-heading">
       <header>
-        <h1 className="page-title wrap-anywhere">{project.name}</h1>
+        <h1 id="project-heading" className="page-title wrap-anywhere">
+          {project.name}
+        </h1>
         <p className="page-description">{t('overview')}</p>
       </header>
-      <dl className="grid gap-4 rounded-lg border bg-card p-4 text-sm sm:grid-cols-2">
-        <div>
-          <dt className="text-muted-foreground">{t('number')}</dt>
-          <dd>
-            <BusinessNumber value={project.business_number} />
-          </dd>
-        </div>
-        <div>
-          <dt className="text-muted-foreground">{t('created')}</dt>
-          <dd>{date.format(new Date(project.created_at))}</dd>
-        </div>
-        <div className="min-w-0 sm:col-span-2">
-          <dt className="text-muted-foreground">{t('description')}</dt>
-          <dd className="wrap-anywhere whitespace-pre-wrap">
-            {project.description || t('noDescription')}
-          </dd>
-        </div>
-      </dl>
-      <TechnicalID value={project.id} />
+      <div className="page-card rounded-lg border bg-card">
+        <dl className="grid gap-4 text-sm sm:grid-cols-2">
+          <div>
+            <dt className="text-muted-foreground">{t('number')}</dt>
+            <dd>
+              <BusinessNumber value={project.business_number} />
+            </dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">{t('created')}</dt>
+            <dd>{date.format(new Date(project.created_at))}</dd>
+          </div>
+          <div className="min-w-0 sm:col-span-2">
+            <dt className="text-muted-foreground">{t('description')}</dt>
+            <dd className="wrap-anywhere whitespace-pre-wrap">
+              {project.description || t('noDescription')}
+            </dd>
+          </div>
+        </dl>
+        <TechnicalID value={project.id} />
+      </div>
     </section>
   )
 }

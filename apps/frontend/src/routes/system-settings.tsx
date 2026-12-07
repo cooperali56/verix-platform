@@ -1,11 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router'
-
-import { syncPrincipal } from '@/features/auth'
-import { ConfigurationPage } from '@/features/configuration'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/system-settings')({
-  beforeLoad: ({ preload }) => {
-    if (!preload) return syncPrincipal()
+  beforeLoad: () => {
+    throw redirect({ to: '/platform/settings', replace: true })
   },
-  component: ConfigurationPage,
 })

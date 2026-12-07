@@ -1,11 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router'
-
-import { AuditPage } from '@/features/audit'
-import { syncPrincipal } from '@/features/auth'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/audit')({
-  beforeLoad: ({ preload }) => {
-    if (!preload) return syncPrincipal()
+  beforeLoad: () => {
+    throw redirect({ to: '/platform/audit', replace: true })
   },
-  component: AuditPage,
 })

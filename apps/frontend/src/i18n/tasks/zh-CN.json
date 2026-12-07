@@ -1,6 +1,7 @@
 {
-  "title": "任务中心",
-  "intro": "运行维护任务、查看执行记录并管理定时调度。",
+  "title": "执行记录",
+  "intro": "查看执行记录、跟踪进度并运行维护任务。",
+  "maintenanceIntro": "管理定时任务的启停和执行间隔，查看最近的执行记录。",
   "serviceStatus": "执行服务",
   "worker": "Worker",
   "beat": "调度服务",

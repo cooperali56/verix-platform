@@ -8,7 +8,7 @@ export type RouteNavigation = Pick<
   | 'order'
   | 'label'
   | 'icon'
-  | 'sidebarGroup'
+  | 'platformSection'
   | 'sidebarLabel'
   | 'sidebarLinks'
 >

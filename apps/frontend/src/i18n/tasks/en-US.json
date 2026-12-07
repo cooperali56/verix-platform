@@ -1,6 +1,7 @@
 {
-  "title": "Task center",
-  "intro": "Run maintenance, inspect execution history, and manage schedules.",
+  "title": "Execution records",
+  "intro": "Review execution records, track progress, and run maintenance tasks.",
+  "maintenanceIntro": "Manage scheduled tasks and their intervals, and review recent runs.",
   "serviceStatus": "Execution services",
   "worker": "Worker",
   "beat": "Scheduler",

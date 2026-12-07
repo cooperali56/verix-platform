@@ -33,13 +33,18 @@ test('role catalog gates actions and manages assignments with both themes', asyn
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto('/roles')
   await expect(page).toHaveTitle(/VERIX/)
-  const heading = page.getByRole('heading', { name: '角色与权限' })
+  const heading = page.getByRole('heading', { name: '角色管理' })
   await expect(heading).toBeVisible()
+  const platform = page.getByRole('button', { name: '平台管理', exact: true })
+  if ((await platform.getAttribute('aria-expanded')) === 'false')
+    await platform.click()
+  await page.getByRole('link', { name: '权限矩阵' }).click()
   await expect(page.getByRole('table')).toBeVisible()
+  await page.getByRole('link', { name: '角色管理' }).click()
   await expect(
     page
       .getByRole('navigation', { name: '工作区', exact: true })
-      .getByRole('link', { name: '身份与权限' }),
+      .getByRole('button', { name: '平台管理' }),
   ).toBeVisible()
   await expect(
     page
@@ -58,8 +63,9 @@ test('role catalog gates actions and manages assignments with both themes', asyn
   await dialog.getByRole('button', { name: '保存修改' }).click()
   const row = page.getByRole('listitem').filter({ hasText: roleName })
   await expect(row).toBeVisible()
+  await row.getByRole('button', { name: roleName }).click()
   const number = (
-    await row.getByRole('button', { name: /^复制 ROL-/ }).innerText()
+    await page.getByRole('button', { name: /^复制 ROL-/ }).innerText()
   ).trim()
   const roleSearch = page.getByRole('searchbox', {
     name: '搜索名称或 ROL 编号',
@@ -71,15 +77,22 @@ test('role catalog gates actions and manages assignments with both themes', asyn
   ).toHaveCount(0)
   await roleSearch.clear()
 
-  await row.getByRole('button', { name: '编辑角色' }).click()
+  await page.getByRole('button', { name: '编辑角色' }).click()
   await dialog.getByLabel('查看角色', { exact: true }).check()
   await dialog.getByRole('button', { name: '保存修改' }).click()
+  await page.getByRole('link', { name: '权限矩阵' }).click()
   await expect(page.getByRole('columnheader', { name: roleName })).toBeVisible()
+  await page.getByRole('link', { name: '角色管理' }).click()
+  await row.getByRole('button', { name: roleName }).click()
+  await page.getByRole('link', { name: '查看成员' }).click()
+  await expect(page.getByLabel('角色', { exact: true })).not.toHaveValue('')
+  await page.getByLabel('角色', { exact: true }).selectOption('')
+  await page.getByRole('searchbox').fill(`rbac-assignee-${browserName}`)
+  await page
+    .getByRole('button', { name: `rbac-assignee-${browserName}`, exact: true })
+    .click()
 
-  const member = page.getByRole('region', { name: '成员角色分配' })
-  await member
-    .getByLabel('成员')
-    .selectOption({ label: `rbac-assignee-${browserName}` })
+  const member = dialog
   await member.getByLabel('系统观察员').check()
   await member.getByLabel(roleName).check()
   await member.getByRole('button', { name: '保存修改' }).click()
@@ -88,9 +101,9 @@ test('role catalog gates actions and manages assignments with both themes', asyn
   await member.getByRole('button', { name: '保存修改' }).click()
   await expect(member.getByRole('button', { name: '保存修改' })).toBeDisabled()
 
-  await page.reload()
+  await page.goto('/roles')
+  await row.getByRole('button', { name: roleName }).click()
   await expect(heading).toBeVisible()
-  await page.getByRole('button', { name: '关闭 Copilot' }).click()
   const artifacts = resolve(import.meta.dirname, '../../../artifacts/p05-02')
   if (browserName === 'chromium') {
     await mkdir(artifacts, { recursive: true })
@@ -101,18 +114,24 @@ test('role catalog gates actions and manages assignments with both themes', asyn
     new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
   expect((await scan()).violations).toEqual([])
 
-  await page.getByRole('button', { name: '主题', exact: true }).click()
+  await page.getByRole('button', { name: '个人中心', exact: true }).click()
+  await page
+    .getByRole('menuitem', { name: '主题', exact: true })
+    .press('ArrowRight')
   await page.getByRole('menuitemradio', { name: '深色' }).click()
-  await page.getByRole('button', { name: '语言', exact: true }).click()
+  await page.getByRole('button', { name: '个人中心', exact: true }).click()
+  await page
+    .getByRole('menuitem', { name: '语言', exact: true })
+    .press('ArrowRight')
   await page.getByRole('menuitemradio', { name: 'English' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await expect(
-    page.getByRole('heading', { name: 'Roles & permissions' }),
+    page.getByRole('heading', { name: 'Role management' }),
   ).toBeVisible()
   if (browserName === 'chromium') {
     await page.evaluate(() => document.fonts.ready.then(() => undefined))
     await page.screenshot({ path: resolve(artifacts, 'roles-dark-en-US.png') })
-    await row.getByRole('button', { name: 'Edit role' }).click()
+    await page.getByRole('button', { name: 'Edit role' }).click()
     await expect(dialog).toBeVisible()
     await page.screenshot({
       animations: 'disabled',
@@ -126,7 +145,7 @@ test('role catalog gates actions and manages assignments with both themes', asyn
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(390)
-  await row.getByRole('button', { name: 'Delete role' }).click()
+  await page.getByRole('button', { name: 'Delete role' }).click()
   await dialog.getByRole('button', { name: 'Delete role' }).click()
   await expect(row).toHaveCount(0)
   expect(errors).toEqual([])
@@ -142,7 +161,9 @@ test('viewer sees a bilingual denial, with no role menu or mutation controls', a
   const headers = await signIn(page, baseURL, `p05-${browserName}`)
   await page.goto('/roles')
   await expect(page.getByRole('heading', { name: '无权访问' })).toBeVisible()
-  await expect(page.getByRole('link', { name: '身份与权限' })).toHaveCount(0)
+  await expect(
+    page.getByRole('link', { name: '角色管理', exact: true }),
+  ).toHaveCount(0)
   await expect(page.getByRole('button', { name: '新建角色' })).toHaveCount(0)
   expect(
     (await page.request.get('/api/v1/identity/roles', { headers })).status(),
@@ -155,7 +176,10 @@ test('viewer sees a bilingual denial, with no role menu or mutation controls', a
       })
     ).status(),
   ).toBe(403)
-  await page.getByRole('button', { name: '语言', exact: true }).click()
+  await page.getByRole('button', { name: '个人中心', exact: true }).click()
+  await page
+    .getByRole('menuitem', { name: '语言', exact: true })
+    .press('ArrowRight')
   await page.getByRole('menuitemradio', { name: 'English' }).click()
   await expect(
     page.getByRole('heading', { name: 'Access denied' }),

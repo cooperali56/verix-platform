@@ -27,7 +27,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
     }),
     {
       name: 'verix-workspace',
-      version: 2,
+      version: 3,
       migrate: (persisted, version) => {
         const { railCollapsed, copilotOpen, layout } = (persisted ??
           {}) as Partial<
@@ -36,7 +36,12 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         const oldDefault =
           version === 0 && layout?.workspace === 67 && layout.copilot === 33
         return {
-          railCollapsed: typeof railCollapsed === 'boolean' && railCollapsed,
+          // v3 expands the rail by default; earlier saved values came from
+          // the previous collapsed default, so they are not carried over.
+          railCollapsed:
+            version >= 3 && typeof railCollapsed === 'boolean'
+              ? railCollapsed
+              : false,
           copilotOpen: typeof copilotOpen === 'boolean' ? copilotOpen : true,
           layout: oldDefault ? undefined : layout,
         }

@@ -1,0 +1,231 @@
+.platform-management-surface {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 100%;
+}
+
+.platform-management-surface:has(> .platform-management-navigation) {
+  grid-template-columns: 13.25rem minmax(0, 1fr);
+}
+
+.platform-management-navigation {
+  min-width: 0;
+  padding: 1.5rem 0.8125rem;
+  border-inline-end: 1px solid var(--border);
+  background: var(--orbit-surface);
+}
+
+.platform-management-workspace {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 0.875rem;
+  padding: 1.375rem clamp(1rem, 2cqi, 1.75rem) 2rem;
+}
+
+.platform-management-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--layout-gap);
+  min-height: 11rem;
+  padding: 1.625rem;
+  border: 1px solid var(--orbit-hero-line);
+  border-radius: 1rem;
+  background:
+    linear-gradient(var(--orbit-field-grid) 1px, transparent 1px) 0 0 / 2.25rem
+      2.25rem,
+    linear-gradient(90deg, var(--orbit-field-grid) 1px, transparent 1px) 0 0 /
+      2.25rem 2.25rem,
+    radial-gradient(
+      ellipse at 78% 15%,
+      var(--orbit-hero-glow),
+      transparent 55%
+    ),
+    var(--orbit-hero-canvas);
+  color: var(--orbit-hero-foreground);
+}
+
+.platform-management-title {
+  font-size: clamp(1.7rem, 3.25cqi, 2.125rem);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.platform-management-hero-art {
+  position: absolute;
+  inset: 0 2rem 0 auto;
+  z-index: -1;
+  display: grid;
+  width: min(20%, 15rem);
+  min-width: 10rem;
+  place-items: center;
+  color: var(--orbit-field-violet);
+}
+
+.platform-management-hero-art span {
+  position: absolute;
+  width: 100%;
+  height: 45%;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.45;
+  rotate: -31deg;
+}
+
+.platform-management-hero-art span:nth-child(2) {
+  rotate: 33deg;
+}
+
+.platform-management-hero-art span:nth-child(3) {
+  width: 63%;
+  height: auto;
+  aspect-ratio: 1;
+  rotate: 0deg;
+}
+
+.platform-management-hero-art svg {
+  width: 2.125rem;
+  fill: currentColor;
+  opacity: 0.85;
+}
+
+.platform-management-toolbar,
+.platform-management-content {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: var(--layout-gap);
+}
+
+.platform-management-content > .page {
+  padding: 0;
+}
+
+@container main (width < 47rem) {
+  .platform-management-surface:has(> .platform-management-navigation) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .platform-management-navigation {
+    padding: 0.75rem 1rem;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .platform-management-hero {
+    min-height: 9rem;
+    padding: 1rem;
+  }
+
+  .platform-management-hero-art {
+    opacity: 0.28;
+  }
+}
+
+.platform-user-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.75rem;
+}
+
+.platform-user-metrics > :first-child {
+  background: color-mix(in srgb, var(--orbit-violet) 12%, var(--card));
+}
+
+.platform-user-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12.5rem, 21%);
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.platform-user-results {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+}
+
+.platform-user-results .data-table {
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
+
+.platform-user-status-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding-inline: 0.75rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.platform-user-status-tabs button {
+  min-height: 2.75rem;
+  border-block-end: 2px solid transparent;
+  border-radius: 0;
+}
+
+.platform-user-status-tabs button[aria-pressed='true'] {
+  border-block-end-color: var(--orbit-violet);
+  color: var(--orbit-violet);
+}
+
+.platform-status-chart {
+  display: grid;
+  width: 4rem;
+  height: 4rem;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--orbit-violet) var(--platform-status-angle),
+    var(--muted) 0
+  );
+}
+
+.platform-status-chart span {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--card);
+  font-weight: 700;
+}
+
+@container main (width < 67rem) {
+  .platform-user-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.platform-user-avatar {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  place-items: center;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--orbit-violet) 15%, var(--card));
+  color: var(--orbit-violet);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.platform-user-detail-summary {
+  background: color-mix(in srgb, var(--orbit-violet) 9%, var(--card));
+}
+
+.platform-user-results .data-table :is(td, th) {
+  padding-block: 0.625rem;
+}
+
+.platform-user-results .data-table td:last-child button {
+  color: var(--orbit-violet);
+}

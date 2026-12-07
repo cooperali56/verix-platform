@@ -101,3 +101,54 @@ test('operates a template gallery scene and keeps its simulated messages local',
   ).toBeVisible()
   expect(requests).toEqual([])
 })
+
+test('combines platform management assets without business writes', async ({
+  page,
+}) => {
+  const writes: string[] = []
+  page.on('request', (request) => {
+    const { pathname } = new URL(request.url())
+    if (
+      pathname.startsWith('/api/') &&
+      !pathname.endsWith('/refresh') &&
+      request.method() !== 'GET'
+    )
+      writes.push(pathname)
+  })
+
+  await page.goto('/frontend-assets?section=pages&asset=page.template.platform')
+  const portal = page.getByTestId('frontend-assets-page')
+  const filters = portal.getByRole('group', { name: 'Record filters' })
+  const results = portal.getByRole('region', {
+    name: 'User management',
+    exact: true,
+  })
+  await filters.getByLabel('Status').selectOption('warning')
+  await expect(results.getByRole('row')).toHaveCount(2)
+  await expect(results.getByText('DEMO-03')).toBeVisible()
+
+  const details = results.getByRole('button', { name: 'Details' })
+  await details.press('Enter')
+  const drawer = page.getByRole('dialog', { name: 'Details' })
+  await expect(drawer.getByText('DEMO-03')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(drawer).toBeHidden()
+  await expect(details).toBeFocused()
+
+  await filters.getByRole('searchbox').fill('no match')
+  await expect(results.getByText('No matching records')).toBeVisible()
+  await portal
+    .getByRole('combobox', { name: 'Module', exact: true })
+    .selectOption('operations')
+  await expect(portal.getByText('PostgreSQL', { exact: true })).toBeVisible()
+  await expect(filters).toBeHidden()
+  await portal
+    .getByRole('combobox', { name: 'Module', exact: true })
+    .selectOption('configuration')
+  await portal.getByLabel('Example value').fill('ORBIT')
+  await portal.getByRole('button', { name: 'Apply sample settings' }).click()
+  await expect(
+    portal.getByRole('status').filter({ hasText: 'Sample settings applied' }),
+  ).toBeVisible()
+  expect(writes).toEqual([])
+})

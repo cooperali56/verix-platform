@@ -13,7 +13,6 @@ import { isLocale, useLanguage } from '@/i18n'
 
 export function LanguageMenu() {
   const { t } = useTranslation()
-  const { locale, setLocale } = useLanguage()
 
   return (
     <DropdownMenu>
@@ -28,20 +27,28 @@ export function LanguageMenu() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" aria-label={t('language')}>
-        <DropdownMenuRadioGroup
-          value={locale}
-          onValueChange={(value) => {
-            if (isLocale(value)) void setLocale(value)
-          }}
-        >
-          <DropdownMenuRadioItem value="zh-CN" lang="zh-CN">
-            {t('localeZh')}
-          </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="en-US" lang="en-US">
-            {t('localeEn')}
-          </DropdownMenuRadioItem>
-        </DropdownMenuRadioGroup>
+        <LanguageMenuOptions />
       </DropdownMenuContent>
     </DropdownMenu>
+  )
+}
+
+export function LanguageMenuOptions() {
+  const { t } = useTranslation()
+  const { locale, setLocale } = useLanguage()
+  return (
+    <DropdownMenuRadioGroup
+      value={locale}
+      onValueChange={(value) => {
+        if (isLocale(value)) void setLocale(value)
+      }}
+    >
+      <DropdownMenuRadioItem value="zh-CN" lang="zh-CN">
+        {t('localeZh')}
+      </DropdownMenuRadioItem>
+      <DropdownMenuRadioItem value="en-US" lang="en-US">
+        {t('localeEn')}
+      </DropdownMenuRadioItem>
+    </DropdownMenuRadioGroup>
   )
 }

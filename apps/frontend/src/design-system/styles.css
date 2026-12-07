@@ -206,8 +206,8 @@
 
 :root {
   --header-height: 3.75rem;
-  --rail-expanded: clamp(12rem, 14vw, 14.5rem);
-  --rail-collapsed: 4.25rem;
+  --rail-expanded: 13.5rem;
+  --rail-collapsed: 4rem;
   --control-size: 2.25rem;
   --nav-row: 2.5rem;
   --layout-gap: 0.75rem;
@@ -220,7 +220,7 @@
 
 :root[data-density='comfortable'] {
   --header-height: 4.25rem;
-  --rail-expanded: clamp(13rem, 15vw, 16rem);
+  --rail-expanded: 14rem;
   --control-size: 2.5rem;
   --nav-row: 3rem;
   --layout-gap: 1rem;
@@ -245,7 +245,7 @@
 :root {
   @variant density-compact {
     --header-height: 3.125rem;
-    --rail-expanded: clamp(10.75rem, 13vw, 12.25rem);
+    --rail-expanded: 12.5rem;
     --control-size: 2rem;
     --nav-row: 2.25rem;
     --layout-gap: 0.5rem;
@@ -842,6 +842,10 @@
   min-width: 0;
   grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
   gap: 1rem;
+}
+
+.configuration-layout > .platform-view > .page {
+  padding: 0;
 }
 
 .configuration-layout .page-section {

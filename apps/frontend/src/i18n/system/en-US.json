@@ -1,4 +1,8 @@
 {
+  "versionTitle": "Version information",
+  "platformVersion": "Platform version",
+  "apiVersion": "API version",
+  "monitoringIntro": "Check the database, cache, message queue, and live connection.",
   "title": "System health",
   "refresh": "Refresh status",
   "loading": "Checking system health…",

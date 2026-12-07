@@ -1,5 +1,6 @@
 export { LoginPage } from './login-page'
 export { ensureSession, syncPrincipal, useSession } from './session'
-export { SignOutButton } from './sign-out-button'
+export { SignOutMenuItem } from './sign-out-menu-item'
 export { can, usePermissions } from './permissions'
 export { AccessDenied } from './access-denied'
+export { AuthPageLayout } from './auth-page-layout'

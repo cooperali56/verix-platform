@@ -40,93 +40,50 @@ test('routes grouped platform navigation and preserves tab activation across dee
   if (!baseURL) throw new Error('Missing integration base URL')
   await authenticate(page, baseURL, `project-navigation-${browserName}`)
   await page.goto('/')
-  await expect(overview(page, 'Overview')).toBeVisible()
+  await expect(overview(page, 'Workbench')).toBeVisible()
   const sidebar = navigation(page)
-  const categories = sidebar.locator('summary')
-  await expect(categories).toHaveText([
-    'Business workspace',
-    'Platform administration',
-  ])
-  const platform = categories.filter({ hasText: /^Platform administration$/ })
-  const groups = sidebar.locator('details')
-  await expect(groups.first().getByRole('link')).toHaveText(['Workbench'])
-  await expect(groups.last().getByRole('link')).toHaveText([
-    'Identity & access',
-    'System operations',
-    'Audit log',
-    'System settings',
-    'Frontend assets',
-  ])
-  const account = sidebar.getByRole('link', { name: 'My account' })
-  const identity = sidebar.getByRole('link', { name: 'Identity & access' })
-  const operations = sidebar.getByRole('link', { name: 'System operations' })
-  await platform.press('Enter')
-  await expect(operations).toBeHidden()
-  await expect(account).toBeVisible()
-  await platform.press('Space')
-
-  await identity.click()
-  await expect(page).toHaveURL(/\/users$/)
-  await expect(identity).toHaveAttribute('aria-current', 'page')
-  const identityTabs = page.getByRole('tablist', { name: 'Identity & access' })
-  const users = identityTabs.getByRole('tab', { name: 'User management' })
-  const roles = identityTabs.getByRole('tab', { name: 'Role management' })
-  const matrix = identityTabs.getByRole('tab', { name: 'Permission matrix' })
-  await expect(users).toHaveAttribute('aria-selected', 'true')
+  const platform = sidebar.getByRole('button', {
+    name: 'Platform administration',
+    exact: true,
+  })
+  await expect(platform).toHaveCount(1)
+  if ((await platform.getAttribute('aria-expanded')) === 'false')
+    await platform.click()
+  const roles = sidebar.getByRole('link', { name: 'Role management' })
+  const matrix = sidebar.getByRole('link', { name: 'Permission matrix' })
   await roles.click()
-  await expect(page).toHaveURL(/\/roles$/)
-  await expect(overview(page, 'Roles & permissions')).toBeVisible()
-  await expect(roles).toHaveAttribute('aria-selected', 'true')
-  await roles.press('ArrowRight')
-  await expect(matrix).toBeFocused()
-  await expect(roles).toHaveAttribute('aria-selected', 'true')
+  await expect(page).toHaveURL(/\/identity\/roles$/)
+  await expect(roles).toHaveAttribute('aria-current', 'page')
   await matrix.press('Enter')
-  await expect(page).toHaveURL(/\/roles#permission-matrix$/)
-  await expect(page.locator('#permission-matrix')).toBeInViewport()
-  await expect(matrix).toHaveAttribute('aria-selected', 'true')
-  await expect(identity).toHaveAttribute('aria-current', 'page')
+  await expect(page).toHaveURL(/\/identity\/permissions$/)
   await page.reload()
-  await expect(matrix).toHaveAttribute('aria-selected', 'true')
+  await expect(matrix).toHaveAttribute('aria-current', 'page')
   await expect(page.locator('#permission-matrix')).toBeInViewport()
-  await expect(identity).toHaveAttribute('aria-current', 'page')
 
-  await operations.click()
-  await expect(page).toHaveURL(/\/tasks$/)
-  await expect(overview(page, 'Task center')).toBeVisible()
-  const operationsTabs = page.getByRole('tablist', {
-    name: 'System operations',
-  })
-  const tasks = operationsTabs.getByRole('tab', { name: 'Task management' })
-  const monitoring = operationsTabs.getByRole('tab', {
-    name: 'System monitoring',
-  })
-  const maintenance = operationsTabs.getByRole('tab', {
-    name: 'System maintenance',
-  })
-  await expect(tasks).toHaveAttribute('aria-selected', 'true')
+  const monitoring = sidebar.getByRole('link', { name: 'System monitoring' })
+  const tasks = sidebar.getByRole('link', { name: 'Execution records' })
+  const maintenance = sidebar.getByRole('link', { name: 'Schedules' })
   await monitoring.click()
-  await expect(page).toHaveURL(/\/system-monitoring$/)
   await expect(page.locator('#system-health')).toBeVisible()
-  await expect(monitoring).toHaveAttribute('aria-selected', 'true')
+  await tasks.click()
+  await expect(page).toHaveURL(/\/platform\/tasks$/)
+  await expect(tasks).toHaveAttribute('aria-current', 'page')
   await maintenance.click()
-  await expect(page).toHaveURL(/\/tasks\?view=schedules$/)
-  await expect(maintenance).toHaveAttribute('aria-selected', 'true')
+  await expect(page).toHaveURL(/\/platform\/tasks\?view=schedules$/)
+  await expect(maintenance).toHaveAttribute('aria-current', 'page')
   await expect(
     page.getByRole('region', { name: 'Schedules' }).getByRole('table'),
   ).toBeVisible()
   await page.reload()
-  await expect(maintenance).toHaveAttribute('aria-selected', 'true')
-  await expect(operations).toHaveAttribute('aria-current', 'page')
+  await expect(maintenance).toHaveAttribute('aria-current', 'page')
   await page.goBack()
-  await expect(monitoring).toHaveAttribute('aria-selected', 'true')
+  await expect(tasks).toHaveAttribute('aria-current', 'page')
 
   await page.goto('/#system-health')
   await expect(page.locator('#system-health')).toBeInViewport()
-  await expect(monitoring).toHaveAttribute('aria-selected', 'true')
-  await expect(operations).toHaveAttribute('aria-current', 'page')
-  await account.click()
-  await expect(account).toHaveAttribute('aria-current', 'page')
-  await expect(operationsTabs).toHaveCount(0)
+  await page.getByRole('button', { name: 'My account', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'My account' }).click()
+  await expect(page).toHaveURL(/\/account\/profile$/)
 })
 
 test('creates, switches and deep-links real projects and clears scope after sign-out', async ({
@@ -163,9 +120,11 @@ test('creates, switches and deep-links real projects and clears scope after sign
   await expect(overview(page, first)).toBeVisible()
   const firstURL = page.url()
   expect(firstURL).toMatch(/\/projects\/[a-f0-9-]+\/?$/)
-  await expect(
-    navigation(page).getByRole('link', { name: 'Project overview' }),
-  ).toHaveCount(0)
+  const projectOverview = navigation(page).getByRole('link', {
+    name: 'Project overview',
+  })
+  await expect(projectOverview).toHaveCount(1)
+  await expect(projectOverview).toHaveAttribute('aria-current', 'page')
 
   await picker(page).selectOption(secondId)
   await expect(overview(page, second)).toBeVisible()
@@ -225,12 +184,11 @@ test('creates, switches and deep-links real projects and clears scope after sign
     .getByRole('link', { name: 'Back to projects', exact: true })
     .click()
   await expect(overview(page, 'Projects')).toBeVisible()
-  await expect(
-    navigation(page).getByRole('link', { name: 'Project overview' }),
-  ).toHaveCount(0)
+  await expect(projectOverview).toHaveCount(0)
   await page.goto(firstURL)
   await expect(overview(page, first)).toBeVisible()
-  await page.getByRole('button', { name: 'Sign out' }).click()
+  await page.getByRole('button', { name: 'My account', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Sign out' }).click()
   await expect(overview(page, 'Sign in')).toBeVisible()
   await authenticate(page, baseURL, `project-viewer-${browserName}`)
   await page.goto(firstURL)

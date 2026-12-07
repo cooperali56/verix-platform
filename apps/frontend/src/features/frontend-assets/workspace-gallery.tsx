@@ -8,6 +8,7 @@ import {
 import { Maximize2, RotateCcw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { PlatformManagementPreview } from './platform-management-preview'
 import { Button } from '@/components/ui/button'
 import {
   ApplicationExample,
@@ -24,6 +25,10 @@ import {
 } from './workspace-scenes'
 
 export const scenes = {
+  platform: {
+    Demo: PlatformManagementPreview,
+    preview: '<PlatformManagementPreview />',
+  },
   shell: { Demo: ApplicationExample, preview: '<ApplicationExample />' },
   dashboard: { Demo: RunOverview, preview: '<RunOverview />' },
   developer: {

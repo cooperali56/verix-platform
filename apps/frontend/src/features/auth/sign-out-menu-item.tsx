@@ -3,11 +3,11 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
-import { Button } from '@/components/ui/button'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 
 import { signOut } from './session'
 
-export function SignOutButton() {
+export function SignOutMenuItem() {
   const { t } = useTranslation('auth')
   const [pending, setPending] = useState(false)
 
@@ -22,15 +22,15 @@ export function SignOutButton() {
   }
 
   return (
-    <Button
-      variant="outline"
-      className="toolbar-icon"
-      aria-label={t('signOut')}
-      title={t('signOut')}
+    <DropdownMenuItem
       disabled={pending}
-      onClick={() => void exit()}
+      onSelect={(event) => {
+        event.preventDefault()
+        void exit()
+      }}
     >
-      <LogOut data-icon="inline-start" aria-hidden="true" />
-    </Button>
+      <LogOut aria-hidden="true" />
+      {t('signOut')}
+    </DropdownMenuItem>
   )
 }

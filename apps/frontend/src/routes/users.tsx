@@ -1,21 +1,10 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { UsersPage } from '@/features/accounts'
-import {
-  AccessDenied,
-  can,
-  syncPrincipal,
-  usePermissions,
-} from '@/features/auth'
-
-function ProtectedUsers() {
-  const permissions = usePermissions()
-  return can(permissions, 'user:read') ? <UsersPage /> : <AccessDenied />
-}
+import { validateUsersSearch } from './identity.users'
 
 export const Route = createFileRoute('/users')({
-  beforeLoad: ({ preload }) => {
-    if (!preload) return syncPrincipal()
+  validateSearch: validateUsersSearch,
+  beforeLoad: ({ search }) => {
+    throw redirect({ to: '/identity/users', search, replace: true })
   },
-  component: ProtectedUsers,
 })

@@ -3,12 +3,13 @@ import type { LucideIcon } from 'lucide-react'
 import type { Permission } from '@/api/permissions'
 import type labels from '@/i18n/workbench/zh-CN.json'
 
-type Label = keyof typeof labels
+type Label = Exclude<keyof typeof labels, 'platformDescriptions'>
 type ProjectPath = `/projects/$projectId${string}`
-type PlatformGroup = 'identityAndAccess' | 'systemOperations'
+export const platformSections = ['identityAndAccess', 'systemSettings'] as const
 
 export const navigationGroups = [
   { id: 'business', label: 'business' },
+  { id: 'developer', label: 'developerTools' },
   { id: 'platform', label: 'platform' },
 ] as const satisfies readonly { id: string; label: Label }[]
 
@@ -20,7 +21,6 @@ type SidebarSectionLink = {
   label: Label
   icon: LucideIcon
   hash: string
-  sidebarGroup?: PlatformGroup
   permission?: Permission
 }
 
@@ -31,7 +31,7 @@ export type WorkspacePage = {
   label: Label
   icon: LucideIcon
   permission?: Permission
-  sidebarGroup?: PlatformGroup
+  platformSection?: (typeof platformSections)[number]
   sidebarLabel?: Label | false
   sidebarLinks?: readonly SidebarSectionLink[]
 } & (

@@ -92,6 +92,7 @@ it('assembles a future business menu entry using only the module declaration', (
   ).toEqual([
     { routeId: '/', permission: undefined },
     { routeId: '/example', permission: 'system:read' },
+    { routeId: '/projects/', permission: 'project:read' },
   ])
   expect(workspacePages.some(({ routeId }) => routeId === '/example')).toBe(
     false,

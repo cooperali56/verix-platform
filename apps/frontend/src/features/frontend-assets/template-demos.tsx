@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { WorkspaceGallery, type WorkspaceExample } from './workspace-gallery'
 
 export const templateExamples = [
+  'platform',
   'shell',
   'dashboard',
   'standard',

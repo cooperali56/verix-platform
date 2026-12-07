@@ -16,8 +16,6 @@ test.beforeEach(async ({ page }) => {
 
 const heading = (page: Page, name: string) =>
   page.getByRole('heading', { name, level: 1 })
-const breadcrumb = (page: Page) =>
-  page.getByRole('navigation', { name: 'Breadcrumb' })
 const search = (page: Page) =>
   page.getByRole('button', { name: 'Search commands' })
 
@@ -29,7 +27,10 @@ async function openPage(page: Page, name: string) {
 }
 
 async function selectTheme(page: Page, theme: 'Light' | 'Dark' | 'System') {
-  await page.getByRole('button', { name: 'Theme', exact: true }).click()
+  await page.getByRole('button', { name: 'My account', exact: true }).click()
+  await page
+    .getByRole('menuitem', { name: 'Theme', exact: true })
+    .press('ArrowRight')
   await page.getByRole('menuitemradio', { name: theme }).click()
 }
 
@@ -65,19 +66,16 @@ test('opens and filters command palette from the keyboard, restores focus and na
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/')
-  await expect(heading(page, 'Overview')).toBeVisible()
-  const primary = page.getByRole('navigation', { name: 'Primary navigation' })
-  await expect(primary.getByRole('link', { name: 'Overview' })).toHaveAttribute(
-    'aria-current',
-    'page',
-  )
+  await expect(heading(page, 'Workbench')).toBeVisible()
+  const primary = page.getByRole('navigation', { name: 'Workspace' })
+  await expect(
+    primary.getByRole('link', { name: 'Workbench' }),
+  ).toHaveAttribute('aria-current', 'page')
   await expect(
     primary.getByRole('link', { name: 'Frontend assets' }),
   ).toHaveCount(0)
   await expect(
-    page
-      .getByRole('navigation', { name: 'Command dock' })
-      .getByRole('button', { name: 'Command palette' }),
+    page.getByRole('banner').getByRole('button', { name: 'Copilot' }),
   ).toBeVisible()
   const health = page.getByRole('region', { name: 'System health' })
   await expect(health.getByText('3 / 3 services healthy')).toBeVisible()
@@ -100,14 +98,13 @@ test('opens and filters command palette from the keyboard, restores focus and na
   await expect(search(page)).toBeFocused()
 
   await search(page).press('Enter')
-  await query.fill('Settings')
-  await expect(palette.getByRole('option', { name: 'Settings' })).toBeVisible()
+  await query.fill('Interface preferences')
+  await expect(
+    palette.getByRole('option', { name: 'Interface preferences' }),
+  ).toBeVisible()
   await query.press('Enter')
-  await expect(page).toHaveURL(/\/settings$/)
-  await expect(heading(page, 'Settings')).toBeVisible()
-  await expect(breadcrumb(page).locator('[aria-current="page"]')).toHaveText(
-    'Settings',
-  )
+  await expect(page).toHaveURL(/\/account\/preferences$/)
+  await expect(heading(page, 'Interface preferences')).toBeVisible()
 
   await openPage(page, 'Components')
   await expect(page).toHaveURL(/\/components$/)
@@ -119,16 +116,19 @@ test('restores the current route, collapsed rail, Copilot visibility and resized
   page,
 }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Workspace', exact: true }).click()
   await page.getByRole('button', { name: 'Collapse sidebar' }).click()
   await expect(
     page.getByRole('button', { name: 'Expand sidebar' }),
   ).toBeVisible()
-  await openPage(page, 'Settings')
-  await expect(heading(page, 'Settings')).toBeVisible()
+  await page.getByRole('button', { name: 'Expand sidebar' }).click()
+  await expect(
+    page.getByRole('button', { name: 'Collapse sidebar' }),
+  ).toBeVisible()
+  await openPage(page, 'Interface preferences')
+  await expect(heading(page, 'Interface preferences')).toBeVisible()
   // Start the resize with the saved rail width already applied on mount.
   await page.reload()
-  await expect(heading(page, 'Settings')).toBeVisible()
+  await expect(heading(page, 'Interface preferences')).toBeVisible()
 
   const divider = page.getByRole('separator', { name: 'Resize Copilot panel' })
   const before = await divider.getAttribute('aria-valuenow')
@@ -138,15 +138,12 @@ test('restores the current route, collapsed rail, Copilot visibility and resized
   const resized = await divider.getAttribute('aria-valuenow')
 
   await page.reload()
-  await expect(heading(page, 'Settings')).toBeVisible()
+  await expect(heading(page, 'Interface preferences')).toBeVisible()
   await expect(divider).toHaveAttribute('aria-valuenow', resized ?? '')
   await expect(
-    page.getByRole('button', { name: 'Expand sidebar' }),
+    page.getByRole('button', { name: 'Collapse sidebar' }),
   ).toBeVisible()
-  await expect(breadcrumb(page).locator('[aria-current="page"]')).toHaveText(
-    'Settings',
-  )
-  await expect(page).toHaveURL(/\/settings$/)
+  await expect(page).toHaveURL(/\/account\/preferences$/)
   await expect(
     page.getByRole('navigation', { name: 'Open workspace tabs' }),
   ).toHaveCount(0)
@@ -161,10 +158,13 @@ test('restores the current route, collapsed rail, Copilot visibility and resized
   await copilot.click()
   await expect(page.getByText('Copilot is not connected')).toBeVisible()
 
-  await breadcrumb(page).getByRole('link', { name: 'Workbench' }).click()
-  await expect(heading(page, 'Overview')).toBeVisible()
+  await page
+    .getByRole('navigation', { name: 'Workspace' })
+    .getByRole('link', { name: 'Workbench' })
+    .click()
+  await expect(heading(page, 'Workbench')).toBeVisible()
   await page.goBack()
-  await expect(heading(page, 'Settings')).toBeVisible()
+  await expect(heading(page, 'Interface preferences')).toBeVisible()
 })
 
 test('switches, persists, and follows the system theme and captures the desktop views', async ({
@@ -183,7 +183,7 @@ test('switches, persists, and follows the system theme and captures the desktop 
   )
   await page.goto('/')
   const root = page.locator('html')
-  const title = heading(page, 'Overview')
+  const title = heading(page, 'Workbench')
   await expect(root).toHaveAttribute('data-theme', 'dark')
   await expect(title).toHaveCSS('color', 'rgb(238, 238, 236)')
   await selectTheme(page, 'Light')
@@ -199,9 +199,9 @@ test('switches, persists, and follows the system theme and captures the desktop 
 
   await selectTheme(page, 'Dark')
   await page.reload()
-  await expect(heading(page, 'Overview')).toBeVisible()
+  await expect(heading(page, 'Workbench')).toBeVisible()
   await expect(root).toHaveAttribute('data-theme', 'dark')
-  await expect(heading(page, 'Overview')).toHaveCSS(
+  await expect(heading(page, 'Workbench')).toHaveCSS(
     'color',
     'rgb(238, 238, 236)',
   )
@@ -213,7 +213,7 @@ test('switches, persists, and follows the system theme and captures the desktop 
   await saveScreenshot(page, 'components-dark.png')
   await checkAccessibility(page)
 
-  await openPage(page, 'Settings')
+  await openPage(page, 'Interface preferences')
   await page.getByRole('radio', { name: 'System', exact: true }).click()
   await page.reload()
   await expect(root).toHaveAttribute('data-theme', 'light')
@@ -247,7 +247,7 @@ test('renders the feedback, toast, and not-found states', async ({ page }) => {
     page.getByRole('link', { name: 'Return to overview' }),
   ).toBeVisible()
   await page.getByRole('link', { name: 'Return to overview' }).click()
-  await expect(heading(page, 'Overview')).toBeVisible()
+  await expect(heading(page, 'Workbench')).toBeVisible()
 })
 
 for (const [width, height] of [
@@ -259,9 +259,9 @@ for (const [width, height] of [
   test(`keeps the workspace within ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     for (const [path, name] of [
-      ['/', 'Overview'],
+      ['/', 'Workbench'],
       ['/components', 'Components'],
-      ['/settings', 'Settings'],
+      ['/settings', 'Interface preferences'],
     ] as const) {
       await page.goto(path)
       await expect(heading(page, name)).toBeVisible()
@@ -289,3 +289,93 @@ for (const [width, height] of [
     }
   })
 }
+
+test('opens accessible projects from Home and resumes recently visited pages', async ({
+  page,
+}) => {
+  const project = {
+    id: '3bf3e886-ab7a-42c1-8ff1-459acc55b18a',
+    business_number: 'PRJ-000001',
+    name: 'ORBIT QA',
+    description: null,
+    created_at: '2026-12-04T00:00:00Z',
+  }
+  const user = {
+    id: 'orbit-recent-fixture',
+    username: 'orbit',
+    is_admin: false,
+    permissions: ['project:read', 'system:read'],
+  }
+  await page.route('**/api/v1/identity/refresh', (route) =>
+    route.fulfill({
+      json: { user, access_token: 'orbit-fixture', expires_in: 300 },
+    }),
+  )
+  await page.route('**/api/v1/identity/me', (route) =>
+    route.fulfill({ json: user }),
+  )
+  await page.route('**/api/v1/projects', (route) =>
+    route.fulfill({ json: [project] }),
+  )
+  await page.route('**/api/v1/projects/' + project.id, (route) =>
+    route.fulfill({ json: project }),
+  )
+
+  await page.goto('/')
+  await page
+    .getByRole('combobox', { name: 'Project space' })
+    .selectOption(project.id)
+  await expect(page).toHaveURL(new RegExp('/projects/' + project.id + '/?$'))
+  await expect(page.getByRole('heading', { name: project.name })).toBeVisible()
+
+  await page.goto('/platform/monitoring')
+  const platformMenu = page.getByRole('button', {
+    name: 'Platform administration',
+    exact: true,
+  })
+  await expect(platformMenu).toHaveText('')
+  await platformMenu.click()
+  const nav = page.getByRole('navigation', { name: 'Workspace', exact: true })
+  await expect(
+    nav.getByRole('link', { name: 'System monitoring' }),
+  ).toHaveAttribute('aria-current', 'page')
+  await expect(
+    nav.getByRole('link', { name: 'Execution records' }),
+  ).toHaveCount(0)
+  await expect(nav.getByText('System settings', { exact: true })).toBeVisible()
+  await expect(page.getByRole('main').getByRole('navigation')).toHaveCount(0)
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  const mobileMenu = page.getByRole('button', {
+    name: 'Workspace',
+    exact: true,
+  })
+  await mobileMenu.click()
+  const drawer = page.getByRole('dialog', { name: 'Workspace' })
+  await expect(
+    drawer.getByRole('link', { name: 'System monitoring' }),
+  ).toBeVisible()
+  await drawer.getByRole('link', { name: 'Workbench' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(drawer).toBeHidden()
+  await expect(mobileMenu).toBeFocused()
+
+  await page.goto('/')
+  const recent = page.getByRole('region', {
+    name: 'Pick up where you left off',
+  })
+  await expect(
+    recent.getByRole('link', { name: /System monitoring/ }),
+  ).toBeVisible()
+  await expect(
+    recent.getByRole('link', { name: new RegExp(project.name) }),
+  ).toBeVisible()
+  user.permissions = ['system:read']
+  await page.reload()
+  await expect(
+    recent.getByRole('link', { name: /System monitoring/ }),
+  ).toBeVisible()
+  await expect(
+    recent.getByRole('link', { name: new RegExp(project.name) }),
+  ).toHaveCount(0)
+})

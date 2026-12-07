@@ -15,12 +15,12 @@ import { Button } from '@/components/ui/button'
 import { EmptyState, ErrorState } from '@/components/ui/feedback'
 import {
   ensureSession,
-  SignOutButton,
+  SignOutMenuItem,
   syncPrincipal,
   useSession,
 } from '@/features/auth'
 import { useProjectLocation } from '@/features/projects'
-import { WorkbenchShell, type WorkspacePage } from '@/features/workbench'
+import { GlobalAppShell, type WorkspacePage } from '@/features/workbench'
 
 type RouterContext = {
   workspacePages: readonly WorkspacePage[]
@@ -100,11 +100,11 @@ function RootLayout() {
 
   if (login) return <Outlet />
   return session.kind === 'authenticated' ? (
-    <WorkbenchShell
+    <GlobalAppShell
       pages={workspacePages}
       project={project}
       key={generation}
-      sessionAction={<SignOutButton />}
+      sessionAction={<SignOutMenuItem />}
     />
   ) : null
 }

@@ -23,19 +23,18 @@ import { useWorkspaceStore } from './store'
 
 export function CommandPalette({
   searchButton,
-  canExpandRail,
+  onToggleRail,
   pages,
   project,
 }: {
   searchButton: RefObject<HTMLButtonElement | null>
-  canExpandRail: boolean
+  onToggleRail?: () => void
   pages: readonly WorkspacePage[]
   project?: ProjectLocation
 }) {
   const { t } = useTranslation('workbench')
   const open = useWorkspaceStore((state) => state.paletteOpen)
   const setOpen = useWorkspaceStore((state) => state.setPaletteOpen)
-  const toggleRail = useWorkspaceStore((state) => state.toggleRail)
   const navigate = useNavigate()
 
   return (
@@ -77,13 +76,13 @@ export function CommandPalette({
                 </CommandItem>
               ))}
             </CommandGroup>
-            {canExpandRail && (
+            {onToggleRail && (
               <CommandGroup heading={t('workbench')}>
                 <CommandItem
                   value="toggle-sidebar"
                   keywords={[t('toggleSidebar')]}
                   onSelect={() => {
-                    toggleRail()
+                    onToggleRail()
                     setOpen(false)
                   }}
                 >

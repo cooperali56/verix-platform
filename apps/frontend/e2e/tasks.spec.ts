@@ -34,9 +34,8 @@ test('runs a real maintenance task and inspects live results and schedules', asy
   page.on('pageerror', (error) => errors.push(error.name))
   await page.goto('/tasks')
   await expect(
-    page.getByRole('heading', { name: '任务中心', level: 1 }),
+    page.getByRole('heading', { name: '执行记录', level: 1 }),
   ).toBeVisible()
-  await page.getByRole('button', { name: '关闭 Copilot' }).click()
   await expect(page.getByText('实时更新', { exact: true })).toBeVisible()
   const services = page.getByRole('region', { name: '执行服务' })
   await expect(services.getByText('Worker', { exact: true })).toBeVisible()
@@ -111,13 +110,19 @@ test('runs a real maintenance task and inspects live results and schedules', asy
   ).toBeVisible()
   await taskSearch.clear()
 
-  await page.getByRole('button', { name: '主题', exact: true }).click()
+  await page.getByRole('button', { name: '个人中心', exact: true }).click()
+  await page
+    .getByRole('menuitem', { name: '主题', exact: true })
+    .press('ArrowRight')
   await page.getByRole('menuitemradio', { name: '深色' }).click()
-  await page.getByRole('button', { name: '语言', exact: true }).click()
+  await page.getByRole('button', { name: '个人中心', exact: true }).click()
+  await page
+    .getByRole('menuitem', { name: '语言', exact: true })
+    .press('ArrowRight')
   await page.getByRole('menuitemradio', { name: 'English' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await expect(
-    page.getByRole('heading', { name: 'Task center', level: 1 }),
+    page.getByRole('heading', { name: 'Execution records', level: 1 }),
   ).toBeVisible()
   await page
     .getByRole('table')
@@ -137,9 +142,9 @@ test('runs a real maintenance task and inspects live results and schedules', asy
   }
   await dialog.getByRole('button', { name: 'Close', exact: true }).click()
 
-  await page
-    .getByRole('tab', { name: 'System maintenance', exact: true })
-    .click()
+  const expand = page.getByRole('button', { name: 'Expand sidebar' })
+  if (await expand.isVisible()) await expand.click()
+  await page.getByRole('link', { name: 'Schedules', exact: true }).click()
   const scheduleNames = {
     chromium: 'Expired session cleanup',
     firefox: 'Expired reset credential cleanup',
@@ -208,18 +213,20 @@ test('hides task navigation and rejects a viewer opening the task page', async (
   await signIn(page, baseURL, `task-viewer-${browserName}`)
   await page.goto('/tasks')
   await expect(page.getByRole('heading', { name: '无权访问' })).toBeVisible()
-  await expect(page.getByRole('tab', { name: '任务管理' })).toHaveCount(0)
-  await expect(page.getByRole('tab', { name: '系统维护' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: '执行记录' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: '定时调度' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: '运行任务' })).toHaveCount(0)
 
-  const operations = page.getByRole('link', { name: '系统运维', exact: true })
-  await expect(operations).toHaveAttribute('href', '/system-monitoring')
-  await operations.click()
-  await expect(page).toHaveURL(/\/system-monitoring$/)
+  const operations = page.getByRole('button', { name: '平台管理', exact: true })
+  if ((await operations.getAttribute('aria-expanded')) === 'false')
+    await operations.click()
+  const monitoring = page.getByRole('link', { name: '系统监控', exact: true })
+  await monitoring.click()
+  await expect(page).toHaveURL(/\/platform\/monitoring$/)
   await expect(page.getByRole('region', { name: '系统健康状态' })).toBeVisible()
-  await expect(operations).toHaveAttribute('aria-current', 'page')
-  await expect(page.getByRole('tab', { name: '任务管理' })).toHaveCount(0)
-  await expect(page.getByRole('tab', { name: '系统维护' })).toHaveCount(0)
+  await expect(monitoring).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('link', { name: '执行记录' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: '定时调度' })).toHaveCount(0)
 
   await page.goto('/tasks?view=schedules')
   await expect(page.getByRole('heading', { name: '无权访问' })).toBeVisible()

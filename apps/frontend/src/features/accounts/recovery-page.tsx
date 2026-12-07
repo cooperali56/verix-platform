@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { createApiClient } from '@/api/client'
 import { Button } from '@/components/ui/button'
-import { LanguageMenu } from '@/components/ui/language-menu'
-import { ThemeMenu } from '@/components/ui/theme-menu'
+import { AuthPageLayout } from '@/features/auth'
 
 import { AccountForm, Field } from './fields'
 import { confirmPassword, PasswordFields } from './profile-page'
@@ -16,19 +15,13 @@ export function RecoveryPage() {
   const { t } = useTranslation('accounts')
   const [done, setDone] = useState(false)
   return (
-    <main className="mx-auto grid max-w-lg gap-5 px-5 py-8">
-      <div className="flex justify-end gap-2">
-        <ThemeMenu />
-        <LanguageMenu />
-      </div>
-      <header>
-        <h1 className="page-title">{t('recover')}</h1>
-        <p className="page-description">{t('recoverIntro')}</p>
-      </header>
-      {done ? (
-        <p role="status">{t('redeemed')}</p>
-      ) : (
-        <div className="rounded-lg border bg-card p-5">
+    <AuthPageLayout title={t('recover')} description={t('recoverIntro')}>
+      <div className="mt-8 grid gap-5">
+        {done ? (
+          <p role="status" className="text-sm text-success">
+            {t('redeemed')}
+          </p>
+        ) : (
           <AccountForm
             action={t('save')}
             error={t('badCode')}
@@ -66,15 +59,15 @@ export function RecoveryPage() {
             />
             <PasswordFields />
           </AccountForm>
+        )}
+        <div>
+          <Button asChild variant="outline">
+            <Link to="/login" search={{ next: undefined }}>
+              {t('signIn')}
+            </Link>
+          </Button>
         </div>
-      )}
-      <div>
-        <Button asChild variant="outline">
-          <Link to="/login" search={{ next: undefined }}>
-            {t('signIn')}
-          </Link>
-        </Button>
       </div>
-    </main>
+    </AuthPageLayout>
   )
 }

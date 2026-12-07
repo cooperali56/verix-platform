@@ -1,10 +1,12 @@
-import { useNavigate } from '@tanstack/react-router'
-import { Check, Copy, Maximize, RotateCcw, Search } from 'lucide-react'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { Check, Copy, Folder, Maximize, RotateCcw, Search } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Alert, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { ManagementCard, MetricCard } from '@/components/ui/management-display'
+import { OrbitHomeLayout } from '@/design-system/orbit-home-layout'
 import {
   ComponentDemo,
   ComponentPreviewCard,
@@ -348,6 +350,41 @@ function PatternPreview() {
   )
 }
 
+function OrbitHomePreview() {
+  const { t } = useTranslation(['workbench', 'frontendAssets'])
+  return (
+    <div className="@container/main min-w-0 rounded-lg border bg-background">
+      <OrbitHomeLayout
+        heading={<h2 className="section-title">{t('overview')}</h2>}
+        hero={
+          <section className="orbit-hero orbit-surface">
+            <div className="orbit-hero-copy">
+              <h2>
+                {t('homeHeadline')}
+                <span>{t('homeAccent')}</span>
+              </h2>
+              <p className="orbit-hero-description">{t('homeDescription')}</p>
+            </div>
+          </section>
+        }
+        recent={
+          <section className="orbit-home-recent">
+            <h2 className="section-title">{t('continueWork')}</h2>
+            <p className="text-sm text-muted-foreground">
+              {t('noRecentVisits')}
+            </p>
+          </section>
+        }
+        metrics={
+          <MetricCard label={t('visibleProjects')} value="—" icon={Folder} />
+        }
+        workspace={<ManagementCard>{t('workspace')}</ManagementCard>}
+        status={<ManagementCard>{t('frontendAssets:demo')}</ManagementCard>}
+      />
+    </div>
+  )
+}
+
 function PagePreview({ asset }: { asset?: AssetRecord }) {
   const { t } = useTranslation('frontendAssets')
   if (!asset) return null
@@ -362,7 +399,9 @@ function PagePreview({ asset }: { asset?: AssetRecord }) {
         <p className="my-4 text-sm text-muted-foreground">
           {asset.composition}
         </p>
-        {asset.assetId === 'page.users' ? (
+        {asset.assetId === 'page.workbench' ? (
+          <OrbitHomePreview />
+        ) : asset.assetId === 'page.users' ? (
           <PatternPreview />
         ) : asset.assetId === 'page.login' ? (
           <div className="mx-auto grid max-w-sm gap-3 rounded-md border bg-background p-4">
@@ -469,285 +508,296 @@ export function FrontendAssetsPage({
           {assetCount} · {t('assetCount')}
         </span>
       </header>
-      <nav aria-label={t('title')} className="orbit-studio-tabs">
-        {assetSections.map((item) => (
-          <Button
-            key={item}
-            type="button"
-            size="sm"
-            variant={section === item ? 'secondary' : 'ghost'}
-            aria-current={section === item ? 'page' : undefined}
-            onClick={() => select(item)}
-          >
-            {t(`sections.${item}`)}
-          </Button>
-        ))}
-      </nav>
-      <div className="orbit-studio-search relative">
-        <Search
-          aria-hidden="true"
-          className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground"
-        />
-        <input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={t('search')}
-          aria-label={t('search')}
-          className="h-9 w-full rounded-md border bg-background pl-9 pr-3 text-sm"
-        />
-      </div>
-      {section === 'overview' ? (
-        <Overview query={query} select={select} />
-      ) : section === 'components' && !assetId ? (
-        <section
-          className="@container min-w-0"
-          aria-label={t('sections.components')}
+      <div className="configuration-layout">
+        <nav
+          aria-label={t('title')}
+          className="orbit-studio-tabs flex-wrap self-start sm:flex-col"
         >
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b pb-3">
-            <h2 className="text-lg font-semibold">
-              {t('sections.components')}
-            </h2>
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="flex items-center gap-2 text-sm">
-                {t('coverage')}
-                <select
-                  value={coverage}
-                  onChange={(event) => {
-                    const value = event.target.value
-                    setCoverage(
-                      value === 'all' || value === 'interactive'
-                        ? value
-                        : 'visual',
-                    )
-                  }}
-                  className="h-8 rounded-md border bg-card px-2 text-foreground"
-                >
-                  <option value="visual">{t('componentPreviews')}</option>
-                  <option value="interactive">
-                    {t('componentInteractive')}
-                  </option>
-                  <option value="all">{t('all')}</option>
-                </select>
-              </label>
-              <Button
-                size="sm"
-                variant="ghost"
-                aria-pressed={view === 'gallery'}
-                onClick={() => setView('gallery')}
-              >
-                {t('galleryView')}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                aria-pressed={view === 'list'}
-                onClick={() => setView('list')}
-              >
-                {t('listView')}
-              </Button>
-            </div>
-          </div>
-          {galleryItems.length === 0 || view === 'list' ? (
-            <AssetList
-              items={galleryItems}
-              onSelect={(id) => select('components', id)}
+          {assetSections.map((item) => (
+            <Button
+              key={item}
+              type="button"
+              size="sm"
+              className="justify-start"
+              variant={section === item ? 'secondary' : 'ghost'}
+              aria-current={section === item ? 'page' : undefined}
+              onClick={() => select(item)}
+            >
+              {t(`sections.${item}`)}
+            </Button>
+          ))}
+        </nav>
+        <div className="min-w-0">
+          <div className="orbit-studio-search relative">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground"
             />
-          ) : (
-            <div className="grid gap-3 @min-[34rem]:grid-cols-2 @min-[55rem]:grid-cols-3 @min-[80rem]:grid-cols-4">
-              {galleryItems.map((asset) => (
-                <article
-                  key={asset.assetId}
-                  className="orbit-studio-card min-w-0 overflow-hidden border bg-card"
-                >
-                  <div
-                    inert
-                    className="orbit-studio-canvas flex min-h-28 min-w-0 items-center justify-center p-4"
-                  >
-                    <ComponentPreviewCard assetId={asset.assetId} />
-                  </div>
-                  <Button
-                    variant="ghost"
-                    className="h-auto w-full justify-start rounded-none border-t px-3 py-2 text-left"
-                    onClick={() => select('components', asset.assetId)}
-                  >
-                    <span className="min-w-0">
-                      <span className="block truncate">{asset.name}</span>
-                      <span className="block truncate font-mono text-xs text-muted-foreground">
-                        {asset.assetId}
-                      </span>
-                    </span>
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t('search')}
+              aria-label={t('search')}
+              className="h-9 w-full rounded-md border bg-background pl-9 pr-3 text-sm"
+            />
+          </div>
+          {section === 'overview' ? (
+            <Overview query={query} select={select} />
+          ) : section === 'components' && !assetId ? (
+            <section
+              className="@container min-w-0"
+              aria-label={t('sections.components')}
+            >
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+                <h2 className="text-lg font-semibold">
+                  {t('sections.components')}
+                </h2>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button asChild variant="ghost" size="sm">
+                    <Link to="/components">{t('basicExamples')}</Link>
                   </Button>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
-      ) : (
-        <div
-          data-asset-section={section}
-          className={`orbit-studio-workspace grid min-w-0 gap-6 ${['layouts', 'pages', 'visualization', 'patterns', 'design'].includes(section) ? '' : 'xl:grid-cols-[minmax(0,1fr)_minmax(15rem,19rem)]'}`}
-        >
-          <section className="orbit-studio-panel min-w-0">
-            <SectionHead title={t(`sections.${section}`)} />
-            {section === 'design' && (
-              <>
-                <h3 className="mb-3 text-sm font-semibold">
-                  {t('orbitPaletteTitle')}
-                </h3>
-                <ul className="orbit-studio-swatches">
-                  {orbitPalette.map((tone) => (
-                    <li key={tone}>
-                      <span data-tone={tone} aria-hidden="true" />
-                      <strong>{t(`orbitPalette.${tone}`)}</strong>
-                      <code>--orbit-{tone}</code>
-                    </li>
-                  ))}
-                </ul>
-                <DesignShowcase />
-              </>
-            )}
-            {section === 'visualization' && (
-              <VisualizationGallery key={assetId} assetId={assetId} />
-            )}
-            {section === 'components' && (
-              <div className="grid gap-4">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="justify-self-start"
-                  onClick={() => select('components')}
-                >
-                  {t('backToGallery')}
-                </Button>
-                {selected && (
-                  <>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        aria-pressed={compact}
-                        onClick={() => setCompact(!compact)}
-                      >
-                        {t('narrowPreview')}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setRevision(revision + 1)}
-                      >
-                        <RotateCcw aria-hidden="true" />
-                        {t('resetPreview')}
-                      </Button>
-                    </div>
-                    <div
-                      ref={detail}
-                      className={`grid w-full min-w-0 gap-4 orbit-studio-canvas orbit-studio-panel fullscreen:h-full fullscreen:max-w-none fullscreen:overflow-auto fullscreen:p-6 ${compact ? 'max-w-[24rem]' : ''}`}
+                  <label className="flex items-center gap-2 text-sm">
+                    {t('coverage')}
+                    <select
+                      value={coverage}
+                      onChange={(event) => {
+                        const value = event.target.value
+                        setCoverage(
+                          value === 'all' || value === 'interactive'
+                            ? value
+                            : 'visual',
+                        )
+                      }}
+                      className="h-8 rounded-md border bg-card px-2 text-foreground"
                     >
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="justify-self-start"
-                        onClick={() => void toggleFullscreen()}
+                      <option value="visual">{t('componentPreviews')}</option>
+                      <option value="interactive">
+                        {t('componentInteractive')}
+                      </option>
+                      <option value="all">{t('all')}</option>
+                    </select>
+                  </label>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    aria-pressed={view === 'gallery'}
+                    onClick={() => setView('gallery')}
+                  >
+                    {t('galleryView')}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    aria-pressed={view === 'list'}
+                    onClick={() => setView('list')}
+                  >
+                    {t('listView')}
+                  </Button>
+                </div>
+              </div>
+              {galleryItems.length === 0 || view === 'list' ? (
+                <AssetList
+                  items={galleryItems}
+                  onSelect={(id) => select('components', id)}
+                />
+              ) : (
+                <div className="grid gap-3 @min-[34rem]:grid-cols-2 @min-[55rem]:grid-cols-3 @min-[80rem]:grid-cols-4">
+                  {galleryItems.map((asset) => (
+                    <article
+                      key={asset.assetId}
+                      className="orbit-studio-card min-w-0 overflow-hidden border bg-card"
+                    >
+                      <div
+                        inert
+                        className="orbit-studio-canvas flex min-h-28 min-w-0 items-center justify-center p-4"
                       >
-                        <Maximize aria-hidden="true" />
-                        {t('fullCanvas')}
+                        <ComponentPreviewCard assetId={asset.assetId} />
+                      </div>
+                      <Button
+                        variant="ghost"
+                        className="h-auto w-full justify-start rounded-none border-t px-3 py-2 text-left"
+                        onClick={() => select('components', asset.assetId)}
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate">{asset.name}</span>
+                          <span className="block truncate font-mono text-xs text-muted-foreground">
+                            {asset.assetId}
+                          </span>
+                        </span>
                       </Button>
-                      {fullscreenError && (
-                        <p role="status">{t('fullscreenError')}</p>
-                      )}
-                      <ComponentDemo
-                        key={`${selected.assetId}:${revision}`}
-                        asset={selected}
-                        renderCode={(code) => <CodeSample code={code} />}
-                      />
-                    </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+          ) : (
+            <div
+              data-asset-section={section}
+              className={`orbit-studio-workspace grid min-w-0 gap-6 ${['layouts', 'pages', 'visualization', 'patterns', 'design'].includes(section) ? '' : 'xl:grid-cols-[minmax(0,1fr)_minmax(15rem,19rem)]'}`}
+            >
+              <section className="orbit-studio-panel min-w-0">
+                <SectionHead title={t(`sections.${section}`)} />
+                {section === 'design' && (
+                  <>
+                    <h3 className="mb-3 text-sm font-semibold">
+                      {t('orbitPaletteTitle')}
+                    </h3>
+                    <ul className="orbit-studio-swatches">
+                      {orbitPalette.map((tone) => (
+                        <li key={tone}>
+                          <span data-tone={tone} aria-hidden="true" />
+                          <strong>{t(`orbitPalette.${tone}`)}</strong>
+                          <code>--orbit-{tone}</code>
+                        </li>
+                      ))}
+                    </ul>
+                    <DesignShowcase />
                   </>
                 )}
-              </div>
-            )}
-            {section === 'layouts' && (
-              <LayoutPreview
-                key={assetId}
-                example={assetId?.replace('layout.preview.', '')}
-                renderCode={(code) => <CodeSample code={code} />}
-              />
-            )}
-            {section === 'motion' && selected && (
-              <MotionPreview
-                key={selected.assetId}
-                assetId={selected.assetId}
-                renderCode={(code) => <CodeSample code={code} />}
-              />
-            )}
-            {section === 'patterns' && (
-              <div className="grid gap-6">
-                <PatternGallery />
-                <PatternPreview />
-                <TaskDemo />
-              </div>
-            )}
-            {section === 'pages' && (
-              <div className="grid gap-6">
-                <TemplateGallery
-                  key={assetId}
-                  example={assetId?.replace('page.template.', '')}
-                  renderCode={(code) => <CodeSample code={code} />}
-                />
-                {assetId && !assetId.startsWith('page.template.') && (
-                  <PagePreview asset={selected} />
+                {section === 'visualization' && (
+                  <VisualizationGallery key={assetId} assetId={assetId} />
                 )}
-              </div>
-            )}
-            {section === 'guidelines' && selected && (
-              <article className="max-w-3xl space-y-4 border-t py-5 text-sm leading-7">
-                <h3 className="text-base font-semibold">{selected.name}</h3>
-                {t(
-                  `rules.${selected.assetId.replace('guideline.', '') as keyof typeof rules}`,
-                  { returnObjects: true },
-                ).map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-              </article>
-            )}
-            {selected && (
-              <div className="orbit-studio-panel mt-6 text-sm">
-                <h3 className="font-medium">{selected?.name}</h3>
-                <p className="mt-2 text-muted-foreground">
-                  {selected?.description ??
-                    selected?.usage ??
-                    selected?.composition ??
-                    t('noPreview')}
-                </p>
-                <p className="mt-3 break-all font-mono text-xs text-muted-foreground">
-                  {selected?.sourcePath}
-                </p>
-                {selected?.api && (
-                  <p className="mt-2 font-mono text-xs text-muted-foreground">
-                    API: {selected.api}
-                  </p>
+                {section === 'components' && (
+                  <div className="grid gap-4">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="justify-self-start"
+                      onClick={() => select('components')}
+                    >
+                      {t('backToGallery')}
+                    </Button>
+                    {selected && (
+                      <>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            aria-pressed={compact}
+                            onClick={() => setCompact(!compact)}
+                          >
+                            {t('narrowPreview')}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setRevision(revision + 1)}
+                          >
+                            <RotateCcw aria-hidden="true" />
+                            {t('resetPreview')}
+                          </Button>
+                        </div>
+                        <div
+                          ref={detail}
+                          className={`grid w-full min-w-0 gap-4 orbit-studio-canvas orbit-studio-panel fullscreen:h-full fullscreen:max-w-none fullscreen:overflow-auto fullscreen:p-6 ${compact ? 'max-w-[24rem]' : ''}`}
+                        >
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="justify-self-start"
+                            onClick={() => void toggleFullscreen()}
+                          >
+                            <Maximize aria-hidden="true" />
+                            {t('fullCanvas')}
+                          </Button>
+                          {fullscreenError && (
+                            <p role="status">{t('fullscreenError')}</p>
+                          )}
+                          <ComponentDemo
+                            key={`${selected.assetId}:${revision}`}
+                            asset={selected}
+                            renderCode={(code) => <CodeSample code={code} />}
+                          />
+                        </div>
+                      </>
+                    )}
+                  </div>
                 )}
-              </div>
-            )}
-          </section>
-          {section !== 'visualization' && (
-            <aside className="orbit-studio-panel min-w-0">
-              <div className="mb-3 flex items-baseline justify-between">
-                <h3 className="text-sm font-semibold">{t('all')}</h3>
-                <span className="text-xs tabular-nums text-muted-foreground">
-                  {filtered.length} / {items.length}
-                </span>
-              </div>
-              <div className="max-h-[65vh] overflow-y-auto pr-1">
-                <AssetList
-                  items={filtered}
-                  selected={selected?.assetId}
-                  onSelect={(id) => select(section, id)}
-                />
-              </div>
-            </aside>
+                {section === 'layouts' && (
+                  <LayoutPreview
+                    key={assetId}
+                    example={assetId?.replace('layout.preview.', '')}
+                    renderCode={(code) => <CodeSample code={code} />}
+                  />
+                )}
+                {section === 'motion' && selected && (
+                  <MotionPreview
+                    key={selected.assetId}
+                    assetId={selected.assetId}
+                    renderCode={(code) => <CodeSample code={code} />}
+                  />
+                )}
+                {section === 'patterns' && (
+                  <div className="grid gap-6">
+                    <PatternGallery />
+                    <PatternPreview />
+                    <TaskDemo />
+                  </div>
+                )}
+                {section === 'pages' && (
+                  <div className="grid gap-6">
+                    <TemplateGallery
+                      key={assetId}
+                      example={assetId?.replace('page.template.', '')}
+                      renderCode={(code) => <CodeSample code={code} />}
+                    />
+                    {assetId && !assetId.startsWith('page.template.') && (
+                      <PagePreview asset={selected} />
+                    )}
+                  </div>
+                )}
+                {section === 'guidelines' && selected && (
+                  <article className="max-w-3xl space-y-4 border-t py-5 text-sm leading-7">
+                    <h3 className="text-base font-semibold">{selected.name}</h3>
+                    {t(
+                      `rules.${selected.assetId.replace('guideline.', '') as keyof typeof rules}`,
+                      { returnObjects: true },
+                    ).map((paragraph) => (
+                      <p key={paragraph}>{paragraph}</p>
+                    ))}
+                  </article>
+                )}
+                {selected && (
+                  <div className="orbit-studio-panel mt-6 text-sm">
+                    <h3 className="font-medium">{selected?.name}</h3>
+                    <p className="mt-2 text-muted-foreground">
+                      {selected?.description ??
+                        selected?.usage ??
+                        selected?.composition ??
+                        t('noPreview')}
+                    </p>
+                    <p className="mt-3 break-all font-mono text-xs text-muted-foreground">
+                      {selected?.sourcePath}
+                    </p>
+                    {selected?.api && (
+                      <p className="mt-2 font-mono text-xs text-muted-foreground">
+                        API: {selected.api}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </section>
+              {section !== 'visualization' && (
+                <aside className="orbit-studio-panel min-w-0">
+                  <div className="mb-3 flex items-baseline justify-between">
+                    <h3 className="text-sm font-semibold">{t('all')}</h3>
+                    <span className="text-xs tabular-nums text-muted-foreground">
+                      {filtered.length} / {items.length}
+                    </span>
+                  </div>
+                  <div className="max-h-[65vh] overflow-y-auto pr-1">
+                    <AssetList
+                      items={filtered}
+                      selected={selected?.assetId}
+                      onSelect={(id) => select(section, id)}
+                    />
+                  </div>
+                </aside>
+              )}
+            </div>
           )}
         </div>
-      )}
+      </div>
     </div>
   )
 }

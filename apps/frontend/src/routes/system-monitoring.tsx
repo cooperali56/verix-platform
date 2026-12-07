@@ -1,25 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router'
-
-import {
-  AccessDenied,
-  can,
-  syncPrincipal,
-  usePermissions,
-} from '@/features/auth'
-import { SystemMonitoringPage } from '@/features/system'
-
-function ProtectedMonitoring() {
-  const permissions = usePermissions()
-  return can(permissions, 'system:read') ? (
-    <SystemMonitoringPage />
-  ) : (
-    <AccessDenied />
-  )
-}
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/system-monitoring')({
-  beforeLoad: ({ preload }) => {
-    if (!preload) return syncPrincipal()
+  beforeLoad: () => {
+    throw redirect({ to: '/platform/monitoring', replace: true })
   },
-  component: ProtectedMonitoring,
 })

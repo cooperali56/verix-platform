@@ -5,7 +5,6 @@
   "platform": "平台基础",
   "security": "安全策略",
   "defaults": "用户默认值",
-  "status": "系统状态",
   "platformHint": "平台名称显示在浏览器标题中。",
   "securityHint": "限制每个账号在 60 秒内的凭据尝试次数，适用于登录、密码修改和密码恢复。",
   "defaultsHint": "适用于尚未设置相应个人偏好的浏览器。",
@@ -28,7 +27,5 @@
   "loadLatest": "载入最新版本",
   "readOnly": "当前账号只有读取权限。",
   "revision": "配置版本 {{version}}",
-  "platformVersion": "平台版本",
-  "apiVersion": "API 版本",
   "groupDefault": "默认值：{{value}}"
 }

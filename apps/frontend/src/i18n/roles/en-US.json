@@ -1,4 +1,9 @@
 {
+  "searchPermissions": "Search permissions",
+  "roleFilter": "Filter roles",
+  "allMatrixRoles": "All roles",
+  "noMatchingPermissions": "No matching permissions.",
+  "viewMembers": "View members",
   "task:read": "Read task center",
   "task:submit": "Queue tasks",
   "task:cancel": "Request task cancellation",

@@ -4,10 +4,10 @@
   "sourceRevision": "fd6c543e06c54455b2c5f53aa034c9f8a6baf221",
   "countingRule": "共享组件按生产 TSX 文件/组件族计数，feature 组件按具名 React 函数及 SidebarAnchor 计数；页面范例、布局、动效、模式单列。Story、理论可用第三方组件不计入组件资产数。",
   "counts": {
-    "sharedComponentFamilies": 22,
-    "featureComponents": 66,
-    "pageExamples": 27,
-    "layoutAssets": 26,
+    "sharedComponentFamilies": 23,
+    "featureComponents": 65,
+    "pageExamples": 28,
+    "layoutAssets": 28,
     "motionAssets": 8,
     "interactionPatterns": 10,
     "designTokenGroups": 7,
@@ -15,6 +15,34 @@
     "visualizationAssets": 9
   },
   "components": [
+    {
+      "assetId": "component.shared.management-display",
+      "name": "ManagementCard / MetricCard / StatusLabel / ManagementFilterBar",
+      "kind": "component_family",
+      "category": "data_display",
+      "source": "VERIX ORBIT",
+      "sourcePath": "apps/frontend/src/components/ui/management-display.tsx",
+      "usage": "平台管理页面的卡片、指标、状态和筛选区",
+      "consumers": [
+        "apps/frontend/src/features/accounts/users-page.tsx",
+        "apps/frontend/src/features/frontend-assets/platform-management-preview.tsx"
+      ],
+      "api": "MetricCard(label, value, icon, tone?); StatusLabel(tone?, children); ManagementCard(children); ManagementFilterBar(label, children, actions?)",
+      "reusability": "cross_module",
+      "testCoverage": {
+        "directUnit": [],
+        "storybook": [],
+        "e2e": [
+          "apps/frontend/e2e/frontend-widths.spec.ts",
+          "apps/frontend/e2e/frontend-asset-workspaces.spec.ts"
+        ],
+        "visualBaseline": [],
+        "storybookBrowser": []
+      },
+      "status": "implemented",
+      "issues": [],
+      "recommendation": "按真实业务组合，指标值、筛选逻辑和状态语义由模块提供"
+    },
     {
       "assetId": "component.shared.alert",
       "name": "Alert",
@@ -66,7 +94,7 @@
         "apps/frontend/src/features/audit/index.tsx",
         "apps/frontend/src/features/auth/access-denied.tsx",
         "apps/frontend/src/features/auth/login-page.tsx",
-        "apps/frontend/src/features/auth/sign-out-button.tsx",
+        "apps/frontend/src/features/auth/sign-out-menu-item.tsx",
         "apps/frontend/src/features/configuration/index.tsx",
         "apps/frontend/src/features/gallery/index.tsx",
         "apps/frontend/src/features/projects/list.tsx",
@@ -180,11 +208,12 @@
       "category": "overlay",
       "source": "Radix/shadcn-style VERIX wrapper",
       "sourcePath": "apps/frontend/src/components/ui/dialog.tsx",
-      "usage": "编辑、确认与详情弹窗",
+      "usage": "编辑、确认、详情弹窗及贴边详情抽屉",
       "consumers": [
         "apps/frontend/src/components/ui/command.tsx",
         "apps/frontend/src/features/accounts/users-page.tsx",
         "apps/frontend/src/features/audit/index.tsx",
+        "apps/frontend/src/features/frontend-assets/platform-management-preview.tsx",
         "apps/frontend/src/features/configuration/index.tsx",
         "apps/frontend/src/features/projects/list.tsx",
         "apps/frontend/src/features/roles/role-dialog.tsx",
@@ -194,7 +223,7 @@
         "apps/frontend/src/features/workbench/command-palette.tsx",
         "apps/frontend/src/features/workbench/shell.tsx"
       ],
-      "api": "open; onOpenChange; DialogTrigger; DialogContent(showCloseButton); DialogTitle; DialogDescription",
+      "api": "DialogContent placement center 或 inline-end；open; onOpenChange; DialogTrigger; DialogContent(showCloseButton); DialogTitle; DialogDescription",
       "reusability": "cross_module",
       "testCoverage": {
         "directUnit": [],
@@ -203,6 +232,7 @@
           "apps/frontend/src/components/ui/shared-assets.stories.tsx"
         ],
         "e2e": [
+          "apps/frontend/e2e/frontend-asset-workspaces.spec.ts",
           "apps/frontend/e2e/frontend-asset-components.spec.ts"
         ],
         "visualBaseline": [],
@@ -473,7 +503,7 @@
       "sourcePath": "apps/frontend/src/components/ui/tabs.tsx",
       "usage": "平台页内导航",
       "consumers": [
-        "apps/frontend/src/features/workbench/platform-page-tabs.tsx"
+        "apps/frontend/src/features/workbench/shell.tsx"
       ],
       "api": "value; onValueChange; activationMode; TabsList; TabsTrigger; TabsContent",
       "reusability": "cross_module",
@@ -1188,12 +1218,12 @@
       "recommendation": "保留所属模块实现"
     },
     {
-      "assetId": "component.feature.auth.sign-out-button",
-      "name": "SignOutButton",
+      "assetId": "component.feature.auth.sign-out-menu-item",
+      "name": "SignOutMenuItem",
       "kind": "feature_component",
       "category": "business_component",
       "source": "VERIX feature implementation",
-      "sourcePath": "apps/frontend/src/features/auth/sign-out-button.tsx",
+      "sourcePath": "apps/frontend/src/features/auth/sign-out-menu-item.tsx",
       "sourceLine": 10,
       "usage": "auth 模块内部组合",
       "consumers": [
@@ -1272,16 +1302,16 @@
       "recommendation": "保留所属模块实现"
     },
     {
-      "assetId": "component.feature.configuration.status-panel",
-      "name": "StatusPanel",
+      "assetId": "component.feature.system.version-panel",
+      "name": "SystemVersionPanel",
       "kind": "feature_component",
       "category": "data_display",
       "source": "VERIX feature implementation",
-      "sourcePath": "apps/frontend/src/features/configuration/index.tsx",
-      "sourceLine": 366,
-      "usage": "configuration 模块内部组合",
+      "sourcePath": "apps/frontend/src/features/system/index.tsx",
+      "sourceLine": 152,
+      "usage": "system 模块内部组合",
       "consumers": [
-        "apps/frontend/src/features/configuration/index.tsx"
+        "apps/frontend/src/features/system/index.tsx"
       ],
       "api": "无 Props",
       "reusability": "within_module",
@@ -1786,11 +1816,10 @@
       "sourceLine": 11,
       "usage": "settings 模块内部组合",
       "consumers": [
-        "apps/frontend/src/features/accounts/profile-page.tsx",
         "apps/frontend/src/features/settings/index.tsx"
       ],
       "api": "无 Props",
-      "reusability": "cross_module_via_public_api",
+      "reusability": "within_module",
       "testCoverage": {
         "directUnit": [],
         "storybook": [
@@ -2329,34 +2358,6 @@
       "recommendation": "保留所属模块实现"
     },
     {
-      "assetId": "component.feature.workbench.platform-page-tabs",
-      "name": "PlatformPageTabs",
-      "kind": "feature_component",
-      "category": "navigation",
-      "source": "VERIX feature implementation",
-      "sourcePath": "apps/frontend/src/features/workbench/platform-page-tabs.tsx",
-      "sourceLine": 49,
-      "usage": "workbench 模块内部组合",
-      "consumers": [
-        "apps/frontend/src/features/workbench/shell.tsx"
-      ],
-      "api": "{ children }: { children: ReactNode }",
-      "reusability": "within_module",
-      "testCoverage": {
-        "directUnit": [],
-        "storybook": [],
-        "e2e": [
-          "apps/frontend/e2e/workbench.spec.ts (页面间接覆盖)"
-        ],
-        "visualBaseline": []
-      },
-      "status": "implemented",
-      "issues": [
-        "未发现独立 Story；覆盖主要来自所属页面 E2E"
-      ],
-      "recommendation": "保留所属模块实现"
-    },
-    {
       "assetId": "component.feature.workbench.copilot-notice",
       "name": "CopilotNotice",
       "kind": "feature_component",
@@ -2386,7 +2387,7 @@
     },
     {
       "assetId": "component.feature.workbench.workbench-shell",
-      "name": "WorkbenchShell",
+      "name": "GlobalAppShell",
       "kind": "feature_component",
       "category": "layout",
       "source": "VERIX feature implementation",
@@ -2413,18 +2414,18 @@
       "recommendation": "保留所属模块实现"
     },
     {
-      "assetId": "component.feature.workbench.navigation-section",
-      "name": "NavigationSection",
+      "assetId": "component.feature.workbench.navigation-rail",
+      "name": "NavigationRail",
       "kind": "feature_component",
       "category": "navigation",
       "source": "VERIX feature implementation",
-      "sourcePath": "apps/frontend/src/features/workbench/shell.tsx",
-      "sourceLine": 365,
-      "usage": "workbench 模块内部组合",
+      "sourcePath": "apps/frontend/src/features/workbench/sidebar.tsx",
+      "sourceLine": 26,
+      "usage": "全局侧栏：业务/项目视角、折叠、页内域",
       "consumers": [
         "apps/frontend/src/features/workbench/shell.tsx"
       ],
-      "api": "{ group, items, current, project, compact, }: { group: (typeof navigationGroups)[number] items: readonly SidebarItem[] current?: SidebarItem project?: ProjectLocation compact: boolean }",
+      "api": "{ pages, project, routeId, collapsed, scope, onScopeChange, onToggleCollapsed, onOpenPalette }",
       "reusability": "within_module",
       "testCoverage": {
         "directUnit": [],
@@ -2441,18 +2442,18 @@
       "recommendation": "保留所属模块实现"
     },
     {
-      "assetId": "component.feature.workbench.sidebar-link",
-      "name": "SidebarLink",
+      "assetId": "component.feature.workbench.rail-domain",
+      "name": "RailDomain",
       "kind": "feature_component",
       "category": "navigation",
       "source": "VERIX feature implementation",
-      "sourcePath": "apps/frontend/src/features/workbench/shell.tsx",
-      "sourceLine": 431,
-      "usage": "workbench 模块内部组合",
+      "sourcePath": "apps/frontend/src/features/workbench/sidebar.tsx",
+      "sourceLine": 202,
+      "usage": "侧栏可折叠域：平台管理与开发工具",
       "consumers": [
-        "apps/frontend/src/features/workbench/shell.tsx"
+        "apps/frontend/src/features/workbench/sidebar.tsx"
       ],
-      "api": "{ item, project, selected, }: { item: SidebarItem project?: ProjectLocation selected: boolean }",
+      "api": "{ id, icon, label, open, current, collapsed, onToggle, children }",
       "reusability": "within_module",
       "testCoverage": {
         "directUnit": [],
@@ -2469,18 +2470,18 @@
       "recommendation": "保留所属模块实现"
     },
     {
-      "assetId": "component.feature.workbench.sidebar-anchor",
-      "name": "SidebarAnchor",
+      "assetId": "component.feature.workbench.rail-link",
+      "name": "RailLink",
       "kind": "feature_component",
       "category": "navigation",
       "source": "VERIX feature implementation",
-      "sourcePath": "apps/frontend/src/features/workbench/shell.tsx",
-      "sourceLine": 419,
-      "usage": "TanStack Router 链接适配侧栏",
+      "sourcePath": "apps/frontend/src/features/workbench/sidebar.tsx",
+      "sourceLine": 353,
+      "usage": "侧栏单条链接与选中态",
       "consumers": [
         "apps/frontend/src/features/workbench/shell.tsx"
       ],
-      "api": "createLink 原生 anchor props；current",
+      "api": "{ page, icon?, label?, projectId?, selected, collapsed, sub?, suffix? }",
       "reusability": "within_module",
       "testCoverage": {
         "directUnit": [],
@@ -2492,7 +2493,7 @@
       },
       "status": "implemented",
       "issues": [
-        "与 Shell 内路由语义耦合"
+        "未发现独立 Story；覆盖主要来自所属页面 E2E"
       ],
       "recommendation": "保留所属模块实现"
     },
@@ -2575,6 +2576,13 @@
   ],
   "pages": [
     {
+      "assetId": "page.template.platform",
+      "name": "Platform Administration Template",
+      "sourcePath": "apps/frontend/src/features/frontend-assets/platform-management-preview.tsx",
+      "status": "implemented",
+      "description": "四类平台模块的组合示例，覆盖指标、筛选、表格、状态、详情抽屉、健康卡片和配置表单。演示数据仅在资产预览内使用。"
+    },
+    {
       "assetId": "page.login",
       "name": "LoginPage",
       "route": "/login",
@@ -2585,17 +2593,17 @@
     },
     {
       "assetId": "page.workbench",
-      "name": "OverviewPage",
+      "name": "ORBIT Home",
       "route": "/",
       "sourcePath": "apps/frontend/src/features/workbench/overview.tsx",
-      "composition": "ORBIT Application Shell；非对称 Bento、品牌轨道、快捷入口、SystemHealth 服务拓扑与状态刷新",
+      "composition": "Global App Shell、轨道横幅、最近访问、权限控制的项目和管理入口、真实服务状态",
       "status": "implemented",
       "reusability": "page_example_candidate"
     },
     {
       "assetId": "page.users",
       "name": "UsersPage",
-      "route": "/users",
+      "route": "/identity/users",
       "sourcePath": "apps/frontend/src/features/accounts/users-page.tsx",
       "composition": "列表；筛选、分页、新建与详情 Dialog",
       "status": "implemented",
@@ -2604,7 +2612,7 @@
     {
       "assetId": "page.roles",
       "name": "RolesPage",
-      "route": "/roles",
+      "route": "/identity/roles",
       "sourcePath": "apps/frontend/src/features/roles/index.tsx",
       "composition": "角色目录；新增/编辑、成员分配",
       "status": "implemented",
@@ -2613,7 +2621,7 @@
     {
       "assetId": "page.permission-matrix",
       "name": "PermissionMatrix",
-      "route": "/roles#permission-matrix",
+      "route": "/identity/permissions",
       "sourcePath": "apps/frontend/src/features/roles/index.tsx",
       "composition": "可横滚矩阵；角色权限只读查看",
       "status": "implemented",
@@ -2622,7 +2630,7 @@
     {
       "assetId": "page.system-monitoring",
       "name": "SystemMonitoringPage",
-      "route": "/system-monitoring",
+      "route": "/platform/monitoring",
       "sourcePath": "apps/frontend/src/features/system/index.tsx",
       "composition": "监控概览；SSE 与手动刷新",
       "status": "implemented",
@@ -2631,7 +2639,7 @@
     {
       "assetId": "page.tasks",
       "name": "TaskPage",
-      "route": "/tasks",
+      "route": "/platform/tasks",
       "sourcePath": "apps/frontend/src/features/tasks/index.tsx",
       "composition": "任务列表；URL 分页、状态筛选、详情与进度",
       "status": "implemented",
@@ -2649,7 +2657,7 @@
     {
       "assetId": "page.audit",
       "name": "AuditPage",
-      "route": "/audit",
+      "route": "/platform/audit",
       "sourcePath": "apps/frontend/src/features/audit/index.tsx",
       "composition": "审计列表；分类、筛选、分页、详情、导出",
       "status": "implemented",
@@ -2658,7 +2666,7 @@
     {
       "assetId": "page.system-settings",
       "name": "ConfigurationPage",
-      "route": "/system-settings",
+      "route": "/platform/settings",
       "sourcePath": "apps/frontend/src/features/configuration/index.tsx",
       "composition": "双栏配置；保存、冲突和状态反馈",
       "status": "implemented",
@@ -2667,9 +2675,9 @@
     {
       "assetId": "page.profile",
       "name": "ProfilePage",
-      "route": "/profile",
+      "route": "/account/profile",
       "sourcePath": "apps/frontend/src/features/accounts/profile-page.tsx",
-      "composition": "资料与偏好；改密、会话与登录历史",
+      "composition": "账号资料、改密、会话与登录历史；链接到界面偏好",
       "status": "implemented",
       "reusability": "page_example_candidate"
     },
@@ -2685,7 +2693,7 @@
     {
       "assetId": "page.settings",
       "name": "SettingsPage",
-      "route": "/settings",
+      "route": "/account/preferences",
       "sourcePath": "apps/frontend/src/features/settings/index.tsx",
       "composition": "工作台偏好设置",
       "status": "implemented",
@@ -2800,17 +2808,31 @@
   ],
   "layouts": [
     {
-      "assetId": "layout.application-shell",
-      "name": "application-shell",
-      "sourcePath": "apps/frontend/src/features/workbench/shell.tsx",
-      "description": "共享侧栏、顶部胶囊导航、悬浮 Command Dock、面包屑、主面板、Copilot",
+      "assetId": "layout.orbit-home",
+      "name": "OrbitHomeLayout",
+      "sourcePath": "apps/frontend/src/design-system/orbit-home-layout.tsx",
+      "description": "首页母版，接收页头、轨道横幅、最近访问、指标、工作空间与状态插槽，窄内容区按阅读顺序堆叠。",
       "status": "implemented"
     },
     {
-      "assetId": "layout.platform-tabs",
-      "name": "platform-tabs",
-      "sourcePath": "apps/frontend/src/features/workbench/platform-page-tabs.tsx",
-      "description": "身份与运维 URL 驱动 Tab",
+      "assetId": "layout.platform-management",
+      "name": "PlatformManagementLayout",
+      "sourcePath": "apps/frontend/src/design-system/platform-management-layout.tsx",
+      "status": "implemented",
+      "description": "提取附件的轨道横幅、左侧模块目录和右侧工作区，正式平台视图和资产模板共用，窄容器改为上下排列。"
+    },
+    {
+      "assetId": "layout.auth-page",
+      "name": "AuthPageLayout",
+      "sourcePath": "apps/frontend/src/features/auth/auth-page-layout.tsx",
+      "description": "登录与账号恢复共用品牌、主题和语言入口及表单容器。传入本地化 title、description 和表单内容 children。",
+      "status": "implemented"
+    },
+    {
+      "assetId": "layout.application-shell",
+      "name": "GlobalAppShell",
+      "sourcePath": "apps/frontend/src/features/workbench/shell.tsx",
+      "description": "模块注册表驱动全局侧栏和命令面板，顶部工具栏提供搜索、Copilot 和个人菜单，窄屏使用导航抽屉",
       "status": "implemented"
     },
     {

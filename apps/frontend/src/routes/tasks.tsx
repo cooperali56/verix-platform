@@ -1,12 +1,10 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { syncPrincipal } from '@/features/auth'
-import { TaskPage, validateTaskSearch } from '@/features/tasks'
+import { validateTaskSearch } from '@/features/tasks'
 
 export const Route = createFileRoute('/tasks')({
   validateSearch: validateTaskSearch,
-  beforeLoad: ({ preload }) => {
-    if (!preload) return syncPrincipal()
+  beforeLoad: ({ search }) => {
+    throw redirect({ to: '/platform/tasks', search, replace: true })
   },
-  component: TaskPage,
 })

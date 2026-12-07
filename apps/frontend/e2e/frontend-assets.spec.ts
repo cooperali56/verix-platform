@@ -250,7 +250,7 @@ function pageSectionName(section: (typeof sections)[number]) {
     layouts: '布局系统',
     motion: '动效系统',
     patterns: '交互模式',
-    pages: '页面范例',
+    pages: '页面模板',
     guidelines: '开发规范',
   }[section]
 }

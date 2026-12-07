@@ -1,4 +1,9 @@
 {
+  "searchPermissions": "搜索权限",
+  "roleFilter": "筛选角色",
+  "allMatrixRoles": "全部角色",
+  "noMatchingPermissions": "没有匹配的权限。",
+  "viewMembers": "查看成员",
   "task:read": "读取任务中心",
   "task:submit": "提交任务",
   "task:cancel": "请求取消任务",

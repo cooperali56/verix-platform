@@ -38,7 +38,7 @@ test('signs in through the same-origin gateway, restores in two tabs, expires an
   await page.getByLabel('密码', { exact: true }).fill(password)
   await page.getByLabel('密码', { exact: true }).press('Enter')
   await expect(
-    page.getByRole('heading', { name: '设置', exact: true }),
+    page.getByRole('heading', { name: '界面偏好', exact: true }),
   ).toBeVisible()
 
   const cookie = (await context.cookies()).find(
@@ -59,7 +59,7 @@ test('signs in through the same-origin gateway, restores in two tabs, expires an
   const second = await context.newPage()
   await Promise.all([page.reload(), second.goto('/components')])
   await expect(
-    page.getByRole('heading', { name: '设置', exact: true }),
+    page.getByRole('heading', { name: '界面偏好', exact: true }),
   ).toBeVisible()
   await expect(
     second.getByRole('heading', { name: '组件', exact: true }),
@@ -74,13 +74,16 @@ test('signs in through the same-origin gateway, restores in two tabs, expires an
   await page.getByLabel('用户名').fill(username)
   await page.getByLabel('密码', { exact: true }).fill(password)
   await page.getByRole('button', { name: '登录', exact: true }).click()
-  await expect(page.getByRole('button', { name: '退出登录' })).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: '个人中心', exact: true }),
+  ).toBeVisible()
   const otherTab = await context.newPage()
   await otherTab.goto('/settings')
   await expect(
-    otherTab.getByRole('heading', { name: '设置', exact: true }),
+    otherTab.getByRole('heading', { name: '界面偏好', exact: true }),
   ).toBeVisible()
-  await page.getByRole('button', { name: '退出登录' }).click()
+  await page.getByRole('button', { name: '个人中心', exact: true }).click()
+  await page.getByRole('menuitem', { name: '退出登录' }).click()
   await expect(page.getByRole('heading', { name: '登录' })).toBeVisible()
   await expect(otherTab.getByRole('heading', { name: '登录' })).toBeVisible()
   await page.reload()

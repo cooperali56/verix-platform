@@ -22,8 +22,19 @@ import { Route as SystemMonitoringRouteImport } from './routes/system-monitoring
 import { Route as SystemSettingsRouteImport } from './routes/system-settings'
 import { Route as TasksRouteImport } from './routes/tasks'
 import { Route as UsersRouteImport } from './routes/users'
+import { Route as AccountPreferencesRouteImport } from './routes/account.preferences'
+import { Route as AccountProfileRouteImport } from './routes/account.profile'
+import { Route as IdentityPermissionsRouteImport } from './routes/identity.permissions'
+import { Route as IdentityRolesRouteImport } from './routes/identity.roles'
+import { Route as IdentityUsersRouteImport } from './routes/identity.users'
+import { Route as PlatformAuditRouteImport } from './routes/platform.audit'
+import { Route as PlatformMonitoringRouteImport } from './routes/platform.monitoring'
+import { Route as PlatformSettingsRouteImport } from './routes/platform.settings'
+import { Route as PlatformTasksRouteImport } from './routes/platform.tasks'
 import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
 import { Route as ProjectsProjectIdRouteImport } from './routes/projects/$projectId'
+import { Route as PlatformOperationsMonitoringRouteImport } from './routes/platform.operations.monitoring'
+import { Route as PlatformOperationsTasksRouteImport } from './routes/platform.operations.tasks'
 import { Route as ProjectsProjectIdIndexRouteImport } from './routes/projects/$projectId/index'
 
 const IndexRoute = IndexRouteImport.update({
@@ -91,6 +102,51 @@ const UsersRoute = UsersRouteImport.update({
   path: '/users',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountPreferencesRoute = AccountPreferencesRouteImport.update({
+  id: '/account/preferences',
+  path: '/account/preferences',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountProfileRoute = AccountProfileRouteImport.update({
+  id: '/account/profile',
+  path: '/account/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IdentityPermissionsRoute = IdentityPermissionsRouteImport.update({
+  id: '/identity/permissions',
+  path: '/identity/permissions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IdentityRolesRoute = IdentityRolesRouteImport.update({
+  id: '/identity/roles',
+  path: '/identity/roles',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IdentityUsersRoute = IdentityUsersRouteImport.update({
+  id: '/identity/users',
+  path: '/identity/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlatformAuditRoute = PlatformAuditRouteImport.update({
+  id: '/platform/audit',
+  path: '/platform/audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlatformMonitoringRoute = PlatformMonitoringRouteImport.update({
+  id: '/platform/monitoring',
+  path: '/platform/monitoring',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlatformSettingsRoute = PlatformSettingsRouteImport.update({
+  id: '/platform/settings',
+  path: '/platform/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlatformTasksRoute = PlatformTasksRouteImport.update({
+  id: '/platform/tasks',
+  path: '/platform/tasks',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
   id: '/projects/',
   path: '/projects/',
@@ -99,6 +155,17 @@ const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
 const ProjectsProjectIdRoute = ProjectsProjectIdRouteImport.update({
   id: '/projects/$projectId',
   path: '/projects/$projectId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlatformOperationsMonitoringRoute =
+  PlatformOperationsMonitoringRouteImport.update({
+    id: '/platform/operations/monitoring',
+    path: '/platform/operations/monitoring',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlatformOperationsTasksRoute = PlatformOperationsTasksRouteImport.update({
+  id: '/platform/operations/tasks',
+  path: '/platform/operations/tasks',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsProjectIdIndexRoute = ProjectsProjectIdIndexRouteImport.update({
@@ -121,8 +188,19 @@ export interface FileRoutesByFullPath {
   '/system-settings': typeof SystemSettingsRoute
   '/tasks': typeof TasksRoute
   '/users': typeof UsersRoute
+  '/account/preferences': typeof AccountPreferencesRoute
+  '/account/profile': typeof AccountProfileRoute
+  '/identity/permissions': typeof IdentityPermissionsRoute
+  '/identity/roles': typeof IdentityRolesRoute
+  '/identity/users': typeof IdentityUsersRoute
+  '/platform/audit': typeof PlatformAuditRoute
+  '/platform/monitoring': typeof PlatformMonitoringRoute
+  '/platform/settings': typeof PlatformSettingsRoute
+  '/platform/tasks': typeof PlatformTasksRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
   '/projects/': typeof ProjectsIndexRoute
+  '/platform/operations/monitoring': typeof PlatformOperationsMonitoringRoute
+  '/platform/operations/tasks': typeof PlatformOperationsTasksRoute
   '/projects/$projectId/': typeof ProjectsProjectIdIndexRoute
 }
 export interface FileRoutesByTo {
@@ -139,7 +217,18 @@ export interface FileRoutesByTo {
   '/system-settings': typeof SystemSettingsRoute
   '/tasks': typeof TasksRoute
   '/users': typeof UsersRoute
+  '/account/preferences': typeof AccountPreferencesRoute
+  '/account/profile': typeof AccountProfileRoute
+  '/identity/permissions': typeof IdentityPermissionsRoute
+  '/identity/roles': typeof IdentityRolesRoute
+  '/identity/users': typeof IdentityUsersRoute
+  '/platform/audit': typeof PlatformAuditRoute
+  '/platform/monitoring': typeof PlatformMonitoringRoute
+  '/platform/settings': typeof PlatformSettingsRoute
+  '/platform/tasks': typeof PlatformTasksRoute
   '/projects': typeof ProjectsIndexRoute
+  '/platform/operations/monitoring': typeof PlatformOperationsMonitoringRoute
+  '/platform/operations/tasks': typeof PlatformOperationsTasksRoute
   '/projects/$projectId': typeof ProjectsProjectIdIndexRoute
 }
 export interface FileRoutesById {
@@ -157,8 +246,19 @@ export interface FileRoutesById {
   '/system-settings': typeof SystemSettingsRoute
   '/tasks': typeof TasksRoute
   '/users': typeof UsersRoute
+  '/account/preferences': typeof AccountPreferencesRoute
+  '/account/profile': typeof AccountProfileRoute
+  '/identity/permissions': typeof IdentityPermissionsRoute
+  '/identity/roles': typeof IdentityRolesRoute
+  '/identity/users': typeof IdentityUsersRoute
+  '/platform/audit': typeof PlatformAuditRoute
+  '/platform/monitoring': typeof PlatformMonitoringRoute
+  '/platform/settings': typeof PlatformSettingsRoute
+  '/platform/tasks': typeof PlatformTasksRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
   '/projects/': typeof ProjectsIndexRoute
+  '/platform/operations/monitoring': typeof PlatformOperationsMonitoringRoute
+  '/platform/operations/tasks': typeof PlatformOperationsTasksRoute
   '/projects/$projectId/': typeof ProjectsProjectIdIndexRoute
 }
 export interface FileRouteTypes {
@@ -177,8 +277,19 @@ export interface FileRouteTypes {
     | '/system-settings'
     | '/tasks'
     | '/users'
+    | '/account/preferences'
+    | '/account/profile'
+    | '/identity/permissions'
+    | '/identity/roles'
+    | '/identity/users'
+    | '/platform/audit'
+    | '/platform/monitoring'
+    | '/platform/settings'
+    | '/platform/tasks'
     | '/projects/$projectId'
     | '/projects/'
+    | '/platform/operations/monitoring'
+    | '/platform/operations/tasks'
     | '/projects/$projectId/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -195,7 +306,18 @@ export interface FileRouteTypes {
     | '/system-settings'
     | '/tasks'
     | '/users'
+    | '/account/preferences'
+    | '/account/profile'
+    | '/identity/permissions'
+    | '/identity/roles'
+    | '/identity/users'
+    | '/platform/audit'
+    | '/platform/monitoring'
+    | '/platform/settings'
+    | '/platform/tasks'
     | '/projects'
+    | '/platform/operations/monitoring'
+    | '/platform/operations/tasks'
     | '/projects/$projectId'
   id:
     | '__root__'
@@ -212,8 +334,19 @@ export interface FileRouteTypes {
     | '/system-settings'
     | '/tasks'
     | '/users'
+    | '/account/preferences'
+    | '/account/profile'
+    | '/identity/permissions'
+    | '/identity/roles'
+    | '/identity/users'
+    | '/platform/audit'
+    | '/platform/monitoring'
+    | '/platform/settings'
+    | '/platform/tasks'
     | '/projects/$projectId'
     | '/projects/'
+    | '/platform/operations/monitoring'
+    | '/platform/operations/tasks'
     | '/projects/$projectId/'
   fileRoutesById: FileRoutesById
 }
@@ -231,8 +364,19 @@ export interface RootRouteChildren {
   SystemSettingsRoute: typeof SystemSettingsRoute
   TasksRoute: typeof TasksRoute
   UsersRoute: typeof UsersRoute
+  AccountPreferencesRoute: typeof AccountPreferencesRoute
+  AccountProfileRoute: typeof AccountProfileRoute
+  IdentityPermissionsRoute: typeof IdentityPermissionsRoute
+  IdentityRolesRoute: typeof IdentityRolesRoute
+  IdentityUsersRoute: typeof IdentityUsersRoute
+  PlatformAuditRoute: typeof PlatformAuditRoute
+  PlatformMonitoringRoute: typeof PlatformMonitoringRoute
+  PlatformSettingsRoute: typeof PlatformSettingsRoute
+  PlatformTasksRoute: typeof PlatformTasksRoute
   ProjectsProjectIdRoute: typeof ProjectsProjectIdRouteWithChildren
   ProjectsIndexRoute: typeof ProjectsIndexRoute
+  PlatformOperationsMonitoringRoute: typeof PlatformOperationsMonitoringRoute
+  PlatformOperationsTasksRoute: typeof PlatformOperationsTasksRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -328,6 +472,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UsersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/account/preferences': {
+      id: '/account/preferences'
+      path: '/account/preferences'
+      fullPath: '/account/preferences'
+      preLoaderRoute: typeof AccountPreferencesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/profile': {
+      id: '/account/profile'
+      path: '/account/profile'
+      fullPath: '/account/profile'
+      preLoaderRoute: typeof AccountProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/identity/permissions': {
+      id: '/identity/permissions'
+      path: '/identity/permissions'
+      fullPath: '/identity/permissions'
+      preLoaderRoute: typeof IdentityPermissionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/identity/roles': {
+      id: '/identity/roles'
+      path: '/identity/roles'
+      fullPath: '/identity/roles'
+      preLoaderRoute: typeof IdentityRolesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/identity/users': {
+      id: '/identity/users'
+      path: '/identity/users'
+      fullPath: '/identity/users'
+      preLoaderRoute: typeof IdentityUsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/platform/audit': {
+      id: '/platform/audit'
+      path: '/platform/audit'
+      fullPath: '/platform/audit'
+      preLoaderRoute: typeof PlatformAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/platform/monitoring': {
+      id: '/platform/monitoring'
+      path: '/platform/monitoring'
+      fullPath: '/platform/monitoring'
+      preLoaderRoute: typeof PlatformMonitoringRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/platform/settings': {
+      id: '/platform/settings'
+      path: '/platform/settings'
+      fullPath: '/platform/settings'
+      preLoaderRoute: typeof PlatformSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/platform/tasks': {
+      id: '/platform/tasks'
+      path: '/platform/tasks'
+      fullPath: '/platform/tasks'
+      preLoaderRoute: typeof PlatformTasksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projects/': {
       id: '/projects/'
       path: '/projects'
@@ -340,6 +547,20 @@ declare module '@tanstack/react-router' {
       path: '/projects/$projectId'
       fullPath: '/projects/$projectId'
       preLoaderRoute: typeof ProjectsProjectIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/platform/operations/monitoring': {
+      id: '/platform/operations/monitoring'
+      path: '/platform/operations/monitoring'
+      fullPath: '/platform/operations/monitoring'
+      preLoaderRoute: typeof PlatformOperationsMonitoringRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/platform/operations/tasks': {
+      id: '/platform/operations/tasks'
+      path: '/platform/operations/tasks'
+      fullPath: '/platform/operations/tasks'
+      preLoaderRoute: typeof PlatformOperationsTasksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects/$projectId/': {
@@ -377,8 +598,19 @@ const rootRouteChildren: RootRouteChildren = {
   SystemSettingsRoute: SystemSettingsRoute,
   TasksRoute: TasksRoute,
   UsersRoute: UsersRoute,
+  AccountPreferencesRoute: AccountPreferencesRoute,
+  AccountProfileRoute: AccountProfileRoute,
+  IdentityPermissionsRoute: IdentityPermissionsRoute,
+  IdentityRolesRoute: IdentityRolesRoute,
+  IdentityUsersRoute: IdentityUsersRoute,
+  PlatformAuditRoute: PlatformAuditRoute,
+  PlatformMonitoringRoute: PlatformMonitoringRoute,
+  PlatformSettingsRoute: PlatformSettingsRoute,
+  PlatformTasksRoute: PlatformTasksRoute,
   ProjectsProjectIdRoute: ProjectsProjectIdRouteWithChildren,
   ProjectsIndexRoute: ProjectsIndexRoute,
+  PlatformOperationsMonitoringRoute: PlatformOperationsMonitoringRoute,
+  PlatformOperationsTasksRoute: PlatformOperationsTasksRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

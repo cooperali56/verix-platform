@@ -1,5 +1,7 @@
 # 04 · 前端工程规范
 
+VERIX 前端默认遵循 [ORBIT V3 Chromatic](../design/05-UI-DESIGN-SYSTEM.md)。新增、调整或评审界面时先匹配 [页面模式](../design/PAGE-PATTERNS.md)，复用现有壳、组件和语义 Token。新增设计资产按资产登记流程维护，并覆盖双主题、双语、响应式、键盘与业务状态。
+
 ## 结构与状态
 React + TS strict + Vite；TanStack Router 文件式路由。路由参数、查询参数类型化；过滤、分页等可分享状态优先使用 URL。客户端路由守卫只用于体验，服务端负责真实授权。
 

@@ -8,12 +8,12 @@ import { workbenchTest as test } from './fixtures'
 const scenarios = [
   ['assets', '/frontend-assets', '前端资产'],
   ['users', '/users', '用户管理'],
-  ['roles', '/roles', '角色与权限'],
+  ['roles', '/roles', '角色管理'],
   ['permission-matrix', '/roles#permission-matrix', '权限矩阵'],
   ['monitoring', '/system-monitoring', '系统监控'],
-  ['audit', '/audit', '审计中心'],
+  ['audit', '/audit', '审计日志'],
   ['system-settings', '/system-settings', '系统设置'],
-  ['workbench', '/', '概览'],
+  ['workbench', '/', '工作台'],
 ] as const
 
 const permissions = [
@@ -166,7 +166,8 @@ test('keeps eight representative pages within the workspace at six widths', asyn
         }
         const root = document.documentElement
         const main = document.querySelector('.workspace-main')!
-        const content = h1.closest('.page')!
+        const platform = h1.closest('.platform-management-surface')
+        const content = platform ?? h1.closest('.page')!
         const box = rect(content)
         const styles = getComputedStyle(content)
         const grid = document.querySelector('.workbench')!
@@ -189,11 +190,12 @@ test('keeps eight representative pages within the workspace at six widths', asyn
             parseFloat(styles.paddingRight),
           pageInset: parseFloat(styles.paddingLeft),
           leftGap: box.left - rect(main).left,
-          titleX: rect(h1).left,
-          tabX: optionalRect('.workspace-main [role=tablist]')?.left ?? null,
+          titleX: rect(h1.closest('.platform-management-hero') ?? h1).left,
+          platform: Boolean(platform),
+          contentX: optionalRect('.platform-management-content')?.left ?? null,
           tableContainerX:
             optionalRect(
-              '.workspace-main .data-table, .workspace-main .role-columns, .workspace-main section[aria-labelledby=permission-matrix]',
+              '.workspace-main .data-table, .workspace-main .role-columns, .workspace-main section#permission-matrix',
             )?.left ?? null,
           scrollRegions: [
             ...main.querySelectorAll<HTMLElement>(
@@ -220,18 +222,11 @@ test('keeps eight representative pages within the workspace at six widths', asyn
       expect
         .soft(dimensions.leftGap, name + ' page starts at left @ ' + width)
         .toBeLessThanOrEqual(1)
-      if (dimensions.tabX !== null)
+      if (dimensions.tableContainerX !== null && dimensions.contentX !== null)
         expect
           .soft(
-            Math.abs(dimensions.tabX - dimensions.titleX),
-            name + ' tabs/title @ ' + width,
-          )
-          .toBeLessThanOrEqual(1)
-      if (dimensions.tableContainerX !== null)
-        expect
-          .soft(
-            Math.abs(dimensions.tableContainerX - dimensions.titleX),
-            name + ' table/title @ ' + width,
+            Math.abs(dimensions.tableContainerX - dimensions.contentX),
+            name + ' table/content @ ' + width,
           )
           .toBeLessThanOrEqual(1)
       if (
@@ -242,6 +237,7 @@ test('keeps eight representative pages within the workspace at six widths', asyn
           'permission-matrix',
           'audit',
           'system-settings',
+          'workbench',
         ].includes(name)
       ) {
         expect

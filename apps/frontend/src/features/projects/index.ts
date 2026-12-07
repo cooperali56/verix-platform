@@ -5,3 +5,4 @@ export {
   useProjectContext,
   useProjectLocation,
 } from './scope'
+export { projectsQuery } from './api'

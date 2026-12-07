@@ -1,4 +1,59 @@
 {
+  "platformTemplate": {
+    "module": "模块",
+    "state": "预览状态",
+    "demoNotice": "示例数据仅用于布局预览，操作不会写入系统。",
+    "sections": "子模块",
+    "ready": "正常",
+    "loading": "加载",
+    "empty": "空状态",
+    "error": "加载失败",
+    "exampleValue": "示例值",
+    "health": "服务健康",
+    "healthy": "正常",
+    "permissionDetails": "选中角色的权限详情",
+    "filter": "筛选示例记录",
+    "permission": "权限",
+    "exampleRole": "示例角色",
+    "record": "示例记录",
+    "granted": "已授权",
+    "moduleTitle": {
+      "identity": "身份与权限",
+      "operations": "系统运维",
+      "audit": "审计日志",
+      "configuration": "系统设置"
+    },
+    "view": {
+      "users": "用户管理",
+      "roles": "角色管理",
+      "matrix": "权限矩阵",
+      "monitoring": "系统监控",
+      "records": "执行记录",
+      "schedules": "定时调度",
+      "operation": "操作日志",
+      "login": "登录日志",
+      "security": "安全事件",
+      "platform": "平台基础",
+      "policy": "安全策略",
+      "defaults": "用户默认值"
+    },
+    "details": "详情",
+    "actions": "操作",
+    "filters": "记录筛选",
+    "search": "搜索",
+    "status": {
+      "all": "全部",
+      "success": "正常",
+      "warning": "待确认",
+      "neutral": "停用"
+    },
+    "description": {
+      "identity": "管理平台成员、角色与访问权限。",
+      "operations": "查看服务运行状况、执行记录和定时调度。",
+      "audit": "查询操作、登录和安全事件。",
+      "configuration": "管理平台基础配置、安全策略与用户默认值。"
+    }
+  },
   "viewMode": "布局展示方式",
   "gallery": "展厅",
   "playground": "调试台",
@@ -86,6 +141,7 @@
     "review": "打开 HTML 报告定位失败的步骤，并复查截图与 trace。"
   },
   "scene": {
+    "platform": "平台管理统一页面母版",
     "shell": "应用工作台",
     "dashboard": "概览仪表盘",
     "developer": "开发工作台",
@@ -100,6 +156,7 @@
     "split": "分屏差异"
   },
   "intro": {
+    "platform": "用统一页头、左侧目录和右侧内容预览四个管理模块。",
     "shell": "用本地导航在质量概览和执行日志之间切换。",
     "dashboard": "切换观测区间，对比通过率、检查总量和用时。",
     "developer": "选择测试记录，调整分栏尺寸，或收起检查器。",

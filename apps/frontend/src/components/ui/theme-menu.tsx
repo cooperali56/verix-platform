@@ -20,7 +20,6 @@ const themeIcons = { light: Sun, dark: Moon, system: Monitor }
 export function ThemeMenu() {
   const { t } = useTranslation()
   const preference = useThemeStore((state) => state.preference)
-  const setPreference = useThemeStore((state) => state.setPreference)
   const Icon = themeIcons[preference]
 
   return (
@@ -41,21 +40,30 @@ export function ThemeMenu() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" aria-label={t('theme')}>
-        <DropdownMenuRadioGroup
-          value={preference}
-          onValueChange={(value) => setPreference(value as ThemePreference)}
-        >
-          {themeOptions.map((option) => {
-            const OptionIcon = themeIcons[option]
-            return (
-              <DropdownMenuRadioItem value={option} key={option}>
-                <OptionIcon aria-hidden="true" />
-                {t(option)}
-              </DropdownMenuRadioItem>
-            )
-          })}
-        </DropdownMenuRadioGroup>
+        <ThemeMenuOptions />
       </DropdownMenuContent>
     </DropdownMenu>
+  )
+}
+
+export function ThemeMenuOptions() {
+  const { t } = useTranslation()
+  const preference = useThemeStore((state) => state.preference)
+  const setPreference = useThemeStore((state) => state.setPreference)
+  return (
+    <DropdownMenuRadioGroup
+      value={preference}
+      onValueChange={(value) => setPreference(value as ThemePreference)}
+    >
+      {themeOptions.map((option) => {
+        const OptionIcon = themeIcons[option]
+        return (
+          <DropdownMenuRadioItem value={option} key={option}>
+            <OptionIcon aria-hidden="true" />
+            {t(option)}
+          </DropdownMenuRadioItem>
+        )
+      })}
+    </DropdownMenuRadioGroup>
   )
 }

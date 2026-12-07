@@ -44,9 +44,9 @@ describe('workspace preferences', () => {
     )
     await useWorkspaceStore.persist.rehydrate()
     expect(JSON.parse(localStorage.getItem('verix-workspace') ?? '')).toEqual({
-      version: 2,
+      version: 3,
       state: {
-        railCollapsed: true,
+        railCollapsed: false,
         copilotOpen: false,
         layout: { workspace: 70, copilot: 30 },
       },

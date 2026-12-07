@@ -22,22 +22,23 @@ export const modules = [
   { id: 'auth', routes: [{ id: '/login' }] },
   {
     id: 'accounts',
-    dependencies: ['auth', 'roles', 'settings'],
+    dependencies: ['auth', 'roles'],
     routes: [
       {
-        id: '/users',
+        id: '/identity/users',
         permission: 'user:read',
         navigation: {
           scope: 'global',
           group: 'platform',
           order: 10,
           label: 'users',
-          sidebarGroup: 'identityAndAccess',
+          platformSection: 'identityAndAccess',
           icon: UsersRound,
         },
       },
+      { id: '/profile' },
       {
-        id: '/profile',
+        id: '/account/profile',
         navigation: {
           scope: 'global',
           group: 'account',
@@ -46,6 +47,7 @@ export const modules = [
           icon: UserRound,
         },
       },
+      { id: '/users' },
       { id: '/recover' },
     ],
   },
@@ -53,14 +55,16 @@ export const modules = [
     id: 'audit',
     dependencies: ['auth'],
     routes: [
+      { id: '/audit' },
       {
-        id: '/audit',
+        id: '/platform/audit',
         permission: 'audit:read',
         navigation: {
           scope: 'global',
           group: 'platform',
           order: 60,
           label: 'audit',
+          platformSection: 'systemSettings',
           sidebarLabel: 'auditLog',
           icon: ClipboardList,
         },
@@ -69,16 +73,19 @@ export const modules = [
   },
   {
     id: 'configuration',
-    dependencies: ['auth', 'system'],
+    dependencies: ['auth'],
     routes: [
+      { id: '/system-settings' },
       {
-        id: '/system-settings',
+        id: '/platform/settings',
         permission: 'config:read',
         navigation: {
           scope: 'global',
           group: 'platform',
           order: 70,
           label: 'systemSettings',
+          platformSection: 'systemSettings',
+          sidebarLabel: 'platformConfiguration',
           icon: SlidersHorizontal,
         },
       },
@@ -93,7 +100,7 @@ export const modules = [
         permission: 'frontend_asset:read',
         navigation: {
           scope: 'global',
-          group: 'platform',
+          group: 'developer',
           order: 90,
           label: 'frontendAssets',
           icon: GalleryVerticalEnd,
@@ -108,7 +115,7 @@ export const modules = [
         id: '/components',
         navigation: {
           scope: 'global',
-          group: 'platform',
+          group: 'developer',
           order: 110,
           label: 'components',
           sidebarLabel: false,
@@ -129,7 +136,6 @@ export const modules = [
           group: 'business',
           order: 30,
           label: 'projects',
-          sidebarLabel: false,
           icon: Folder,
         },
       },
@@ -153,14 +159,28 @@ export const modules = [
     dependencies: ['auth'],
     routes: [
       {
-        id: '/roles',
+        id: '/identity/roles',
         permission: 'role:read',
         navigation: {
           scope: 'global',
           group: 'platform',
           order: 20,
           label: 'roles',
-          sidebarGroup: 'identityAndAccess',
+          platformSection: 'identityAndAccess',
+          sidebarLabel: 'roleManagement',
+          icon: ShieldCheck,
+        },
+      },
+      { id: '/roles' },
+      {
+        id: '/identity/permissions',
+        permission: 'role:read',
+        navigation: {
+          scope: 'global',
+          group: 'platform',
+          order: 21,
+          label: 'permissionMatrix',
+          platformSection: 'identityAndAccess',
           icon: ShieldCheck,
         },
       },
@@ -169,14 +189,14 @@ export const modules = [
   {
     id: 'settings',
     routes: [
+      { id: '/settings' },
       {
-        id: '/settings',
+        id: '/account/preferences',
         navigation: {
           scope: 'global',
-          group: 'platform',
-          order: 120,
+          group: 'account',
+          order: 20,
           label: 'settings',
-          sidebarLabel: false,
           icon: Settings,
         },
       },
@@ -186,15 +206,17 @@ export const modules = [
     id: 'system',
     dependencies: ['auth'],
     routes: [
+      { id: '/system-monitoring' },
+      { id: '/platform/operations/monitoring' },
       {
-        id: '/system-monitoring',
+        id: '/platform/monitoring',
         permission: 'system:read',
         navigation: {
           scope: 'global',
           group: 'platform',
-          order: 45,
+          order: 40,
           label: 'systemMonitoring',
-          sidebarGroup: 'systemOperations',
+          platformSection: 'systemSettings',
           icon: Activity,
         },
       },
@@ -204,15 +226,18 @@ export const modules = [
     id: 'tasks',
     dependencies: ['auth'],
     routes: [
+      { id: '/tasks' },
+      { id: '/platform/operations/tasks' },
       {
-        id: '/tasks',
+        id: '/platform/tasks',
         permission: 'task:read',
         navigation: {
           scope: 'global',
           group: 'platform',
-          order: 40,
+          order: 45,
           label: 'tasks',
-          sidebarGroup: 'systemOperations',
+          platformSection: 'systemSettings',
+          sidebarLabel: 'taskManagement',
           icon: ListChecks,
         },
       },
@@ -220,7 +245,7 @@ export const modules = [
   },
   {
     id: 'workbench',
-    dependencies: ['auth', 'system'],
+    dependencies: ['auth', 'system', 'projects'],
     routes: [
       {
         id: '/',
@@ -230,17 +255,6 @@ export const modules = [
           order: 10,
           label: 'overview',
           sidebarLabel: 'workbench',
-          sidebarLinks: [
-            {
-              group: 'platform',
-              order: 50,
-              label: 'systemMonitoring',
-              icon: Activity,
-              hash: 'system-health',
-              sidebarGroup: 'systemOperations',
-              permission: 'system:read',
-            },
-          ],
           icon: House,
         },
       },

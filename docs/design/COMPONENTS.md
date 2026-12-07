@@ -60,3 +60,12 @@
 | [workspace-panels.tsx](../../apps/frontend/src/components/ui/workspace-panels.tsx) | 响应式可调工作台。调用方提供各面板的内容、标题和初始尺寸 | [Workspace Story](../../apps/frontend/src/components/ui/workspace.stories.tsx) |
 | [workspace-inspection.tsx](../../apps/frontend/src/components/ui/workspace-inspection.tsx) | 日志及属性检查。调用方提供日志等级、行数据和详情区域 | [Workspace Story](../../apps/frontend/src/components/ui/workspace.stories.tsx) |
 | [form-field.tsx](../../apps/frontend/src/components/ui/form-field.tsx) | 共享字段标签、提示与错误关联，复用原生输入语义 | [FormField Story](../../apps/frontend/src/components/ui/form-field.stories.tsx) |
+
+## 平台管理组合
+
+| 资产 | 参数与用法 |
+|---|---|
+| [management-display.tsx](../../apps/frontend/src/components/ui/management-display.tsx) | `ManagementCard(children)` 沿用页面卡片间距；`MetricCard(label, value, icon, tone?)` 显示模块提供的指标；`StatusLabel(tone?, children)` 同时提供语义色和状态文字；`ManagementFilterBar(label, children, actions?)` 放置已经标注的搜索与筛选控件，模块负责筛选及重置。 |
+| [dialog.tsx](../../apps/frontend/src/components/ui/dialog.tsx) | `<DialogContent placement="inline-end">` 将详情放到阅读方向末端，复用 Dialog 的关闭和焦点管理。配合 `DialogTrigger`、`DialogTitle` 和 `DialogDescription`。默认仍为居中。 |
+
+现有 DataTable 承担列表结果，配置表单、角色目录与健康卡片仅选用所需资产。[平台管理母版和参数示例](PAGE-PATTERNS.md#orbit-平台管理布局模板)

@@ -1,4 +1,59 @@
 {
+  "platformTemplate": {
+    "module": "Module",
+    "state": "Preview state",
+    "demoNotice": "Sample data is for layout preview. Actions do not write to the system.",
+    "sections": "Sections",
+    "ready": "Ready",
+    "loading": "Loading",
+    "empty": "Empty",
+    "error": "Loading failed",
+    "exampleValue": "Example value",
+    "health": "Service health",
+    "healthy": "Healthy",
+    "permissionDetails": "Permissions for the selected role",
+    "filter": "Filter example records",
+    "permission": "Permission",
+    "exampleRole": "Example role",
+    "record": "Example record",
+    "granted": "Granted",
+    "moduleTitle": {
+      "identity": "Identity & access",
+      "operations": "System operations",
+      "audit": "Audit log",
+      "configuration": "System settings"
+    },
+    "view": {
+      "users": "User management",
+      "roles": "Role management",
+      "matrix": "Permission matrix",
+      "monitoring": "System monitoring",
+      "records": "Execution records",
+      "schedules": "Schedules",
+      "operation": "Operations",
+      "login": "Sign-ins",
+      "security": "Security events",
+      "platform": "Platform",
+      "policy": "Security policy",
+      "defaults": "User defaults"
+    },
+    "details": "Details",
+    "actions": "Actions",
+    "filters": "Record filters",
+    "search": "Search",
+    "status": {
+      "all": "All records",
+      "success": "Active",
+      "warning": "Pending",
+      "neutral": "Inactive"
+    },
+    "description": {
+      "identity": "Manage platform members, roles, and access permissions.",
+      "operations": "Review service health, execution records, and schedules.",
+      "audit": "Review operation, sign-in, and security events.",
+      "configuration": "Manage platform configuration, security policies, and user defaults."
+    }
+  },
   "viewMode": "Workspace view",
   "gallery": "Gallery",
   "playground": "Playground",
@@ -86,6 +141,7 @@
     "review": "Open the HTML report to locate failed steps and inspect screenshots and traces."
   },
   "scene": {
+    "platform": "Platform administration template",
     "shell": "Application shell",
     "dashboard": "Overview dashboard",
     "developer": "Developer workspace",
@@ -100,6 +156,7 @@
     "split": "Split diff"
   },
   "intro": {
+    "platform": "Preview four administration modules with a shared heading, section navigation, and content area.",
     "shell": "Switch between quality overview and execution logs using the local navigation.",
     "dashboard": "Change the observation period to compare pass rate, check count and duration.",
     "developer": "Choose a run, resize the panels, or collapse the inspector.",

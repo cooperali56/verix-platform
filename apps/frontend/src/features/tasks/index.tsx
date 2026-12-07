@@ -32,7 +32,7 @@ import {
   useTaskLabel,
 } from './presentation'
 
-const route = getRouteApi('/tasks')
+const route = getRouteApi('/platform/tasks')
 
 type TaskSearch = {
   view?: 'schedules'
@@ -73,10 +73,11 @@ type TaskDialog =
   | { mode: 'schedule'; schedule: Schedule }
 
 function TaskCenter() {
-  const { t } = useTranslation('tasks')
+  const { t } = useTranslation(['tasks', 'workbench'])
   const navigate = route.useNavigate()
   const search = route.useSearch()
   const permissions = usePermissions()
+  const isMaintenance = search.view === 'schedules'
   const [dialog, setDialog] = useState<TaskDialog>()
   const trigger = useRef<HTMLButtonElement>(null)
   const submitTrigger = useRef<HTMLButtonElement>(null)
@@ -90,11 +91,7 @@ function TaskCenter() {
 
   return (
     <div className="page page-layout-fluid grid min-w-0 gap-5">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="page-title">{t('title')}</h1>
-          <p className="page-description">{t('intro')}</p>
-        </div>
+      <div className="flex justify-end">
         {can(permissions, 'task:submit') && (
           <Button
             ref={submitTrigger}
@@ -104,9 +101,9 @@ function TaskCenter() {
             {t('run')}
           </Button>
         )}
-      </header>
+      </div>
       <ServiceOverview connected={connected} />
-      {search.view === 'schedules' ? (
+      {isMaintenance ? (
         <Schedules
           edit={(event, schedule) =>
             open(event, { mode: 'schedule', schedule })
@@ -208,7 +205,7 @@ function Tasks({
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex min-w-0 flex-wrap items-end gap-3 rounded-lg border bg-card p-4">
         <label className="grid gap-1.5 text-sm font-medium">
           {t('statusFilter')}
           <select
@@ -228,7 +225,7 @@ function Tasks({
             ))}
           </select>
         </label>
-        <label className="grid gap-1.5 text-sm font-medium">
+        <label className="grid min-w-0 flex-1 basis-52 gap-1.5 text-sm font-medium">
           {t('businessNumber', { ns: 'common' })}
           <input
             type="search"

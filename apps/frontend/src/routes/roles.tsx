@@ -1,21 +1,13 @@
-import { createFileRoute } from '@tanstack/react-router'
-
-import {
-  AccessDenied,
-  can,
-  syncPrincipal,
-  usePermissions,
-} from '@/features/auth'
-import { RolesPage } from '@/features/roles'
-
-function ProtectedRoles() {
-  const permissions = usePermissions()
-  return can(permissions, 'role:read') ? <RolesPage /> : <AccessDenied />
-}
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/roles')({
-  beforeLoad: ({ preload }) => {
-    if (!preload) return syncPrincipal()
+  beforeLoad: ({ location }) => {
+    throw redirect({
+      to:
+        location.hash === 'permission-matrix'
+          ? '/identity/permissions'
+          : '/identity/roles',
+      replace: true,
+    })
   },
-  component: ProtectedRoles,
 })

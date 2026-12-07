@@ -33,9 +33,7 @@
 .orbit-studio-tabs {
   display: flex;
   gap: 4px;
-  overflow-x: auto;
-  margin-block-end: 18px;
-  padding: 4px;
+  padding: 8px;
   border: 1px solid var(--orbit-line);
   border-radius: 14px;
   background: var(--orbit-surface);

@@ -55,8 +55,15 @@
   "result": "结果",
   "success": "成功",
   "failure": "失败",
-  "preferences": "工作台偏好",
+  "profileDetails": "账号资料",
   "empty": "暂无记录",
   "disableConfirm": "禁用后此账号的会话立即失效。",
-  "noRoles": "未分配角色"
+  "noRoles": "未分配角色",
+  "userTotal": "用户总数",
+  "userList": "用户清单",
+  "resetFilters": "重置筛选",
+  "tableView": "表格视图",
+  "cardView": "卡片视图",
+  "statusDistribution": "状态分布",
+  "statusUnavailable": "暂时无法读取状态分布"
 }

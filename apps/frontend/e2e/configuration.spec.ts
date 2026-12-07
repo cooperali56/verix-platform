@@ -26,7 +26,6 @@ test('edits configuration, warns on navigation and displays service status', asy
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto('/system-settings')
   await expect(page.getByRole('heading', { name: '系统设置' })).toBeVisible()
-  await page.getByRole('button', { name: '关闭 Copilot' }).click()
   const platformName = page.getByLabel('平台名称')
   await expect(platformName).toBeVisible()
   const initial = await platformName.inputValue()
@@ -76,14 +75,23 @@ test('edits configuration, warns on navigation and displays service status', asy
     (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze())
       .violations,
   ).toEqual([])
-  await page.getByRole('button', { name: '主题', exact: true }).click()
+  await page.getByRole('button', { name: '个人中心', exact: true }).click()
+  await page
+    .getByRole('menuitem', { name: '主题', exact: true })
+    .press('ArrowRight')
   await page.getByRole('menuitemradio', { name: '深色' }).click()
-  await page.getByRole('button', { name: '语言', exact: true }).click()
+  await page.getByRole('button', { name: '个人中心', exact: true }).click()
+  await page
+    .getByRole('menuitem', { name: '语言', exact: true })
+    .press('ArrowRight')
   await page.getByRole('menuitemradio', { name: 'English' }).click()
   await expect(
     page.getByRole('heading', { name: 'System settings' }),
   ).toBeVisible()
-  await page.getByRole('button', { name: 'System status', exact: true }).click()
+  await expect(
+    page.getByRole('button', { name: 'System status', exact: true }),
+  ).toHaveCount(0)
+  await page.goto('/system-monitoring')
   await expect(
     page.getByText('Platform version', { exact: true }),
   ).toBeVisible()

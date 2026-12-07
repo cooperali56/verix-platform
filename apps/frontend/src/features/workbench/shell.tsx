@@ -1,20 +1,14 @@
 import { useTranslation } from 'react-i18next'
+import { Link, Outlet, useRouterState } from '@tanstack/react-router'
 import {
-  createLink,
-  Link,
-  Outlet,
-  useRouterState,
-} from '@tanstack/react-router'
-import {
-  ChevronDown,
-  Command,
-  House,
   PanelLeft,
   Search,
+  Settings,
   Sparkles,
+  UserRound,
   X,
 } from 'lucide-react'
-import { type ComponentProps, type ReactNode, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 import {
   Group,
@@ -23,7 +17,7 @@ import {
 } from 'react-resizable-panels'
 
 import { VerixMark } from '@/components/ui/verix-mark'
-import { can, usePermissions } from '@/features/auth'
+import { can, usePermissions, useSession } from '@/features/auth'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -32,18 +26,24 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { useLayoutBreakpoint } from '@/hooks/use-media-query'
-import { cn } from '@/lib/utils'
 
-import { LanguageMenu } from '@/components/ui/language-menu'
+import { LanguageMenuOptions } from '@/components/ui/language-menu'
 import { CommandPalette } from './command-palette'
-import { PlatformPageTabs } from './platform-page-tabs'
-import {
-  navigationGroups,
-  type ProjectLocation,
-  type WorkspacePage,
-} from './navigation'
+import { PlatformManagementLayout } from '@/design-system/platform-management-layout'
+import type { ProjectLocation, WorkspacePage } from './navigation'
+import { NavigationRail } from './sidebar'
 import { useWorkspaceStore } from './store'
-import { ThemeMenu } from '@/components/ui/theme-menu'
+import { recordVisit } from './recent-visits'
+import { ThemeMenuOptions } from '@/components/ui/theme-menu'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import './orbit.css'
 
 function CopilotNotice() {
@@ -63,7 +63,7 @@ function CopilotNotice() {
   )
 }
 
-export function WorkbenchShell({
+export function GlobalAppShell({
   sessionAction,
   pages,
   project,
@@ -76,82 +76,100 @@ export function WorkbenchShell({
   const routeId = useRouterState({
     select: (state) => state.matches.at(-1)?.routeId,
   })
-  const currentHash = useRouterState({ select: (state) => state.location.hash })
+  const schedules = useRouterState({
+    select: (state) => state.location.search.view === 'schedules',
+  })
+  const userId = useSession((state) =>
+    state.session.kind === 'authenticated' ? state.session.user.id : undefined,
+  )
   const page = pages.find((entry) => entry.routeId === routeId)
+  const platformPage = page?.group === 'platform' ? page : undefined
+  const showBreadcrumb =
+    routeId !== '/' &&
+    !routeId?.startsWith('/identity/') &&
+    !routeId?.startsWith('/platform/') &&
+    !routeId?.startsWith('/account/')
   const inProject = routeId?.startsWith('/projects/$projectId')
   const permissions = usePermissions()
   const allowedPages = pages.filter((entry) =>
     can(permissions, entry.permission),
   )
+  const activePlatform = platformPage && allowedPages.includes(platformPage)
+  useEffect(() => {
+    if (
+      userId &&
+      page &&
+      page.path !== '/' &&
+      can(permissions, page.permission) &&
+      (page.scope === 'global' || project)
+    )
+      recordVisit(
+        userId,
+        page.routeId,
+        page.scope === 'project' ? project?.id : undefined,
+        page.path === '/platform/tasks' && schedules,
+      )
+  }, [page, permissions, project, schedules, userId])
+
   const visiblePages = allowedPages.filter(
     (entry) => entry.scope === 'global' || project,
   )
-  const sidebarItems = visiblePages
-    .flatMap((entry) => {
-      const items: SidebarItem[] = (entry.sidebarLinks ?? [])
-        .filter((link) => can(permissions, link.permission))
-        .map((link) => ({ ...entry, ...link }))
-      if (entry.sidebarLabel !== false) {
-        items.push({ ...entry, label: entry.sidebarLabel ?? entry.label })
-      }
-      return items
-    })
-    .sort((first, second) => first.order - second.order)
-  const currentSidebarItem =
-    sidebarItems.find(
-      (item) => item.routeId === routeId && item.hash === currentHash,
-    ) ?? sidebarItems.find((item) => item.routeId === routeId && !item.hash)
-  const groupedSidebarItems = sidebarItems.filter(
-    (item, index) =>
-      !item.sidebarGroup ||
-      sidebarItems.findIndex(
-        (candidate) => candidate.sidebarGroup === item.sidebarGroup,
-      ) === index,
-  )
-  const accountItems = sidebarItems.filter((item) => item.group === 'account')
-  const railCollapsed = useWorkspaceStore((state) => state.railCollapsed)
-  const toggleRail = useWorkspaceStore((state) => state.toggleRail)
   const copilotOpen = useWorkspaceStore((state) => state.copilotOpen)
   const setCopilotOpen = useWorkspaceStore((state) => state.setCopilotOpen)
   const layout = useWorkspaceStore((state) => state.layout)
   const setLayout = useWorkspaceStore((state) => state.setLayout)
   const setPaletteOpen = useWorkspaceStore((state) => state.setPaletteOpen)
   const wide = useLayoutBreakpoint('panel')
-  const canExpandRail = useLayoutBreakpoint('rail')
-  const [overviewRailOpen, setOverviewRailOpen] = useState(false)
+  const desktopRail = useLayoutBreakpoint('rail')
+  const [navigationOpen, setNavigationOpen] = useState(false)
   const [mobileCopilotOpen, setMobileCopilotOpen] = useState(false)
-  const search = useRef<HTMLButtonElement>(null)
+  const headerSearch = useRef<HTMLButtonElement>(null)
+  const mobileNavigationTrigger = useRef<HTMLButtonElement>(null)
+  const railCollapsed = useWorkspaceStore((state) => state.railCollapsed)
+  const toggleRail = useWorkspaceStore((state) => state.toggleRail)
   const copilotTrigger = useRef<HTMLButtonElement>(null)
 
   useHotkeys('ctrl+k,meta+k', () => setPaletteOpen(true), {
     preventDefault: true,
     enableOnFormTags: true,
   })
-  useHotkeys('ctrl+b,meta+b', toggleRail, {
-    preventDefault: true,
-    enabled: canExpandRail,
-  })
+  const toggleNavigation = () => {
+    if (desktopRail) toggleRail()
+    else setNavigationOpen((open) => !open)
+  }
+  useHotkeys('ctrl+b,meta+b', toggleNavigation, { preventDefault: true })
 
-  const capsulePages = [
-    '/',
-    '/projects/',
-    '/frontend-assets',
-    '/system-monitoring',
-    '/users',
-  ].flatMap((id) => allowedPages.filter((entry) => entry.routeId === id))
-  const dockPages = ['/frontend-assets', '/settings'].flatMap((id) =>
-    allowedPages.filter((entry) => entry.routeId === id),
+  const compact = desktopRail && railCollapsed
+  const dialogCopilot =
+    activePlatform || routeId === '/' || routeId === '/frontend-assets' || !wide
+  const showCopilot = !dialogCopilot && copilotOpen
+  const platformTitle =
+    schedules && page?.path === '/platform/tasks'
+      ? 'systemMaintenance'
+      : page?.path === '/identity/roles'
+        ? 'roleManagement'
+        : page?.label
+  const platformDescription =
+    page?.path === '/platform/tasks' && schedules
+      ? 'maintenance'
+      : platformDescriptions[page?.path ?? '']
+
+  const sidebar = (
+    <NavigationRail
+      pages={visiblePages}
+      project={project}
+      routeId={routeId}
+      schedules={schedules}
+      collapsed={compact}
+      onToggleCollapsed={toggleNavigation}
+      onOpenPalette={() => setPaletteOpen(true)}
+    />
   )
-  const overview = routeId === '/'
-  const immersive = overview || routeId === '/frontend-assets'
-  const dockCopilot = immersive || !wide
-  const showCopilot = !dockCopilot && copilotOpen
   return (
     <div
       className="workbench orbit-shell text-foreground"
-      data-immersive={immersive}
-      data-overview-rail={overviewRailOpen}
-      data-collapsed={!canExpandRail || railCollapsed}
+      data-desktop-rail={desktopRail || undefined}
+      data-collapsed={compact || undefined}
     >
       <a
         className="skip-link rounded-md bg-primary px-4 py-2 text-primary-foreground"
@@ -162,6 +180,19 @@ export function WorkbenchShell({
       </a>
       <header className="workspace-header orbit-header">
         <div className="orbit-header-brand">
+          {!desktopRail && (
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t('workspace')}
+              ref={mobileNavigationTrigger}
+              aria-haspopup="dialog"
+              aria-expanded={navigationOpen}
+              onClick={toggleNavigation}
+            >
+              <PanelLeft aria-hidden="true" />
+            </Button>
+          )}
           <Link
             to="/"
             className="orbit-brand"
@@ -176,112 +207,115 @@ export function WorkbenchShell({
               <small>{t('orbitBrand')}</small>
             </span>
           </Link>
-          {immersive && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t('workspace')}
-              aria-expanded={overviewRailOpen}
-              aria-controls="workspace-navigation"
-              onClick={() => setOverviewRailOpen(!overviewRailOpen)}
-            >
-              <PanelLeft aria-hidden="true" />
-            </Button>
-          )}
         </div>
-        <nav className="orbit-capsule" aria-label={t('primaryNavigation')}>
-          {capsulePages.map(({ routeId: id, path, label, icon: Icon }) => (
-            <SidebarAnchor
-              key={id}
-              to={path}
-              current={
-                id === routeId || (id === '/projects/' && inProject)
-                  ? 'page'
-                  : undefined
-              }
-              title={t(label)}
-              aria-label={t(label)}
-            >
-              <Icon aria-hidden="true" />
-              <span>{t(label)}</span>
-            </SidebarAnchor>
-          ))}
-        </nav>
         <div className="toolbar-actions">
           <Button
             variant="outline"
             className="orbit-header-search"
-            ref={search}
             aria-label={t('search')}
             aria-keyshortcuts="Control+K Meta+K"
+            ref={headerSearch}
             onClick={() => setPaletteOpen(true)}
           >
             <Search aria-hidden="true" />
             <span>{t('search')}</span>
           </Button>
-          <ThemeMenu />
-          <LanguageMenu />
-          {sessionAction}
+          <Button
+            variant="outline"
+            size="icon"
+            title={t('copilot')}
+            ref={copilotTrigger}
+            aria-label={t('copilot')}
+            aria-expanded={dialogCopilot ? mobileCopilotOpen : copilotOpen}
+            onClick={() => {
+              if (dialogCopilot) setMobileCopilotOpen(!mobileCopilotOpen)
+              else setCopilotOpen(!copilotOpen)
+            }}
+          >
+            <Sparkles aria-hidden="true" />
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label={t('profile')}
+                title={t('profile')}
+              >
+                <UserRound aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" aria-label={t('profile')}>
+              <DropdownMenuItem asChild>
+                <Link to="/account/profile">
+                  <UserRound aria-hidden="true" />
+                  {t('profile')}
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/account/preferences">
+                  <Settings aria-hidden="true" />
+                  {t('settings')}
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  {t('common:theme')}
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  <ThemeMenuOptions />
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  {t('common:language')}
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  <LanguageMenuOptions />
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+              {sessionAction}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </header>
-      <aside
-        className="flex min-h-0 flex-col border-r bg-sidebar"
-        aria-label={t('sidebar')}
-      >
-        <div className="rail-header">
-          {canExpandRail && (
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              aria-label={t(
-                railCollapsed ? 'expandSidebar' : 'collapseSidebar',
-              )}
-              title={t(railCollapsed ? 'expandSidebar' : 'collapseSidebar')}
-              aria-expanded={!railCollapsed}
-              aria-controls="workspace-navigation"
-              onClick={toggleRail}
-            >
-              <PanelLeft aria-hidden="true" />
-            </Button>
-          )}
-        </div>
-        <nav
-          id="workspace-navigation"
-          className="rail-nav"
-          aria-label={t('workspace')}
+      {desktopRail ? (
+        <aside
+          className="orbit-global-rail flex min-h-0 flex-col border-e bg-sidebar"
+          aria-label={t('sidebar')}
         >
-          <div className="rail-scroll">
-            {navigationGroups.map((group) => {
-              const items = groupedSidebarItems.filter(
-                (item) => item.group === group.id,
+          {sidebar}
+        </aside>
+      ) : (
+        <Dialog open={navigationOpen} onOpenChange={setNavigationOpen}>
+          <DialogContent
+            placement="inline-end"
+            onCloseAutoFocus={(event) => {
+              event.preventDefault()
+              mobileNavigationTrigger.current?.focus()
+            }}
+            className="orbit-mobile-rail start-0 end-auto w-[min(17rem,88vw)] content-stretch grid-rows-[auto_minmax(0,1fr)] border-e p-0"
+            onClickCapture={(event) => {
+              if (
+                event.button === 0 &&
+                !event.metaKey &&
+                !event.ctrlKey &&
+                !event.shiftKey &&
+                !event.altKey &&
+                event.target instanceof Element &&
+                event.target.closest('a')
               )
-              if (!items.length) return null
-              return (
-                <NavigationSection
-                  key={group.id}
-                  group={group}
-                  items={items}
-                  current={currentSidebarItem}
-                  project={project}
-                  compact={!canExpandRail || railCollapsed}
-                />
-              )
-            })}
-          </div>
-          {accountItems.length > 0 && (
-            <div className="rail-account">
-              {accountItems.map((item) => (
-                <SidebarLink
-                  key={item.routeId}
-                  item={item}
-                  selected={item === currentSidebarItem}
-                />
-              ))}
-            </div>
-          )}
-        </nav>
-      </aside>
-
+                setNavigationOpen(false)
+            }}
+          >
+            <DialogTitle className="px-4 py-4">{t('workspace')}</DialogTitle>
+            <DialogDescription className="sr-only">
+              {t('sidebar')}
+            </DialogDescription>
+            {sidebar}
+          </DialogContent>
+        </Dialog>
+      )}
       <section className="workspace">
         <div className="workspace-body">
           <Group
@@ -298,7 +332,7 @@ export function WorkbenchShell({
                 id="workspace-content"
                 tabIndex={-1}
               >
-                {!overview && (
+                {showBreadcrumb && (
                   <nav
                     aria-label={t('breadcrumb')}
                     className="orbit-breadcrumb flex min-w-0 items-center gap-2.5 text-sm"
@@ -329,9 +363,20 @@ export function WorkbenchShell({
                     </span>
                   </nav>
                 )}
-                <PlatformPageTabs>
+                {activePlatform && platformTitle ? (
+                  <PlatformManagementLayout
+                    title={t(platformTitle)}
+                    description={
+                      platformDescription
+                        ? t(`platformDescriptions.${platformDescription}`)
+                        : undefined
+                    }
+                  >
+                    <Outlet />
+                  </PlatformManagementLayout>
+                ) : (
                   <Outlet />
-                </PlatformPageTabs>
+                )}
               </main>
             </Panel>
             {showCopilot && (
@@ -373,59 +418,15 @@ export function WorkbenchShell({
               </>
             )}
           </Group>
-          <nav className="orbit-command-dock" aria-label={t('commandDock')}>
-            <Button
-              variant="ghost"
-              className="orbit-dock-search"
-              aria-label={t('palette')}
-              onClick={() => setPaletteOpen(true)}
-            >
-              <Command aria-hidden="true" />
-              <span>{t('palette')}</span>
-            </Button>
-            <Button asChild variant="ghost" size="icon" title={t('workbench')}>
-              <Link to="/" aria-label={t('workbench')}>
-                <House aria-hidden="true" />
-              </Link>
-            </Button>
-            <Button
-              variant="ghost"
-              className="orbit-dock-copilot"
-              ref={copilotTrigger}
-              aria-label={t('copilot')}
-              aria-expanded={dockCopilot ? mobileCopilotOpen : copilotOpen}
-              onClick={() => {
-                if (!dockCopilot) setCopilotOpen(!copilotOpen)
-                else setMobileCopilotOpen(!mobileCopilotOpen)
-              }}
-            >
-              <Sparkles aria-hidden="true" />
-              <span>{t('copilot')}</span>
-            </Button>
-            <span className="orbit-dock-divider" aria-hidden="true" />
-            {dockPages.map(({ routeId: id, path, label, icon: Icon }) => (
-              <Button
-                key={id}
-                asChild
-                variant="ghost"
-                size="icon"
-                title={t(label)}
-              >
-                <Link to={path} aria-label={t(label)}>
-                  <Icon aria-hidden="true" />
-                </Link>
-              </Button>
-            ))}
-          </nav>
         </div>
       </section>
       <CommandPalette
-        searchButton={search}
-        canExpandRail={canExpandRail}
+        searchButton={headerSearch}
+        onToggleRail={toggleNavigation}
         pages={visiblePages}
         project={project}
       />
-      {dockCopilot && (
+      {dialogCopilot && (
         <Dialog open={mobileCopilotOpen} onOpenChange={setMobileCopilotOpen}>
           <DialogContent
             onCloseAutoFocus={(event) => {
@@ -445,102 +446,15 @@ export function WorkbenchShell({
   )
 }
 
-type SidebarItem = WorkspacePage & { hash?: string }
-
-function NavigationSection({
-  group,
-  items,
-  current,
-  project,
-  compact,
-}: {
-  group: (typeof navigationGroups)[number]
-  items: readonly SidebarItem[]
-  current?: SidebarItem
-  project?: ProjectLocation
-  compact: boolean
-}) {
-  const { t } = useTranslation('workbench')
-  const [open, setOpen] = useState(true)
-  return (
-    <details
-      className="rail-section"
-      data-group={group.id}
-      open={compact || open}
-    >
-      <summary
-        className="rail-label rail-section-title rounded-sm text-xs font-medium text-muted-foreground"
-        onClick={(event) => {
-          event.preventDefault()
-          setOpen(!open)
-        }}
-      >
-        <span>{t(group.label)}</span>
-        <ChevronDown
-          aria-hidden="true"
-          className="rail-section-chevron size-3.5 shrink-0"
-        />
-      </summary>
-      <div className="rail-section-links">
-        {items.map((item) => (
-          <SidebarLink
-            key={item.hash ? `${item.routeId}#${item.hash}` : item.routeId}
-            item={item}
-            project={project}
-            selected={
-              item === current ||
-              Boolean(
-                item.sidebarGroup &&
-                item.sidebarGroup === current?.sidebarGroup,
-              )
-            }
-          />
-        ))}
-      </div>
-    </details>
-  )
-}
-
-const SidebarAnchor = createLink(function SidebarAnchor({
-  current,
-  children,
-  ...props
-}: ComponentProps<'a'> & { current?: 'location' | 'page' }) {
-  return (
-    <a {...props} aria-current={current}>
-      {children}
-    </a>
-  )
-})
-
-function SidebarLink({
-  item,
-  project,
-  selected,
-}: {
-  item: SidebarItem
-  project?: ProjectLocation
-  selected: boolean
-}) {
-  const { t } = useTranslation('workbench')
-  const { path, label, icon: Icon, scope, hash } = item
-  return (
-    <SidebarAnchor
-      to={path}
-      hash={hash}
-      params={scope === 'project' && project ? { projectId: project.id } : {}}
-      aria-label={t(item.sidebarGroup ?? label)}
-      current={selected ? 'page' : undefined}
-      activeOptions={{ exact: true, includeHash: true }}
-      title={t(item.sidebarGroup ?? label)}
-      className={cn(
-        'rail-item rounded-md border-l-3 border-transparent text-sm font-medium hover:bg-muted',
-        selected && 'border-brand bg-selected text-primary',
-        scope === 'project' && 'rail-project-item',
-      )}
-    >
-      <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
-      <span className="rail-label">{t(item.sidebarGroup ?? label)}</span>
-    </SidebarAnchor>
-  )
+const platformDescriptions: Record<
+  string,
+  keyof typeof import('@/i18n/workbench/zh-CN.json').platformDescriptions
+> = {
+  '/identity/users': 'users',
+  '/identity/roles': 'roles',
+  '/identity/permissions': 'matrix',
+  '/platform/monitoring': 'monitoring',
+  '/platform/tasks': 'tasks',
+  '/platform/audit': 'audit',
+  '/platform/settings': 'settings',
 }

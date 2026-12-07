@@ -1,0 +1,186 @@
+.orbit-home.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 1.25rem clamp(1rem, 2.1cqi, 2.75rem) 7rem;
+}
+
+.orbit-home-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--layout-gap);
+  margin-block-end: -0.5rem;
+}
+
+.orbit-home-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.orbit-home .orbit-hero {
+  min-height: 17.75rem;
+  grid-column: auto;
+}
+
+.orbit-home .orbit-hero h2 {
+  font-size: clamp(1.75rem, 3cqi, 2.25rem);
+  letter-spacing: -0.035em;
+}
+
+.orbit-home .orbit-hero h2 span {
+  display: block;
+  color: var(--orbit-hero-action);
+}
+
+.orbit-home-recent {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: var(--card-padding);
+  border: 1px solid var(--border);
+  border-radius: var(--orbit-radius, 1rem);
+  background: color-mix(in srgb, var(--orbit-violet) 15%, var(--card));
+}
+
+.orbit-home-recent h2 {
+  font-size: 1.375rem;
+}
+
+.orbit-home-recent > p {
+  color: color-mix(in srgb, var(--foreground) 35%, var(--muted-foreground));
+}
+
+.orbit-home-recent-empty {
+  padding-block: 0.875rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.orbit-home-recent-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.625rem;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+  font-size: 0.8125rem;
+}
+
+.orbit-home-recent-link:hover {
+  border-color: var(--orbit-violet);
+}
+
+.orbit-home-recent-link svg,
+.orbit-home-shortcut svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--orbit-violet);
+}
+
+.orbit-home-recent-link time {
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
+}
+
+.orbit-home-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  gap: var(--layout-gap);
+}
+
+.orbit-home-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--layout-gap);
+}
+
+.orbit-home-shortcut {
+  position: relative;
+  flex: 1 1 min(100%, max(12.5rem, (100% - 2 * var(--layout-gap)) / 3));
+  min-width: 0;
+}
+
+.orbit-home-shortcut > div {
+  height: 100%;
+  min-height: 8rem;
+  align-content: start;
+  gap: 0.625rem;
+  border-radius: 0.875rem;
+  padding: 0.875rem;
+}
+
+.orbit-home-shortcut > div > div:first-child {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 0.625rem;
+  background: color-mix(in srgb, var(--orbit-violet) 14%, var(--card));
+}
+
+.orbit-home-metrics > div {
+  min-height: 7.25rem;
+  border-radius: 0.875rem;
+  padding: 1rem;
+}
+
+.orbit-home-metrics > div:first-child {
+  background: color-mix(in srgb, var(--orbit-lime) 12%, var(--card));
+}
+
+.orbit-home-metrics > div:nth-child(3) {
+  background: color-mix(in srgb, var(--orbit-orange) 13%, var(--card));
+}
+
+.orbit-home-shortcut:hover > div {
+  border-color: var(--orbit-violet);
+}
+
+.orbit-home-shortcut-arrow {
+  position: absolute;
+  inset: 1rem 1rem auto auto;
+}
+
+.orbit-home-split > section {
+  min-width: 0;
+}
+
+.orbit-home section:has(> .orbit-home-shortcuts) {
+  align-content: start;
+}
+
+@container main (width < 54rem) {
+  .orbit-home-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container main (width < 32rem) {
+  .orbit-home.page {
+    gap: 1rem;
+    padding-block-start: 1rem;
+  }
+
+  .orbit-home-header {
+    margin-block-end: 0;
+  }
+
+  .orbit-home .orbit-hero-copy {
+    max-width: 100%;
+  }
+
+  .orbit-home .orbit-field {
+    opacity: 0.38;
+  }
+}
+
+.orbit-home-header select {
+  width: auto;
+  min-height: 2.25rem;
+}

@@ -1,4 +1,5 @@
 {
+  "basicExamples": "基础示例",
   "orbitPaletteTitle": "ORBIT 场景色",
   "orbitPalette": {
     "lime": "品牌与主操作",
@@ -17,7 +18,7 @@
     "layouts": "布局系统",
     "motion": "动效系统",
     "patterns": "交互模式",
-    "pages": "页面范例",
+    "pages": "页面模板",
     "guidelines": "开发规范",
     "visualization": "数据可视化"
   },

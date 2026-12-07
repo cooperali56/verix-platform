@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { useRouterState } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import { Check, LockKeyhole, Minus, Plus } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiError, apiErrorMessage } from '@/api/errors'
@@ -15,42 +15,82 @@ import { rolesQuery, type RoleCatalog } from './queries'
 import { RoleDialog, type RoleAction } from './role-dialog'
 import { useRoleName } from './role-name'
 
-function PermissionMatrix({
-  data,
-  standalone = false,
-}: {
-  data: RoleCatalog
-  standalone?: boolean
-}) {
+function groupPermissions<T extends string>(permissions: readonly T[]) {
+  const groups = new Map<string, T[]>()
+  for (const permission of permissions) {
+    const domain = permission.split(':')[0] ?? permission
+    const group = groups.get(domain)
+    if (group) group.push(permission)
+    else groups.set(domain, [permission])
+  }
+  return groups
+}
+
+function PermissionMatrix({ data }: { data: RoleCatalog }) {
   const { t } = useTranslation('roles')
   const roleName = useRoleName()
+  const [search, setSearch] = useState('')
+  const [roleId, setRoleId] = useState('')
+  const query = search.trim().toLowerCase()
+  const roles = data.roles.filter((role) => !roleId || role.id === roleId)
+  const groups = groupPermissions(
+    data.permissions.filter((code) =>
+      `${code} ${t(code, { nsSeparator: false, defaultValue: code })}`
+        .toLowerCase()
+        .includes(query),
+    ),
+  )
   return (
     <section
       className="min-w-0 overflow-hidden rounded-lg border bg-card"
-      aria-labelledby="permission-matrix"
+      id="permission-matrix"
+      aria-label={t('matrix')}
     >
-      {!standalone && (
-        <div className="grid gap-1 border-b p-4">
-          <h2 id="permission-matrix" className="section-title">
-            {t('matrix')}
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            {t('matrixDescription')}
-          </p>
-        </div>
+      <div className="flex flex-wrap items-end gap-3 border-b p-4">
+        <label className="grid min-w-0 flex-1 basis-52 gap-1.5 text-sm font-medium">
+          {t('searchPermissions')}
+          <input
+            className="role-input"
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </label>
+        <label className="grid min-w-0 gap-1.5 text-sm font-medium">
+          {t('roleFilter')}
+          <select
+            className="role-input"
+            value={roleId}
+            onChange={(event) => setRoleId(event.target.value)}
+          >
+            <option value="">{t('allMatrixRoles')}</option>
+            {data.roles.map((role) => (
+              <option key={role.id} value={role.id}>
+                {roleName(role)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {groups.size === 0 && (
+        <p role="status" className="p-4 text-sm text-muted-foreground">
+          {t('noMatchingPermissions')}
+        </p>
       )}
       <div
-        className="min-w-0 overflow-x-auto"
+        className="max-h-[65dvh] min-w-0 overflow-auto"
         role="region"
-        aria-labelledby="permission-matrix"
+        aria-label={t('matrix')}
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The scroll region must support keyboard scrolling.
         tabIndex={0}
       >
         <table className="role-matrix w-full text-sm">
-          <thead className="bg-muted">
+          <thead className="sticky top-0 z-20 bg-muted">
             <tr>
-              <th scope="col">{t('permission')}</th>
-              {data.roles.map((role) => (
+              <th scope="col" className="sticky left-0 z-10 bg-muted">
+                {t('permission')}
+              </th>
+              {roles.map((role) => (
                 <th scope="col" key={role.id}>
                   {roleName(role)}
                 </th>
@@ -58,36 +98,50 @@ function PermissionMatrix({
             </tr>
           </thead>
           <tbody className="divide-y">
-            {data.permissions.map((permission) => (
-              <tr key={permission}>
-                <th scope="row">
-                  <span>{t(permission, { nsSeparator: false })}</span>
-                  <code className="block text-xs font-normal text-muted-foreground">
-                    {permission}
-                  </code>
-                </th>
-                {data.roles.map((role) => {
-                  const granted = role.permissions.includes(permission)
-                  return (
-                    <td key={role.id}>
-                      {granted ? (
-                        <Check
-                          className="mx-auto size-4 text-success"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <Minus
-                          className="mx-auto size-4 text-muted-foreground"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span className="sr-only">
-                        {t(granted ? 'granted' : 'notGranted')}
+            {Array.from(groups, ([domain, codes]) => (
+              <Fragment key={domain}>
+                <tr className="bg-muted">
+                  <td colSpan={roles.length + 1}>
+                    <code>{domain}</code>
+                  </td>
+                </tr>
+                {codes.map((permission) => (
+                  <tr key={permission}>
+                    <th scope="row" className="sticky left-0 z-10 bg-card">
+                      <span>
+                        {t(permission, {
+                          nsSeparator: false,
+                          defaultValue: permission,
+                        })}
                       </span>
-                    </td>
-                  )
-                })}
-              </tr>
+                      <code className="block text-xs font-normal text-muted-foreground">
+                        {permission}
+                      </code>
+                    </th>
+                    {roles.map((role) => {
+                      const granted = role.permissions.includes(permission)
+                      return (
+                        <td key={role.id}>
+                          {granted ? (
+                            <Check
+                              className="mx-auto size-4 text-success"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <Minus
+                              className="mx-auto size-4 text-muted-foreground"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span className="sr-only">
+                            {t(granted ? 'granted' : 'notGranted')}
+                          </span>
+                        </td>
+                      )
+                    })}
+                  </tr>
+                ))}
+              </Fragment>
             ))}
           </tbody>
         </table>
@@ -98,12 +152,13 @@ function PermissionMatrix({
 
 function Catalog({ data }: { data: RoleCatalog }) {
   const [search, setSearch] = useState('')
+  const [selectedRole, setSelectedRole] = useState('')
   const { t } = useTranslation('roles')
   const permissions = usePermissions()
   const roleName = useRoleName()
   const [action, setAction] = useState<RoleAction>()
   const trigger = useRef<HTMLButtonElement>(null)
-  const heading = useRef<HTMLHeadingElement>(null)
+  const catalog = useRef<HTMLElement>(null)
   const allowed = data.permissions.filter(
     (code) =>
       can(permissions, code) && !data.protected_permissions.includes(code),
@@ -116,6 +171,13 @@ function Catalog({ data }: { data: RoleCatalog }) {
       role.business_number.toLowerCase().includes(query),
   )
 
+  const role =
+    matchingRoles.find((item) => item.id === selectedRole) ?? matchingRoles[0]
+  const editable =
+    role &&
+    !role.builtin &&
+    role.permissions.every((code) => allowed.includes(code))
+
   function open(next: RoleAction, button: HTMLButtonElement) {
     trigger.current = button
     setAction(next)
@@ -125,7 +187,7 @@ function Catalog({ data }: { data: RoleCatalog }) {
     setAction(undefined)
     requestAnimationFrame(() => {
       if (trigger.current?.isConnected) trigger.current.focus()
-      else heading.current?.focus()
+      else catalog.current?.focus()
     })
   }
   const actionPermission =
@@ -138,26 +200,22 @@ function Catalog({ data }: { data: RoleCatalog }) {
 
   return (
     <div className="page page-layout-fluid role-page">
-      <div className="role-page-header flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="page-title" ref={heading} tabIndex={-1}>
-            {t('title')}
-          </h1>
-          <p className="page-description">{t('description')}</p>
-        </div>
-        {can(permissions, 'role:create') && (
+      {can(permissions, 'role:create') && (
+        <div className="flex justify-end">
           <Button
             onClick={(event) => open({ type: 'create' }, event.currentTarget)}
           >
             <Plus data-icon="inline-start" aria-hidden="true" />
             {t('create')}
           </Button>
-        )}
-      </div>
+        </div>
+      )}
       <div className="role-columns">
         <section
           className="min-w-0 self-start overflow-hidden rounded-lg border bg-card"
           aria-labelledby="role-catalog"
+          ref={catalog}
+          tabIndex={-1}
         >
           <h2 id="role-catalog" className="section-title border-b p-4">
             {t('catalog')}
@@ -177,64 +235,104 @@ function Catalog({ data }: { data: RoleCatalog }) {
             </p>
           )}
           <ul className="divide-y">
-            {matchingRoles.map((role) => {
-              const editable =
-                !role.builtin &&
-                role.permissions.every((code) => allowed.includes(code))
-              return (
-                <li className="grid gap-2 px-4 py-3" key={role.id}>
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="min-w-0 break-words text-sm font-semibold">
-                      {roleName(role)}
-                    </span>
-                    {role.builtin && (
-                      <LockKeyhole
-                        className="size-4 shrink-0 text-muted-foreground"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </div>
-                  <span className="text-xs text-muted-foreground">
-                    {t(role.builtin ? 'builtin' : 'custom')}
+            {matchingRoles.map((item) => (
+              <li key={item.id}>
+                <Button
+                  variant="ghost"
+                  className="h-auto w-full justify-start rounded-none px-4 py-3 text-start whitespace-normal aria-pressed:bg-selected"
+                  aria-pressed={item.id === role?.id}
+                  onClick={() => setSelectedRole(item.id)}
+                >
+                  {item.builtin && <LockKeyhole aria-hidden="true" />}
+                  <span className="min-w-0 wrap-anywhere">
+                    {roleName(item)}
                   </span>
-                  <div>
-                    <BusinessNumber value={role.business_number} />
-                    <TechnicalID value={role.id} />
-                  </div>
-                  {editable && (
-                    <div className="flex flex-wrap gap-1">
-                      {can(permissions, 'role:update') && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={(event) =>
-                            open({ type: 'edit', role }, event.currentTarget)
-                          }
-                        >
-                          {t('edit')}
-                        </Button>
-                      )}
-                      {can(permissions, 'role:delete') && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={(event) =>
-                            open({ type: 'delete', role }, event.currentTarget)
-                          }
-                        >
-                          {t('delete')}
-                        </Button>
-                      )}
-                    </div>
-                  )}
-                </li>
-              )
-            })}
+                </Button>
+              </li>
+            ))}
           </ul>
         </section>
-        <PermissionMatrix data={data} />
+        {role && (
+          <section className="page-card min-w-0 self-start rounded-lg border bg-card">
+            <header className="flex flex-wrap items-start justify-between gap-4">
+              <div className="grid min-w-0 gap-2">
+                <h2 className="section-title wrap-anywhere">
+                  {roleName(role)}
+                </h2>
+                <span className="text-xs text-muted-foreground">
+                  {t(role.builtin ? 'builtin' : 'custom')}
+                </span>
+                <div>
+                  <BusinessNumber value={role.business_number} />
+                  <TechnicalID value={role.id} />
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {can(permissions, 'user:read') && (
+                  <Button asChild variant="outline" size="sm">
+                    <Link to="/identity/users" search={{ role: role.id }}>
+                      {t('viewMembers')}
+                    </Link>
+                  </Button>
+                )}
+                {editable && can(permissions, 'role:update') && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={(event) =>
+                      open({ type: 'edit', role }, event.currentTarget)
+                    }
+                  >
+                    {t('edit')}
+                  </Button>
+                )}
+                {editable && can(permissions, 'role:delete') && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={(event) =>
+                      open({ type: 'delete', role }, event.currentTarget)
+                    }
+                  >
+                    {t('delete')}
+                  </Button>
+                )}
+              </div>
+            </header>
+            {role.permissions.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                {t('noMatchingPermissions')}
+              </p>
+            )}
+            {Array.from(
+              groupPermissions(role.permissions),
+              ([domain, codes]) => (
+                <div key={domain} className="grid gap-2 border-t pt-3">
+                  <h3 className="text-sm font-semibold">
+                    <code>{domain}</code>
+                  </h3>
+                  <ul className="flex flex-wrap gap-2">
+                    {codes.map((code) => (
+                      <li
+                        key={code}
+                        className="rounded-md border px-2 py-1 text-sm"
+                      >
+                        {t(code, { nsSeparator: false, defaultValue: code })}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ),
+            )}
+          </section>
+        )}
       </div>
-      {can(permissions, 'user:assign') && (
+      <div>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/identity/permissions">{t('matrix')}</Link>
+        </Button>
+      </div>
+      {can(permissions, 'user:assign') && !can(permissions, 'user:read') && (
         <MemberAssignment roles={data.roles} />
       )}
       {action && actionPermission && can(permissions, actionPermission) && (
@@ -244,11 +342,8 @@ function Catalog({ data }: { data: RoleCatalog }) {
   )
 }
 
-export function RolesPage() {
-  const showMatrix = useRouterState({
-    select: ({ location }) => location.hash === 'permission-matrix',
-  })
-  const { t } = useTranslation(['common', 'roles'])
+export function RolesPage({ showMatrix = false }: { showMatrix?: boolean }) {
+  const { t } = useTranslation('common')
   const query = useQuery(rolesQuery)
   if (query.isPending)
     return (
@@ -267,13 +362,7 @@ export function RolesPage() {
   }
   return showMatrix ? (
     <div className="page page-layout-fluid grid gap-5">
-      <header>
-        <h1 id="permission-matrix" className="page-title">
-          {t('roles:matrix')}
-        </h1>
-        <p className="page-description">{t('roles:matrixDescription')}</p>
-      </header>
-      <PermissionMatrix data={query.data} standalone />
+      <PermissionMatrix data={query.data} />
     </div>
   ) : (
     <Catalog data={query.data} />

@@ -300,11 +300,7 @@ function AuditCenter({ mayExport }: { mayExport: boolean }) {
 
   return (
     <div className="page page-layout-fluid grid min-w-0 gap-5">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="page-title">{t('title')}</h1>
-          <p className="page-description">{t('intro')}</p>
-        </div>
+      <div className="flex justify-end">
         {mayExport && (
           <Button
             variant="outline"
@@ -316,122 +312,130 @@ function AuditCenter({ mayExport }: { mayExport: boolean }) {
             {t('export')}
           </Button>
         )}
-      </header>
-      <nav className="flex flex-wrap gap-2" aria-label={t('categories')}>
-        {groups.map((group) => (
-          <Button
-            key={group}
-            variant={group === category ? 'secondary' : 'ghost'}
-            aria-current={group === category ? 'true' : undefined}
-            onClick={() => {
-              setCategory(group)
-              setFilters({})
+      </div>
+      <div className="grid min-w-0 gap-4">
+        <nav
+          className="flex flex-wrap gap-2 rounded-lg border bg-card p-2"
+          aria-label={t('categories')}
+        >
+          {groups.map((group) => (
+            <Button
+              key={group}
+              className="justify-start"
+              variant={group === category ? 'secondary' : 'ghost'}
+              aria-current={group === category ? 'true' : undefined}
+              onClick={() => {
+                setCategory(group)
+                setFilters({})
+                setOffset(0)
+              }}
+            >
+              {t(group)}
+            </Button>
+          ))}
+        </nav>
+        <div className="grid min-w-0 content-start gap-5">
+          <EventFilters
+            key={category}
+            category={category}
+            options={catalog.data ?? []}
+            apply={(next) => {
+              setFilters(next)
               setOffset(0)
             }}
-          >
-            {t(group)}
-          </Button>
-        ))}
-      </nav>
-      <EventFilters
-        key={category}
-        category={category}
-        options={catalog.data ?? []}
-        apply={(next) => {
-          setFilters(next)
-          setOffset(0)
-        }}
-      />
-      {catalog.isError && (
-        <ErrorState>
-          {t(apiErrorMessage(catalog.error), { ns: 'common' })}
-        </ErrorState>
-      )}
-      {result.isPending ? (
-        <LoadingState />
-      ) : result.isError ? (
-        <ErrorState>
-          {t(apiErrorMessage(result.error), { ns: 'common' })}
-        </ErrorState>
-      ) : (
-        <>
-          <DataTable
-            label={t(category)}
-            rows={result.data.items}
-            rowKey={(row) => row.id}
-            empty={t('empty')}
-            columns={[
-              {
-                key: 'time',
-                label: t('time'),
-                render: (row) => date(row.occurred_at),
-              },
-              {
-                key: 'type',
-                label: t('action'),
-                render: (row) => (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="-ml-2"
-                    onClick={(event) => {
-                      trigger.current = event.currentTarget
-                      setSelected(row.id)
-                    }}
-                  >
-                    {label(row.action)}
-                  </Button>
-                ),
-              },
-              {
-                key: 'actor',
-                label: t('actor'),
-                render: (row) => (
-                  <code className="text-xs">
-                    {row.actor_id ?? t('unknown')}
-                  </code>
-                ),
-              },
-              {
-                key: 'module',
-                label: t('module'),
-                render: (row) => label(row.module),
-              },
-              {
-                key: 'result',
-                label: t('outcome'),
-                render: (row) => <Result outcome={row.outcome} />,
-              },
-            ]}
           />
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span role="status" className="text-sm text-muted-foreground">
-              {t('count', {
-                total: result.data.total,
-                page: offset / pageSize + 1,
-              })}
-            </span>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={!offset}
-                onClick={() => setOffset(offset - pageSize)}
-              >
-                {t('previous')}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={offset + pageSize >= result.data.total}
-                onClick={() => setOffset(offset + pageSize)}
-              >
-                {t('next')}
-              </Button>
-            </div>
-          </div>
-        </>
-      )}
+          {catalog.isError && (
+            <ErrorState>
+              {t(apiErrorMessage(catalog.error), { ns: 'common' })}
+            </ErrorState>
+          )}
+          {result.isPending ? (
+            <LoadingState />
+          ) : result.isError ? (
+            <ErrorState>
+              {t(apiErrorMessage(result.error), { ns: 'common' })}
+            </ErrorState>
+          ) : (
+            <>
+              <DataTable
+                label={t(category)}
+                rows={result.data.items}
+                rowKey={(row) => row.id}
+                empty={t('empty')}
+                columns={[
+                  {
+                    key: 'time',
+                    label: t('time'),
+                    render: (row) => date(row.occurred_at),
+                  },
+                  {
+                    key: 'type',
+                    label: t('action'),
+                    render: (row) => (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="-ml-2"
+                        onClick={(event) => {
+                          trigger.current = event.currentTarget
+                          setSelected(row.id)
+                        }}
+                      >
+                        {label(row.action)}
+                      </Button>
+                    ),
+                  },
+                  {
+                    key: 'actor',
+                    label: t('actor'),
+                    render: (row) => (
+                      <code className="text-xs">
+                        {row.actor_id ?? t('unknown')}
+                      </code>
+                    ),
+                  },
+                  {
+                    key: 'module',
+                    label: t('module'),
+                    render: (row) => label(row.module),
+                  },
+                  {
+                    key: 'result',
+                    label: t('outcome'),
+                    render: (row) => <Result outcome={row.outcome} />,
+                  },
+                ]}
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span role="status" className="text-sm text-muted-foreground">
+                  {t('count', {
+                    total: result.data.total,
+                    page: offset / pageSize + 1,
+                  })}
+                </span>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={!offset}
+                    onClick={() => setOffset(offset - pageSize)}
+                  >
+                    {t('previous')}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={offset + pageSize >= result.data.total}
+                    onClick={() => setOffset(offset + pageSize)}
+                  >
+                    {t('next')}
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
       <Dialog
         open={Boolean(selected)}
         onOpenChange={(open) => {
@@ -439,7 +443,7 @@ function AuditCenter({ mayExport }: { mayExport: boolean }) {
         }}
       >
         <DialogContent
-          className="max-h-[calc(100svh-2rem)] overflow-y-auto sm:max-w-2xl"
+          placement="inline-end"
           onCloseAutoFocus={(event) => {
             event.preventDefault()
             trigger.current?.focus()

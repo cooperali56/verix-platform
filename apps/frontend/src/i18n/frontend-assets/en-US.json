@@ -1,4 +1,5 @@
 {
+  "basicExamples": "Basic examples",
   "orbitPaletteTitle": "ORBIT scene colors",
   "orbitPalette": {
     "lime": "Brand and primary action",
@@ -17,7 +18,7 @@
     "layouts": "Layouts",
     "motion": "Motion",
     "patterns": "Patterns",
-    "pages": "Page examples",
+    "pages": "Page templates",
     "guidelines": "Guidelines",
     "visualization": "Visualization"
   },

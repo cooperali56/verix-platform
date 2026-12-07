@@ -5,7 +5,6 @@
   "platform": "Platform",
   "security": "Security",
   "defaults": "User defaults",
-  "status": "System status",
   "platformHint": "The platform name appears in the browser title.",
   "securityHint": "Limits credential attempts per account in 60 seconds for sign-in, password change, and password recovery.",
   "defaultsHint": "Applies when a browser has no corresponding personal preference.",
@@ -28,7 +27,5 @@
   "loadLatest": "Load latest version",
   "readOnly": "Your account has read access.",
   "revision": "Configuration revision {{version}}",
-  "platformVersion": "Platform version",
-  "apiVersion": "API version",
   "groupDefault": "Default: {{value}}"
 }

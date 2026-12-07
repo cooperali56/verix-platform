@@ -33,7 +33,6 @@ test('manages an account and redeems its one-time code', async ({
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto('/users')
   await expect(page.getByRole('heading', { name: '用户管理' })).toBeVisible()
-  await page.getByRole('button', { name: '关闭 Copilot' }).click()
   const username = `new-${browserName}`
   await page.getByRole('button', { name: '新增用户' }).click()
   const dialog = page.getByRole('dialog')
@@ -142,9 +141,15 @@ test('shows personal details, security and preferences in English dark mode', as
     page.getByRole('heading', { name: '个人中心', level: 1 }),
   ).toBeVisible()
   await page.getByRole('button', { name: '关闭 Copilot' }).click()
-  await page.getByRole('button', { name: '主题', exact: true }).click()
+  await page.getByRole('button', { name: '个人中心', exact: true }).click()
+  await page
+    .getByRole('menuitem', { name: '主题', exact: true })
+    .press('ArrowRight')
   await page.getByRole('menuitemradio', { name: '深色' }).click()
-  await page.getByRole('button', { name: '语言', exact: true }).click()
+  await page.getByRole('button', { name: '个人中心', exact: true }).click()
+  await page
+    .getByRole('menuitem', { name: '语言', exact: true })
+    .press('ArrowRight')
   await page.getByRole('menuitemradio', { name: 'English' }).click()
   await expect(
     page.getByRole('heading', { name: 'My account', level: 1 }),
