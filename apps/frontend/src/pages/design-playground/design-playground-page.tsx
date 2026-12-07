@@ -33,14 +33,22 @@ const colorTokens = [
   ['--vx-color-text-secondary', '次要文字'],
   ['--vx-color-accent-default', '品牌主色'],
   ['--vx-color-accent-hover', '品牌悬停'],
+  ['--vx-color-accent-active', '品牌按下'],
+  ['--vx-color-accent-border', '主操作边界'],
   ['--vx-color-accent-foreground', '品牌前景'],
+  ['--vx-color-accent-auxiliary', '品牌辅助色'],
+  ['--vx-color-link', '链接色'],
+  ['--vx-color-link-hover', '链接悬停'],
   ['--vx-color-focus-ring', '焦点环'],
+  ['--vx-color-on-brand', '品牌区文字'],
+  ['--vx-color-on-brand-muted', '品牌区辅助文字'],
 ] as const
 
 const statusTokens = [
   ['--vx-color-status-success', '成功'],
   ['--vx-color-status-failure', '失败'],
   ['--vx-color-status-warning', '警告'],
+  ['--vx-color-status-info', '信息'],
   ['--vx-color-status-running', '运行'],
   ['--vx-color-status-neutral', '中性'],
 ] as const
@@ -106,8 +114,8 @@ export function DesignPlaygroundPage() {
             <p className={styles.eyebrow}>DESIGN SYSTEM 1.0</p>
             <h1>VERIX 设计系统</h1>
             <p>
-              曜石黑 ×
-              鼠尾草绿。默认深色、支持浅色；低密度、中文、单侧栏方向。所有展示使用语义
+              暖沙陶灰 × 焦糖浓棕 ×
+              电光青柠。默认深色、支持浅色；低密度、中文、单侧栏方向。所有展示使用语义
               Token，不复制 Frontend 1.0 的页面实现。
             </p>
             <div className={styles.introActions}>
@@ -154,6 +162,12 @@ export function DesignPlaygroundPage() {
               </span>
               <span className={styles.pairSample} data-sample="muted">
                 次要文字 / 页面背景
+              </span>
+              <span className={styles.pairSample} data-sample="brand">
+                焦糖品牌区 / 高对比文字
+              </span>
+              <span className={styles.pairSample} data-sample="aux">
+                品牌辅助色 / 页面背景
               </span>
             </div>
             <p className={styles.note}>

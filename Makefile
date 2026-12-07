@@ -116,14 +116,14 @@ api-generate api-check:
 		sh scripts/api-types.sh $(@:api-%=%) < "$$schema"
 
 check:
-	cd apps/backend && $(BACKEND_UV) ruff check . ../../scripts/new-backend-module.py ../../scripts/check-frontend-v2-components.py ../../scripts/quality
-	cd apps/backend && $(BACKEND_UV) ruff format --check . ../../scripts/new-backend-module.py ../../scripts/check-frontend-v2-components.py ../../scripts/quality
+	cd apps/backend && $(BACKEND_UV) ruff check . ../../scripts/new-backend-module.py ../../scripts/check-frontend-v2-components.py ../../scripts/check-frontend-contrast.py ../../scripts/check-frontend-legacy-colors.py ../../scripts/quality
+	cd apps/backend && $(BACKEND_UV) ruff format --check . ../../scripts/new-backend-module.py ../../scripts/check-frontend-v2-components.py ../../scripts/check-frontend-contrast.py ../../scripts/check-frontend-legacy-colors.py ../../scripts/quality
 	cd apps/backend && $(BACKEND_UV) pyright
 	cd apps/backend && $(BACKEND_UV) lint-imports --no-cache
 	pnpm --filter @verix/frontend check
 
 format:
-	cd apps/backend && $(BACKEND_UV) ruff format . ../../scripts/new-backend-module.py ../../scripts/check-frontend-v2-components.py ../../scripts/quality
+	cd apps/backend && $(BACKEND_UV) ruff format . ../../scripts/new-backend-module.py ../../scripts/check-frontend-v2-components.py ../../scripts/check-frontend-contrast.py ../../scripts/check-frontend-legacy-colors.py ../../scripts/quality
 	pnpm --filter @verix/frontend format
 
 test:

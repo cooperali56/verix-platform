@@ -47,17 +47,17 @@
 .button[data-variant='primary'] {
   color: var(--vx-color-accent-foreground);
   background: var(--vx-color-accent-default);
-  border-color: var(--vx-color-accent-default);
+  border-color: var(--vx-color-accent-border);
 }
 
 .button[data-variant='primary']:hover:not(:disabled) {
   background: var(--vx-color-accent-hover);
-  border-color: var(--vx-color-accent-hover);
+  border-color: var(--vx-color-accent-border);
 }
 
 .button[data-variant='primary']:active:not(:disabled) {
   background: var(--vx-color-accent-active);
-  border-color: var(--vx-color-accent-active);
+  border-color: var(--vx-color-accent-border);
 }
 
 .button[data-variant='secondary'] {

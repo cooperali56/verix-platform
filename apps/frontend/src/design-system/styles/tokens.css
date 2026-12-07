@@ -1,27 +1,34 @@
-/* VERIX Frontend 2.0 semantic tokens. Components must consume these values. */
+/* VERIX Frontend 2.0 semantic tokens. Color System V2.1: warm sand, caramel, electric lime. */
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --vx-color-bg-canvas: #141816;
-  --vx-color-bg-sidebar: #191f1b;
-  --vx-color-bg-surface: #1d2420;
-  --vx-color-bg-hover: #28322b;
-  --vx-color-border-subtle: #344039;
-  --vx-color-border-control: #69776b;
-  --vx-color-text-primary: #e8eee9;
-  --vx-color-text-secondary: #a6b0a9;
-  --vx-color-accent-default: #a9bba6;
-  --vx-color-accent-foreground: #171816;
-  --vx-color-accent-hover: #bac9b6;
-  --vx-color-accent-active: #98aa95;
-  --vx-color-focus-ring: #a9bba6;
+  --vx-color-bg-canvas: #292622;
+  --vx-color-bg-sidebar: #432e23;
+  --vx-color-bg-surface: #35312c;
+  --vx-color-bg-hover: #403a33;
+  --vx-color-border-subtle: #554d43;
+  --vx-color-border-control: #8c7d6d;
+  --vx-color-text-primary: #f1ebe2;
+  --vx-color-text-secondary: #c2b5a5;
+  --vx-color-accent-default: #d0f65a;
+  --vx-color-accent-foreground: #22271a;
+  --vx-color-accent-hover: #ddfb83;
+  --vx-color-accent-active: #b7de3f;
+  --vx-color-accent-border: #d0f65a;
+  --vx-color-accent-auxiliary: #c9a181;
+  --vx-color-link: #d0f65a;
+  --vx-color-link-hover: #ddfb83;
+  --vx-color-focus-ring: #d0f65a;
+  --vx-color-on-brand: #f1ebe2;
+  --vx-color-on-brand-muted: #c2b5a5;
 
-  --vx-color-status-success: #83b68d;
-  --vx-color-status-failure: #e08c8c;
-  --vx-color-status-warning: #d6a46b;
-  --vx-color-status-running: #91acca;
-  --vx-color-status-neutral: #a6b0a9;
+  --vx-color-status-success: #9acb8d;
+  --vx-color-status-failure: #eca99c;
+  --vx-color-status-warning: #e3b56a;
+  --vx-color-status-running: #8fb8c8;
+  --vx-color-status-info: #a6c4da;
+  --vx-color-status-neutral: #c2b5a5;
   --vx-color-status-success-bg: color-mix(
     in srgb,
     var(--vx-color-status-success) 12%,
@@ -40,6 +47,11 @@
   --vx-color-status-running-bg: color-mix(
     in srgb,
     var(--vx-color-status-running) 12%,
+    transparent
+  );
+  --vx-color-status-info-bg: color-mix(
+    in srgb,
+    var(--vx-color-status-info) 12%,
     transparent
   );
   --vx-color-status-neutral-bg: color-mix(
@@ -67,13 +79,18 @@
     var(--vx-color-status-running) 38%,
     transparent
   );
+  --vx-color-status-info-border: color-mix(
+    in srgb,
+    var(--vx-color-status-info) 38%,
+    transparent
+  );
   --vx-color-status-neutral-border: color-mix(
     in srgb,
     var(--vx-color-status-neutral) 38%,
     transparent
   );
 
-  --vx-color-overlay: rgb(9 12 10 / 72%);
+  --vx-color-overlay: rgb(18 15 12 / 72%);
   --vx-shadow-sm: 0 1px 2px rgb(0 0 0 / 24%);
   --vx-shadow-md: 0 12px 32px rgb(0 0 0 / 28%);
 
@@ -139,28 +156,35 @@
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --vx-color-bg-canvas: #f4f7f4;
-  --vx-color-bg-sidebar: #ebf0eb;
-  --vx-color-bg-surface: #ffffff;
-  --vx-color-bg-hover: #e2e9e2;
-  --vx-color-border-subtle: #d6ded6;
-  --vx-color-border-control: #78877b;
-  --vx-color-text-primary: #26332a;
-  --vx-color-text-secondary: #5d6b60;
-  --vx-color-accent-default: #49644b;
-  --vx-color-accent-foreground: #ffffff;
-  --vx-color-accent-hover: #3c543e;
-  --vx-color-accent-active: #334836;
-  --vx-color-focus-ring: #49644b;
+  --vx-color-bg-canvas: #f7f2e9;
+  --vx-color-bg-sidebar: #805538;
+  --vx-color-bg-surface: #e9e0d3;
+  --vx-color-bg-hover: #ded3c3;
+  --vx-color-border-subtle: #d0c3b2;
+  --vx-color-border-control: #8c7d6d;
+  --vx-color-text-primary: #332b24;
+  --vx-color-text-secondary: #685a4b;
+  --vx-color-accent-default: #d0f65a;
+  --vx-color-accent-foreground: #22271a;
+  --vx-color-accent-hover: #b7de3f;
+  --vx-color-accent-active: #99be2c;
+  --vx-color-accent-border: #526b16;
+  --vx-color-accent-auxiliary: #805538;
+  --vx-color-link: #526b16;
+  --vx-color-link-hover: #3f5410;
+  --vx-color-focus-ring: #526b16;
+  --vx-color-on-brand: #fff8ef;
+  --vx-color-on-brand-muted: #f3e4d3;
 
-  --vx-color-status-success: #356c43;
-  --vx-color-status-failure: #a63838;
-  --vx-color-status-warning: #8a541d;
-  --vx-color-status-running: #365d85;
-  --vx-color-status-neutral: #5d6b60;
+  --vx-color-status-success: #35602e;
+  --vx-color-status-failure: #92372e;
+  --vx-color-status-warning: #6e4610;
+  --vx-color-status-running: #2f5f6a;
+  --vx-color-status-info: #2f5570;
+  --vx-color-status-neutral: #5e5043;
 
-  --vx-shadow-sm: 0 1px 2px rgb(38 51 42 / 8%);
-  --vx-shadow-md: 0 12px 32px rgb(38 51 42 / 12%);
+  --vx-shadow-sm: 0 1px 2px rgb(51 43 36 / 8%);
+  --vx-shadow-md: 0 12px 32px rgb(51 43 36 / 12%);
 }
 
 @media (max-width: 640px) {

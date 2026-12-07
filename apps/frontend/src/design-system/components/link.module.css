@@ -2,13 +2,13 @@
   display: inline-flex;
   align-items: center;
   gap: var(--vx-space-1);
-  color: var(--vx-color-accent-default);
+  color: var(--vx-color-link);
   text-decoration: none;
   text-underline-offset: 2px;
 }
 
 .link:hover {
-  color: var(--vx-color-accent-hover);
+  color: var(--vx-color-link-hover);
   text-decoration: underline;
 }
 

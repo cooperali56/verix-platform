@@ -24,7 +24,7 @@ apps/frontend/src/
 - 默认深色；`ThemeProvider` 持久化到 `localStorage` 的 `verix-theme`，并同步 `data-theme`、`color-scheme` 和 `theme-color`。
 - `index.html` 的内联脚本在首次绘制前恢复主题；不得删除或把主题初始化移到 React 首帧之后。
 - 新增颜色、间距、字号、圆角、控件高度或动效时先扩展 Token，再在组件中使用；禁止在页面中硬编码品牌色。
-- 品牌方向：曜石黑 × 鼠尾草绿；避免霓虹、装饰性渐变、玻璃拟态、堆叠卡片和无意义英文标语。
+- 品牌方向：暖沙陶灰 × 焦糖浓棕 × 电光青柠（[Color System V2.1](../design/FRONTEND-V2-COLOR-SYSTEM.md)）；避免霓虹、装饰性渐变、玻璃拟态、堆叠卡片和无意义英文标语。
 
 ## 公共组件
 

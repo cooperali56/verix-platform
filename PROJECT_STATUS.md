@@ -119,3 +119,5 @@ FE2-00 完成 Frontend 2.0 Phase 00 清理：归档 Frontend 1.0 到 `archive/fr
 FE2-01 完成 Frontend 2.0 Phase 01 设计系统与工程基座：建立语义 Token 与深色/浅色主题、防闪烁初始化、17 个公共组件及登记、Fetch API 客户端、认证会话与 RequireAuth、React Router 路由、Error Boundary、开发专用 Playground；前端 check、32 项单测、生产构建、三浏览器 12 项 E2E、axe WCAG AA、深浅视觉基线与后端回归通过。生产构建不注册 `/design`。待人工视觉与工程验收，未进入 Phase 02。 [实施报告](docs/progress/fe2-01.md)
 
 FE2-02 完成 Frontend 2.0 Phase 02 登录页与认证流程：独立 Auth Layout（桌面 52/48、移动端单列、表单 420px、52px 控件）、真实 `/identity/login` 对接、会话恢复、过期提示、退出、内部重定向防护、加载/重复提交/错误/网络/服务器状态和双主题；新增 Auth Layout 与 xl 控件变体登记。前端 49 项单测、三浏览器 E2E、axe、深浅桌面/移动视觉基线与隔离真实登录联调通过。待人工视觉与工程验收，未进入 Phase 03。 [实施报告](docs/progress/fe2-02.md)
+
+FE2-02.5 完成 Frontend 2.0 Color System V2.1：将全局 Token 迁移为暖沙陶灰 × 焦糖浓棕 × 电光青柠，新增品牌区高对比文字、链接/焦点、主操作边界和独立成功/失败/警告/信息/运行/中性状态色；更新按钮、输入、表单、标签、提示、Toast、Checkbox 与登录页/Auth Layout，保留登录布局与认证逻辑。新增 58 项对比度检查与旧色扫描门禁，深浅 Playground、登录桌面/移动端视觉基线与前后对比截图已生成；真实登录回归通过。待人工视觉验收，未进入 Phase 03。 [实施报告](docs/progress/fe2-02.5.md)

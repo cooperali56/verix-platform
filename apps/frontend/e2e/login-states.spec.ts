@@ -5,10 +5,7 @@ import { expect } from '@playwright/test'
 
 import { test } from './fixtures'
 
-const output = resolve(
-  import.meta.dirname,
-  '../../../docs/progress/assets/fe2-02',
-)
+const output = resolve(import.meta.dirname, '../../../artifacts/phase02.5')
 
 const unauthorized = {
   status: 401,

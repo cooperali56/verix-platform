@@ -36,7 +36,8 @@
 - [ ] P06-FE-05 全局侧栏单列化与平台导航归并（已实施，类型、单测与浏览器验证通过；E2E 集成复跑与视觉基线待人工验收，见 [实施报告](docs/progress/p06-fe-05.md)）
 - [x] FE2-00 Frontend 2.0 Phase 00 旧前端彻底清理（人工确认通过；旧 UI 清零、归档与回滚点、后端回归通过，见 [清理报告](docs/progress/fe2-00.md)）
 - [x] FE2-01 Frontend 2.0 Phase 01 设计系统与工程基座（人工确认通过；Token/双主题、公共组件、API/认证、访问守卫、Playground、单测/E2E/视觉门禁，见 [实施报告](docs/progress/fe2-01.md)）
-- [ ] FE2-02 Frontend 2.0 Phase 02 登录页与认证流程（已实施：真实登录、会话恢复、过期/退出、内部重定向、响应式与双主题；待人工验收，见 [实施报告](docs/progress/fe2-02.md)）
+- [x] FE2-02 Frontend 2.0 Phase 02 登录页与认证流程（人工确认通过；真实登录、会话恢复、过期/退出、内部重定向、响应式与双主题，见 [实施报告](docs/progress/fe2-02.md)）
+- [ ] FE2-02.5 Frontend 2.0 Color System V2.1（已实施：暖沙陶灰/焦糖/青柠 Token、独立状态色、组件与登录页换色、对比度与旧色扫描；待人工视觉验收，见 [实施报告](docs/progress/fe2-02.5.md)）
 
 本表跟踪实际批次交付与授权。阶段整体验收见[验收标准](docs/progress/11-ACCEPTANCE-CRITERIA.md)。完成批次时附实际证据，并在记录中保留未完成项与阻塞。
 

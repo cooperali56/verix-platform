@@ -1,11 +1,12 @@
 # Frontend 2.0 公共组件登记
 
-状态：Phase 01 已验收，Phase 02 登录页已实现，待人工验收。机器可读清单为 [frontend-v2-components.json](frontend-v2-components.json)，由 `pnpm --filter @verix/frontend components:check` 校验。
+状态：Phase 02.5 Color System V2.1 已实现，待人工视觉验收。机器可读清单为 [frontend-v2-components.json](frontend-v2-components.json)，由 `pnpm --filter @verix/frontend components:check` 校验。
 
 ## 使用约定
 
 - 统一从 `@/design-system` 导入公共组件，不直接引用组件目录内的私有文件。
-- 颜色、尺寸、圆角、动效必须使用 `src/design-system/styles/tokens.css` 的语义 Token；禁止在业务页面或组件中硬编码品牌色。
+- 颜色、尺寸、圆角、动效必须使用 `src/design-system/styles/tokens.css` 的语义 Token；当前为 Color System V2.1（暖沙陶灰/焦糖浓棕/电光青柠），禁止在业务页面或组件中硬编码品牌色。
+- 色彩定义、对比度与迁移记录见 [FRONTEND-V2-COLOR-SYSTEM.md](FRONTEND-V2-COLOR-SYSTEM.md)。
 - 主题只通过 `ThemeProvider`/`useTheme` 管理，不在页面中直接改 `documentElement` 或复制主题变量。
 - 组件状态至少覆盖适用的默认、悬停、聚焦、禁用、加载和错误；表单错误必须关联到控件。
 - 新增或修改公共组件时同步更新 JSON 清单、本文档、单元测试和 Playground 展示，然后运行 `components:check`。

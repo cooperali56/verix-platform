@@ -253,6 +253,17 @@
   background: var(--vx-color-bg-canvas);
 }
 
+.pairSample[data-sample='brand'] {
+  color: var(--vx-color-on-brand);
+  background: var(--vx-color-bg-sidebar);
+  border-color: var(--vx-color-bg-sidebar);
+}
+
+.pairSample[data-sample='aux'] {
+  color: var(--vx-color-accent-auxiliary);
+  background: var(--vx-color-bg-canvas);
+}
+
 .typeList {
   border-top: 1px solid var(--vx-color-border-subtle);
 }

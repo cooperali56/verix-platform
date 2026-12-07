@@ -61,7 +61,7 @@
 
 .brandCopy span {
   font-size: var(--vx-text-caption);
-  color: var(--vx-color-text-secondary);
+  color: var(--vx-color-accent-auxiliary);
 }
 
 .headerActions {

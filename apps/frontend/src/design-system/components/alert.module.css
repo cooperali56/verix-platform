@@ -4,8 +4,8 @@
   gap: var(--vx-space-3);
   width: 100%;
   padding: var(--vx-space-3) var(--vx-space-4);
-  background: var(--vx-color-status-running-bg);
-  border: 1px solid var(--vx-color-status-running-border);
+  background: var(--vx-color-status-info-bg);
+  border: 1px solid var(--vx-color-status-info-border);
   border-radius: var(--vx-radius-md);
 }
 
@@ -27,7 +27,7 @@
 .icon {
   flex: 0 0 auto;
   margin-top: 2px;
-  color: var(--vx-color-status-running);
+  color: var(--vx-color-status-info);
 }
 
 .alert[data-tone='success'] .icon {

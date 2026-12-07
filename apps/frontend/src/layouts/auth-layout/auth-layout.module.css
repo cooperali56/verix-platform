@@ -13,6 +13,7 @@
   min-height: 100dvh;
   padding: clamp(32px, 5vw, 72px);
   overflow: hidden;
+  color: var(--vx-color-on-brand);
   background: var(--vx-color-bg-sidebar);
   border-right: 1px solid var(--vx-color-border-subtle);
 }
@@ -22,8 +23,8 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  color: var(--vx-color-border-subtle);
-  opacity: 0.55;
+  color: var(--vx-color-on-brand-muted);
+  opacity: 0.28;
   pointer-events: none;
 }
 
@@ -51,6 +52,7 @@
   font-size: var(--vx-text-content);
   font-weight: var(--vx-weight-semibold);
   letter-spacing: 0.16em;
+  color: var(--vx-color-on-brand);
 }
 
 .brandCopy {
@@ -66,7 +68,7 @@
   margin: 0 0 var(--vx-space-4);
   font-size: var(--vx-text-small);
   font-weight: var(--vx-weight-medium);
-  color: var(--vx-color-text-secondary);
+  color: var(--vx-color-on-brand-muted);
 }
 
 .workspaceDot {
@@ -83,13 +85,14 @@
   font-weight: var(--vx-weight-semibold);
   line-height: var(--vx-leading-tight);
   letter-spacing: var(--vx-letter-tight);
+  color: var(--vx-color-on-brand);
 }
 
 .brandText {
   max-width: 36ch;
   margin: var(--vx-space-4) 0 0;
   font-size: var(--vx-text-content);
-  color: var(--vx-color-text-secondary);
+  color: var(--vx-color-on-brand-muted);
 }
 
 .formPanel {

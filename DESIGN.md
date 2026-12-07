@@ -1,16 +1,17 @@
 # VERIX 设计规范入口
 
-Frontend 2.0 Phase 01 已验收；Phase 02 登录页已实现，等待人工视觉与工程验收。Frontend 1.0 的 ORBIT V3 已归档，旧页面、组件、Token 和样式不得恢复或搬运复用。
+Frontend 2.0 Phase 01/02 已验收；Phase 02.5 Color System V2.1 已实现，等待人工视觉验收。Frontend 1.0 的 ORBIT V3 已归档，旧页面、组件、Token 和样式不得恢复或搬运复用。
 
 ## 设计方向
 
-曜石黑 × 鼠尾草绿；默认深色、支持浅色；低密度、留白优先；简体中文；单侧边栏与按需二级导航（框架在 Phase 03 实现）。避免蓝紫渐变、霓虹、玻璃拟态、堆叠卡片和无意义英文标语。
+暖沙陶灰 × 焦糖浓棕 × 电光青柠（Color System V2.1）；默认深色、支持浅色；低密度、留白优先；简体中文；单侧边栏与按需二级导航（框架在 Phase 03 实现）。避免蓝紫渐变、霓虹、玻璃拟态、堆叠卡片和无意义英文标语。
 
 ## 当前入口
 
 | 内容 | 位置 |
 |---|---|
 | 设计方向与 Token 规范 | [Frontend 2.0 Design System](docs/frontend-v2/01_DESIGN_SYSTEM.md) |
+| Color System V2.1 | [色彩系统与对比度](docs/design/FRONTEND-V2-COLOR-SYSTEM.md) |
 | 架构与依赖决策 | [ADR-0012](docs/adr/0012-frontend-v2-foundation.md) |
 | 组件登记与使用 | [Frontend 2.0 组件清单](docs/design/FRONTEND-V2-COMPONENTS.md) |
 | 前端工程规范 | [04 · 前端工程规范](docs/standards/04-FRONTEND-STANDARD.md) |
