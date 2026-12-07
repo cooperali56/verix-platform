@@ -1,0 +1,32 @@
+# VERIX Page Roadmap
+
+状态：Phase 04 基线；只允许实现已授权页面。
+
+| 阶段 | 页面/能力 | 状态 |
+|---|---|---|
+| Phase 00–02 | 清理、设计系统、登录与认证 | 已验收 |
+| Phase 02.5 | Color System V2.1 | 已验收 |
+| Phase 02.5.1 | 登录 Editorial 品牌区 | 已验收 |
+| Phase 03 | App Shell + 首页功能基线 | 已验收 |
+| Phase 03.1–03.3 | Modern Workspace / Visual Refinement / Modular UI | 已验收 |
+| Phase 04 | 设计系统 V2.3 基线固化 | 本批次 |
+| Phase 05.1 | 系统设置 / 用户管理 | 本批次 |
+| 后续 | 角色管理、权限管理、项目、质量资产等 | 未授权；不得创建空壳路由 |
+
+## Route map
+
+| Route | Page | 备注 |
+|---|---|---|
+| `/` | redirect `/app` | — |
+| `/login` | Login | 已验收，不修改 |
+| `/recover` | 一次性凭据设置 | 用户管理配套，公开 |
+| `/app` | Home | 真实项目/任务 |
+| `/app/settings/users` | User management | `user:read` |
+| `/design` | Design Playground | DEV only |
+| `*` | NotFound | — |
+
+## 用户管理未实现/不支持项
+
+- 角色管理页面、权限矩阵页面、删除用户、批量操作、导入导出：本阶段不做。
+- 后端无密码明文设置接口；新建/重置使用一次性凭据，用户通过 `/recover` 设置密码。
+- 无聚合用户统计接口；指标只展示分页 `total` 和当前页启用/停用数。

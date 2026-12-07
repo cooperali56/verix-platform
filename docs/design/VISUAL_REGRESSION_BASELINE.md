@@ -1,0 +1,23 @@
+# VERIX Visual Regression Baseline — Phase 04
+
+基线日期：2026-12-07。环境：macOS Darwin + Playwright Chromium/Firefox/WebKit；视觉项目 Chromium。
+
+## 覆盖
+
+| 页面 | 基线 |
+|---|---|
+| 登录 | `login-desktop-dark/light.png`、`login-mobile-dark/light.png` |
+| 首页 | `home-1440-dark/light.png`、`home-1920-dark/light.png`、`home-tablet-dark.png`、`home-mobile-dark.png`、`home-empty-dark.png`、`home-collapsed-dark.png`、`home-menu-open-dark.png` |
+| 设计系统预览 | `design-playground-dark/light.png` |
+
+路径：`apps/frontend/e2e/visual-baselines/darwin/`。
+
+## 验证
+
+```sh
+make visual
+# 或
+pnpm --filter @verix/frontend exec playwright test --project=visual
+```
+
+基线仅由设计/视觉变更批次更新；功能变更不得随意刷新截图。Linux 基线暂未建立。
