@@ -9,6 +9,8 @@ import {
   PageHeader,
   PageSection,
   Surface,
+  Timeline,
+  TimelineItem,
   WorkspaceHero,
 } from '@/design-system'
 
@@ -66,6 +68,22 @@ describe('page layout components', () => {
     expect(screen.getByText('质量工程平台')).not.toBeNull()
     expect(screen.getByRole('button', { name: '刷新' })).not.toBeNull()
     expect(container.querySelector('[data-tone="muted"]')).not.toBeNull()
+  })
+
+  it('renders a lightweight status timeline', () => {
+    render(
+      <Timeline>
+        <TimelineItem
+          title="健康检查"
+          meta="已完成 · 12/07 16:05"
+          tone="success"
+        />
+        <TimelineItem title="审计保留清理" meta="运行中" tone="running" />
+      </Timeline>,
+    )
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+    expect(screen.getByText('健康检查')).not.toBeNull()
+    expect(screen.getByText('运行中')).not.toBeNull()
   })
 
   it('renders links inside a router context', () => {

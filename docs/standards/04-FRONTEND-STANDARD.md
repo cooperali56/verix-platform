@@ -1,6 +1,6 @@
 # 04 · 前端工程规范（Frontend 2.0）
 
-当前阶段：Phase 03 已验收功能基线，Phase 03.1 Modern Workspace 视觉升级已实现，待人工验收。权威设计/架构输入是 [Frontend 2.0 执行包](../frontend-v2/README.md)、[Design System](../frontend-v2/01_DESIGN_SYSTEM.md)、[工程架构](../frontend-v2/02_ARCHITECTURE.md) 与 [ADR-0012](../adr/0012-frontend-v2-foundation.md)。
+当前阶段：Phase 03 已验收功能基线，Phase 03.2 Visual Refinement 已实现，待人工验收。权威设计/架构输入是 [Frontend 2.0 执行包](../frontend-v2/README.md)、[Design System](../frontend-v2/01_DESIGN_SYSTEM.md)、[工程架构](../frontend-v2/02_ARCHITECTURE.md) 与 [ADR-0012](../adr/0012-frontend-v2-foundation.md)。
 
 ## 目录结构
 
@@ -26,7 +26,7 @@ apps/frontend/src/
 - 默认深色；`ThemeProvider` 持久化到 `localStorage` 的 `verix-theme`，并同步 `data-theme`、`color-scheme` 和 `theme-color`。
 - `index.html` 的内联脚本在首次绘制前恢复主题；不得删除或把主题初始化移到 React 首帧之后。
 - 新增颜色、间距、字号、圆角、控件高度或动效时先扩展 Token，再在组件中使用；禁止在页面中硬编码品牌色。
-- Surface 层级固定为 `surface.app` / `surface.workspace` / `surface.content` / `surface.hover`；主要容器使用 16px 圆角，边框使用 `border.hairline`，优先通过明度、留白和局部分隔线建立层次。
+- Surface 层级固定为 `surface.app` / `surface.workspace` / `surface.content` / `surface.hover`；主要容器使用 16px 圆角，外容器不描边，只在内部指标、时间线、任务行和列表使用 `border.hairline`。
 - 品牌方向：暖沙陶灰 × 焦糖浓棕 × 电光青柠（[Color System V2.1](../design/FRONTEND-V2-COLOR-SYSTEM.md)）；避免霓虹、装饰性渐变、玻璃拟态、堆叠卡片和无意义英文标语。
 
 ## 公共组件
@@ -52,11 +52,12 @@ apps/frontend/src/
 - 侧栏展开 248px、折叠 64px，状态写入本地偏好；底部折叠为紧凑图标按钮。
 - 侧栏选中态使用低对比深色叠加背景、青柠文字/图标和左侧 3px 标记；不使用整块青柠填充。内容区使用 `surface.workspace` 与 32px 页面边距。
 - 移动端 ≤900px 使用内嵌抽屉与遮罩；≤640px 收敛用户菜单文字和面包屑层级。
-- 首页采用 Modern Workspace：品牌化欢迎区、轻量指标、我的工作、工作记录与最近访问、能力边界。不采用传统统计大屏或账号/权限概览。
+- 首页采用 Modern Workspace：开放式品牌欢迎区、横向指标模块、我的工作、时间线工作记录与最近访问。不采用传统统计大屏、账号/权限概览或层层卡片。
 - 首页数据只来自真实接口：项目列表、任务列表（当前账号 + 处理中/已结束状态）、认证用户信息。没有接口的“最近访问”使用本地导航历史；“项目/任务详情”等未接入能力必须显式标注，不提供死链接或虚构统计。
 - 加载、空数据、无权限、接口异常必须分别呈现；401 由会话层处理，403 显示无权限，其他错误提供重试。空状态优先使用 `EmptyState size="compact"`。
 - 当前没有个人待办 API，首页“我的工作”映射为当前账号提交且状态为 queued/running/cancel_requested 的任务；“工作记录”为其余已结束任务；不得把它们描述为独立待办服务。
-- 首页只保留一个刷新操作；开发预览不得作为普通用户快捷入口。
+- 首页只保留一个刷新操作；开发预览不得作为正式首页入口，只在受控开发环境通过导航访问。
+- 工作记录使用轻量 `Timeline`；正式首页不展示“能力边界”、开发阶段说明或未实现业务入口。
 
 ## 认证页面
 

@@ -1,6 +1,5 @@
 import {
   AlertCircle,
-  Boxes,
   CheckCircle2,
   History,
   RefreshCw,
@@ -18,12 +17,14 @@ import {
   Skeleton,
   StatusBadge,
   Surface,
+  Timeline,
+  TimelineItem,
   WorkspaceHero,
 } from '@/design-system'
 import { buildNavigation } from '@/layouts/app-shell/navigation'
 import { useRecentVisits } from '@/layouts/app-shell/recent-visits'
 import { hasPermission, useAuth } from '@/modules/auth'
-import { isApiError, userMessage } from '@/shared/api'
+import { isApiError } from '@/shared/api'
 import {
   useApiResource,
   type ApiResource,
@@ -141,100 +142,88 @@ export function HomePage() {
         }
       />
 
-      <div className={styles.metrics} id="overview" aria-label="工作数据概览">
-        <Metric
-          label="可见项目"
-          value={projectMetric.value}
-          hint={projectMetric.hint}
-          loading={projectMetric.loading}
-          className={styles.metric}
-        />
-        <Metric
-          label={taskMetric.label}
-          value={taskMetric.value}
-          hint={taskMetric.hint}
-          loading={taskMetric.loading}
-          className={styles.metric}
-        />
-        <Metric
-          label={recordMetric.label}
-          value={recordMetric.value}
-          hint={recordMetric.hint}
-          loading={recordMetric.loading}
-          className={styles.metric}
-        />
-      </div>
+      <Surface
+        id="overview"
+        className={styles.metrics}
+        aria-label="工作数据概览"
+      >
+        <div className={styles.metricsBrand}>
+          <span className={styles.metricsMark} aria-hidden="true">
+            V
+          </span>
+          <span className={styles.metricsBrandLabel}>WORKSPACE</span>
+        </div>
+        <div className={styles.metricsGrid}>
+          <Metric
+            label="可见项目"
+            value={projectMetric.value}
+            hint={projectMetric.hint}
+            loading={projectMetric.loading}
+            className={styles.metric}
+          />
+          <Metric
+            label={taskMetric.label}
+            value={taskMetric.value}
+            hint={taskMetric.hint}
+            loading={taskMetric.loading}
+            className={styles.metric}
+          />
+          <Metric
+            label={recordMetric.label}
+            value={recordMetric.value}
+            hint={recordMetric.hint}
+            loading={recordMetric.loading}
+            className={styles.metric}
+          />
+        </div>
+      </Surface>
 
       <div className={styles.grid}>
-        <Surface className={styles.workSurface}>
-          <PageSection
-            id="work"
-            title="我的工作"
-            description="由你提交且仍在处理中的任务。"
-          >
-            <TaskPanel
-              state={tasks}
-              canRead={canReadTasks}
-              tasks={activeTasks}
-            />
-          </PageSection>
-        </Surface>
+        <PageSection
+          id="work"
+          title="我的工作"
+          description="由你提交且仍在处理中的任务。"
+          className={styles.workSection}
+        >
+          <TaskPanel state={tasks} canRead={canReadTasks} tasks={activeTasks} />
+        </PageSection>
 
         <div className={styles.sideColumn}>
-          <Surface className={styles.sideSurface}>
-            <PageSection
-              title="工作记录与最近访问"
-              description="已完成记录与本机访问历史。"
-            >
-              <div className={styles.recordBlock}>
-                <h3 className={styles.subheading}>工作记录</h3>
-                <WorkRecordPanel
-                  state={tasks}
-                  canRead={canReadTasks}
-                  records={workRecords.slice(0, 3)}
+          <PageSection
+            title="工作记录与最近访问"
+            description="已完成记录与本机访问历史。"
+            className={styles.sideSection}
+          >
+            <div className={styles.recordBlock}>
+              <h3 className={styles.subheading}>工作记录</h3>
+              <WorkRecordPanel
+                state={tasks}
+                canRead={canReadTasks}
+                records={workRecords.slice(0, 3)}
+              />
+            </div>
+            <div className={styles.recordBlock}>
+              <h3 className={styles.subheading}>最近访问</h3>
+              {visibleRecentVisits.length === 0 ? (
+                <EmptyState
+                  size="compact"
+                  icon={History}
+                  title="暂无最近访问"
                 />
-              </div>
-              <div className={styles.recordBlock}>
-                <h3 className={styles.subheading}>最近访问</h3>
-                {visibleRecentVisits.length === 0 ? (
-                  <EmptyState
-                    size="compact"
-                    icon={History}
-                    title="暂无最近访问"
-                    description="访问过的页面会显示在这里。"
-                  />
-                ) : (
-                  <ul className={styles.recentList}>
-                    {visibleRecentVisits.map((visit) => (
-                      <li key={visit.to}>
-                        <RouterLink to={visit.to} className={styles.recentLink}>
-                          <Icon icon={History} size="sm" />
-                          {visit.label}
-                        </RouterLink>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </PageSection>
-          </Surface>
-
-          <Surface tone="muted" className={styles.capability}>
-            <div className={styles.capabilityHeader}>
-              <div className={styles.capabilityTitle}>
-                <Icon icon={Boxes} size="sm" />
-                <h2>能力边界</h2>
-              </div>
-              <StatusBadge tone="neutral">仅展示已实现</StatusBadge>
+              ) : (
+                <ul className={styles.recentList}>
+                  {visibleRecentVisits.map((visit) => (
+                    <li key={visit.to}>
+                      <RouterLink to={visit.to} className={styles.recentLink}>
+                        <Icon icon={History} size="sm" />
+                        {visit.label}
+                      </RouterLink>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
-            <div className={styles.capabilityLinks}>
-              <a href="#overview">项目概览</a>
-              <a href="#work">我的工作</a>
-              <span className={styles.capabilityMuted}>
-                项目详情与任务详情 · 未接入
-              </span>
-            </div>
-          </Surface>
+          </PageSection>
         </div>
       </div>
     </div>
@@ -311,12 +300,7 @@ function TaskPanel({
 }) {
   if (!canRead) {
     return (
-      <EmptyState
-        size="compact"
-        icon={ShieldX}
-        title="无权限查看工作列表"
-        description="当前账号缺少 task:read 权限，无法读取任务数据。"
-      />
+      <EmptyState size="compact" icon={ShieldX} title="无权限查看工作列表" />
     )
   }
 
@@ -331,12 +315,7 @@ function TaskPanel({
   if (state.status === 'error') {
     if (isApiError(state.error) && state.error.status === 403) {
       return (
-        <EmptyState
-          size="compact"
-          icon={ShieldX}
-          title="无权限查看工作列表"
-          description="当前账号缺少 task:read 权限，无法读取任务数据。"
-        />
+        <EmptyState size="compact" icon={ShieldX} title="无权限查看工作列表" />
       )
     }
     return (
@@ -344,7 +323,6 @@ function TaskPanel({
         size="compact"
         icon={AlertCircle}
         title="工作列表暂不可用"
-        description={userMessage(state.error, '任务数据暂时不可用。')}
         action={
           <Button variant="ghost" size="sm" onClick={state.reload}>
             重试
@@ -356,12 +334,7 @@ function TaskPanel({
 
   if (tasks.length === 0) {
     return (
-      <EmptyState
-        size="compact"
-        icon={CheckCircle2}
-        title="暂无处理中的工作"
-        description="当前没有由你提交且仍在处理中的任务。"
-      />
+      <EmptyState size="compact" icon={CheckCircle2} title="暂无处理中的工作" />
     )
   }
 
@@ -420,12 +393,7 @@ function WorkRecordPanel({
 }) {
   if (!canRead) {
     return (
-      <EmptyState
-        size="compact"
-        icon={ShieldX}
-        title="无权限查看工作记录"
-        description="当前账号缺少 task:read 权限。"
-      />
+      <EmptyState size="compact" icon={ShieldX} title="无权限查看工作记录" />
     )
   }
 
@@ -435,42 +403,35 @@ function WorkRecordPanel({
 
   if (state.status === 'error') {
     return (
-      <EmptyState
-        size="compact"
-        icon={AlertCircle}
-        title="工作记录暂不可用"
-        description="任务数据暂时不可用。"
-      />
+      <EmptyState size="compact" icon={AlertCircle} title="工作记录暂不可用" />
     )
   }
 
   if (records.length === 0) {
     return (
-      <EmptyState
-        size="compact"
-        icon={CheckCircle2}
-        title="暂无工作记录"
-        description="已完成或结束的任务会显示在这里。"
-      />
+      <EmptyState size="compact" icon={CheckCircle2} title="暂无工作记录" />
     )
   }
 
   return (
-    <ul className={styles.recordList}>
+    <Timeline>
       {records.map((task) => (
-        <li key={task.id} className={styles.recordItem}>
-          <div className={styles.recordTitle}>
-            <strong>{taskKindLabel(task.kind)}</strong>
-            <code>{task.business_number}</code>
-          </div>
-          <div className={styles.recordMeta}>
-            <StatusBadge tone={TASK_STATUS_TONES[task.status] ?? 'neutral'}>
-              {TASK_STATUS_LABELS[task.status] ?? task.status}
-            </StatusBadge>
-            <span>{formatDateTime(task.updated_at)}</span>
-          </div>
-        </li>
+        <TimelineItem
+          key={task.id}
+          title={
+            <>
+              {taskKindLabel(task.kind)} <code>{task.business_number}</code>
+            </>
+          }
+          tone={TASK_STATUS_TONES[task.status] ?? 'neutral'}
+          meta={
+            <>
+              {TASK_STATUS_LABELS[task.status] ?? task.status} ·{' '}
+              {formatDateTime(task.updated_at)}
+            </>
+          }
+        />
       ))}
-    </ul>
+    </Timeline>
   )
 }

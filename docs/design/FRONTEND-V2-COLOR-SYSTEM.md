@@ -1,6 +1,6 @@
 # VERIX Color System V2.1
 
-状态：Phase 03.1 已实现，待人工视觉验收。运行时唯一来源为 `apps/frontend/src/design-system/styles/tokens.css`。
+状态：Phase 03.2 已实现，待人工视觉验收。运行时唯一来源为 `apps/frontend/src/design-system/styles/tokens.css`。
 
 ## 构成原则
 
@@ -20,12 +20,13 @@
 | Token | 值 | 用途 |
 |---|---|---|
 | `bg.canvas` | `#292622` | 页面背景 |
-| `bg.surface` | `#35312C` | 内容容器 |
+| `bg.surface` | `#34332F` | 内容容器 |
 | `bg.sidebar` | `#432E23` | 导航/品牌区域 |
-| `bg.hover` | `#403A33` | 悬停背景 |
-| `surface.workspace` | `#2F2B26` | 内嵌工作区 |
-| `surface.content` | `#35312C` | 内容容器 |
-| `surface.hover` | `#403A33` | 悬停层 |
+| `bg.hover` | `#3D3A35` | 悬停背景 |
+| `surface.app` | `#242320` | 应用背景 |
+| `surface.workspace` | `#2B2A27` | 内嵌工作区 |
+| `surface.content` | `#34332F` | 内容容器 |
+| `surface.hover` | `#3D3A35` | 悬停层 |
 | `border.subtle` | `#554D43` | 分割线 |
 | `border.hairline` | 55% 混合 | 发丝分隔 |
 | `border.control` | `#8C7D6D` | 控件边界 |
@@ -51,7 +52,7 @@
 | `bg.surface` | `#E9E0D3` | 内容容器 |
 | `bg.sidebar` | `#805538` | 导航/品牌区域 |
 | `bg.hover` | `#DED3C3` | 悬停背景 |
-| `surface.workspace` | `#F2EBE1` | 内嵌工作区 |
+| `surface.workspace` | `#F2ECE3` | 内嵌工作区 |
 | `surface.content` | `#E9E0D3` | 内容容器 |
 | `surface.hover` | `#DED3C3` | 悬停层 |
 | `border.subtle` | `#D0C3B2` | 分割线 |
@@ -75,12 +76,12 @@
 
 | 语义 | Dark | Light | 用途 |
 |---|---|---|---|
-| `surface.app` | `#292622` | `#F7F2E9` | 应用背景 |
-| `surface.workspace` | `#2F2B26` | `#F2EBE1` | 内嵌主工作区 |
-| `surface.content` | `#35312C` | `#E9E0D3` | 页面内容容器 / Surface |
-| `surface.hover` | `#403A33` | `#DED3C3` | 悬停与局部选中层 |
+| `surface.app` | `#242320` | `#F7F2E9` | 应用背景 |
+| `surface.workspace` | `#2B2A27` | `#F2ECE3` | 内嵌主工作区（降低棕色浓度） |
+| `surface.content` | `#34332F` | `#E9E0D3` | 页面内容容器 / 指标模块 |
+| `surface.hover` | `#3D3A35` | `#DED3C3` | 悬停与局部选中层 |
 
-层级按“应用 < 工作区 < 内容 < 悬停”递进，优先用明度和留白区分；边框只使用 `border.hairline` 或分隔线，不包围每个区块。
+层级按“应用 < 工作区 < 内容 < 悬停”递进，优先用明度和留白区分；主工作区改用更低棕度的暖灰。外容器不描边，只有内部指标、时间线和列表中才使用 `border.hairline` 分隔。
 
 ## 状态语义色（独立于品牌青柠）
 
@@ -120,8 +121,8 @@
 | 深色焦糖品牌文字 / 品牌区 | 10.72:1 |
 | 浅色焦糖品牌文字 / 品牌区 | 6.09:1 |
 | 电光青柠品牌主标题 / 焦糖品牌区 | 5.20:1 |
-| 深色正文 / 工作区 | 11.86:1 |
-| 浅色正文 / 工作区 | 11.74:1 |
+| 深色正文 / 工作区 | 12.11:1 |
+| 浅色正文 / 工作区 | 11.83:1 |
 | 深色导航选中青柠 / 选中层 | 10.52:1 |
 | 浅色导航选中青柠 / 选中层 | 5.70:1 |
 | 浅色控件边界 / 内容面 | 3.05:1（非文本 ≥3） |

@@ -2,15 +2,10 @@
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--vx-space-4) var(--vx-space-6);
+  gap: var(--vx-space-4) var(--vx-space-7);
   align-items: flex-end;
   justify-content: space-between;
-  padding: var(--vx-space-5) var(--vx-space-6);
-  overflow: hidden;
-  background: var(--vx-color-surface-content);
-  border: 1px solid var(--vx-color-border-hairline);
-  border-radius: var(--vx-radius-xl);
-  box-shadow: var(--vx-shadow-sm);
+  padding: 0;
 }
 
 .copy {
@@ -41,7 +36,7 @@
 .title {
   max-width: 18ch;
   margin: 0;
-  font-size: var(--vx-text-display);
+  font-size: var(--vx-text-hero);
   font-weight: var(--vx-weight-semibold);
   line-height: 1.14;
   letter-spacing: -0.03em;
@@ -64,10 +59,6 @@
 }
 
 @media (max-width: 760px) {
-  .hero {
-    padding: var(--vx-space-5);
-  }
-
   .title {
     max-width: none;
     font-size: var(--vx-text-page);

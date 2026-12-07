@@ -4,7 +4,7 @@
 
 新会话从 [START-HERE](START-HERE.md) 开始。了解当前进度请查看 [PROJECT_STATUS](PROJECT_STATUS.md) 和 [TASKS](TASKS.md)。
 
-**Frontend 2.0 Phase 03.1 已实现，等待人工验收。** Frontend 1.0 已归档；当前提供设计系统、App Shell、真实登录页、个人质量工程工作台和开发预览。前端工作先读 [执行包](docs/frontend-v2/README.md) 与 [前端 AI 约束](docs/frontend-v2/AGENTS.frontend.md)，一次只执行一个已验收阶段。
+**Frontend 2.0 Phase 03.2 已实现，等待人工验收。** Frontend 1.0 已归档；当前提供设计系统、App Shell、真实登录页、个人质量工程工作台和开发预览。前端工作先读 [执行包](docs/frontend-v2/README.md) 与 [前端 AI 约束](docs/frontend-v2/AGENTS.frontend.md)，一次只执行一个已验收阶段。
 
 ## 本地开发
 
@@ -93,7 +93,7 @@ make backend-openapi > /tmp/verix-openapi.json
 
 ## 前端工作区（Frontend 2.0 Phase 01）
 
-Phase 01 建立了语义 Token、深浅主题、公共组件、API 客户端、认证状态、访问守卫、错误边界和开发专用 Playground；Phase 02 加入真实登录页、认证布局与受保护占位；Phase 02.5 将色彩迁移到暖沙陶灰 × 焦糖浓棕 × 电光青柠（Color System V2.1）；Phase 02.5.1 将登录页品牌区调整为 Editorial 极简排版与 42/58 布局；Phase 03 建立 App Shell 与个人工作台首页；Phase 03.1 升级为 Modern Workspace 内嵌布局与品牌化工作台。`/app` 是受保护的正式首页；`/design` 只在开发环境注册。
+Phase 01 建立了语义 Token、深浅主题、公共组件、API 客户端、认证状态、访问守卫、错误边界和开发专用 Playground；Phase 02 加入真实登录页、认证布局与受保护占位；Phase 02.5 将色彩迁移到暖沙陶灰 × 焦糖浓棕 × 电光青柠（Color System V2.1）；Phase 02.5.1 将登录页品牌区调整为 Editorial 极简排版与 42/58 布局；Phase 03 建立 App Shell 与个人工作台首页；Phase 03.1 升级为 Modern Workspace 内嵌布局与品牌化工作台；Phase 03.2 进一步移除厚边框与卡片嵌套，采用开放式欢迎区、横向指标和时间线。`/app` 是受保护的正式首页；`/design` 只在开发环境注册。
 
 ```sh
 pnpm --filter @verix/frontend dev          # http://127.0.0.1:5173/design

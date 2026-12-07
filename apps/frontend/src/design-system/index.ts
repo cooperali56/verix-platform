@@ -46,6 +46,12 @@ export {
   type ToastInput,
   type ToastTone,
 } from './components/toast'
+export {
+  Timeline,
+  TimelineItem,
+  type TimelineItemProps,
+  type TimelineProps,
+} from './components/timeline'
 export { ThemeToggle } from './theme-toggle'
 export {
   WorkspaceHero,

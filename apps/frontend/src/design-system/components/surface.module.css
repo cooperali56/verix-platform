@@ -5,13 +5,10 @@
 
 .content {
   background: var(--vx-color-surface-content);
-  border: 1px solid var(--vx-color-border-hairline);
-  box-shadow: var(--vx-shadow-sm);
 }
 
 .muted {
   background: var(--vx-color-surface-workspace);
-  border: 1px solid var(--vx-color-border-hairline);
 }
 
 .plain {
