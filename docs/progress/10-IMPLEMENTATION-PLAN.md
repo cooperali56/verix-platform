@@ -30,6 +30,7 @@
 | FE2-03.3 | Frontend 2.0 Modular UI & Spatial Hierarchy | 五种 Surface、Bento 栅格、三指标模块、Feature 项目、工作动态、正式导航清理 |
 | FE2-04 | Design System V2.3 基线固化 | 设计系统、App Shell、组件、页面路线、AI 约束、15 张视觉基线 |
 | FE2-05.1 | 系统设置 / 用户管理 | 真实用户列表、创建/编辑/详情、一次性凭据、角色、启停、权限与恢复页 |
+| FE2-05.1.1 | Global Navigation & Management UI Refinement | 三层导航、Navigation Registry、ModuleTabs、ManagementPage、DataToolbar、RoleBadgeList、视觉回归 |
 
 ## 统一命令
 

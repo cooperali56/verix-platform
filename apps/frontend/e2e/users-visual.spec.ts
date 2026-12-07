@@ -150,6 +150,26 @@ test.describe('user management visual baselines', () => {
     })
   })
 
+  test('collapsed sidebar dark', async ({ page }) => {
+    await mockUsers(page)
+    await page.goto('/app/settings/users')
+    await setTheme(page, 'dark')
+    await page.getByRole('button', { name: '折叠侧边栏' }).click()
+    await expect
+      .poll(async () =>
+        page.evaluate(
+          () =>
+            document
+              .querySelector<HTMLElement>('[aria-label="主导航"]')
+              ?.getBoundingClientRect().width ?? 0,
+        ),
+      )
+      .toBe(64)
+    await expect(page).toHaveScreenshot('users-collapsed-dark.png', {
+      fullPage: true,
+    })
+  })
+
   test('create drawer dark', async ({ page }) => {
     await mockUsers(page)
     await page.goto('/app/settings/users')

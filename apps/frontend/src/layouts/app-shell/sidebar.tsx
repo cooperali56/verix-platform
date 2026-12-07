@@ -5,11 +5,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { Icon } from '@/design-system'
 import { useAuth } from '@/modules/auth'
 
-import type {
-  NavigationGroup,
-  NavigationItem,
-  NavigationLeaf,
-} from './navigation'
+import type { NavigationGroup, NavigationItem } from './navigation'
 import styles from './app-shell.module.css'
 
 type SidebarProps = {
@@ -91,78 +87,25 @@ function NavEntry({
   collapsed: boolean
   onNavigate: () => void
 }) {
-  const [expanded, setExpanded] = useState(true)
-  const hasChildren = Boolean(item.children?.length)
-
-  if (hasChildren) {
-    return (
-      <li>
-        <button
-          type="button"
-          className={styles.navParent}
-          onClick={() => setExpanded((current) => !current)}
-          aria-expanded={expanded}
-          title={collapsed ? item.label : undefined}
-          aria-label={item.label}
-        >
-          {item.icon ? <Icon icon={item.icon} size="sm" /> : null}
-          <span className={styles.navLabel}>{item.label}</span>
-          <Icon icon={ChevronDown} size="sm" className={styles.navChevron} />
-        </button>
-        {expanded ? (
-          <ul className={styles.navChildren}>
-            {item.children?.map((child) => (
-              <li key={child.id}>
-                <NavLeafLink
-                  item={child}
-                  collapsed={collapsed}
-                  onNavigate={onNavigate}
-                />
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </li>
-    )
-  }
-
-  if (!item.to) return null
-
   return (
     <li>
-      <NavLeafLink
-        item={{ ...item, to: item.to }}
-        collapsed={collapsed}
-        onNavigate={onNavigate}
-      />
+      <NavLink
+        to={item.to}
+        end={item.to === '/app'}
+        className={({ isActive }) =>
+          [styles.navLink, isActive ? styles.navLinkActive : '']
+            .filter(Boolean)
+            .join(' ')
+        }
+        onClick={onNavigate}
+        title={collapsed ? item.label : undefined}
+        aria-label={item.label}
+        data-tooltip={item.label}
+      >
+        {item.icon ? <Icon icon={item.icon} size="sm" /> : null}
+        <span className={styles.navLabel}>{item.label}</span>
+      </NavLink>
     </li>
-  )
-}
-
-function NavLeafLink({
-  item,
-  collapsed,
-  onNavigate,
-}: {
-  item: NavigationLeaf
-  collapsed: boolean
-  onNavigate: () => void
-}) {
-  return (
-    <NavLink
-      to={item.to}
-      className={({ isActive }) =>
-        [styles.navLink, isActive ? styles.navLinkActive : '']
-          .filter(Boolean)
-          .join(' ')
-      }
-      onClick={onNavigate}
-      title={collapsed ? item.label : undefined}
-      aria-label={item.label}
-    >
-      {item.icon ? <Icon icon={item.icon} size="sm" /> : null}
-      <span className={styles.navLabel}>{item.label}</span>
-    </NavLink>
   )
 }
 

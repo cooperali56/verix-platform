@@ -44,7 +44,7 @@ apps/frontend/src/
 - `/design` 只在 `import.meta.env.DEV` 为真时注册；生产构建不得包含预览路由或预览 chunk。
 - 受保护页面统一使用 `RequireAuth`；未登录重定向 `/login`，会话过期通过 `location.state.expired` 提示。需要页面级权限时使用 `RequirePermission`；客户端守卫只改善体验，后端始终执行最终授权。
 - 登录成功后的跳转只接受同源内部路径；禁止协议相对、绝对 URL、`javascript:`、`/login` 自循环和反斜杠绕过，统一回退 `/app`。
-- 导航由 `src/layouts/app-shell/navigation.ts` 统一声明，只登记已实现路由；按 `permission`、`devOnly` 和当前账号过滤。禁止为填充菜单创建占位页面。
+- 导航由 `src/layouts/app-shell/navigation.ts` 的 Navigation Registry 统一声明，只登记已实现路由；Global Navigation 仅一级模块，ModuleTabs 仅当前模块页面；两个层级均按权限过滤。禁止为填充菜单创建占位页面。
 - Phase 03 只实现首页；其他业务页面在后续阶段连同真实路由、权限和导航声明一起加入。
 
 ## App Shell 与首页
@@ -68,7 +68,7 @@ apps/frontend/src/
 - 新建与密码重置不提交明文密码：CSPRNG 生成 32 字节一次性原码，只提交 SHA-256 摘要；原码仅显示一次，不写日志、localStorage 或 URL。
 - 用户通过 `/recover` 输入账号、一次性凭据和新密码完成激活；登录页不增加入口。
 - 角色/权限管理页面未实现，不创建空壳路由；删除、批量、导入导出不在本阶段。
-- 用户管理复用 DataTable、TableToolbar、SearchInput、FilterGroup、Pagination、RowActionMenu、MetricCard、Drawer、ConfirmDialog；不重复实现表格/抽屉。
+- 用户管理复用 DataTable、DataToolbar、SearchInput、SegmentedFilter、Pagination、RowActionMenu、MetricCard、Drawer、ConfirmDialog、RoleBadgeList、ManagementPage；不重复实现表格/抽屉。
 - 当前账号不可在 UI 中停用自己或调整自己的角色；最后超级管理员保护仍由后端 409 最终裁决。
 
 ## 认证页面

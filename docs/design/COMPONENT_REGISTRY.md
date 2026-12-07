@@ -1,8 +1,8 @@
 # VERIX Component Registry — V2.3
 
-状态：Phase 04 固化；以 [frontend-v2-components.json](frontend-v2-components.json) 为机器可读唯一清单，`pnpm --filter @verix/frontend components:check` 校验源码覆盖、导出与测试路径。
+状态：Phase 05.1.1 更新；以 [frontend-v2-components.json](frontend-v2-components.json) 为机器可读唯一清单，`pnpm --filter @verix/frontend components:check` 校验源码覆盖、导出与测试路径。
 
-当前：**32 components / 2 layouts**（Phase 05.1 增加用户管理组件）。
+当前：**36 components / 4 layouts**（Phase 05.1.1 增加模块导航与 DataToolbar）。
 
 ## Components
 
@@ -31,7 +31,7 @@
 | `data.metric` | Metric | 指标排版 |
 | `layout.workspace-hero` | WorkspaceHero | 开放式欢迎 |
 | `data.timeline` | Timeline/TimelineItem | 时间线 || `data.data-table` | DataTable | 用户/数据列表、加载与空状态 |
-| `data.table-toolbar` | TableToolbar | 搜索、筛选与列表操作 |
+| `data.data-toolbar` | DataToolbar | 搜索、筛选、刷新与列表操作 |
 | `data.search-input` | SearchInput | 搜索提交与清除 |
 | `data.filter-group` | FilterGroup | 状态筛选分组 |
 | `data.pagination` | Pagination | 服务端分页 |
@@ -39,6 +39,10 @@
 | `data.metric-card` | MetricCard | 轻量指标卡 |
 | `layout.drawer` | Drawer | 新建/编辑/详情右侧抽屉 |
 | `feedback.confirm-dialog` | ConfirmDialog | 风险操作确认 |
+| `layout.management-page` | ManagementPage | 管理页统一骨架 |
+| `data.metric-overview` | MetricOverview | 指标卡栅格 |
+| `data.segmented-filter` | SegmentedFilter | 分段筛选 |
+| `data.role-badge-list` | RoleBadgeList | 多角色标签与溢出 |
 
 
 路由守卫 `RequireAuth` / `RequirePermission` 属于 `modules/auth`，不列入设计系统组件表。
@@ -49,5 +53,7 @@
 |---|---|---|
 | `layout.app-shell` | AppShell | 侧栏、顶栏、面包屑、用户菜单、上下文面板 |
 | `layout.auth` | AuthLayout | 登录/恢复页 Editorial 品牌布局 |
+| `layout.module-layout` | ModuleLayout | 模块页布局与页面出口 |
+| `layout.module-tabs` | ModuleTabs | 模块内 Page Navigation |
 
-Phase 05.1 组件已登记；后续新增继续同步 JSON、测试、文档。
+Phase 05.1.1 已登记模块导航与管理页组件；后续新增继续同步 JSON、测试、文档。

@@ -1,25 +1,23 @@
 import { Menu } from 'lucide-react'
-import { useLocation } from 'react-router-dom'
-
 import { Icon, ThemeToggle } from '@/design-system'
 
-import type { NavigationGroup } from './navigation'
-import { findNavigationItem } from './navigation'
+import type { NavigationLocation } from './navigation'
 import { UserMenu } from './sidebar'
 import styles from './app-shell.module.css'
 
-export function Breadcrumbs({ groups }: { groups: NavigationGroup[] }) {
-  const { pathname } = useLocation()
-  const current = findNavigationItem(pathname, groups)
-
+export function Breadcrumbs({ location }: { location?: NavigationLocation }) {
   return (
     <nav className={styles.breadcrumbs} aria-label="面包屑">
       <ol>
-        {current ? (
+        {location ? (
           <>
-            <li>{current.group.label}</li>
-            <li aria-hidden="true">/</li>
-            <li aria-current="page">{current.item.label}</li>
+            <li>{location.module.label}</li>
+            {location.page ? (
+              <>
+                <li aria-hidden="true">/</li>
+                <li aria-current="page">{location.page.label}</li>
+              </>
+            ) : null}
           </>
         ) : null}
       </ol>
@@ -28,10 +26,10 @@ export function Breadcrumbs({ groups }: { groups: NavigationGroup[] }) {
 }
 
 export function TopBar({
-  groups,
+  location,
   onOpenNavigation,
 }: {
-  groups: NavigationGroup[]
+  location?: NavigationLocation
   onOpenNavigation: () => void
 }) {
   return (
@@ -45,7 +43,7 @@ export function TopBar({
         >
           <Icon icon={Menu} size="sm" />
         </button>
-        <Breadcrumbs groups={groups} />
+        <Breadcrumbs location={location} />
       </div>
       <div className={styles.topbarActions}>
         <ThemeToggle compact />

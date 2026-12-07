@@ -135,3 +135,5 @@ FE2-03.3 完成 Modular UI & Spatial Hierarchy：按候选基线重建 Surface �
 FE2-04 完成 Frontend Design System V2.3 基线固化：以已验收 Phase 03.3 实际代码/页面为准，固化 Color System V2.1、五种 Surface 容器、App Shell、排版/间距/边框/时间线/动效规范、路由与模块边界、页面路线和 AI 约束；建立登录/首页/Playground 共 15 张深色/浅色/1440/1920/响应式视觉基线。只固化，不重新设计登录页/首页。待验收。 [实施报告](docs/progress/fe2-04.md)
 
 FE2-05.1 完成系统设置/用户管理：复用 App Shell 新增系统设置二级导航与用户管理页面，接入真实 `/identity/users`、`/identity/roles`、`/identity/members/*`、一次性凭据重置与 `/recover`；实现用户列表/搜索/状态筛选/分页、详情、新建、编辑、角色分配、启停、密码重置、权限/空/异常状态与操作确认。前后端权限最终由服务端裁决；新建/重置不提交明文密码，只提交 CSPRNG 原码的 SHA-256 摘要。角色/权限页面未创建空壳路由。待人工验收。 [实施报告](docs/progress/fe2-05.1.md)
+
+FE2-05.1.1 完成全局导航与管理页视觉精修：建立 Navigation Registry 与 Global Navigation + Module Navigation + Page Navigation 三层结构；侧栏仅一级模块，系统设置为独立模块，移除树形下拉，用户管理通过主工作区的 ModuleTabs 切换；面包屑按真实路由生成。用户管理采用 ManagementPage 模式，统一 PageHeader/MetricOverview/DataToolbar/DataTable/Pagination；搜索框去除重复边框，角色使用后端真实名称和 RoleBadgeList 溢出，筛选改为 SegmentedFilter，表格列宽/行高/刷新/Tooltip/行操作统一。登录页、首页、权限模型、后端接口和品牌色未修改。待人工验收。 [实施报告](docs/progress/fe2-05.1.1.md)

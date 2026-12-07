@@ -1,0 +1,38 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.badge,
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 7px;
+  font-size: 11px;
+  white-space: nowrap;
+  background: var(--vx-color-surface-subtle);
+  border: 1px solid var(--vx-color-border-hairline);
+  border-radius: var(--vx-radius-full);
+}
+
+.badge {
+  color: var(--vx-color-text-secondary);
+}
+
+.more {
+  color: var(--vx-color-text-secondary);
+  cursor: help;
+}
+
+.more:focus-visible {
+  outline: 2px solid var(--vx-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.empty {
+  font-size: var(--vx-text-caption);
+  color: var(--vx-color-text-secondary);
+}

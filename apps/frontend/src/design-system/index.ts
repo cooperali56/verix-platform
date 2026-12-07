@@ -16,12 +16,12 @@ export {
   DataTable,
   FilterGroup,
   Pagination,
-  TableToolbar,
+  DataToolbar,
   type DataColumn,
   type DataTableProps,
   type FilterGroupProps,
   type PaginationProps,
-  type TableToolbarProps,
+  type DataToolbarProps,
 } from './components/data-table'
 export { Drawer, type DrawerProps, type DrawerSize } from './components/drawer'
 export { FormField, type FormFieldProps } from './components/form-field'
@@ -31,10 +31,28 @@ export {
   type MetricIconTone,
   type MetricProps,
 } from './components/metric'
+export {
+  ManagementPage,
+  type ManagementPageProps,
+} from './components/management-page'
 export { MetricCard, type MetricCardProps } from './components/metric-card'
+export {
+  MetricOverview,
+  type MetricOverviewProps,
+} from './components/metric-overview'
 export { Input, type InputProps, type InputSize } from './components/input'
 export { Label, type LabelProps } from './components/label'
 export { Link, type LinkProps, type LinkVariant } from './components/link'
+export {
+  RoleBadgeList,
+  type RoleBadge,
+  type RoleBadgeListProps,
+} from './components/role-badge-list'
+export {
+  SegmentedFilter,
+  type SegmentedFilterOption,
+  type SegmentedFilterProps,
+} from './components/segmented-filter'
 export { PageHeader, type PageHeaderProps } from './components/page-header'
 export {
   Surface,

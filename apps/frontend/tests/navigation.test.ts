@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest'
 
 import type { AuthUser } from '@/modules/auth'
 import {
+  buildModulePages,
   buildNavigation,
   findNavigationItem,
+  findNavigationLocation,
   isNavigationLeafVisible,
-  navigationGroups,
+  navigationRegistry,
 } from '@/layouts/app-shell/navigation'
 
 const member: AuthUser = {
@@ -15,20 +17,31 @@ const member: AuthUser = {
   permissions: [],
 }
 
-describe('navigation configuration', () => {
-  it('only exposes implemented routes and does not add development tools to the formal shell', () => {
+describe('navigation registry', () => {
+  it('keeps the global sidebar to top-level modules only', () => {
     const production = buildNavigation(member, { dev: false })
+    expect(
+      production.flatMap((group) => group.items.map((item) => item.label)),
+    ).toEqual(['首页'])
     expect(
       production.flatMap((group) => group.items.map((item) => item.to)),
     ).toEqual(['/app'])
-
-    const development = buildNavigation(member, { dev: true })
     expect(
-      development.flatMap((group) => group.items.map((item) => item.to)),
-    ).toEqual(['/app'])
+      navigationRegistry.modules.find((item) => item.id === 'settings')?.pages,
+    ).toHaveLength(1)
   })
 
-  it('filters items by permission and keeps groups with no visible items out', () => {
+  it('derives the system module and module page from permissions', () => {
+    const admin = { ...member, is_admin: true }
+    const production = buildNavigation(admin, { dev: false })
+    expect(
+      production.flatMap((group) => group.items.map((item) => item.to)),
+    ).toEqual(['/app', '/app/settings'])
+    expect(buildModulePages('settings', admin, { dev: false })).toHaveLength(1)
+    expect(buildModulePages('settings', member, { dev: false })).toHaveLength(0)
+  })
+
+  it('filters leaf visibility and finds module breadcrumbs', () => {
     const leaf = {
       id: 'settings',
       label: '设置',
@@ -43,29 +56,16 @@ describe('navigation configuration', () => {
         { dev: true },
       ),
     ).toBe(true)
-    const admin = buildNavigation({ ...member, is_admin: true }, { dev: false })
-    expect(admin).toHaveLength(2)
-    expect(admin[1]?.items[0]?.children?.[0]?.to).toBe('/app/settings/users')
-  })
 
-  it('finds the active group and supports nested items', () => {
-    const found = findNavigationItem('/app', navigationGroups)
-    expect(found?.item.label).toBe('首页')
-    expect(found?.group.label).toBe('工作空间')
-
-    const withChild = [
-      {
-        ...navigationGroups[0]!,
-        items: [
-          {
-            ...navigationGroups[0]!.items[0]!,
-            children: [{ id: 'child', label: '子页面', to: '/app/child' }],
-          },
-        ],
-      },
-    ]
-    expect(findNavigationItem('/app/child', withChild)?.item.label).toBe(
-      '子页面',
-    )
+    const location = findNavigationLocation('/app/settings/users', {
+      ...member,
+      is_admin: true,
+    })
+    expect(location?.module.label).toBe('系统设置')
+    expect(location?.page?.label).toBe('用户管理')
+    expect(
+      findNavigationItem('/app', buildNavigation(member, { dev: false }))?.item
+        .label,
+    ).toBe('首页')
   })
 })

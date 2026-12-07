@@ -8,6 +8,7 @@ import {
 
 import { Spinner } from '@/design-system'
 import { AppShell } from '@/layouts/app-shell/app-shell'
+import { ModuleLayout } from '@/layouts/app-shell/module-layout'
 import { RequireAuth, RequirePermission } from '@/modules/auth'
 import { HomePage } from '@/modules/home/home-page'
 import { UserManagementPage } from '@/modules/users/user-management-page'
@@ -73,12 +74,19 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <HomePage /> },
       {
-        path: 'settings/users',
-        element: (
-          <RequirePermission permission="user:read">
-            <UserManagementPage />
-          </RequirePermission>
-        ),
+        path: 'settings',
+        element: <ModuleLayout moduleId="settings" />,
+        children: [
+          { index: true, element: <Navigate to="users" replace /> },
+          {
+            path: 'users',
+            element: (
+              <RequirePermission permission="user:read">
+                <UserManagementPage />
+              </RequirePermission>
+            ),
+          },
+        ],
       },
     ],
   },

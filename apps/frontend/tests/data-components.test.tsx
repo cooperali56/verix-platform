@@ -7,11 +7,15 @@ import {
   DataTable,
   Drawer,
   FilterGroup,
+  ManagementPage,
+  MetricOverview,
+  RoleBadgeList,
+  SegmentedFilter,
   MetricCard,
   Pagination,
   RowActionMenu,
   SearchInput,
-  TableToolbar,
+  DataToolbar,
   type DataColumn,
 } from '@/design-system'
 
@@ -83,11 +87,11 @@ describe('data components', () => {
 
   it('renders toolbar and filter groups', () => {
     render(
-      <TableToolbar actions={<button type="button">刷新</button>}>
+      <DataToolbar actions={<button type="button">刷新</button>}>
         <FilterGroup label="状态">
           <button type="button">全部</button>
         </FilterGroup>
-      </TableToolbar>,
+      </DataToolbar>,
     )
     expect(screen.getByRole('group', { name: '状态' })).not.toBeNull()
     expect(screen.getByRole('button', { name: '刷新' })).not.toBeNull()
@@ -150,6 +154,44 @@ describe('data components', () => {
     await user.click(screen.getByRole('button', { name: '更多操作' }))
     await user.click(screen.getByRole('menuitem', { name: '查看详情' }))
     expect(onSelect).toHaveBeenCalledTimes(1)
+  })
+
+  it('renders management layout primitives, segmented filter and role overflow', async () => {
+    const onChange = vi.fn()
+    const user = userEvent.setup()
+    render(
+      <ManagementPage
+        header={<h1>用户管理</h1>}
+        metrics={
+          <MetricOverview>
+            <MetricCard label="用户总数" value={12} />
+          </MetricOverview>
+        }
+      >
+        <SegmentedFilter
+          label="状态"
+          value="all"
+          onChange={onChange}
+          options={[
+            { value: 'all', label: '全部' },
+            { value: 'enabled', label: '启用' },
+          ]}
+        />
+        <RoleBadgeList
+          roles={[
+            { id: '1', name: 'system-viewer' },
+            { id: '2', name: 'role-admin' },
+            { id: '3', name: 'auditor' },
+          ]}
+        />
+        <p>列表内容</p>
+      </ManagementPage>,
+    )
+    expect(screen.getByRole('heading', { name: '用户管理' })).not.toBeNull()
+    expect(screen.getByText('用户总数')).not.toBeNull()
+    expect(screen.getByText('+1')).not.toBeNull()
+    await user.click(screen.getByRole('button', { name: '启用' }))
+    expect(onChange).toHaveBeenCalledWith('enabled')
   })
 
   it('renders a metric card and its loading state', () => {

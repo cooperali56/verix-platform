@@ -18,7 +18,10 @@ import {
   Drawer,
   EmptyState,
   ErrorState,
-  FilterGroup,
+  ManagementPage,
+  MetricOverview,
+  RoleBadgeList,
+  SegmentedFilter,
   FormField,
   Input,
   MetricCard,
@@ -30,7 +33,7 @@ import {
   Skeleton,
   StatusBadge,
   Surface,
-  TableToolbar,
+  DataToolbar,
   useToast,
   type DataColumn,
   type RowAction,
@@ -138,13 +141,6 @@ export function UserManagementPage() {
     setPage(1)
   }
 
-  function rolesLabel(roleIds: string[]): string {
-    if (!canReadRoles) return '—'
-    if (roles.status !== 'success') return '读取中'
-    if (roleIds.length === 0) return '未分配'
-    return roleIds.map((id) => roleName(id, roles.data.roles)).join('、')
-  }
-
   const columns: DataColumn<UserDetails>[] = [
     {
       id: 'user',
@@ -165,9 +161,17 @@ export function UserManagementPage() {
     {
       id: 'roles',
       header: '角色',
-      cell: (row) => (
-        <span className={styles.rolesCell}>{rolesLabel(row.roles)}</span>
-      ),
+      cell: (row) =>
+        roles.status === 'loading' ? (
+          <Skeleton width={96} height={14} />
+        ) : (
+          <RoleBadgeList
+            roles={row.roles.map((id) => ({
+              id,
+              name: canReadRoles ? roleName(id, roles.data?.roles ?? []) : '—',
+            }))}
+          />
+        ),
     },
     {
       id: 'status',
@@ -294,54 +298,54 @@ export function UserManagementPage() {
   }
 
   return (
-    <div className={styles.page}>
-      <PageHeader
-        eyebrow="系统设置"
-        title="用户管理"
-        description="管理账号、角色与访问状态；所有权限以服务端裁决为准。"
-        actions={
-          canCreate ? (
-            <Button
-              leadingIcon={UserPlus}
-              onClick={() => setDrawer({ kind: 'create' })}
-            >
-              新建用户
-            </Button>
-          ) : null
-        }
-      />
-
-      <div className={styles.metrics}>
-        <MetricCard
-          label="筛选结果"
-          value={total}
-          hint="当前搜索与筛选条件"
-          icon={Users}
-          loading={users.status === 'loading'}
+    <ManagementPage
+      header={
+        <PageHeader
+          eyebrow="系统设置"
+          title="用户管理"
+          description="管理账号、角色与访问状态。"
+          actions={
+            canCreate ? (
+              <Button
+                leadingIcon={UserPlus}
+                onClick={() => setDrawer({ kind: 'create' })}
+              >
+                新建用户
+              </Button>
+            ) : null
+          }
         />
-        <MetricCard
-          label="本页启用"
-          value={enabledCount}
-          hint="当前页账号"
-          icon={UserCheck}
-          iconTone="info"
-          loading={users.status === 'loading'}
-        />
-        <MetricCard
-          label="本页停用"
-          value={disabledCount}
-          hint="当前页账号"
-          icon={UserX}
-          loading={users.status === 'loading'}
-        />
-      </div>
-
+      }
+      metrics={
+        <MetricOverview>
+          <MetricCard
+            label="筛选结果"
+            value={total}
+            hint="当前搜索与筛选条件"
+            icon={Users}
+            loading={users.status === 'loading'}
+          />
+          <MetricCard
+            label="本页启用"
+            value={enabledCount}
+            hint="当前页账号"
+            icon={UserCheck}
+            iconTone="info"
+            loading={users.status === 'loading'}
+          />
+          <MetricCard
+            label="本页停用"
+            value={disabledCount}
+            hint="当前页账号"
+            icon={UserX}
+            loading={users.status === 'loading'}
+          />
+        </MetricOverview>
+      }
+    >
       <Surface className={styles.listSurface}>
-        <PageSection
-          title="账号列表"
-          description="搜索用户名、显示名称或业务编号。"
-        >
-          <TableToolbar
+        <PageSection title="账号列表" description="查找账号并管理状态与角色。">
+          <DataToolbar
             actions={
               <Button
                 variant="ghost"
@@ -361,23 +365,17 @@ export function UserManagementPage() {
               onSubmit={applySearch}
               placeholder="用户名、显示名称或编号"
             />
-            <FilterGroup label="状态">
-              {(['all', 'enabled', 'disabled'] as const).map((value) => (
-                <Button
-                  key={value}
-                  variant={statusFilter === value ? 'secondary' : 'ghost'}
-                  size="sm"
-                  onClick={() => selectStatus(value)}
-                >
-                  {value === 'all'
-                    ? '全部'
-                    : value === 'enabled'
-                      ? '启用'
-                      : '已停用'}
-                </Button>
-              ))}
-            </FilterGroup>
-          </TableToolbar>
+            <SegmentedFilter
+              label="状态"
+              value={statusFilter}
+              onChange={selectStatus}
+              options={[
+                { value: 'all', label: '全部' },
+                { value: 'enabled', label: '启用' },
+                { value: 'disabled', label: '已停用' },
+              ]}
+            />
+          </DataToolbar>
 
           {users.status === 'error' ? (
             isApiError(users.error) && users.error.status === 403 ? (
@@ -513,7 +511,7 @@ export function UserManagementPage() {
           if (!confirmLoading) setConfirm(null)
         }}
       />
-    </div>
+    </ManagementPage>
   )
 }
 
@@ -602,7 +600,7 @@ function UserFormDrawer({
       title={mode === 'create' ? '新建用户' : '编辑用户'}
       description={
         mode === 'create'
-          ? '创建后生成一次性设置凭据，用户通过 /recover 设置密码。'
+          ? '创建后将生成一次性设置凭据，用于用户首次设置密码。'
           : '修改账号资料与角色。'
       }
       footer={
@@ -721,7 +719,7 @@ function RoleAssignmentDrawer({
       open
       onClose={onClose}
       title="分配角色"
-      description={`调整 ${user.username} 的角色；后端会校验管理员保护。`}
+      description={`调整 ${user.username} 的角色。`}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={submitting}>
@@ -740,7 +738,7 @@ function RoleAssignmentDrawer({
             size="compact"
             icon={ShieldX}
             title="角色数据不可用"
-            description="需要 role:read 权限才能分配角色。"
+            description="当前账号不能读取角色目录。"
           />
         ) : (
           <div className={styles.roleOptions}>

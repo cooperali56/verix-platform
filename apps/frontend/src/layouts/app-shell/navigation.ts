@@ -1,30 +1,14 @@
-import { LayoutDashboard, Settings, Users, type LucideIcon } from 'lucide-react'
+import { LayoutDashboard, Settings, type LucideIcon } from 'lucide-react'
 
 import type { AuthUser } from '@/modules/auth'
 import { hasPermission } from '@/modules/auth'
 
-export type NavigationLeaf = {
+export type NavigationItem = {
   id: string
   label: string
   to: string
   icon?: LucideIcon
   permission?: string
-  devOnly?: boolean
-}
-
-export type NavigationItem = {
-  id: string
-  label: string
-  to?: string
-  icon?: LucideIcon
-  permission?: string
-  devOnly?: boolean
-  children?: NavigationLeaf[]
-}
-
-type NavigationVisibility = {
-  permission?: string
-  devOnly?: boolean
 }
 
 export type NavigationGroup = {
@@ -33,48 +17,72 @@ export type NavigationGroup = {
   items: NavigationItem[]
 }
 
+export type ModulePage = {
+  id: string
+  label: string
+  to: string
+  permission?: string
+}
+
+export type ModuleDefinition = {
+  id: string
+  label: string
+  group: 'workspace' | 'system'
+  to: string
+  icon: LucideIcon
+  permission?: string
+  devOnly?: boolean
+  pages: ModulePage[]
+}
+
 export type NavigationOptions = {
   dev: boolean
 }
 
+type NavigationVisibility = {
+  permission?: string
+  devOnly?: boolean
+}
+
 /**
- * Only routes that actually exist belong here. Future business modules add
- * their own item together with the implemented route and permission.
+ * The single navigation registry. Global navigation only renders top-level
+ * modules; module pages are rendered by ModuleTabs inside the workspace.
+ * Never add a path here before the route exists.
  */
-export const navigationGroups: NavigationGroup[] = [
-  {
-    id: 'workspace',
-    label: '工作空间',
-    items: [
-      {
-        id: 'home',
-        label: '首页',
-        to: '/app',
-        icon: LayoutDashboard,
-      },
-    ],
-  },
-  {
-    id: 'system',
-    label: '平台管理',
-    items: [
-      {
-        id: 'settings',
-        label: '系统设置',
-        icon: Settings,
-        children: [
-          {
-            id: 'users',
-            label: '用户管理',
-            to: '/app/settings/users',
-            icon: Users,
-            permission: 'user:read',
-          },
-        ],
-      },
-    ],
-  },
-]
+export const navigationRegistry: {
+  groups: NavigationGroup[]
+  modules: ModuleDefinition[]
+} = {
+  groups: [
+    { id: 'workspace', label: '工作空间', items: [] },
+    { id: 'system', label: '平台管理', items: [] },
+  ],
+  modules: [
+    {
+      id: 'home',
+      label: '首页',
+      group: 'workspace',
+      to: '/app',
+      icon: LayoutDashboard,
+      pages: [],
+    },
+    {
+      id: 'settings',
+      label: '系统设置',
+      group: 'system',
+      to: '/app/settings',
+      icon: Settings,
+      pages: [
+        {
+          id: 'users',
+          label: '用户管理',
+          to: '/app/settings',
+          permission: 'user:read',
+        },
+      ],
+    },
+  ],
+}
 
 export function isNavigationLeafVisible(
   item: NavigationVisibility,
@@ -86,24 +94,85 @@ export function isNavigationLeafVisible(
   return true
 }
 
+export function buildModulePages(
+  moduleId: string,
+  user: AuthUser | null,
+  options: NavigationOptions,
+): ModulePage[] {
+  const module = navigationRegistry.modules.find((item) => item.id === moduleId)
+  return (
+    module?.pages.filter((page) =>
+      isNavigationLeafVisible(page, user, options),
+    ) ?? []
+  )
+}
+
+function moduleVisible(
+  module: ModuleDefinition,
+  user: AuthUser | null,
+  options: NavigationOptions,
+): boolean {
+  if (module.pages.length > 0) {
+    return buildModulePages(module.id, user, options).length > 0
+  }
+  return isNavigationLeafVisible(module, user, options)
+}
+
 export function buildNavigation(
   user: AuthUser | null,
   options: NavigationOptions,
 ): NavigationGroup[] {
-  return navigationGroups
+  return navigationRegistry.groups
     .map((group) => ({
       ...group,
-      items: group.items.flatMap((item) => {
-        if (item.children?.length) {
-          const children = item.children.filter((child) =>
-            isNavigationLeafVisible(child, user, options),
-          )
-          return children.length > 0 ? [{ ...item, children }] : []
-        }
-        return isNavigationLeafVisible(item, user, options) ? [item] : []
-      }),
+      items: navigationRegistry.modules
+        .filter((module) => module.group === group.id)
+        .filter((module) => moduleVisible(module, user, options))
+        .map((module) => {
+          return {
+            id: module.id,
+            label: module.label,
+            to: module.to,
+            icon: module.icon,
+          }
+        }),
     }))
     .filter((group) => group.items.length > 0)
+}
+
+export function moduleForPath(pathname: string): ModuleDefinition | undefined {
+  return navigationRegistry.modules.find((module) => {
+    if (module.pages.length === 0) {
+      return pathname === module.to
+    }
+    return (
+      pathname === module.to ||
+      pathname.startsWith(`${module.to}/`) ||
+      module.pages.some(
+        (page) => pathname === page.to || pathname.startsWith(`${page.to}/`),
+      )
+    )
+  })
+}
+
+export type NavigationLocation = {
+  module: ModuleDefinition
+  page?: ModulePage
+}
+
+export function findNavigationLocation(
+  pathname: string,
+  user: AuthUser | null,
+): NavigationLocation | undefined {
+  const module = moduleForPath(pathname)
+  if (!module) return undefined
+  const page = module.pages.find(
+    (item) => pathname === item.to || pathname.startsWith(`${item.to}/`),
+  )
+  if (page?.permission && !hasPermission(user, page.permission)) {
+    return undefined
+  }
+  return { module, page }
 }
 
 export function findNavigationItem(
@@ -112,15 +181,7 @@ export function findNavigationItem(
 ): { group: NavigationGroup; item: NavigationItem } | undefined {
   for (const group of groups) {
     for (const item of group.items) {
-      for (const child of item.children ?? []) {
-        if (pathname === child.to || pathname.startsWith(`${child.to}/`)) {
-          return { group, item: { ...child, children: undefined } }
-        }
-      }
-      if (
-        item.to &&
-        (pathname === item.to || pathname.startsWith(`${item.to}/`))
-      ) {
+      if (pathname === item.to || pathname.startsWith(`${item.to}/`)) {
         return { group, item }
       }
     }

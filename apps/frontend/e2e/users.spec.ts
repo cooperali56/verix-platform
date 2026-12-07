@@ -57,7 +57,12 @@ const roles = {
 
 async function mockUsers(
   page: Page,
-  options: { empty?: boolean; error?: boolean; permissions?: string[] } = {},
+  options: {
+    empty?: boolean
+    error?: boolean
+    permissions?: string[]
+    total?: number
+  } = {},
 ) {
   const grant = {
     ...adminGrant,
@@ -163,7 +168,7 @@ async function mockUsers(
               ...rows,
             ]
           : rows,
-        total: created ? rows.length + 1 : rows.length,
+        total: options.total ?? (created ? rows.length + 1 : rows.length),
         limit: 20,
         offset: 0,
       }),
@@ -180,7 +185,7 @@ test.describe('user management', () => {
 
     await expect(page.getByRole('heading', { name: '用户管理' })).toBeVisible()
     await expect(page.getByText('Operator', { exact: true })).toBeVisible()
-    await expect(page.getByRole('button', { name: '系统设置' })).toBeVisible()
+    await expect(page.getByRole('link', { name: '系统设置' })).toBeVisible()
     await expect(page.getByRole('link', { name: '用户管理' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -190,6 +195,44 @@ test.describe('user management', () => {
     await expect(page.getByRole('dialog', { name: '用户详情' })).toBeVisible()
     await expect(page.getByText('最近登录')).toBeVisible()
     await expect(page.getByText('成功')).toBeVisible()
+  })
+
+  test('sends search, status and pagination parameters', async ({ page }) => {
+    await mockUsers(page, { total: 45 })
+    await page.goto('/app/settings/users')
+    await expect(page.getByText('Operator', { exact: true })).toBeVisible()
+
+    const searchRequest = page.waitForRequest((request) => {
+      const url = new URL(request.url())
+      return (
+        url.pathname.endsWith('/identity/users') && url.searchParams.has('q')
+      )
+    })
+    await page.getByRole('textbox', { name: '搜索用户' }).fill('operator')
+    await page.getByRole('button', { name: '搜索', exact: true }).click()
+    expect(new URL((await searchRequest).url()).searchParams.get('q')).toBe(
+      'operator',
+    )
+
+    const statusRequest = page.waitForRequest((request) => {
+      const url = new URL(request.url())
+      return (
+        url.pathname.endsWith('/identity/users') &&
+        url.searchParams.get('enabled') === 'false'
+      )
+    })
+    await page.getByRole('button', { name: '已停用' }).click()
+    await statusRequest
+
+    const pageRequest = page.waitForRequest((request) => {
+      const url = new URL(request.url())
+      return (
+        url.pathname.endsWith('/identity/users') &&
+        url.searchParams.get('offset') === '20'
+      )
+    })
+    await page.getByRole('button', { name: '下一页' }).click()
+    await pageRequest
   })
 
   test('creates a user and shows the one-time credential once', async ({

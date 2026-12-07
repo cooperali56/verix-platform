@@ -104,17 +104,17 @@ export function DataTable<T>({
   )
 }
 
-export type TableToolbarProps = {
+export type DataToolbarProps = {
   children?: ReactNode
   actions?: ReactNode
   className?: string
 }
 
-export function TableToolbar({
+export function DataToolbar({
   children,
   actions,
   className,
-}: TableToolbarProps) {
+}: DataToolbarProps) {
   return (
     <div className={[styles.toolbar, className].filter(Boolean).join(' ')}>
       <div className={styles.toolbarFilters}>{children}</div>

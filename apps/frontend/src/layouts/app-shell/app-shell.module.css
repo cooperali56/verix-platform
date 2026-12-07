@@ -46,6 +46,36 @@
 .shell[data-collapsed] .sidebar {
   flex-basis: var(--vx-sidebar-collapsed);
   width: var(--vx-sidebar-collapsed);
+  overflow: visible;
+}
+
+.shell[data-collapsed] .nav {
+  overflow: visible;
+}
+
+.shell[data-collapsed] .navLink::after {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + var(--vx-space-2));
+  z-index: 60;
+  padding: 5px 8px;
+  font-size: var(--vx-text-caption);
+  color: var(--vx-color-text-primary);
+  white-space: nowrap;
+  pointer-events: none;
+  content: attr(data-tooltip);
+  background: var(--vx-color-surface-elevated);
+  border: 1px solid var(--vx-color-border-weak);
+  border-radius: var(--vx-radius-sm);
+  box-shadow: var(--vx-shadow-md);
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity var(--vx-motion-fast) var(--vx-ease-standard);
+}
+
+.shell[data-collapsed] .navLink:hover::after,
+.shell[data-collapsed] .navLink:focus-visible::after {
+  opacity: 1;
 }
 
 .sidebarBrand {

@@ -1,6 +1,6 @@
 # Frontend 2.0 公共组件登记
 
-状态：Phase 05.1 用户管理已实现，待人工验收；Design System V2.3 + 用户管理组件。机器可读清单为 [frontend-v2-components.json](frontend-v2-components.json)，由 `pnpm --filter @verix/frontend components:check` 校验。
+状态：Phase 05.1.1 全局导航与用户管理视觉精修已实现，待人工验收。机器可读清单为 [frontend-v2-components.json](frontend-v2-components.json)，由 `pnpm --filter @verix/frontend components:check` 校验。
 
 ## 使用约定
 
@@ -46,6 +46,8 @@
 |---|---|---|---|---|
 | `layout.auth` | `AuthLayout` | [auth-layout.tsx](../../apps/frontend/src/layouts/auth-layout/auth-layout.tsx) | 桌面 42/58、移动端单列、Editorial 品牌区、深/浅主题 | [login-page.test.tsx](../../apps/frontend/tests/login-page.test.tsx) |
 | `layout.app-shell` | `AppShell` | [app-shell.tsx](../../apps/frontend/src/layouts/app-shell/app-shell.tsx) | 桌面/平板/移动、展开/折叠、深/浅主题、菜单、上下文面板；12px 内嵌、16px 圆角 | [app-shell.test.tsx](../../apps/frontend/tests/app-shell.test.tsx) |
+| `layout.module-tabs` | `ModuleTabs` | [module-tabs.tsx](../../apps/frontend/src/layouts/app-shell/module-tabs.tsx) | 模块页签、权限过滤、单页高亮 | [app-shell.test.tsx](../../apps/frontend/tests/app-shell.test.tsx) |
+| `layout.module-layout` | `ModuleLayout` | [module-layout.tsx](../../apps/frontend/src/layouts/app-shell/module-layout.tsx) | ModuleTabs + 页面出口 | [app-shell.test.tsx](../../apps/frontend/tests/app-shell.test.tsx) |
 
 Auth Layout 只用于登录等认证页面，不包含业务导航；桌面品牌区 42%、表单区 58%，移动端单列。品牌区采用 Editorial 极简排版，不使用几何背景图案。
 

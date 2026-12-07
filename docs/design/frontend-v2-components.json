@@ -2,7 +2,7 @@
   "version": 1,
   "designSystem": "VERIX Design System 1.0",
   "colorSystem": "V2.1",
-  "phase": "Phase 05.1",
+  "phase": "Phase 05.1.1",
   "components": [
     {
       "id": "core.theme-provider",
@@ -540,9 +540,9 @@
         "apps/frontend/tests/data-components.test.tsx",
         "apps/frontend/tests/user-management.test.tsx"
       ],
-      "id": "data.table-toolbar",
-      "name": "TableToolbar",
-      "exportName": "TableToolbar",
+      "id": "data.data-toolbar",
+      "name": "DataToolbar",
+      "exportName": "DataToolbar",
       "kind": "data",
       "sourcePath": "apps/frontend/src/design-system/components/data-table.tsx",
       "variants": [
@@ -552,7 +552,7 @@
         "default",
         "with-actions"
       ],
-      "usage": "搜索/筛选与操作按钮的统一工具栏。"
+      "usage": "管理页统一数据工具栏：搜索/筛选与刷新/操作。"
     },
     {
       "status": "implemented",
@@ -701,6 +701,84 @@
         "loading"
       ],
       "usage": "统一风险确认弹窗，支持危险色与异步确认。"
+    },
+    {
+      "id": "layout.management-page",
+      "name": "ManagementPage",
+      "exportName": "ManagementPage",
+      "kind": "layout",
+      "sourcePath": "apps/frontend/src/design-system/components/management-page.tsx",
+      "status": "implemented",
+      "variants": [
+        "default"
+      ],
+      "states": [
+        "with-metrics",
+        "without-metrics"
+      ],
+      "tests": [
+        "apps/frontend/tests/data-components.test.tsx"
+      ],
+      "usage": "管理页统一骨架：PageHeader、MetricOverview、数据工作区。"
+    },
+    {
+      "id": "data.metric-overview",
+      "name": "MetricOverview",
+      "exportName": "MetricOverview",
+      "kind": "data",
+      "sourcePath": "apps/frontend/src/design-system/components/metric-overview.tsx",
+      "status": "implemented",
+      "variants": [
+        "default"
+      ],
+      "states": [
+        "three-column",
+        "stacked"
+      ],
+      "tests": [
+        "apps/frontend/tests/data-components.test.tsx"
+      ],
+      "usage": "指标卡统一 3 列/响应式栅格。"
+    },
+    {
+      "id": "data.segmented-filter",
+      "name": "SegmentedFilter",
+      "exportName": "SegmentedFilter",
+      "kind": "data",
+      "sourcePath": "apps/frontend/src/design-system/components/segmented-filter.tsx",
+      "status": "implemented",
+      "variants": [
+        "default"
+      ],
+      "states": [
+        "selected",
+        "unselected",
+        "focus"
+      ],
+      "tests": [
+        "apps/frontend/tests/data-components.test.tsx"
+      ],
+      "usage": "单值分段筛选；支持 aria-pressed 键盘操作。"
+    },
+    {
+      "id": "data.role-badge-list",
+      "name": "RoleBadgeList",
+      "exportName": "RoleBadgeList",
+      "kind": "data",
+      "sourcePath": "apps/frontend/src/design-system/components/role-badge-list.tsx",
+      "status": "implemented",
+      "variants": [
+        "default"
+      ],
+      "states": [
+        "empty",
+        "single",
+        "overflow"
+      ],
+      "tests": [
+        "apps/frontend/tests/user-management.test.tsx"
+      ],
+      "usage": "后端角色名称标签；多角色溢出显示 +N，title/aria 提供完整名称。"
     }
   ],
   "layouts": [
@@ -747,6 +825,42 @@
         "apps/frontend/tests/app-shell.test.tsx"
       ],
       "usage": "登录后模块化工程工作空间：12px 内嵌边距、248/64px 焦糖侧栏、60px 顶栏+轻量分隔线、面包屑、用户菜单与可选上下文面板；开发工具不进入正式导航。"
+    },
+    {
+      "id": "layout.module-tabs",
+      "name": "ModuleTabs",
+      "exportName": "ModuleTabs",
+      "sourcePath": "apps/frontend/src/layouts/app-shell/module-tabs.tsx",
+      "status": "implemented",
+      "variants": [
+        "default"
+      ],
+      "states": [
+        "single-page",
+        "multiple-pages",
+        "active"
+      ],
+      "tests": [
+        "apps/frontend/tests/app-shell.test.tsx"
+      ],
+      "usage": "主工作区顶部模块页签；按 Navigation Registry 与权限生成，仅一个页面高亮。"
+    },
+    {
+      "id": "layout.module-layout",
+      "name": "ModuleLayout",
+      "exportName": "ModuleLayout",
+      "sourcePath": "apps/frontend/src/layouts/app-shell/module-layout.tsx",
+      "status": "implemented",
+      "variants": [
+        "default"
+      ],
+      "states": [
+        "with-tabs"
+      ],
+      "tests": [
+        "apps/frontend/tests/app-shell.test.tsx"
+      ],
+      "usage": "模块页布局：ModuleTabs + 页面出口，宽度与首页/管理页对齐。"
     }
   ]
 }

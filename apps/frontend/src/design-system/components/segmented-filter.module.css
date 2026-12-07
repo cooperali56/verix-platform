@@ -1,0 +1,33 @@
+.filter {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--vx-color-surface-subtle);
+  border: 1px solid var(--vx-color-border-hairline);
+  border-radius: var(--vx-radius-sm);
+}
+
+.option {
+  min-height: 30px;
+  padding: 0 var(--vx-space-3);
+  font-size: var(--vx-text-caption);
+  color: var(--vx-color-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--vx-radius-sm) - 2px);
+}
+
+.option:hover {
+  color: var(--vx-color-text-primary);
+}
+
+.option[aria-pressed='true'] {
+  color: var(--vx-color-text-primary);
+  background: var(--vx-color-surface-content);
+  box-shadow: var(--vx-shadow-sm);
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--vx-color-focus-ring);
+  outline-offset: 1px;
+}

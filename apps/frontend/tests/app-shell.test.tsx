@@ -5,9 +5,21 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { ThemeProvider } from '@/design-system'
 import { AppShell } from '@/layouts/app-shell/app-shell'
+import { ModuleLayout } from '@/layouts/app-shell/module-layout'
 import { AuthProvider, RequireAuth } from '@/modules/auth'
 import type { AuthApi, AuthGrant } from '@/modules/auth/api'
 import { createAuthSession } from '@/modules/auth/session'
+
+const adminGrant: AuthGrant = {
+  access_token: 'access-token',
+  expires_in: 300,
+  user: {
+    id: '019a0000-0000-7000-8000-000000000001',
+    username: 'admin',
+    is_admin: true,
+    permissions: [],
+  },
+}
 
 const grant: AuthGrant = {
   access_token: 'access-token',
@@ -52,6 +64,39 @@ function renderShell(api: AuthApi = apiWith()) {
     </ThemeProvider>,
   )
 }
+
+describe('module navigation', () => {
+  it('renders one module tab for the current module and the page outlet', async () => {
+    const api = apiWith({
+      refresh: vi.fn().mockResolvedValue(adminGrant),
+    })
+    render(
+      <ThemeProvider>
+        <AuthProvider session={createAuthSession({ api })}>
+          <MemoryRouter initialEntries={['/app/settings/users']}>
+            <Routes>
+              <Route
+                path="/app/settings"
+                element={<ModuleLayout moduleId="settings" />}
+              >
+                <Route path="users" element={<div>用户管理内容</div>} />
+              </Route>
+            </Routes>
+          </MemoryRouter>
+        </AuthProvider>
+      </ThemeProvider>,
+    )
+    expect(await screen.findByText('用户管理内容')).not.toBeNull()
+    expect(
+      screen.getByRole('navigation', { name: '系统设置模块导航' }),
+    ).not.toBeNull()
+    expect(
+      screen
+        .getByRole('link', { name: '用户管理' })
+        .getAttribute('aria-current'),
+    ).toBe('page')
+  })
+})
 
 describe('AppShell', () => {
   it('renders sidebar, breadcrumbs, context panel and home outlet', async () => {

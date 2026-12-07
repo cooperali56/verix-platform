@@ -55,9 +55,11 @@
 
 ## 5. 公共组件基线
 
-当前 32 components / 2 layouts，机器清单见 [frontend-v2-components.json](frontend-v2-components.json)。详表见 [FRONTEND-V2-COMPONENTS.md](FRONTEND-V2-COMPONENTS.md)。
+当前 36 components / 4 layouts，机器清单见 [frontend-v2-components.json](frontend-v2-components.json)。详表见 [FRONTEND-V2-COMPONENTS.md](FRONTEND-V2-COMPONENTS.md)。
 
-核心：Button、Input、PasswordInput、Checkbox、FormField、Label、Link、Alert、Toast、Skeleton、Spinner、StatusBadge、EmptyState（compact）、ErrorState、PageHeader、PageSection、Surface、Metric、MetricCard、WorkspaceHero、Timeline/TimelineItem、DataTable、TableToolbar、SearchInput、FilterGroup、Pagination、RowActionMenu、Drawer、ConfirmDialog、ThemeToggle、AppShell、AuthLayout。
+管理页模式：`ManagementPage` + `ModuleLayout` / `ModuleTabs` + `PageHeader` + `MetricOverview` + `DataToolbar` + `DataTable` + `Pagination`。
+
+核心：Button、Input、PasswordInput、Checkbox、FormField、Label、Link、Alert、Toast、Skeleton、Spinner、StatusBadge、EmptyState（compact）、ErrorState、PageHeader、PageSection、Surface、Metric、MetricCard、WorkspaceHero、Timeline/TimelineItem、DataTable、DataToolbar、SearchInput、SegmentedFilter、Pagination、RowActionMenu、Drawer、ConfirmDialog、ManagementPage、MetricOverview、RoleBadgeList、ModuleTabs、ModuleLayout、ThemeToggle、AppShell、AuthLayout。
 
 ## 6. 可访问性
 

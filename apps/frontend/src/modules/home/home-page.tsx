@@ -93,10 +93,7 @@ export function HomePage() {
 
   const visibleTargets = new Set(
     buildNavigation(user, { dev: false }).flatMap((group) =>
-      group.items.flatMap((item) => [
-        item.to,
-        ...(item.children?.map((child) => child.to) ?? []),
-      ]),
+      group.items.map((item) => item.to),
     ),
   )
   const visibleRecentVisits = recentVisits.filter((visit) =>

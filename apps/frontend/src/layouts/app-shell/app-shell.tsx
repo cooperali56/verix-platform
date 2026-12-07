@@ -3,7 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 
 import { useAuth } from '@/modules/auth'
 
-import { buildNavigation, findNavigationItem } from './navigation'
+import { buildNavigation, findNavigationLocation } from './navigation'
 import { recordRecentVisit } from './recent-visits'
 import { Sidebar } from './sidebar'
 import { TopBar } from './topbar'
@@ -38,11 +38,11 @@ export function AppShell({ contextPanel }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const user = state.status === 'authenticated' ? state.user : null
   const groups = buildNavigation(user, { dev: import.meta.env.DEV })
-  const current = findNavigationItem(location.pathname, groups)
+  const current = findNavigationLocation(location.pathname, user)
 
-  const currentId = current?.item.id
-  const currentLabel = current?.item.label
-  const currentTo = current?.item.to
+  const currentId = current?.page?.id ?? current?.module.id
+  const currentLabel = current?.page?.label ?? current?.module.label
+  const currentTo = current?.page?.to ?? current?.module.to
 
   useEffect(() => {
     if (!currentId || !currentLabel || !currentTo) return
@@ -84,7 +84,10 @@ export function AppShell({ contextPanel }: AppShellProps) {
       ) : null}
 
       <div className={styles.main}>
-        <TopBar groups={groups} onOpenNavigation={() => setMobileOpen(true)} />
+        <TopBar
+          location={current}
+          onOpenNavigation={() => setMobileOpen(true)}
+        />
         <div
           className={styles.workspace}
           data-context={contextPanel ? true : undefined}
