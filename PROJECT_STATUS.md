@@ -129,3 +129,5 @@ FE2-03 完成 Frontend 2.0 Phase 03 全局应用框架与首页：建立焦糖�
 FE2-03.1 完成 Frontend 2.0 Modern Workspace 视觉升级：App Shell 改为 12px 内嵌布局，焦糖侧栏与主工作区使用 16px 圆角 Surface 和发丝边界；新增 surface.app/workspace/content/hover 语义层；导航选中态改为低对比底、青柠文字/图标与左侧标记，折叠改为紧凑图标；首页重组为品牌欢迎区、真实数据指标、我的工作、工作记录与最近访问、能力边界，移除账号/权限/开发预览等非主要内容，合并为单一刷新操作，空状态使用紧凑变体。登录页、认证、路由、权限与接口不变。待人工视觉验收，未进入 Phase 04。 [实施报告](docs/progress/fe2-03.1.md)
 
 FE2-03.2 完成 Visual Refinement：降低主工作区棕色浓度并重排 Surface 色阶（app/workspace/content/hover），移除 App Shell 外层边框与重复容器边界，欢迎区改为开放式 36px 排版且用户名不再使用青柠，统计指标集中为带 VERIX 标识的横向模块，工作记录改为轻量时间线，空状态压缩为单行紧凑变体，正式首页移除能力边界/开发说明，设计系统仅保留受控开发入口。登录页、认证、路由、权限、真实数据与业务逻辑不变。待人工视觉验收，未进入 Phase 04。 [实施报告](docs/progress/fe2-03.2.md)
+
+FE2-03.3 完成 Modular UI & Spatial Hierarchy：按候选基线重建 Surface 色阶（应用 #1D1B18、工作区 #292622、标准 #38342E、提升 #454039、品牌 #51392B、弱边框 #5B5145），建立 Standard/Feature/Subtle/Open/Elevated 五种容器；恢复顶栏轻量分隔线与独立侧栏，首页改为 Bento Grid：开放式欢迎、三个独立指标模块（可见项目 Feature、处理中任务 Standard+信息蓝图标、工作记录 Standard+青柠图标）、我的工作、工作动态时间线和紧凑最近访问；正式导航移除开发工具入口。登录页、认证、路由、权限、真实数据与后端不变。待人工视觉验收，未进入 Phase 04。 [实施报告](docs/progress/fe2-03.3.md)

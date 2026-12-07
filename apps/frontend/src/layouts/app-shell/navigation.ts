@@ -1,4 +1,4 @@
-import { LayoutDashboard, Palette, type LucideIcon } from 'lucide-react'
+import { LayoutDashboard, type LucideIcon } from 'lucide-react'
 
 import type { AuthUser } from '@/modules/auth'
 import { hasPermission } from '@/modules/auth'
@@ -40,19 +40,6 @@ export const navigationGroups: NavigationGroup[] = [
         label: '首页',
         to: '/app',
         icon: LayoutDashboard,
-      },
-    ],
-  },
-  {
-    id: 'tools',
-    label: '开发工具',
-    items: [
-      {
-        id: 'design-system',
-        label: '设计系统',
-        to: '/design',
-        icon: Palette,
-        devOnly: true,
       },
     ],
   },

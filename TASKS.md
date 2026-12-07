@@ -41,7 +41,8 @@
 - [x] FE2-02.5.1 Frontend 2.0 登录页 Editorial 品牌区（人工确认通过；移除几何背景、42/58 布局、两行品牌标题、底部标语，见 [实施报告](docs/progress/fe2-02.5.1.md)）
 - [x] FE2-03 Frontend 2.0 Phase 03 全局应用框架与首页（功能基线人工确认通过；App Shell、导航、个人工作台、真实项目/任务数据与状态，见 [实施报告](docs/progress/fe2-03.md)）
 - [x] FE2-03.1 Frontend 2.0 Phase 03.1 Modern Workspace（人工确认通过；内嵌式 App Shell、Surface 层级、欢迎区、指标、工作重组，见 [实施报告](docs/progress/fe2-03.1.md)）
-- [ ] FE2-03.2 Frontend 2.0 Phase 03.2 Visual Refinement（已实施：开放式欢迎区、无外框 Surface、横向指标、时间线、紧凑空状态、视觉与回归；待人工视觉验收，见 [实施报告](docs/progress/fe2-03.2.md)）
+- [x] FE2-03.2 Frontend 2.0 Phase 03.2 Visual Refinement（人工确认通过；开放式欢迎区、横向指标、时间线、紧凑空状态，见 [实施报告](docs/progress/fe2-03.2.md)）
+- [ ] FE2-03.3 Frontend 2.0 Phase 03.3 Modular UI & Spatial Hierarchy（已实施：五种 Surface 容器、Bento 栅格、三个指标模块、Feature 项目容器、工作动态时间线、正式导航移除开发工具；待人工视觉验收，见 [实施报告](docs/progress/fe2-03.3.md)）
 
 本表跟踪实际批次交付与授权。阶段整体验收见[验收标准](docs/progress/11-ACCEPTANCE-CRITERIA.md)。完成批次时附实际证据，并在记录中保留未完成项与阻塞。
 

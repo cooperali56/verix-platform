@@ -3,6 +3,7 @@
 - P06-FE-03 扩展前端资产为可操作展厅，增加组件图库、布局与场景、图表、交互和深链接。[验收记录](docs/progress/p06-fe-03/playground.md)
 
 ## [Unreleased]
+- 2026-12-07：FE2-03.3 建立 Modular UI / Bento Grid 与五种 Surface 容器，恢复空间层次与弱边框，首页拆分三个指标模块、Feature 项目容器、工作动态时间线，并从正式导航移除开发工具。[实施报告](docs/progress/fe2-03.3.md)
 - 2026-12-07：FE2-03.2 完成 Visual Refinement，降低工作区棕度、移除厚边框与卡片嵌套，采用开放式欢迎区、横向品牌指标、轻量时间线和紧凑空状态；新增 Timeline 组件并更新 1440/1920 对比证据。[实施报告](docs/progress/fe2-03.2.md)
 - 2026-12-07：FE2-03.1 完成 Modern Workspace 视觉升级，重塑内嵌式 App Shell、Surface 层级、导航选中态与首页信息结构；新增 Metric、Surface、WorkspaceHero 与紧凑空状态，更新 1440/1920/响应式/空状态证据。[实施报告](docs/progress/fe2-03.1.md)
 - 2026-12-07：FE2-03 建立全局 App Shell 与个人质量工程工作台首页，加入权限导航、折叠侧栏、真实项目/任务数据、空/无权限/异常状态、响应式与视觉基线；登录页保持不变。[实施报告](docs/progress/fe2-03.md)

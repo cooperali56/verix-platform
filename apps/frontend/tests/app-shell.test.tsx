@@ -62,7 +62,6 @@ describe('AppShell', () => {
       screen.getByRole('navigation', { name: '工作区导航' }),
     ).not.toBeNull()
     expect(screen.getByRole('link', { name: '首页' })).not.toBeNull()
-    expect(screen.getByRole('link', { name: '设计系统' })).not.toBeNull()
     expect(
       screen.getByRole('navigation', { name: '面包屑' }).textContent,
     ).toContain('首页')

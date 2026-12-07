@@ -5,6 +5,34 @@
   min-width: 0;
 }
 
+.header {
+  display: flex;
+  gap: var(--vx-space-2);
+  align-items: center;
+}
+
+.icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  color: var(--vx-color-text-secondary);
+  background: var(--vx-color-surface-subtle);
+  border-radius: var(--vx-radius-sm);
+}
+
+.icon[data-tone='info'] {
+  color: var(--vx-color-status-info);
+  background: color-mix(in srgb, var(--vx-color-status-info) 12%, transparent);
+}
+
+.icon[data-tone='accent'] {
+  color: var(--vx-color-link);
+  background: color-mix(in srgb, var(--vx-color-link) 12%, transparent);
+}
+
 .label {
   margin: 0;
   font-size: var(--vx-text-caption);

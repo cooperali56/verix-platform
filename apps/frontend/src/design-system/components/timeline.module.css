@@ -34,7 +34,7 @@
   height: 7px;
   background: var(--vx-color-status-neutral);
   border-radius: var(--vx-radius-full);
-  box-shadow: 0 0 0 3px var(--vx-color-surface-workspace);
+  box-shadow: 0 0 0 3px var(--vx-color-surface-content);
 }
 
 .item[data-tone='success'] .marker {

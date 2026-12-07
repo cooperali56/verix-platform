@@ -90,7 +90,9 @@ describe('HomePage', () => {
       await screen.findByRole('heading', { name: /你好，operator/ }),
     ).not.toBeNull()
     expect(await screen.findByText('质量工程平台')).not.toBeNull()
-    expect(await screen.findByText('健康检查')).not.toBeNull()
+    expect(
+      (await screen.findAllByText('健康检查')).length,
+    ).toBeGreaterThanOrEqual(1)
     expect(screen.getByText('运行中')).not.toBeNull()
   })
 
@@ -132,10 +134,10 @@ describe('HomePage', () => {
     renderHome()
 
     expect(await screen.findByText('工作列表暂不可用')).not.toBeNull()
-    expect(await screen.findByText('工作记录暂不可用')).not.toBeNull()
+    expect(await screen.findByText('工作动态暂不可用')).not.toBeNull()
   })
 
-  it('shows a recent implemented page from local navigation history', async () => {
+  it('does not surface development tools in the formal recent visits', async () => {
     window.localStorage.setItem(
       'verix-recent-visits',
       JSON.stringify([
@@ -150,6 +152,7 @@ describe('HomePage', () => {
     mockResources([], [])
     renderHome()
 
-    expect(await screen.findByRole('link', { name: '设计系统' })).not.toBeNull()
+    expect(await screen.findByText('暂无最近访问')).not.toBeNull()
+    expect(screen.queryByRole('link', { name: '设计系统' })).toBeNull()
   })
 })

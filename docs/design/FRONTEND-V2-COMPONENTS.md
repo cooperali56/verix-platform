@@ -1,6 +1,6 @@
 # Frontend 2.0 公共组件登记
 
-状态：Phase 03.2 Visual Refinement 已实现，待人工视觉验收。机器可读清单为 [frontend-v2-components.json](frontend-v2-components.json)，由 `pnpm --filter @verix/frontend components:check` 校验。
+状态：Phase 03.3 Modular UI & Spatial Hierarchy 已实现，待人工视觉验收。机器可读清单为 [frontend-v2-components.json](frontend-v2-components.json)，由 `pnpm --filter @verix/frontend components:check` 校验。
 
 ## 使用约定
 
@@ -35,9 +35,9 @@
 | `feedback.error-state` | `ErrorState` | [error-state.tsx](../../apps/frontend/src/design-system/components/error-state.tsx) | 默认、请求编号、重试 | [feedback.test.tsx](../../apps/frontend/tests/feedback.test.tsx) |
 | `layout.page-header` | `PageHeader` | [page-header.tsx](../../apps/frontend/src/design-system/components/page-header.tsx) | eyebrow、标题、说明、操作 | [page-layout.test.tsx](../../apps/frontend/tests/page-layout.test.tsx) |
 | `layout.page-section` | `PageSection` | [page-section.tsx](../../apps/frontend/src/design-system/components/page-section.tsx) | 标题、说明、操作、aria-labelledby | [page-layout.test.tsx](../../apps/frontend/tests/page-layout.test.tsx) |
-| `layout.surface` | `Surface` | [surface.tsx](../../apps/frontend/src/design-system/components/surface.tsx) | content / muted / plain、16px 圆角、无外边框 | [page-layout.test.tsx](../../apps/frontend/tests/page-layout.test.tsx) |
+| `layout.surface` | `Surface` | [surface.tsx](../../apps/frontend/src/design-system/components/surface.tsx) | standard / feature / subtle / open / elevated | [page-layout.test.tsx](../../apps/frontend/tests/page-layout.test.tsx) |
 | `layout.workspace-hero` | `WorkspaceHero` | [workspace-hero.tsx](../../apps/frontend/src/design-system/components/workspace-hero.tsx) | eyebrow、34px 标题、说明、操作 | [page-layout.test.tsx](../../apps/frontend/tests/page-layout.test.tsx) |
-| `data.metric` | `Metric` | [metric.tsx](../../apps/frontend/src/design-system/components/metric.tsx) | 标签、38px 数值、说明、加载 | [page-layout.test.tsx](../../apps/frontend/tests/page-layout.test.tsx) |
+| `data.metric` | `Metric` | [metric.tsx](../../apps/frontend/src/design-system/components/metric.tsx) | 图标、标签、38px 数值、说明、加载 | [page-layout.test.tsx](../../apps/frontend/tests/page-layout.test.tsx) |
 | `data.timeline` | `Timeline` / `TimelineItem` | [timeline.tsx](../../apps/frontend/src/design-system/components/timeline.tsx) | 1px 连接线、7px 状态节点、标题/元信息 | [page-layout.test.tsx](../../apps/frontend/tests/page-layout.test.tsx) |
 
 ## 布局登记

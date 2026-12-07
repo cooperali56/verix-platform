@@ -1,7 +1,11 @@
 import {
+  Activity,
   AlertCircle,
   CheckCircle2,
+  Clock3,
+  FolderKanban,
   History,
+  Info,
   RefreshCw,
   ShieldX,
 } from 'lucide-react'
@@ -76,17 +80,19 @@ export function HomePage() {
         new Date(right.updated_at).getTime() -
         new Date(left.updated_at).getTime(),
     )
-  const workRecords = userTasks
-    .filter((task) => !ACTIVE_TASK_STATUSES.has(task.status))
+  const workRecords = userTasks.filter(
+    (task) => !ACTIVE_TASK_STATUSES.has(task.status),
+  )
+  const activityTasks = [...userTasks]
     .sort(
       (left, right) =>
         new Date(right.updated_at).getTime() -
         new Date(left.updated_at).getTime(),
     )
+    .slice(0, 4)
 
-  const visibleGroups = buildNavigation(user, { dev: import.meta.env.DEV })
   const visibleTargets = new Set(
-    visibleGroups.flatMap((group) =>
+    buildNavigation(user, { dev: false }).flatMap((group) =>
       group.items.flatMap((item) => [
         item.to,
         ...(item.children?.map((child) => child.to) ?? []),
@@ -97,12 +103,12 @@ export function HomePage() {
     visibleTargets.has(visit.to),
   )
 
-  const projectMetric = projectMetricFor(projects, canReadProjects)
   const taskMetric = taskMetricFor(
     tasks,
     canReadTasks,
     activeTasks.length,
     '处理中任务',
+    '当前没有处理中的任务。',
     '由你提交且仍在处理中。',
   )
   const recordMetric = taskMetricFor(
@@ -110,8 +116,8 @@ export function HomePage() {
     canReadTasks,
     workRecords.length,
     '工作记录',
+    '暂无工作记录',
     '已完成或结束的任务。',
-    '最近完成或结束的任务。',
   )
 
   function refreshAll() {
@@ -123,11 +129,7 @@ export function HomePage() {
     <div className={styles.home}>
       <WorkspaceHero
         eyebrow="VERIX · 质量工程工作空间"
-        title={
-          <>
-            你好，<span className={styles.heroAccent}>{user.username}</span>
-          </>
-        }
+        title={<>你好，{user.username}</>}
         description="让质量工程更精准，更高效。今天从这里继续你的工作。"
         actions={
           <Button
@@ -142,68 +144,48 @@ export function HomePage() {
         }
       />
 
-      <Surface
-        id="overview"
-        className={styles.metrics}
-        aria-label="工作数据概览"
-      >
-        <div className={styles.metricsBrand}>
-          <span className={styles.metricsMark} aria-hidden="true">
-            V
-          </span>
-          <span className={styles.metricsBrandLabel}>WORKSPACE</span>
-        </div>
-        <div className={styles.metricsGrid}>
+      <div className={styles.overviewGrid}>
+        <ProjectFeature state={projects} canRead={canReadProjects} />
+        <Surface variant="standard" className={styles.metricModule}>
           <Metric
-            label="可见项目"
-            value={projectMetric.value}
-            hint={projectMetric.hint}
-            loading={projectMetric.loading}
-            className={styles.metric}
-          />
-          <Metric
+            icon={Info}
+            iconTone="info"
             label={taskMetric.label}
             value={taskMetric.value}
             hint={taskMetric.hint}
             loading={taskMetric.loading}
-            className={styles.metric}
           />
+        </Surface>
+        <Surface variant="standard" className={styles.metricModule}>
           <Metric
+            icon={Clock3}
+            iconTone="accent"
             label={recordMetric.label}
             value={recordMetric.value}
             hint={recordMetric.hint}
             loading={recordMetric.loading}
-            className={styles.metric}
           />
-        </div>
-      </Surface>
+        </Surface>
+      </div>
 
-      <div className={styles.grid}>
-        <PageSection
-          id="work"
-          title="我的工作"
-          description="由你提交且仍在处理中的任务。"
-          className={styles.workSection}
-        >
-          <TaskPanel state={tasks} canRead={canReadTasks} tasks={activeTasks} />
-        </PageSection>
-
-        <div className={styles.sideColumn}>
-          <PageSection
-            title="工作记录与最近访问"
-            description="已完成记录与本机访问历史。"
-            className={styles.sideSection}
-          >
-            <div className={styles.recordBlock}>
-              <h3 className={styles.subheading}>工作记录</h3>
-              <WorkRecordPanel
+      <div className={styles.bento}>
+        <div className={styles.primaryColumn}>
+          <Surface variant="standard" className={styles.workModule}>
+            <PageSection
+              id="work"
+              title="我的工作"
+              description="由你提交且仍在处理中的任务。"
+            >
+              <TaskPanel
                 state={tasks}
                 canRead={canReadTasks}
-                records={workRecords.slice(0, 3)}
+                tasks={activeTasks}
               />
-            </div>
-            <div className={styles.recordBlock}>
-              <h3 className={styles.subheading}>最近访问</h3>
+            </PageSection>
+          </Surface>
+
+          <Surface variant="subtle" className={styles.recentModule}>
+            <PageSection title="最近访问">
               {visibleRecentVisits.length === 0 ? (
                 <EmptyState
                   size="compact"
@@ -222,38 +204,75 @@ export function HomePage() {
                   ))}
                 </ul>
               )}
-            </div>
-          </PageSection>
+            </PageSection>
+          </Surface>
         </div>
+
+        <Surface variant="standard" className={styles.activityModule}>
+          <PageSection title="工作动态" description="最近任务状态更新。">
+            <ActivityTimeline
+              state={tasks}
+              canRead={canReadTasks}
+              tasks={activityTasks}
+            />
+          </PageSection>
+        </Surface>
       </div>
     </div>
   )
 }
 
-function projectMetricFor(
-  state: ApiResource<Project[]>,
-  canRead: boolean,
-): { value: ReactNode; hint: string; loading: boolean } {
-  if (!canRead) {
-    return { value: '—', hint: '当前账号无项目读取权限。', loading: false }
-  }
-  if (state.status === 'loading') {
-    return { value: '—', hint: '正在读取项目。', loading: true }
-  }
-  if (state.status === 'error') {
-    return { value: '—', hint: '项目数据暂不可用。', loading: false }
-  }
-  if (state.status !== 'success' || state.data.length === 0) {
-    return { value: 0, hint: '暂无可见项目。', loading: false }
-  }
-  return {
-    value: state.data.length,
-    hint: state.data
-      .slice(0, 3)
-      .map((project) => project.name)
-      .join(' · '),
-    loading: false,
-  }
+function ProjectFeature({
+  state,
+  canRead,
+}: {
+  state: ApiResource<Project[]>
+  canRead: boolean
+}) {
+  const loading = canRead && state.status === 'loading'
+  const projects = canRead && state.status === 'success' ? state.data : []
+  const unavailable =
+    !canRead ||
+    state.status === 'error' ||
+    (!loading && state.status !== 'success') ||
+    projects.length === 0
+
+  let hint = '暂无可见项目。'
+  if (!canRead) hint = '当前账号无项目读取权限。'
+  else if (state.status === 'error') hint = '项目数据暂不可用。'
+  else if (loading) hint = '正在读取项目。'
+
+  return (
+    <Surface variant="feature" className={styles.projectModule}>
+      <div className={styles.featureHeader}>
+        <span className={styles.featureIcon} aria-hidden="true">
+          <Icon icon={FolderKanban} size="sm" />
+        </span>
+        <p className={styles.featureLabel}>可见项目</p>
+      </div>
+      <div className={styles.featureValue}>
+        {loading ? (
+          <Skeleton width={64} height={32} />
+        ) : canRead && state.status === 'success' ? (
+          state.data.length
+        ) : (
+          '—'
+        )}
+      </div>
+      {unavailable ? (
+        <p className={styles.featureHint}>{hint}</p>
+      ) : (
+        <ul className={styles.featureList}>
+          {projects.slice(0, 3).map((project) => (
+            <li key={project.id}>
+              <span>{project.name}</span>
+              <code>{project.business_number}</code>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Surface>
+  )
 }
 
 function taskMetricFor(
@@ -262,7 +281,7 @@ function taskMetricFor(
   count: number,
   label: string,
   emptyHint: string,
-  nonEmptyHint?: string,
+  nonEmptyHint: string,
 ): { value: ReactNode; hint: string; loading: boolean; label: string } {
   if (!canRead) {
     return {
@@ -283,7 +302,7 @@ function taskMetricFor(
   }
   return {
     value: count,
-    hint: count === 0 ? emptyHint : (nonEmptyHint ?? `${count} 项需要关注。`),
+    hint: count === 0 ? emptyHint : nonEmptyHint,
     loading: false,
     label,
   }
@@ -307,7 +326,7 @@ function TaskPanel({
   if (state.status === 'loading' && !state.data) {
     return (
       <div className={styles.skeletonStack}>
-        <Skeleton lines={4} />
+        <Skeleton lines={3} />
       </div>
     )
   }
@@ -382,18 +401,18 @@ function TaskPanel({
   )
 }
 
-function WorkRecordPanel({
+function ActivityTimeline({
   state,
   canRead,
-  records,
+  tasks,
 }: {
   state: ApiResource<TaskPage>
   canRead: boolean
-  records: TaskSummary[]
+  tasks: TaskSummary[]
 }) {
   if (!canRead) {
     return (
-      <EmptyState size="compact" icon={ShieldX} title="无权限查看工作记录" />
+      <EmptyState size="compact" icon={ShieldX} title="无权限查看工作动态" />
     )
   }
 
@@ -403,19 +422,26 @@ function WorkRecordPanel({
 
   if (state.status === 'error') {
     return (
-      <EmptyState size="compact" icon={AlertCircle} title="工作记录暂不可用" />
+      <EmptyState
+        size="compact"
+        icon={AlertCircle}
+        title="工作动态暂不可用"
+        action={
+          <Button variant="ghost" size="sm" onClick={state.reload}>
+            重试
+          </Button>
+        }
+      />
     )
   }
 
-  if (records.length === 0) {
-    return (
-      <EmptyState size="compact" icon={CheckCircle2} title="暂无工作记录" />
-    )
+  if (tasks.length === 0) {
+    return <EmptyState size="compact" icon={Activity} title="暂无工作动态" />
   }
 
   return (
     <Timeline>
-      {records.map((task) => (
+      {tasks.map((task) => (
         <TimelineItem
           key={task.id}
           title={

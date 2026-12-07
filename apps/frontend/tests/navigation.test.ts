@@ -16,7 +16,7 @@ const member: AuthUser = {
 }
 
 describe('navigation configuration', () => {
-  it('only exposes implemented routes and hides dev tools outside development', () => {
+  it('only exposes implemented routes and does not add development tools to the formal shell', () => {
     const production = buildNavigation(member, { dev: false })
     expect(
       production.flatMap((group) => group.items.map((item) => item.to)),
@@ -25,7 +25,7 @@ describe('navigation configuration', () => {
     const development = buildNavigation(member, { dev: true })
     expect(
       development.flatMap((group) => group.items.map((item) => item.to)),
-    ).toEqual(['/app', '/design'])
+    ).toEqual(['/app'])
   })
 
   it('filters items by permission and keeps groups with no visible items out', () => {

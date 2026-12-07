@@ -2,15 +2,16 @@ import type { HTMLAttributes, ReactNode } from 'react'
 
 import styles from './surface.module.css'
 
-export type SurfaceTone = 'content' | 'muted' | 'plain'
+export type SurfaceVariant =
+  'standard' | 'feature' | 'subtle' | 'open' | 'elevated'
 
 export type SurfaceProps = HTMLAttributes<HTMLDivElement> & {
-  tone?: SurfaceTone
+  variant?: SurfaceVariant
   children: ReactNode
 }
 
 export function Surface({
-  tone = 'content',
+  variant = 'standard',
   className,
   children,
   ...props
@@ -18,10 +19,10 @@ export function Surface({
   return (
     <div
       {...props}
-      className={[styles.surface, styles[tone], className]
+      className={[styles.surface, styles[variant], className]
         .filter(Boolean)
         .join(' ')}
-      data-tone={tone}
+      data-variant={variant}
     >
       {children}
     </div>

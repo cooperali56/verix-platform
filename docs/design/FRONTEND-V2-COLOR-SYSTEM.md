@@ -1,6 +1,6 @@
 # VERIX Color System V2.1
 
-状态：Phase 03.2 已实现，待人工视觉验收。运行时唯一来源为 `apps/frontend/src/design-system/styles/tokens.css`。
+状态：Phase 03.3 已实现，待人工视觉验收。运行时唯一来源为 `apps/frontend/src/design-system/styles/tokens.css`。
 
 ## 构成原则
 
@@ -20,15 +20,19 @@
 | Token | 值 | 用途 |
 |---|---|---|
 | `bg.canvas` | `#292622` | 页面背景 |
-| `bg.surface` | `#34332F` | 内容容器 |
+| `bg.surface` | `#38342E` | 标准内容容器 |
 | `bg.sidebar` | `#432E23` | 导航/品牌区域 |
-| `bg.hover` | `#3D3A35` | 悬停背景 |
-| `surface.app` | `#242320` | 应用背景 |
-| `surface.workspace` | `#2B2A27` | 内嵌工作区 |
-| `surface.content` | `#34332F` | 内容容器 |
-| `surface.hover` | `#3D3A35` | 悬停层 |
+| `bg.hover` | `#403B35` | 悬停背景 |
+| `surface.app` | `#1D1B18` | 应用底层 |
+| `surface.workspace` | `#292622` | 主工作区 |
+| `surface.content` | `#38342E` | 标准内容容器 |
+| `surface.subtle` | `#312E29` | 弱内容容器 |
+| `surface.elevated` | `#454039` | 提升容器/浮层 |
+| `surface.feature` | `#51392B` | 品牌特色容器 |
+| `surface.hover` | `#403B35` | 悬停层 |
 | `border.subtle` | `#554D43` | 分割线 |
-| `border.hairline` | 55% 混合 | 发丝分隔 |
+| `border.weak` | `#5B5145` | 容器弱边框 |
+| `border.hairline` | 44% 混合 | 内部发丝分隔 |
 | `border.control` | `#8C7D6D` | 控件边界 |
 | `text.primary` | `#F1EBE2` | 主要文字 |
 | `text.secondary` | `#C2B5A5` | 次要文字 |
@@ -43,20 +47,27 @@
 | `focus.ring` | `#D0F65A` | 焦点环 |
 | `on-brand` | `#F1EBE2` | 焦糖品牌区主要文字 |
 | `on-brand-muted` | `#C2B5A5` | 焦糖品牌区辅助文字 |
+| `on-feature` | `#F1EBE2` | 特色容器主要文字 |
+| `on-feature-muted` | `#C2B5A5` | 特色容器辅助文字 |
 
 ### 浅色
 
 | Token | 值 | 用途 |
 |---|---|---|
 | `bg.canvas` | `#F7F2E9` | 页面背景 |
-| `bg.surface` | `#E9E0D3` | 内容容器 |
+| `bg.surface` | `#FCF8F1` | 标准内容容器 |
 | `bg.sidebar` | `#805538` | 导航/品牌区域 |
-| `bg.hover` | `#DED3C3` | 悬停背景 |
-| `surface.workspace` | `#F2ECE3` | 内嵌工作区 |
-| `surface.content` | `#E9E0D3` | 内容容器 |
-| `surface.hover` | `#DED3C3` | 悬停层 |
+| `bg.hover` | `#E8DFD1` | 悬停背景 |
+| `surface.app` | `#F4EEE5` | 应用底层 |
+| `surface.workspace` | `#F7F2E9` | 主工作区 |
+| `surface.content` | `#FCF8F1` | 标准内容容器 |
+| `surface.subtle` | `#F0E9DE` | 弱内容容器 |
+| `surface.elevated` | `#FFFDF8` | 提升容器/浮层 |
+| `surface.feature` | `#805538` | 品牌特色容器 |
+| `surface.hover` | `#E8DFD1` | 悬停层 |
 | `border.subtle` | `#D0C3B2` | 分割线 |
-| `border.hairline` | 55% 混合 | 发丝分隔 |
+| `border.weak` | `#D8CCBA` | 容器弱边框 |
+| `border.hairline` | 44% 混合 | 内部发丝分隔 |
 | `border.control` | `#8C7D6D` | 控件边界 |
 | `text.primary` | `#332B24` | 主要文字 |
 | `text.secondary` | `#685A4B` | 次要文字 |
@@ -71,17 +82,30 @@
 | `focus.ring` | `#526B16` | 焦点环 |
 | `on-brand` | `#FFF8EF` | 焦糖品牌区主要文字 |
 | `on-brand-muted` | `#F3E4D3` | 焦糖品牌区辅助文字 |
+| `on-feature` | `#FFF8EF` | 特色容器主要文字 |
+| `on-feature-muted` | `#F3E4D3` | 特色容器辅助文字 |
 
-### Surface 层级
+### Surface 层级与容器体系
 
 | 语义 | Dark | Light | 用途 |
 |---|---|---|---|
-| `surface.app` | `#242320` | `#F7F2E9` | 应用背景 |
-| `surface.workspace` | `#2B2A27` | `#F2ECE3` | 内嵌主工作区（降低棕色浓度） |
-| `surface.content` | `#34332F` | `#E9E0D3` | 页面内容容器 / 指标模块 |
-| `surface.hover` | `#3D3A35` | `#DED3C3` | 悬停与局部选中层 |
+| `surface.app` | `#1D1B18` | `#F4EEE5` | 应用底层 |
+| `surface.workspace` | `#292622` | `#F7F2E9` | 主工作区 |
+| `surface.content` | `#38342E` | `#FCF8F1` | Standard Surface |
+| `surface.subtle` | `#312E29` | `#F0E9DE` | Subtle Surface |
+| `surface.elevated` | `#454039` | `#FFFDF8` | Elevated Surface / 浮层 |
+| `surface.feature` | `#51392B` | `#805538` | Feature Surface |
+| `surface.hover` | `#403B35` | `#E8DFD1` | 悬停层 |
 
-层级按“应用 < 工作区 < 内容 < 悬停”递进，优先用明度和留白区分；主工作区改用更低棕度的暖灰。外容器不描边，只有内部指标、时间线和列表中才使用 `border.hairline` 分隔。
+公共容器五种变体：
+
+1. **Standard Surface**：独立背景、弱边框、12px 圆角。
+2. **Feature Surface**：焦糖品牌背景、16px 圆角、独立前景文字。
+3. **Subtle Surface**：独立弱背景、可选弱边界、12px 圆角。
+4. **Open Section**：透明无边框，仅用于标题、说明和工具栏。
+5. **Elevated Surface**：提升背景、弱边框、16px 圆角与浮层阴影。
+
+层级按“应用 < 工作区 < Subtle < Standard < Elevated”递进；Feature 是横向品牌分支，不参与普通层级排序。禁止所有模块统一成同一种卡片，也禁止把容器全部取消。
 
 ## 状态语义色（独立于品牌青柠）
 
@@ -107,7 +131,7 @@
 
 ## 对比度
 
-`pnpm --filter @verix/frontend contrast:check` 校验 68 组组合，当前 0 失败。关键结果：
+`pnpm --filter @verix/frontend contrast:check` 校验 82 组组合，当前 0 失败。关键结果：
 
 | 组合 | 比例 |
 |---|---|
@@ -121,8 +145,11 @@
 | 深色焦糖品牌文字 / 品牌区 | 10.72:1 |
 | 浅色焦糖品牌文字 / 品牌区 | 6.09:1 |
 | 电光青柠品牌主标题 / 焦糖品牌区 | 5.20:1 |
-| 深色正文 / 工作区 | 12.11:1 |
-| 浅色正文 / 工作区 | 11.83:1 |
+| 深色正文 / 工作区 | 12.71:1 |
+| 浅色正文 / 工作区 | 12.46:1 |
+| 深色正文 / 标准容器 | 10.43:1 |
+| 浅色正文 / 标准容器 | 13.12:1 |
+| 特色容器文字 / 焦糖 | 9.00:1 / 6.09:1 |
 | 深色导航选中青柠 / 选中层 | 10.52:1 |
 | 浅色导航选中青柠 / 选中层 | 5.70:1 |
 | 浅色控件边界 / 内容面 | 3.05:1（非文本 ≥3） |

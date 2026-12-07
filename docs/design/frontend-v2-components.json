@@ -2,7 +2,7 @@
   "version": 1,
   "designSystem": "VERIX Design System 1.0",
   "colorSystem": "V2.1",
-  "phase": "Phase 03.2",
+  "phase": "Phase 03.3",
   "components": [
     {
       "id": "core.theme-provider",
@@ -433,9 +433,11 @@
       "sourcePath": "apps/frontend/src/design-system/components/surface.tsx",
       "status": "implemented",
       "variants": [
-        "content",
-        "muted",
-        "plain"
+        "standard",
+        "feature",
+        "subtle",
+        "open",
+        "elevated"
       ],
       "states": [
         "default"
@@ -443,7 +445,7 @@
       "tests": [
         "apps/frontend/tests/page-layout.test.tsx"
       ],
-      "usage": "Surface 语义容器，提供内容层/工作区层/透明层，统一 16px 圆角；默认不使用外边框，仅通过颜色和留白分层。"
+      "usage": "五种容器体系：Standard（独立背景/弱边框/12px）、Feature（焦糖/16px）、Subtle（弱底/可选边框）、Open（透明无边框）、Elevated（提升层/浮层）。"
     },
     {
       "id": "data.metric",
@@ -457,6 +459,7 @@
       ],
       "states": [
         "default",
+        "with-icon",
         "with-hint",
         "loading"
       ],
@@ -508,7 +511,7 @@
       "tests": [
         "apps/frontend/tests/page-layout.test.tsx"
       ],
-      "usage": "轻量时间线：1px 连接线、7px 状态节点、标题与元信息；用于工作记录等低密度历史。"
+      "usage": "轻量时间线：1px 连接线、7px 状态节点、标题与元信息；用于工作动态等低密度历史。"
     }
   ],
   "layouts": [
@@ -554,7 +557,7 @@
       "tests": [
         "apps/frontend/tests/app-shell.test.tsx"
       ],
-      "usage": "登录后现代工程工作空间：12px 内嵌边距、248/64px 无外框焦糖侧栏、16px 圆角、60px 无边框顶栏、面包屑、用户菜单与可选上下文面板；支持折叠持久化和移动端抽屉。"
+      "usage": "登录后模块化工程工作空间：12px 内嵌边距、248/64px 焦糖侧栏、60px 顶栏+轻量分隔线、面包屑、用户菜单与可选上下文面板；开发工具不进入正式导航。"
     }
   ]
 }

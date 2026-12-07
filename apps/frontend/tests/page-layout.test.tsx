@@ -50,7 +50,7 @@ describe('page layout components', () => {
   it('renders surface, metric and workspace hero primitives', () => {
     const { container } = render(
       <>
-        <Surface tone="muted" data-testid="surface">
+        <Surface variant="subtle" data-testid="surface">
           <WorkspaceHero
             eyebrow="VERIX · 工作空间"
             title="你好，operator"
@@ -67,7 +67,30 @@ describe('page layout components', () => {
     expect(screen.getByText('VERIX · 工作空间')).not.toBeNull()
     expect(screen.getByText('质量工程平台')).not.toBeNull()
     expect(screen.getByRole('button', { name: '刷新' })).not.toBeNull()
-    expect(container.querySelector('[data-tone="muted"]')).not.toBeNull()
+    expect(container.querySelector('[data-variant="subtle"]')).not.toBeNull()
+  })
+
+  it('renders all five surface variants', () => {
+    const { container } = render(
+      <>
+        <Surface variant="standard">standard</Surface>
+        <Surface variant="feature">feature</Surface>
+        <Surface variant="subtle">subtle</Surface>
+        <Surface variant="open">open</Surface>
+        <Surface variant="elevated">elevated</Surface>
+      </>,
+    )
+    for (const variant of [
+      'standard',
+      'feature',
+      'subtle',
+      'open',
+      'elevated',
+    ]) {
+      expect(
+        container.querySelector(`[data-variant="${variant}"]`),
+      ).not.toBeNull()
+    }
   })
 
   it('renders a lightweight status timeline', () => {

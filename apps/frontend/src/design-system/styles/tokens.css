@@ -5,16 +5,20 @@
 
   --vx-color-bg-canvas: #292622;
   --vx-color-bg-sidebar: #432e23;
-  --vx-color-bg-surface: #34332f;
-  --vx-color-bg-hover: #3d3a35;
-  --vx-color-surface-app: #242320;
-  --vx-color-surface-workspace: #2b2a27;
+  --vx-color-bg-surface: #38342e;
+  --vx-color-bg-hover: #403b35;
+  --vx-color-surface-app: #1d1b18;
+  --vx-color-surface-workspace: #292622;
   --vx-color-surface-content: var(--vx-color-bg-surface);
+  --vx-color-surface-subtle: #312e29;
+  --vx-color-surface-elevated: #454039;
+  --vx-color-surface-feature: #51392b;
   --vx-color-surface-hover: var(--vx-color-bg-hover);
   --vx-color-border-subtle: #554d43;
+  --vx-color-border-weak: #5b5145;
   --vx-color-border-hairline: color-mix(
     in srgb,
-    var(--vx-color-border-subtle) 44%,
+    var(--vx-color-border-weak) 44%,
     transparent
   );
   --vx-color-border-control: #8c7d6d;
@@ -31,6 +35,8 @@
   --vx-color-focus-ring: #d0f65a;
   --vx-color-on-brand: #f1ebe2;
   --vx-color-on-brand-muted: #c2b5a5;
+  --vx-color-on-feature: #f1ebe2;
+  --vx-color-on-feature-muted: #c2b5a5;
 
   --vx-color-status-success: #9acb8d;
   --vx-color-status-failure: #eca99c;
@@ -172,16 +178,20 @@
 
   --vx-color-bg-canvas: #f7f2e9;
   --vx-color-bg-sidebar: #805538;
-  --vx-color-bg-surface: #e9e0d3;
-  --vx-color-bg-hover: #ded3c3;
-  --vx-color-surface-app: var(--vx-color-bg-canvas);
-  --vx-color-surface-workspace: #f2ece3;
+  --vx-color-bg-surface: #fcf8f1;
+  --vx-color-bg-hover: #e8dfd1;
+  --vx-color-surface-app: #f4eee5;
+  --vx-color-surface-workspace: #f7f2e9;
   --vx-color-surface-content: var(--vx-color-bg-surface);
+  --vx-color-surface-subtle: #f0e9de;
+  --vx-color-surface-elevated: #fffdf8;
+  --vx-color-surface-feature: #805538;
   --vx-color-surface-hover: var(--vx-color-bg-hover);
   --vx-color-border-subtle: #d0c3b2;
+  --vx-color-border-weak: #d8ccba;
   --vx-color-border-hairline: color-mix(
     in srgb,
-    var(--vx-color-border-subtle) 44%,
+    var(--vx-color-border-weak) 44%,
     transparent
   );
   --vx-color-border-control: #8c7d6d;
@@ -198,6 +208,8 @@
   --vx-color-focus-ring: #526b16;
   --vx-color-on-brand: #fff8ef;
   --vx-color-on-brand-muted: #f3e4d3;
+  --vx-color-on-feature: #fff8ef;
+  --vx-color-on-feature-muted: #f3e4d3;
 
   --vx-color-status-success: #35602e;
   --vx-color-status-failure: #92372e;

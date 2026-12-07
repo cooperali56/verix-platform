@@ -27,6 +27,7 @@
 | FE2-03 | Frontend 2.0 全局应用框架与首页 | App Shell、权限导航、个人工作台、真实项目/任务、响应式与验收证据 |
 | FE2-03.1 | Frontend 2.0 Modern Workspace 视觉升级 | 内嵌 App Shell、Surface 层级、导航选中态、首页重组、1440/1920/空状态/响应式 |
 | FE2-03.2 | Frontend 2.0 Visual Refinement | 降低棕度、无外框 Surface、开放式欢迎区、横向指标、时间线、紧凑空状态、对比与回归 |
+| FE2-03.3 | Frontend 2.0 Modular UI & Spatial Hierarchy | 五种 Surface、Bento 栅格、三指标模块、Feature 项目、工作动态、正式导航清理 |
 
 ## 统一命令
 

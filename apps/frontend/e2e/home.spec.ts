@@ -104,8 +104,8 @@ test.describe('home workbench', () => {
     await expect(page.getByRole('heading', { name: /你好，/ })).toBeVisible()
     await expect(page.getByText(/你好，operator/)).toBeVisible()
     await expect(page.getByText('质量工程平台')).toBeVisible()
-    await expect(page.getByText('健康检查')).toBeVisible()
-    await expect(page.getByText('运行中')).toBeVisible()
+    await expect(page.getByText('健康检查').first()).toBeVisible()
+    await expect(page.getByText('运行中').first()).toBeVisible()
     await expect(page.getByRole('link', { name: '首页' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -206,7 +206,7 @@ test.describe('home workbench', () => {
     await page.goto('/app')
 
     await expect(page.getByText('工作列表暂不可用')).toBeVisible()
-    await expect(page.getByText('工作记录暂不可用')).toBeVisible()
+    await expect(page.getByText('工作动态暂不可用')).toBeVisible()
   })
 
   test('supports tablet and mobile layouts with a drawer', async ({ page }) => {
@@ -302,7 +302,7 @@ test.describe('home workbench', () => {
       await page.reload()
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
       await expect(page.getByText('质量工程平台')).toBeVisible()
-      await expect(page.getByText('健康检查')).toBeVisible()
+      await expect(page.getByText('健康检查').first()).toBeVisible()
       await expect(
         page.getByRole('button', { name: '刷新' }).first(),
       ).toBeEnabled()
