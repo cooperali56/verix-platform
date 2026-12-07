@@ -1,0 +1,26 @@
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vx-space-1);
+  color: var(--vx-color-accent-default);
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+
+.link:hover {
+  color: var(--vx-color-accent-hover);
+  text-decoration: underline;
+}
+
+.standalone {
+  font-weight: var(--vx-weight-medium);
+}
+
+.inline {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentcolor 45%, transparent);
+}
+
+.inline:hover {
+  text-decoration-color: currentcolor;
+}

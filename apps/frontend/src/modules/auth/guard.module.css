@@ -1,0 +1,12 @@
+.pending {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40vh;
+}
+
+.error {
+  display: flex;
+  justify-content: center;
+  padding: var(--vx-space-7) var(--vx-page-gutter);
+}

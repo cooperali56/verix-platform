@@ -1,0 +1,93 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--vx-space-2);
+  min-height: var(--vx-control-md);
+  padding: 0 var(--vx-space-4);
+  font-size: var(--vx-text-body);
+  font-weight: var(--vx-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: var(--vx-radius-sm);
+  transition:
+    color var(--vx-motion-fast) var(--vx-ease-standard),
+    background-color var(--vx-motion-fast) var(--vx-ease-standard),
+    border-color var(--vx-motion-fast) var(--vx-ease-standard),
+    opacity var(--vx-motion-fast) var(--vx-ease-standard);
+}
+
+.button:disabled {
+  opacity: 0.45;
+}
+
+.button[data-size='sm'] {
+  min-height: var(--vx-control-sm);
+  padding: 0 var(--vx-space-3);
+  font-size: var(--vx-text-small);
+}
+
+.button[data-size='lg'] {
+  min-height: var(--vx-control-lg);
+  padding: 0 var(--vx-space-5);
+  font-size: var(--vx-text-content);
+}
+
+.button[data-full-width] {
+  width: 100%;
+}
+
+.button[data-variant='primary'] {
+  color: var(--vx-color-accent-foreground);
+  background: var(--vx-color-accent-default);
+  border-color: var(--vx-color-accent-default);
+}
+
+.button[data-variant='primary']:hover:not(:disabled) {
+  background: var(--vx-color-accent-hover);
+  border-color: var(--vx-color-accent-hover);
+}
+
+.button[data-variant='primary']:active:not(:disabled) {
+  background: var(--vx-color-accent-active);
+  border-color: var(--vx-color-accent-active);
+}
+
+.button[data-variant='secondary'] {
+  color: var(--vx-color-text-primary);
+  background: transparent;
+  border-color: var(--vx-color-border-control);
+}
+
+.button[data-variant='secondary']:hover:not(:disabled) {
+  background: var(--vx-color-bg-hover);
+  border-color: var(--vx-color-text-secondary);
+}
+
+.button[data-variant='ghost'] {
+  color: var(--vx-color-text-secondary);
+  background: transparent;
+  border-color: transparent;
+}
+
+.button[data-variant='ghost']:hover:not(:disabled) {
+  color: var(--vx-color-text-primary);
+  background: var(--vx-color-bg-hover);
+}
+
+.button[data-variant='danger'] {
+  color: var(--vx-color-status-failure);
+  background: transparent;
+  border-color: var(--vx-color-status-failure-border);
+}
+
+.button[data-variant='danger']:hover:not(:disabled) {
+  background: var(--vx-color-status-failure-bg);
+  border-color: var(--vx-color-status-failure);
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+}

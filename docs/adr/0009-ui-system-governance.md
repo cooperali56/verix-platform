@@ -1,6 +1,6 @@
 # ADR-0009 · UI/UX 设计体系与组件治理
 
-状态为 Proposed，等待架构审核。日期为 2026-12-01。
+状态为 **Superseded**（Frontend 1.0 已归档；由 [ADR-0012](0012-frontend-v2-foundation.md) 取代）。日期为 2026-12-01。
 
 ## 上下文
 

@@ -1,7 +1,28 @@
 # VERIX 设计规范入口
 
-Frontend 1.0 的 ORBIT V3 Chromatic 已完成历史归档，旧页面、组件、Token 和样式已随 Frontend 2.0 Phase 00 删除。**当前不存在可复用的正式设计系统，也不得从旧实现中恢复视觉细节。**
+Frontend 2.0 Phase 01 已建立 VERIX Design System 1.0，等待人工视觉与工程验收。Frontend 1.0 的 ORBIT V3 已归档，旧页面、组件、Token 和样式不得恢复或搬运复用。
 
-Frontend 2.0 的设计方向以 [执行包](docs/frontend-v2/README.md) 为准：曜石黑 × 鼠尾草绿、默认深色并支持浅色、低密度、简体中文、单侧边栏与按需二级导航。Phase 01 将按 [Design System 规范](docs/frontend-v2/01_DESIGN_SYSTEM.md) 建立 Token、主题 Provider 和最小公共组件；在此之前不新增业务页面，不提前冻结视觉。
+## 设计方向
 
-旧设计文档（`docs/design/`）和 P06-FE 系列记录仅作历史参考，不构成当前开发依据。新页面原型必须先于页面代码，并取得人工确认。
+曜石黑 × 鼠尾草绿；默认深色、支持浅色；低密度、留白优先；简体中文；单侧边栏与按需二级导航（框架在 Phase 03 实现）。避免蓝紫渐变、霓虹、玻璃拟态、堆叠卡片和无意义英文标语。
+
+## 当前入口
+
+| 内容 | 位置 |
+|---|---|
+| 设计方向与 Token 规范 | [Frontend 2.0 Design System](docs/frontend-v2/01_DESIGN_SYSTEM.md) |
+| 架构与依赖决策 | [ADR-0012](docs/adr/0012-frontend-v2-foundation.md) |
+| 组件登记与使用 | [Frontend 2.0 组件清单](docs/design/FRONTEND-V2-COMPONENTS.md) |
+| 前端工程规范 | [04 · 前端工程规范](docs/standards/04-FRONTEND-STANDARD.md) |
+| Token 源码 | `apps/frontend/src/design-system/styles/tokens.css` |
+| 开发预览 | `pnpm --filter @verix/frontend dev` → `http://127.0.0.1:5173/design`；Docker 开发栈 → `http://127.0.0.1:8080/design` |
+
+## 规则
+
+- 所有颜色、尺寸、圆角、动效通过语义 Token 使用；禁止在页面或组件中硬编码品牌色。
+- 公共组件统一从 `@/design-system` 导入；新增/修改组件同步更新 JSON 清单、文档、测试与 Playground。
+- 原型先于页面代码；复杂页面、新交互和全局视觉变更取得人工确认后再实施。
+- Playground 仅用于开发和设计验收，不是生产业务入口；生产构建不注册 `/design`。
+- 登录页、首页和其他业务页面在后续阶段实现，本阶段不提前开发。
+
+旧设计文档（`docs/design/` 下的 Frontend 1.0 记录、P06-FE 系列）仅作历史参考，不构成当前开发依据。

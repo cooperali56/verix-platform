@@ -1,0 +1,45 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vx-space-2);
+  width: fit-content;
+  padding: 2px var(--vx-space-2);
+  font-size: var(--vx-text-caption);
+  font-weight: var(--vx-weight-medium);
+  line-height: 1.5;
+  color: var(--vx-color-status-neutral);
+  background: var(--vx-color-status-neutral-bg);
+  border: 1px solid var(--vx-color-status-neutral-border);
+  border-radius: var(--vx-radius-full);
+}
+
+.badge[data-tone='success'] {
+  color: var(--vx-color-status-success);
+  background: var(--vx-color-status-success-bg);
+  border-color: var(--vx-color-status-success-border);
+}
+
+.badge[data-tone='failure'] {
+  color: var(--vx-color-status-failure);
+  background: var(--vx-color-status-failure-bg);
+  border-color: var(--vx-color-status-failure-border);
+}
+
+.badge[data-tone='warning'] {
+  color: var(--vx-color-status-warning);
+  background: var(--vx-color-status-warning-bg);
+  border-color: var(--vx-color-status-warning-border);
+}
+
+.badge[data-tone='running'] {
+  color: var(--vx-color-status-running);
+  background: var(--vx-color-status-running-bg);
+  border-color: var(--vx-color-status-running-border);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  background: currentcolor;
+  border-radius: var(--vx-radius-full);
+}

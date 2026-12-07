@@ -1,0 +1,170 @@
+/* VERIX Frontend 2.0 semantic tokens. Components must consume these values. */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --vx-color-bg-canvas: #141816;
+  --vx-color-bg-sidebar: #191f1b;
+  --vx-color-bg-surface: #1d2420;
+  --vx-color-bg-hover: #28322b;
+  --vx-color-border-subtle: #344039;
+  --vx-color-border-control: #69776b;
+  --vx-color-text-primary: #e8eee9;
+  --vx-color-text-secondary: #a6b0a9;
+  --vx-color-accent-default: #a9bba6;
+  --vx-color-accent-foreground: #171816;
+  --vx-color-accent-hover: #bac9b6;
+  --vx-color-accent-active: #98aa95;
+  --vx-color-focus-ring: #a9bba6;
+
+  --vx-color-status-success: #83b68d;
+  --vx-color-status-failure: #e08c8c;
+  --vx-color-status-warning: #d6a46b;
+  --vx-color-status-running: #91acca;
+  --vx-color-status-neutral: #a6b0a9;
+  --vx-color-status-success-bg: color-mix(
+    in srgb,
+    var(--vx-color-status-success) 12%,
+    transparent
+  );
+  --vx-color-status-failure-bg: color-mix(
+    in srgb,
+    var(--vx-color-status-failure) 12%,
+    transparent
+  );
+  --vx-color-status-warning-bg: color-mix(
+    in srgb,
+    var(--vx-color-status-warning) 12%,
+    transparent
+  );
+  --vx-color-status-running-bg: color-mix(
+    in srgb,
+    var(--vx-color-status-running) 12%,
+    transparent
+  );
+  --vx-color-status-neutral-bg: color-mix(
+    in srgb,
+    var(--vx-color-status-neutral) 12%,
+    transparent
+  );
+  --vx-color-status-success-border: color-mix(
+    in srgb,
+    var(--vx-color-status-success) 38%,
+    transparent
+  );
+  --vx-color-status-failure-border: color-mix(
+    in srgb,
+    var(--vx-color-status-failure) 38%,
+    transparent
+  );
+  --vx-color-status-warning-border: color-mix(
+    in srgb,
+    var(--vx-color-status-warning) 38%,
+    transparent
+  );
+  --vx-color-status-running-border: color-mix(
+    in srgb,
+    var(--vx-color-status-running) 38%,
+    transparent
+  );
+  --vx-color-status-neutral-border: color-mix(
+    in srgb,
+    var(--vx-color-status-neutral) 38%,
+    transparent
+  );
+
+  --vx-color-overlay: rgb(9 12 10 / 72%);
+  --vx-shadow-sm: 0 1px 2px rgb(0 0 0 / 24%);
+  --vx-shadow-md: 0 12px 32px rgb(0 0 0 / 28%);
+
+  --vx-font-sans:
+    'Inter', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC',
+    sans-serif;
+  --vx-font-mono:
+    'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono',
+    monospace;
+  --vx-text-display: 34px;
+  --vx-text-page: 26px;
+  --vx-text-section: 20px;
+  --vx-text-content: 16px;
+  --vx-text-body: 14px;
+  --vx-text-small: 13px;
+  --vx-text-caption: 12px;
+  --vx-leading-tight: 1.3;
+  --vx-leading-normal: 1.65;
+  --vx-weight-regular: 400;
+  --vx-weight-medium: 500;
+  --vx-weight-semibold: 600;
+  --vx-letter-tight: -0.01em;
+
+  --vx-space-1: 4px;
+  --vx-space-2: 8px;
+  --vx-space-3: 12px;
+  --vx-space-4: 16px;
+  --vx-space-5: 24px;
+  --vx-space-6: 32px;
+  --vx-space-7: 40px;
+  --vx-space-8: 48px;
+  --vx-space-9: 64px;
+
+  --vx-page-gutter: 32px;
+  --vx-section-gap: 32px;
+  --vx-radius-sm: 6px;
+  --vx-radius-md: 8px;
+  --vx-radius-lg: 12px;
+  --vx-radius-full: 999px;
+  --vx-control-sm: 32px;
+  --vx-control-md: 40px;
+  --vx-control-lg: 48px;
+  --vx-topbar-height: 60px;
+  --vx-sidebar-width: 248px;
+  --vx-sidebar-collapsed: 64px;
+  --vx-nav-row: 44px;
+  --vx-table-row: 56px;
+  --vx-ai-panel: 400px;
+
+  --vx-focus-ring-width: 2px;
+  --vx-focus-ring-offset: 2px;
+  --vx-motion-fast: 120ms;
+  --vx-motion-base: 180ms;
+  --vx-motion-slow: 200ms;
+  --vx-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  --vx-z-overlay: 900;
+  --vx-z-toast: 1000;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --vx-color-bg-canvas: #f4f7f4;
+  --vx-color-bg-sidebar: #ebf0eb;
+  --vx-color-bg-surface: #ffffff;
+  --vx-color-bg-hover: #e2e9e2;
+  --vx-color-border-subtle: #d6ded6;
+  --vx-color-border-control: #78877b;
+  --vx-color-text-primary: #26332a;
+  --vx-color-text-secondary: #5d6b60;
+  --vx-color-accent-default: #49644b;
+  --vx-color-accent-foreground: #ffffff;
+  --vx-color-accent-hover: #3c543e;
+  --vx-color-accent-active: #334836;
+  --vx-color-focus-ring: #49644b;
+
+  --vx-color-status-success: #356c43;
+  --vx-color-status-failure: #a63838;
+  --vx-color-status-warning: #8a541d;
+  --vx-color-status-running: #365d85;
+  --vx-color-status-neutral: #5d6b60;
+
+  --vx-shadow-sm: 0 1px 2px rgb(38 51 42 / 8%);
+  --vx-shadow-md: 0 12px 32px rgb(38 51 42 / 12%);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --vx-page-gutter: 20px;
+    --vx-section-gap: 24px;
+  }
+}

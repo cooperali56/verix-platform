@@ -4,7 +4,7 @@
 
 新会话从 [START-HERE](START-HERE.md) 开始。了解当前进度请查看 [PROJECT_STATUS](PROJECT_STATUS.md) 和 [TASKS](TASKS.md)。
 
-**Frontend 2.0 重建进行中。** Frontend 1.0 已归档，旧页面与 UI 实现已删除；当前仅保留最小占位入口。前端工作先读 [执行包](docs/frontend-v2/README.md) 与 [前端 AI 约束](docs/frontend-v2/AGENTS.frontend.md)，一次只执行一个已验收阶段。
+**Frontend 2.0 Phase 01 已实现，等待人工验收。** Frontend 1.0 已归档；当前提供设计系统、工程基座、开发预览和访问守卫，尚未实现登录页与首页。前端工作先读 [执行包](docs/frontend-v2/README.md) 与 [前端 AI 约束](docs/frontend-v2/AGENTS.frontend.md)，一次只执行一个已验收阶段。
 
 ## 本地开发
 
@@ -15,7 +15,7 @@ make dev-up
 make dev-migrate
 ```
 
-开发入口为 [8080](http://127.0.0.1:8080/)。Frontend 2.0 重建期间该入口显示无业务占位页，真实登录页在 Phase 02 恢复。空库使用 `make dev-admin USERNAME=operator` 初始化管理员；历史账号沿用已迁移的数据。发布演练使用独立项目，参见[开发与发布规范](docs/standards/16-DEVELOPMENT-RELEASE.md)。
+开发入口为 [8080](http://127.0.0.1:8080/)，当前显示 Phase 01 工程基座；设计系统预览为 [8080/design](http://127.0.0.1:8080/design)（仅开发环境注册）。真实登录页在 Phase 02 实现。空库使用 `make dev-admin USERNAME=operator` 初始化管理员；历史账号沿用已迁移的数据。发布演练使用独立项目，参见[开发与发布规范](docs/standards/16-DEVELOPMENT-RELEASE.md)。
 
 ## 规范索引
 
@@ -25,7 +25,8 @@ make dev-migrate
 | 核心选型、模块边界 | [技术栈](docs/architecture/01-TECH-STACK.md)、[工程架构](docs/architecture/02-ARCHITECTURE.md)、[ADR 索引](docs/adr/README.md) |
 | 前后端工程 | [后端规范](docs/standards/03-BACKEND-STANDARD.md)、[前端规范](docs/standards/04-FRONTEND-STANDARD.md) |
 | 平台导航与项目上下文 | [导航与项目上下文规范](docs/standards/15-NAVIGATION-AND-PROJECT-CONTEXT.md) |
-| Frontend 2.0 重建 | [执行包](docs/frontend-v2/README.md)、[前端 AI 约束](docs/frontend-v2/AGENTS.frontend.md)、[设计方向](DESIGN.md) |
+| Frontend 2.0 | [执行包](docs/frontend-v2/README.md)、[前端 AI 约束](docs/frontend-v2/AGENTS.frontend.md)、[设计方向](DESIGN.md)、[ADR-0012](docs/adr/0012-frontend-v2-foundation.md) |
+| 设计系统与组件 | [组件登记](docs/design/FRONTEND-V2-COMPONENTS.md)、[组件 JSON](docs/design/frontend-v2-components.json)、[前端规范](docs/standards/04-FRONTEND-STANDARD.md) |
 | 历史 Frontend 1.0 | [设计系统](docs/design/05-UI-DESIGN-SYSTEM.md)、[组件目录](docs/design/COMPONENTS.md)、[页面模式](docs/design/PAGE-PATTERNS.md)（仅归档参考） |
 | 数据、消息与安全 | [数据与任务规范](docs/standards/06-DATABASE-STANDARD.md)、[安全规范](docs/standards/07-SECURITY-STANDARD.md) |
 | 验收与进度 | [质量门禁](docs/standards/08-TESTING-STANDARD.md)、[实施计划](docs/progress/10-IMPLEMENTATION-PLAN.md)、[验收标准](docs/progress/11-ACCEPTANCE-CRITERIA.md)、[路线图](ROADMAP.md)、[变更记录](CHANGELOG.md) |
@@ -90,20 +91,21 @@ make backend-openapi > /tmp/verix-openapi.json
 
 实现决策与运行证据见 [P04-04 验证记录](docs/progress/p04-04.md)。
 
-## 前端工作区（Frontend 2.0 过渡）
+## 前端工作区（Frontend 2.0 Phase 01）
 
-Frontend 2.0 Phase 00 已删除 Frontend 1.0 的页面、路由、布局、组件、样式、Storybook、E2E 与视觉基线，只保留一个无业务的最小占位入口，用于维持构建与部署链路。占位入口不属于正式页面，Phase 01 会替换。
+Phase 01 建立了语义 Token、深浅主题、公共组件、API 客户端、认证状态、访问守卫、错误边界和开发专用 Playground。`/` 是工程基座页，不是正式首页；`/design` 只在开发环境注册。
 
 ```sh
-pnpm --filter @verix/frontend dev
-pnpm --filter @verix/frontend check
-pnpm --filter @verix/frontend test
-pnpm --filter @verix/frontend build
-make api-generate
-make api-check
+pnpm --filter @verix/frontend dev          # http://127.0.0.1:5173/design
+pnpm --filter @verix/frontend check        # 类型、Lint、格式、组件登记
+pnpm --filter @verix/frontend test         # Vitest
+pnpm --filter @verix/frontend build        # 生产构建（不含 /design）
+make test-e2e                              # Chromium / Firefox / WebKit
+make visual                                # macOS 深浅主题视觉基线
+make api-generate / make api-check         # OpenAPI 类型生成与漂移检查
 ```
 
-Vite 默认监听 `127.0.0.1:5173`。API 契约类型继续由后端 OpenAPI 生成到 `apps/frontend/src/api/generated/schema.d.ts`。旧 Storybook、三浏览器 E2E 和视觉门禁已归档，将在后续阶段按新设计系统重建后恢复。前端公开环境变量见 [前端模板](apps/frontend/.env.example)。Phase 00 记录见 [清理报告](docs/progress/fe2-00.md)。
+API 契约类型位于 `apps/frontend/src/api/generated/schema.d.ts`。前端公开环境变量见 [前端模板](apps/frontend/.env.example)。Phase 01 报告见 [实施与验收记录](docs/progress/fe2-01.md)。
 
 ## P04-06 前后端集成
 
@@ -119,7 +121,7 @@ Vite 默认监听 `127.0.0.1:5173`。API 契约类型继续由后端 OpenAPI 生
 
 以锁定工具链运行 `uv sync --locked --all-packages --group quality` 和 `pnpm install --frozen-lockfile`。运行 `sh scripts/quality/install-tools.sh "$PWD/artifacts/tools"` 安装校验过的 Gitleaks、Trivy 与 actionlint，把该目录加入 PATH。
 
-`make hooks` 安装本地提交检查。`make check`、`make test` 和 `make build` 覆盖后端、前端占位入口与契约检查；`make ci` 使用独立 Compose 项目执行后端测试、迁移、接口探针与安全门禁，报告输出到 `artifacts/`。需要并行运行独立任务时可设置 `VERIX_CI_PORT`。浏览器 E2E 与视觉门禁在登录页、首页重建后恢复；现有阻塞见 [P04-07 验证记录](docs/progress/p04-07.md)。
+`make hooks` 安装本地提交检查。`make check`、`make test`、`make test-e2e`、`make visual` 和 `make build` 覆盖后端、设计系统、浏览器与视觉门禁；`make ci` 使用独立 Compose 项目执行后端测试、迁移、接口探针与安全门禁，报告输出到 `artifacts/`。需要并行运行独立任务时可设置 `VERIX_CI_PORT`。现有严格安全门禁阻塞见 [P04-07 验证记录](docs/progress/p04-07.md)。
 
 ## 文档状态
 

@@ -3,6 +3,7 @@
 - P06-FE-03 扩展前端资产为可操作展厅，增加组件图库、布局与场景、图表、交互和深链接。[验收记录](docs/progress/p06-fe-03/playground.md)
 
 ## [Unreleased]
+- 2026-12-07：FE2-01 建立 VERIX Design System 1.0 与前端工程基座，加入深/浅主题、17 个公共组件、API/认证/守卫、Error Boundary、开发专用 Playground、组件登记、Vitest/Playwright/axe/视觉门禁；未开发登录页与首页。[实施报告](docs/progress/fe2-01.md)
 - 2026-12-07：FE2-00 归档并删除 Frontend 1.0 全部页面、路由、布局、组件、样式、Storybook、E2E 与视觉基线，保留后端与 API 契约，仅留最小占位入口；迁移、后端回归、镜像构建与隔离集成门禁通过。[清理报告](docs/progress/fe2-00.md)
 - 2026-12-04：P06-FE-05 全局侧栏改为单一纵向导航，平台管理与开发工具按域折叠，平台子入口按分组回到侧栏并取消页内左侧目录。[实施记录](docs/progress/p06-fe-05.md)
 - 2026-12-04：按 ORBIT Home Demo 调整全局侧栏的宽度、分隔线、选中样式与平台管理位置。

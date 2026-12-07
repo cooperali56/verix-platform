@@ -115,3 +115,5 @@ P06-FE-04 按 ORBIT Home Demo 调整全局侧栏。桌面收起 68px、展开 20
 P06-FE-05 将全局侧栏收敛为单一纵向导航：工作台、项目置顶，平台管理与开发工具按域折叠，平台子入口按身份与权限、系统设置分组回到侧栏，平台页不再提供页内左侧目录。类型、ESLint、格式、资产清单、55 项前端测试及 8080 Chromium 交互验证通过。E2E 集成复跑与 4 张视觉基线待人工确认。 [实施报告](docs/progress/p06-fe-05.md)
 
 FE2-00 完成 Frontend 2.0 Phase 00 清理：归档 Frontend 1.0 到 `archive/frontend-v1-20261207` 与标签 `frontend-v1-archive-20261207`（提交 `d86681f`），在 `feat/frontend-v2` 删除 227 个旧前端受控文件及旧 UI 门禁，保留后端、数据库、API/OpenAPI、认证权限、部署入口和最小占位入口。清理后前端 check/单测/构建、OpenAPI 契约检查、后端 32 项测试、Ruff/格式/Pyright/Import Linter、Alembic head 与漂移检查、真实 API 冒烟均通过；全量 `make ci` 未执行。待人工验收，未进入 Phase 01。 [清理报告](docs/progress/fe2-00.md)
+
+FE2-01 完成 Frontend 2.0 Phase 01 设计系统与工程基座：建立语义 Token 与深色/浅色主题、防闪烁初始化、17 个公共组件及登记、Fetch API 客户端、认证会话与 RequireAuth、React Router 路由、Error Boundary、开发专用 Playground；前端 check、32 项单测、生产构建、三浏览器 12 项 E2E、axe WCAG AA、深浅视觉基线与后端回归通过。生产构建不注册 `/design`。待人工视觉与工程验收，未进入 Phase 02。 [实施报告](docs/progress/fe2-01.md)

@@ -1,7 +1,7 @@
 .PHONY: help init doctor dev stop check format test migrate build logs verify \
 	backend-dev backend-stop backend-migration-check backend-openapi admin-init \
 	app-dev app-dev-stop app-up app-stop app-restart app-status app-upgrade app-admin-init backup restore gateway-start gateway-stop api-generate api-check \
-	ci ci-integration security hooks backend-build
+	ci ci-integration security test-e2e visual hooks backend-build
 
 ENV_FILE ?= .env
 COMPOSE = docker compose --env-file "$(ENV_FILE)" -f compose.yaml
@@ -31,6 +31,7 @@ help:
 		'make backend-migration-check  Check the migration head and schema drift' \
 		'make backend-openapi  Export the backend OpenAPI document to stdout' \
 		'make check / format / test / build  Run full workspace engineering checks' \
+		'make test-e2e / visual  Run browser acceptance checks or the visual baselines' \
 		'make ci    Run local CI gates using an isolated Compose project' \
 		'make hooks  Install local pre-commit and commit-msg hooks'
 
@@ -115,14 +116,14 @@ api-generate api-check:
 		sh scripts/api-types.sh $(@:api-%=%) < "$$schema"
 
 check:
-	cd apps/backend && $(BACKEND_UV) ruff check . ../../scripts/new-backend-module.py ../../scripts/quality
-	cd apps/backend && $(BACKEND_UV) ruff format --check . ../../scripts/new-backend-module.py ../../scripts/quality
+	cd apps/backend && $(BACKEND_UV) ruff check . ../../scripts/new-backend-module.py ../../scripts/check-frontend-v2-components.py ../../scripts/quality
+	cd apps/backend && $(BACKEND_UV) ruff format --check . ../../scripts/new-backend-module.py ../../scripts/check-frontend-v2-components.py ../../scripts/quality
 	cd apps/backend && $(BACKEND_UV) pyright
 	cd apps/backend && $(BACKEND_UV) lint-imports --no-cache
 	pnpm --filter @verix/frontend check
 
 format:
-	cd apps/backend && $(BACKEND_UV) ruff format . ../../scripts/new-backend-module.py ../../scripts/quality
+	cd apps/backend && $(BACKEND_UV) ruff format . ../../scripts/new-backend-module.py ../../scripts/check-frontend-v2-components.py ../../scripts/quality
 	pnpm --filter @verix/frontend format
 
 test:
@@ -138,6 +139,12 @@ backend-build:
 build:
 	pnpm --filter @verix/frontend build
 	$(GATEWAY_COMPOSE) build backend gateway
+
+test-e2e:
+	pnpm --filter @verix/frontend test:e2e
+
+visual:
+	pnpm --filter @verix/frontend test:e2e:visual
 
 security:
 	sh scripts/quality/security.sh

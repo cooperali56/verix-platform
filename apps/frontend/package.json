@@ -11,18 +11,27 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm typecheck && pnpm lint && pnpm format:check",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm components:check",
     "test": "vitest run",
-    "api:generate": "openapi-typescript"
+    "api:generate": "openapi-typescript",
+    "components:check": "python3 ../../scripts/check-frontend-v2-components.py",
+    "test:e2e": "playwright test --project=chromium --project=firefox --project=webkit",
+    "test:e2e:visual": "playwright test --project=visual",
+    "visual:update": "playwright test --project=visual --update-snapshots"
   },
   "dependencies": {
+    "lucide-react": "1.88.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "9.39.5",
+    "@playwright/test": "1.64.0",
     "@testing-library/dom": "10.4.1",
     "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.14",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
@@ -33,6 +42,7 @@
     "globals": "17.7.0",
     "jsdom": "31.0.1",
     "openapi-typescript": "7.13.0",
+    "playwright-core": "1.64.0",
     "prettier": "3.10.1",
     "typescript": "5.9.3",
     "typescript-eslint": "8.74.0",

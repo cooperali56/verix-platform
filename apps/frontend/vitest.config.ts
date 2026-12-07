@@ -9,12 +9,13 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['tests/**/*.test.{ts,tsx}'],
+    setupFiles: ['./tests/setup.ts'],
     reporters: ['default', 'junit'],
     outputFile: { junit: '../../artifacts/frontend/junit.xml' },
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.d.ts'],
+      exclude: ['src/**/*.d.ts', 'src/api/generated/**', 'src/main.tsx'],
       reportsDirectory: '../../artifacts/frontend/coverage',
       reporter: ['text', 'html', 'cobertura'],
     },

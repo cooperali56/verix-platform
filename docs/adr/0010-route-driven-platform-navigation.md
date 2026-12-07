@@ -1,6 +1,6 @@
 # ADR-0010 · 平台分组与 URL 驱动的页面标签
 
-状态为 Proposed，等待架构审核与人工视觉验收。日期为 2026-12-01。
+状态为 **Superseded**（Frontend 1.0 已归档；由 [ADR-0012](0012-frontend-v2-foundation.md) 取代）。日期为 2026-12-01。
 
 ## 上下文
 

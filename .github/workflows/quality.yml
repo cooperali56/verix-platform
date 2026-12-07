@@ -54,6 +54,7 @@ jobs:
           uv sync --locked --all-packages --group quality
           uv lock --check
           pnpm install --frozen-lockfile
+          pnpm --filter @verix/frontend exec playwright install --with-deps chromium firefox webkit
       - name: Install locked quality tools
         run: |
           sh scripts/quality/install-tools.sh "$RUNNER_TEMP/verix-tools"

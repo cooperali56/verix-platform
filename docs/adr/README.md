@@ -14,12 +14,14 @@
 
 [ADR-0006 模块通信与事务事件](0006-module-communication.md) · Proposed
 
-[ADR-0007 前端模块边界与状态所有权](0007-frontend-modules-and-state.md) · Proposed
+[ADR-0007 前端模块边界与状态所有权](0007-frontend-modules-and-state.md) · Superseded by ADR-0012
 
 [ADR-0008 平台导航治理](0008-navigation-and-project-context.md) · Proposed
 
-[ADR-0009 UI/UX 设计体系与组件治理](0009-ui-system-governance.md) · Proposed
+[ADR-0009 UI/UX 设计体系与组件治理](0009-ui-system-governance.md) · Superseded by ADR-0012
 
-[ADR-0010 平台分组与 URL 驱动的页面标签](0010-route-driven-platform-navigation.md) · Proposed
+[ADR-0010 平台分组与 URL 驱动的页面标签](0010-route-driven-platform-navigation.md) · Superseded by ADR-0012
 
 [ADR-0011 开发栈与发布工作区隔离](0011-dev-and-release-isolation.md) · Proposed
+
+[ADR-0012 Frontend 2.0 工程基座与设计系统](0012-frontend-v2-foundation.md) · Proposed

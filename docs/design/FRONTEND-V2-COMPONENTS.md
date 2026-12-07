@@ -1,0 +1,68 @@
+# Frontend 2.0 公共组件登记
+
+状态：Phase 01 已实现，待人工验收。机器可读清单为 [frontend-v2-components.json](frontend-v2-components.json)，由 `pnpm --filter @verix/frontend components:check` 校验。
+
+## 使用约定
+
+- 统一从 `@/design-system` 导入公共组件，不直接引用组件目录内的私有文件。
+- 颜色、尺寸、圆角、动效必须使用 `src/design-system/styles/tokens.css` 的语义 Token；禁止在业务页面或组件中硬编码品牌色。
+- 主题只通过 `ThemeProvider`/`useTheme` 管理，不在页面中直接改 `documentElement` 或复制主题变量。
+- 组件状态至少覆盖适用的默认、悬停、聚焦、禁用、加载和错误；表单错误必须关联到控件。
+- 新增或修改公共组件时同步更新 JSON 清单、本文档、单元测试和 Playground 展示，然后运行 `components:check`。
+- 本阶段不新增业务页面、表格、流程画布或复杂浮层；出现真实复用需求后再评估扩展。
+
+## 组件清单
+
+| ID | 组件 | 源码 | 主要变体/状态 | 测试 |
+|---|---|---|---|---|
+| `core.theme-provider` | `ThemeProvider` | [theme.tsx](../../apps/frontend/src/design-system/theme.tsx) | dark/light、持久化、跨标签页 | [theme.test.tsx](../../apps/frontend/tests/theme.test.tsx) |
+| `core.theme-toggle` | `ThemeToggle` | [theme-toggle.tsx](../../apps/frontend/src/design-system/theme-toggle.tsx) | dark/light、hover、focus | [theme.test.tsx](../../apps/frontend/tests/theme.test.tsx) |
+| `control.button` | `Button` | [button.tsx](../../apps/frontend/src/design-system/components/button.tsx) | primary/secondary/ghost/danger、sm/md/lg、loading、disabled | [form-controls.test.tsx](../../apps/frontend/tests/form-controls.test.tsx) |
+| `control.input` | `Input` | [input.tsx](../../apps/frontend/src/design-system/components/input.tsx) | sm/md/lg、hover、focus、disabled、error、前后插槽 | [form-controls.test.tsx](../../apps/frontend/tests/form-controls.test.tsx) |
+| `control.password-input` | `PasswordInput` | [password-input.tsx](../../apps/frontend/src/design-system/components/password-input.tsx) | 显示/隐藏、focus、disabled、error | [form-controls.test.tsx](../../apps/frontend/tests/form-controls.test.tsx) |
+| `control.label` | `Label` | [label.tsx](../../apps/frontend/src/design-system/components/label.tsx) | 默认、必填、提示 | [form-controls.test.tsx](../../apps/frontend/tests/form-controls.test.tsx) |
+| `control.form-field` | `FormField` | [form-field.tsx](../../apps/frontend/src/design-system/components/form-field.tsx) | 默认、提示、错误、必填 | [form-controls.test.tsx](../../apps/frontend/tests/form-controls.test.tsx) |
+| `control.checkbox` | `Checkbox` | [checkbox.tsx](../../apps/frontend/src/design-system/components/checkbox.tsx) | 选中/未选/不确定、disabled、error | [form-controls.test.tsx](../../apps/frontend/tests/form-controls.test.tsx) |
+| `control.link` | `Link` | [link.tsx](../../apps/frontend/src/design-system/components/link.tsx) | inline/standalone、external、focus | [form-controls.test.tsx](../../apps/frontend/tests/form-controls.test.tsx) |
+| `core.icon` | `Icon` | [icon.tsx](../../apps/frontend/src/design-system/components/icon.tsx) | sm/md/lg、装饰/有标签 | [form-controls.test.tsx](../../apps/frontend/tests/form-controls.test.tsx) |
+| `feedback.spinner` | `Spinner` | [spinner.tsx](../../apps/frontend/src/design-system/components/spinner.tsx) | sm/md/lg、有标签、减少动效 | [feedback.test.tsx](../../apps/frontend/tests/feedback.test.tsx) |
+| `feedback.alert` | `Alert` | [alert.tsx](../../apps/frontend/src/design-system/components/alert.tsx) | info/success/warning/danger、action | [feedback.test.tsx](../../apps/frontend/tests/feedback.test.tsx) |
+| `feedback.status-badge` | `StatusBadge` | [status-badge.tsx](../../apps/frontend/src/design-system/components/status-badge.tsx) | success/failure/warning/running/neutral | [feedback.test.tsx](../../apps/frontend/tests/feedback.test.tsx) |
+| `feedback.toast` | `ToastProvider` / `useToast` | [toast.tsx](../../apps/frontend/src/design-system/components/toast.tsx) | info/success/warning/danger、自动/手动关闭 | [feedback.test.tsx](../../apps/frontend/tests/feedback.test.tsx) |
+| `feedback.skeleton` | `Skeleton` | [skeleton.tsx](../../apps/frontend/src/design-system/components/skeleton.tsx) | text/circle/rect、多行、减少动效 | [feedback.test.tsx](../../apps/frontend/tests/feedback.test.tsx) |
+| `feedback.empty-state` | `EmptyState` | [empty-state.tsx](../../apps/frontend/src/design-system/components/empty-state.tsx) | 默认、带操作 | [feedback.test.tsx](../../apps/frontend/tests/feedback.test.tsx) |
+| `feedback.error-state` | `ErrorState` | [error-state.tsx](../../apps/frontend/src/design-system/components/error-state.tsx) | 默认、请求编号、重试 | [feedback.test.tsx](../../apps/frontend/tests/feedback.test.tsx) |
+
+## 导入示例
+
+```tsx
+import {
+  Button,
+  FormField,
+  Input,
+  PasswordInput,
+  StatusBadge,
+  useToast,
+} from '@/design-system'
+
+<FormField id="username" label="账号" required>
+  <Input autoComplete="username" />
+</FormField>
+
+<StatusBadge tone="success">已完成</StatusBadge>
+```
+
+## 资产校验
+
+```sh
+pnpm --filter @verix/frontend components:check
+```
+
+校验内容：ID 唯一、必需字段、`implemented` 状态、源码存在、导出名存在、测试路径存在、设计系统公开源码全部登记、组件样式不含硬编码十六进制颜色。
+
+## 开发与验收入口
+
+- Playground：`pnpm --filter @verix/frontend dev` 后访问 `http://127.0.0.1:5173/design`；Docker 开发栈为 `http://127.0.0.1:8080/design`。
+- 单测：`pnpm --filter @verix/frontend test`
+- E2E：`make test-e2e`
+- 视觉基线：`make visual`（macOS 基准；Linux 基线待 CI 环境固定后补充）

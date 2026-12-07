@@ -1,35 +1,76 @@
-# 04 · 前端工程规范
+# 04 · 前端工程规范（Frontend 2.0）
 
-本文件处于 Frontend 2.0 过渡期。Frontend 1.0 的 ORBIT 设计体系、文件式路由、旧组件与资产清单已随 Phase 00 归档；新的工程规范由 Phase 01 的 ADR 固化。当前权威输入是 [Frontend 2.0 执行包](../frontend-v2/README.md)、[Design System](../frontend-v2/01_DESIGN_SYSTEM.md) 与 [工程架构](../frontend-v2/02_ARCHITECTURE.md)。
+当前阶段：Phase 01 已实现，待人工验收。权威设计/架构输入是 [Frontend 2.0 执行包](../frontend-v2/README.md)、[Design System](../frontend-v2/01_DESIGN_SYSTEM.md)、[工程架构](../frontend-v2/02_ARCHITECTURE.md) 与 [ADR-0012](../adr/0012-frontend-v2-foundation.md)。
 
-## 当前状态
+## 目录结构
 
-- `apps/frontend/` 只保留最小占位入口、Vite/TypeScript/ESLint/Prettier/Vitest 工具链和 OpenAPI 生成类型。
-- 不新增业务页面、路由、布局、组件、状态仓库或 UI 依赖；Phase 01 获授权前不得进入设计系统或登录页实现。
-- 旧页面、旧样式、旧测试、Storybook、E2E 与视觉基线不得恢复、改名迁移或作为新页面参考。
+```text
+apps/frontend/src/
+  app/                 启动、Provider、路由、Error Boundary
+  design-system/       tokens、主题、公共组件、开发预览使用的样式基础
+  modules/auth/        API 会话、认证状态、访问守卫
+  pages/               当前仅有基座页、Playground 与 NotFound
+  shared/api/          Fetch 客户端、错误映射
+  shared/lib/          通用非业务工具
+  api/generated/       后端 OpenAPI 生成类型（禁止手改）
+```
 
-## 不变约束
+依赖方向：`app` 组合页面与模块；页面依赖 `design-system`、`shared` 和模块公开入口；`design-system` 不依赖页面或业务模块；`shared` 不依赖页面、模块或设计系统组件。Phase 01 尚无业务 feature，后续模块目录在 Phase 02/03 按真实需求建立。
 
-- 使用仓库锁定的 Node.js、pnpm 与 React/TypeScript 工具链；依赖变更必须更新 `pnpm-lock.yaml`，CI 使用 frozen install。
-- TypeScript 保持 strict；禁止用 `any`、`@ts-ignore` 或跳过检查掩盖问题。ESLint、Prettier、类型检查与构建必须真实通过。
-- API 契约来自后端 OpenAPI。`apps/frontend/src/api/generated/schema.d.ts` 由 `make api-generate` 生成，禁止手改；`make api-check` 验证漂移。
-- 前端只调用真实后端契约，不虚构数据、权限或入口。客户端路由与界面守卫只用于体验，后端始终执行最终授权。
-- 认证、Cookie/CSRF、令牌刷新和权限规则沿用后端现状；未经批准不得改变安全机制。
-- 用户可见文案使用简体中文，涵盖提示、错误、占位符与无障碍名称；品牌、代码和必要技术术语可保留原文。是否恢复双语由 Phase 01 决策。
-- 视觉方向遵循曜石黑 × 鼠尾草绿、默认深色、浅色可切换、低密度与单侧边栏；具体 Token、组件和响应式策略在 Phase 01 统一定义。
-- 原型先于页面代码；复杂页面、新交互和全局视觉变更须取得人工确认。不得通过更新截图基线掩盖视觉差异。
+## 主题与 Token
 
-## 待 Phase 01 固化
+- `design-system/styles/tokens.css` 是唯一语义 Token 源；组件样式只能使用 `--vx-*` 变量。
+- 默认深色；`ThemeProvider` 持久化到 `localStorage` 的 `verix-theme`，并同步 `data-theme`、`color-scheme` 和 `theme-color`。
+- `index.html` 的内联脚本在首次绘制前恢复主题；不得删除或把主题初始化移到 React 首帧之后。
+- 新增颜色、间距、字号、圆角、控件高度或动效时先扩展 Token，再在组件中使用；禁止在页面中硬编码品牌色。
+- 品牌方向：曜石黑 × 鼠尾草绿；避免霓虹、装饰性渐变、玻璃拟态、堆叠卡片和无意义英文标语。
 
-目录结构与模块公开入口、路由方案、服务端缓存与客户端状态、组件与 Token 清单、多语言方案、单元/集成/E2E/视觉门禁、组件与资产登记流程。上述内容确认前，不以旧规范或旧实现作为默认答案。
+## 公共组件
 
-## 工程检查
+- 统一从 `@/design-system` 导入；组件源码位于 `design-system/components/`。
+- 组件覆盖适用的默认、悬停、聚焦、禁用、加载和错误状态；表单错误必须关联控件。
+- 原生 HTML 语义优先；需要复杂浮层、表格或画布时先评估成熟原语，不在页面内重复实现。
+- 新增/修改公共组件时同步更新 [组件登记](../design/FRONTEND-V2-COMPONENTS.md)、[JSON 清单](../design/frontend-v2-components.json)、单元测试和 Playground。
+- 运行 `pnpm --filter @verix/frontend components:check`；该检查同时禁止设计系统源码中的硬编码十六进制颜色。
+
+## 路由与访问控制
+
+- 使用 React Router 7 手动路由表；Phase 01 只有 `/`、开发环境 `/design`、`*`。
+- `/design` 只在 `import.meta.env.DEV` 为真时注册；生产构建不得包含预览路由或预览 chunk。
+- 受保护页面统一使用 `RequireAuth`；客户端守卫只改善体验，后端始终执行最终授权。
+- 登录页、首页和业务路由在对应阶段实现；Phase 01 不得提前添加。
+
+## API 与认证
+
+- 使用 `shared/api/client.ts` 的原生 Fetch 客户端；不新增 Axios 或第二套请求封装。
+- 同源相对路径、JSON、CSRF、超时、取消、401/403 钩子和统一错误映射由客户端负责；调用方不复制这些逻辑。
+- OpenAPI 类型通过 `make api-generate` 生成；禁止手改 `src/api/generated/schema.d.ts`，用 `make api-check` 检查漂移。
+- 认证令牌只保存在内存；刷新使用同源 Cookie；不修改认证协议、Cookie 策略或 CSRF 规则。
+- 服务端缓存方案尚未引入；Phase 02/03 出现真实数据页时，基于查询键、取消、失效和会话隔离重新评估。
+
+## 中文与文案
+
+Phase 01 产品语言为简体中文。用户可见文案必须语义明确，涵盖提示、错误、占位符和无障碍名称；品牌、代码和必要技术术语可保留原文。国际化框架与双语资源是否恢复，在 Phase 02/03 按真实页面需求决策；决策前不引入第二套文案机制。
+
+## 质量门禁
 
 ```sh
 pnpm --filter @verix/frontend check
 pnpm --filter @verix/frontend test
 pnpm --filter @verix/frontend build
+make test-e2e
+make visual
 make api-check
 ```
 
-无法执行的检查须标记 NOT RUN 并说明原因。详见[测试与质量门禁](08-TESTING-STANDARD.md)。
+- 单元/集成：Vitest + Testing Library + jsdom。
+- 浏览器：Playwright Chromium、Firefox、WebKit；Playground 使用真实组件和静态示例，不伪造业务接口。
+- 可访问性：Playwright + axe WCAG 2 A/AA；同时人工检查键盘、焦点、减少动效和窄屏。
+- 视觉：Playwright 截图比较；macOS 基线已建立，Linux 基线待 CI 环境固定后补充。正式视觉差异先排查原因，禁止用更新基线掩盖缺陷。
+- 无法执行的检查必须标记 NOT RUN 并说明原因。
+
+## 视觉验收
+
+- 复杂页面、新交互和全局视觉变更先提供预览并取得确认。
+- 开发预览入口：`pnpm --filter @verix/frontend dev` → `http://127.0.0.1:5173/design`；Docker 开发栈 → `http://127.0.0.1:8080/design`。
+- Playground 仅用于开发与设计验收，不属于生产业务入口；不得在正式导航中提供入口。

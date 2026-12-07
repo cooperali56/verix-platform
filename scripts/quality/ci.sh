@@ -10,6 +10,8 @@ fi
 if [ "$mode" = all ]; then
     make check
     make test
+    make test-e2e
+    make visual
 fi
 
 temp_dir=$(mktemp -d)

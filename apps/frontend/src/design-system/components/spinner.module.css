@@ -1,0 +1,29 @@
+.spinner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vx-space-2);
+  color: var(--vx-color-accent-default);
+}
+
+.ring {
+  flex: 0 0 auto;
+  animation: spin 900ms linear infinite;
+}
+
+.label {
+  font-size: var(--vx-text-small);
+  color: var(--vx-color-text-secondary);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    animation: none;
+    opacity: 0.7;
+  }
+}
