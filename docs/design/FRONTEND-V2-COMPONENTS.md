@@ -38,9 +38,9 @@
 
 | ID | 布局 | 源码 | 变体/状态 | 测试 |
 |---|---|---|---|---|
-| `layout.auth` | `AuthLayout` | [auth-layout.tsx](../../apps/frontend/src/layouts/auth-layout/auth-layout.tsx) | 桌面 52/48、移动端单列、深/浅主题 | [login-page.test.tsx](../../apps/frontend/tests/login-page.test.tsx) |
+| `layout.auth` | `AuthLayout` | [auth-layout.tsx](../../apps/frontend/src/layouts/auth-layout/auth-layout.tsx) | 桌面 42/58、移动端单列、Editorial 品牌区、深/浅主题 | [login-page.test.tsx](../../apps/frontend/tests/login-page.test.tsx) |
 
-Auth Layout 只用于登录等认证页面，不包含业务导航；品牌区与表单区通过布局组件组合，登录页不重复实现骨架。
+Auth Layout 只用于登录等认证页面，不包含业务导航；桌面品牌区 42%、表单区 58%，移动端单列。品牌区采用 Editorial 极简排版，不使用几何背景图案。
 
 ## 导入示例
 

@@ -27,6 +27,7 @@ PAIRS: list[Pair] = [
     ("link-hover / canvas", "link-hover", "bg-canvas", 4.5),
     ("accent-auxiliary / canvas", "accent-auxiliary", "bg-canvas", 4.5),
     ("on-brand / sidebar", "on-brand", "bg-sidebar", 4.5),
+    ("accent / sidebar (brand headline)", "accent-default", "bg-sidebar", 4.5),
     ("on-brand-muted / sidebar", "on-brand-muted", "bg-sidebar", 4.5),
     ("focus-ring / canvas", "focus-ring", "bg-canvas", 3.0),
     ("focus-ring / surface", "focus-ring", "bg-surface", 3.0),

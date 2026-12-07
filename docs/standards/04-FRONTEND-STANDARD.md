@@ -9,7 +9,7 @@ apps/frontend/src/
   app/                 启动、Provider、路由、Error Boundary
   design-system/       tokens、主题、公共组件、开发预览使用的样式基础
   modules/auth/        API 会话、认证状态、访问守卫
-  layouts/auth-layout/ 独立认证布局（桌面 52/48，移动端单列）
+  layouts/auth-layout/ 独立认证布局（桌面 42/58，移动端单列）
   pages/               基座、登录、受保护占位、Playground 与 NotFound
   shared/api/          Fetch 客户端、错误映射
   shared/lib/          通用非业务工具
@@ -44,7 +44,7 @@ apps/frontend/src/
 
 ## 认证页面
 
-- 认证页面使用 `AuthLayout`，不包含业务导航；桌面品牌区 52%、表单区 48%，移动端单列；表单最大宽度 420px。
+- 认证页面使用 `AuthLayout`，不包含业务导航；桌面品牌区 42%、表单区 58%，移动端单列；表单最大宽度 420px。品牌区采用 Editorial 极简排版，不使用大型几何背景图案。
 - 登录控件使用 `xl`（52px）尺寸变体；账号 `autocomplete=username`，密码 `autocomplete=current-password`；密码显示/隐藏使用可访问按钮。
 - 表单必须覆盖空字段、服务端 401/429/503、网络失败、超时、加载与重复提交保护；认证失败不得泄露账户是否存在。
 - Token 只保存在内存，刷新依赖同源 Cookie 与 CSRF；不得新增后端未支持的注册、找回、记住登录或 SSO 入口。

@@ -3,6 +3,7 @@
 - P06-FE-03 扩展前端资产为可操作展厅，增加组件图库、布局与场景、图表、交互和深链接。[验收记录](docs/progress/p06-fe-03/playground.md)
 
 ## [Unreleased]
+- 2026-12-07：FE2-02.5.1 优化登录页品牌区为 Editorial 极简风，移除几何背景，桌面 42/58，品牌标题两行并使用青柠强调；登录表单与认证逻辑不变。[实施报告](docs/progress/fe2-02.5.1.md)
 - 2026-12-07：FE2-02.5 重构 Color System V2.1（暖沙陶灰/焦糖浓棕/电光青柠），建立独立状态语义色与品牌区高对比文字 Token；新增对比度/旧色扫描门禁，更新组件、登录页、Playground 与视觉基线。[实施报告](docs/progress/fe2-02.5.md)
 - 2026-12-07：FE2-02 实现真实登录页、独立 Auth Layout、会话恢复/过期/退出、内部重定向防护、响应式双主题和 52px 控件变体；完成真实认证联调与视觉证据。[实施报告](docs/progress/fe2-02.md)
 - 2026-12-07：FE2-01 建立 VERIX Design System 1.0 与前端工程基座，加入深/浅主题、17 个公共组件、API/认证/守卫、Error Boundary、开发专用 Playground、组件登记、Vitest/Playwright/axe/视觉门禁；未开发登录页与首页。[实施报告](docs/progress/fe2-01.md)

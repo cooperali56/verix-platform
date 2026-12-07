@@ -23,6 +23,7 @@
 | FE2-01 | Frontend 2.0 Phase 01 设计系统与工程基座 | Token/双主题、基础组件、最小应用、API/认证/守卫、Playground、工程检查 |
 | FE2-02 | Frontend 2.0 Phase 02 登录页 | 独立 Auth Layout、真实认证、会话/重定向/错误状态、响应式与视觉验收 |
 | FE2-02.5 | Frontend 2.0 Color System V2.1 | 全局色彩迁移、组件/登录页换色、独立状态色、对比度与旧色扫描、前后对比截图 |
+| FE2-02.5.1 | Frontend 2.0 登录页 Editorial 品牌区 | 移除几何背景、42/58 布局、两行品牌标题、底部标语、视觉与登录回归 |
 
 ## 统一命令
 

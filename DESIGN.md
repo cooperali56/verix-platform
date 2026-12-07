@@ -1,6 +1,6 @@
 # VERIX 设计规范入口
 
-Frontend 2.0 Phase 01/02 已验收；Phase 02.5 Color System V2.1 已实现，等待人工视觉验收。Frontend 1.0 的 ORBIT V3 已归档，旧页面、组件、Token 和样式不得恢复或搬运复用。
+Frontend 2.0 Phase 01/02/02.5 已验收；Phase 02.5.1 登录页 Editorial 品牌区已实现，等待人工视觉验收。Frontend 1.0 的 ORBIT V3 已归档，旧页面、组件、Token 和样式不得恢复或搬运复用。
 
 ## 设计方向
 
@@ -17,7 +17,7 @@ Frontend 2.0 Phase 01/02 已验收；Phase 02.5 Color System V2.1 已实现，�
 | 前端工程规范 | [04 · 前端工程规范](docs/standards/04-FRONTEND-STANDARD.md) |
 | Token 源码 | `apps/frontend/src/design-system/styles/tokens.css` |
 | 登录页 | `/login`（开发栈 `http://127.0.0.1:8080/login`） |
-| 认证布局 | `src/layouts/auth-layout/`；桌面 52/48，移动端单列，表单最大 420px |
+| 认证布局 | `src/layouts/auth-layout/`；桌面 42/58，移动端单列，表单最大 420px；Editorial 品牌区 |
 | 开发预览 | `pnpm --filter @verix/frontend dev` → `http://127.0.0.1:5173/design`；Docker 开发栈 → `http://127.0.0.1:8080/design` |
 
 ## 规则
