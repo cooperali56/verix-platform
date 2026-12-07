@@ -36,9 +36,11 @@ describe('navigation registry', () => {
     const production = buildNavigation(admin, { dev: false })
     expect(
       production.flatMap((group) => group.items.map((item) => item.to)),
-    ).toEqual(['/app', '/app/settings'])
+    ).toEqual(['/app', '/app/settings', '/app/platform'])
     expect(buildModulePages('settings', admin, { dev: false })).toHaveLength(3)
+    expect(buildModulePages('platform', admin, { dev: false })).toHaveLength(7)
     expect(buildModulePages('settings', member, { dev: false })).toHaveLength(0)
+    expect(buildModulePages('platform', member, { dev: false })).toHaveLength(0)
   })
 
   it('filters leaf visibility and finds module breadcrumbs', () => {

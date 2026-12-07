@@ -143,3 +143,5 @@ FE2-05.1.2 完成 Management UI Polish：ModuleLayout 保留模块横向导航�
 FE2-06 完成角色管理、权限管理与用户角色联动：新增真实角色元数据/状态/显示名称、角色搜索筛选分页、角色详情与关联用户、权限分组授权、状态与删除保护、权限目录/模块分类/关联角色反查；用户角色分配接入真实启用角色，停用角色立即退出有效授权。新增 `permission:read` 权限并迁移内置角色授权；所有写操作服务端事务、内置角色/最后超级管理员/绑定角色保护、审计记录。前端新增 `/app/settings/roles`、`/app/settings/permissions` 与 ModuleTabs，深浅主题和响应式适配。待人工验收。 [实施报告](docs/progress/fe2-06.md)
 
 Phase 02.1 Visual Enhancement 完成全局视觉系统升级：Color System V2.2 引入深岩暖灰/矿物陶灰/焦糖/青柠/冰川蓝 45/25/16/8/6 构成，补齐 Action/Information/Success/Warning/Danger/Intelligence 完整语义 Tokens；新增五级 Surface、语义 MetricCard 7 种变体，用户/角色/权限卡片不再同底色；权限目录独立分类 Surface、模块语义标签、受保护琥珀标签、信息蓝详情动作，表头/行悬浮/选中态强化；登录、首页、用户、角色、权限深浅主题同步。原有业务、导航、权限、接口未改。待人工验收。 [实施报告](docs/progress/fe2-02.1.md)
+
+Phase 05–06 Platform Settings 完成个人设置与系统设置：个人设置从账号菜单进入，接入真实资料、密码、会话/登录记录、主题与有效权限；系统设置使用左侧平台设置分类，接入真实系统配置、登录安全阈值、审计查询/详情/导出、平台任务、调度、健康/任务服务状态、版本与公开默认信息。新增能力矩阵、阻塞清单、未保存离开保护、深浅主题/响应式/axe 与真实集成回归。既有用户/角色/权限保持。待人工验收。 [能力矩阵](docs/progress/settings-capability-matrix.md)

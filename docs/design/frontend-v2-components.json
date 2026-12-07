@@ -2,7 +2,7 @@
   "version": 1,
   "designSystem": "VERIX Design System V2.3",
   "colorSystem": "V2.2",
-  "phase": "Phase 02.1",
+  "phase": "Phase 05–06 Settings",
   "components": [
     {
       "id": "core.theme-provider",

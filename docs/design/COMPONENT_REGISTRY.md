@@ -1,6 +1,6 @@
 # VERIX Component Registry — V2.3
 
-状态：Phase 02.1 Visual Enhancement 更新；以 [frontend-v2-components.json](frontend-v2-components.json) 为机器可读唯一清单，`pnpm --filter @verix/frontend components:check` 校验源码覆盖、导出与测试路径。
+状态：Phase 05–06 Platform Settings 更新；以 [frontend-v2-components.json](frontend-v2-components.json) 为机器可读唯一清单，`pnpm --filter @verix/frontend components:check` 校验源码覆盖、导出与测试路径。
 
 当前：**37 components / 4 layouts**（Phase 06 角色/权限管理；Phase 05.1.2 增加 Avatar 与管理页精修）。
 

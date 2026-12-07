@@ -24,6 +24,8 @@
 | FE2-02 | Frontend 2.0 Phase 02 登录页 | 独立 Auth Layout、真实认证、会话/重定向/错误状态、响应式与视觉验收 |
 | FE2-02.5 | Frontend 2.0 Color System V2.1 | 全局色彩迁移、组件/登录页换色、独立状态色、对比度与旧色扫描、前后对比截图 |
 | FE2-02.1 | Visual Enhancement | Color System V2.2、五级 Surface、语义 MetricCard、权限目录冷暖对比、前后截图与回归 |
+| FE2-05S | 个人设置 | 资料、密码、会话、登录记录、主题、有效权限；用户菜单入口 |
+| FE2-06S | 系统设置 | 参数、认证策略、审计、平台任务、调度、健康、版本；能力矩阵驱动 |
 | FE2-02.5.1 | Frontend 2.0 登录页 Editorial 品牌区 | 移除几何背景、42/58 布局、两行品牌标题、底部标语、视觉与登录回归 |
 | FE2-03 | Frontend 2.0 全局应用框架与首页 | App Shell、权限导航、个人工作台、真实项目/任务、响应式与验收证据 |
 | FE2-03.1 | Frontend 2.0 Modern Workspace 视觉升级 | 内嵌 App Shell、Surface 层级、导航选中态、首页重组、1440/1920/空状态/响应式 |

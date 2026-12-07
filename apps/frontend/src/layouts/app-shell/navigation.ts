@@ -1,4 +1,9 @@
-import { LayoutDashboard, Settings, type LucideIcon } from 'lucide-react'
+import {
+  LayoutDashboard,
+  Settings,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react'
 
 import type { AuthUser } from '@/modules/auth'
 import { hasPermission } from '@/modules/auth'
@@ -33,6 +38,7 @@ export type ModuleDefinition = {
   icon: LucideIcon
   permission?: string
   devOnly?: boolean
+  hidden?: boolean
   pages: ModulePage[]
 }
 
@@ -94,6 +100,66 @@ export const navigationRegistry: {
         },
       ],
     },
+    {
+      id: 'platform',
+      label: '平台设置',
+      group: 'system',
+      to: '/app/platform',
+      icon: Settings,
+      pages: [
+        {
+          id: 'general',
+          label: '系统参数',
+          to: '/app/platform/general',
+          permission: 'config:read',
+        },
+        {
+          id: 'security',
+          label: '认证与安全',
+          to: '/app/platform/security',
+          permission: 'config:read',
+        },
+        {
+          id: 'audit',
+          label: '审计日志',
+          to: '/app/platform/audit',
+          permission: 'audit:read',
+        },
+        {
+          id: 'tasks',
+          label: '后台任务',
+          to: '/app/platform/tasks',
+          permission: 'task:read',
+        },
+        {
+          id: 'schedule',
+          label: '调度管理',
+          to: '/app/platform/schedule',
+          permission: 'task:read',
+        },
+        {
+          id: 'health',
+          label: '运行状态',
+          to: '/app/platform/health',
+          permission: 'system:read',
+        },
+        {
+          id: 'about',
+          label: '系统信息',
+          to: '/app/platform/about',
+          permission: 'system:read',
+        },
+      ],
+    },
+    {
+      id: 'account',
+      label: '个人设置',
+      group: 'workspace',
+      to: '/app/account',
+      icon: UserRound,
+      hidden: true,
+      pages: [],
+    },
   ],
 }
 
@@ -140,6 +206,7 @@ export function buildNavigation(
       ...group,
       items: navigationRegistry.modules
         .filter((module) => module.group === group.id)
+        .filter((module) => !module.hidden)
         .filter((module) => moduleVisible(module, user, options))
         .map((module) => {
           return {

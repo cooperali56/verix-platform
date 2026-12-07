@@ -33,6 +33,14 @@ apps/frontend/src/
 | `/app/settings/users` | 用户与权限 / 用户管理 | `user:read` |
 | `/app/settings/roles` | 用户与权限 / 角色管理 | `role:read` |
 | `/app/settings/permissions` | 用户与权限 / 权限管理 | `permission:read` |
+| `/app/account` | 个人设置（用户菜单，隐藏全局侧栏入口） | 当前登录用户 |
+| `/app/platform/general` | 平台设置 / 系统参数 | `config:read`，写入 `config:update` |
+| `/app/platform/security` | 平台设置 / 认证与安全 | `config:read`，写入 `config:update` |
+| `/app/platform/audit` | 平台设置 / 审计日志 | `audit:read`，导出 `audit:export` |
+| `/app/platform/tasks` | 平台设置 / 后台任务 | `task:read`，取消/重试按操作权限 |
+| `/app/platform/schedule` | 平台设置 / 调度管理 | `task:read`，写入 `task:schedule` |
+| `/app/platform/health` | 平台设置 / 运行状态 | `system:read`，任务状态需 `task:read` |
+| `/app/platform/about` | 平台设置 / 系统信息 | `system:read` |
 | `/design` | 开发预览 | 仅 DEV |
 | `*` | NotFound | 公开 |
 
@@ -55,6 +63,8 @@ apps/frontend/src/
 - 用户管理使用真实 `GET/POST/PUT /identity/users`、`PUT /identity/users/{id}/password-reset`、`GET /identity/roles`、`PUT /identity/members/{id}/roles|status`。
 - 角色管理使用 `GET/POST/PUT/DELETE /identity/roles`、`PUT /identity/roles/{id}/status`、`GET /identity/roles/{id}/users`。
 - 权限目录使用 `GET /identity/permissions` 与 `GET /identity/permissions/{code}`；权限码来自后端注册的 `Permission` 目录。
+- 个人设置使用 `/identity/profile`、`/profile/password`、`/profile/sessions`、`/profile/logins`、`/identity/me`。
+- 平台设置使用 `/system/configuration`、`/system/version`、`/system/defaults`、`/system/health`、`/audit/*`、`/tasks/*`。
 - 一次性凭据：浏览器生成 32 字节 CSPRNG 原码，只提交 SHA-256 摘要；原码仅显示一次，不持久化、不写日志。
 - 角色列表使用服务端搜索、状态/类型筛选和分页；权限目录使用服务端注册目录与客户端分页。
 - 角色创建/编辑/授权/状态/删除均在服务端事务内执行并记录审计；停用角色立即退出有效权限计算。

@@ -1,0 +1,306 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vx-space-4);
+  width: min(1480px, 100%);
+  margin: 0 auto;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 218px minmax(0, 1fr);
+  gap: var(--vx-space-4);
+  align-items: start;
+}
+
+.index {
+  padding: var(--vx-space-2);
+}
+
+.indexTitle {
+  padding: var(--vx-space-2) var(--vx-space-3);
+  font-size: 11px;
+  font-weight: var(--vx-weight-medium);
+  letter-spacing: 0.1em;
+  color: var(--vx-color-text-secondary);
+}
+
+.indexItem {
+  display: flex;
+  gap: var(--vx-space-2);
+  align-items: center;
+  min-height: 38px;
+  padding: 0 var(--vx-space-2);
+  font-size: var(--vx-text-small);
+  color: var(--vx-color-text-secondary);
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: var(--vx-radius-sm);
+}
+
+.indexItem:hover {
+  color: var(--vx-color-text-primary);
+  background: var(--vx-color-surface-hover);
+  text-decoration: none;
+}
+
+.indexActive,
+.indexActive:hover {
+  color: var(--vx-color-text-primary);
+  background: var(--vx-color-action-surface);
+  border-color: var(--vx-color-action-border);
+}
+
+.indexDot {
+  width: 7px;
+  height: 7px;
+  background: var(--vx-color-text-secondary);
+  border-radius: var(--vx-radius-full);
+}
+
+.indexDot[data-id='general'] {
+  background: var(--vx-color-action-default);
+}
+.indexDot[data-id='security'] {
+  background: var(--vx-color-warning-default);
+}
+.indexDot[data-id='audit'] {
+  background: var(--vx-color-intelligence-default);
+}
+.indexDot[data-id='tasks'] {
+  background: var(--vx-color-information-default);
+}
+.indexDot[data-id='schedule'] {
+  background: var(--vx-color-information-default);
+}
+.indexDot[data-id='health'] {
+  background: var(--vx-color-success-default);
+}
+.indexDot[data-id='about'] {
+  background: var(--vx-color-information-default);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vx-space-4);
+  min-width: 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vx-space-4);
+}
+
+.panel {
+  padding: var(--vx-space-5);
+}
+
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vx-space-3);
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-bottom: var(--vx-space-4);
+  margin-bottom: var(--vx-space-4);
+  border-bottom: 1px solid var(--vx-color-border-hairline);
+}
+
+.panelHead h3 {
+  margin: 0;
+  font-size: var(--vx-text-content);
+  font-weight: var(--vx-weight-semibold);
+}
+
+.panelHead p {
+  margin: 3px 0 0;
+  font-size: var(--vx-text-caption);
+  color: var(--vx-color-text-secondary);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vx-space-4);
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--vx-space-4);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vx-space-2);
+  justify-content: flex-end;
+}
+
+.select {
+  min-height: var(--vx-control-md);
+  width: 100%;
+  padding: 0 var(--vx-space-3);
+  color: var(--vx-color-text-primary);
+  background: var(--vx-color-bg-canvas);
+  border: 1px solid var(--vx-color-border-control);
+  border-radius: var(--vx-radius-sm);
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--vx-color-focus-ring);
+  outline-offset: 0;
+}
+
+.tableToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vx-space-2);
+  align-items: center;
+}
+
+.mono {
+  font-family: var(--vx-font-mono);
+  font-size: 11px;
+  color: var(--vx-color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  font-size: var(--vx-text-caption);
+  color: var(--vx-color-text-secondary);
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vx-space-4);
+}
+
+.detail dl {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+}
+
+.detail dl > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--vx-space-3);
+  padding: var(--vx-space-3) 0;
+  border-bottom: 1px solid var(--vx-color-border-hairline);
+}
+
+.detail dl > div:last-child {
+  border-bottom: 0;
+}
+.detail dt {
+  font-size: var(--vx-text-caption);
+  color: var(--vx-color-text-secondary);
+}
+.detail dd {
+  margin: 0;
+  font-size: var(--vx-text-small);
+  overflow-wrap: anywhere;
+}
+
+.healthGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--vx-space-3);
+}
+
+.healthItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vx-space-2);
+  padding: var(--vx-space-4);
+  background: var(--vx-color-surface-content);
+  border: 1px solid var(--vx-color-border-weak);
+  border-radius: var(--vx-radius-md);
+}
+
+.healthItem strong {
+  font-size: var(--vx-text-content);
+}
+.healthOk {
+  color: var(--vx-color-success-default);
+}
+.healthBad {
+  color: var(--vx-color-danger-default);
+}
+
+.scheduleRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vx-space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--vx-space-4);
+  border-bottom: 1px solid var(--vx-color-border-hairline);
+}
+
+.scheduleRow:last-child {
+  border-bottom: 0;
+}
+.scheduleRow > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.scheduleRow strong {
+  font-size: var(--vx-text-small);
+}
+
+.auditJson {
+  max-height: 240px;
+  padding: var(--vx-space-3);
+  overflow: auto;
+  font-family: var(--vx-font-mono);
+  font-size: 11px;
+  color: var(--vx-color-text-secondary);
+  white-space: pre-wrap;
+  background: var(--vx-color-surface-subtle);
+  border: 1px solid var(--vx-color-border-hairline);
+  border-radius: var(--vx-radius-sm);
+}
+
+.aboutGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--vx-space-4);
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .index {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .indexTitle {
+    width: 100%;
+  }
+  .indexItem {
+    width: auto;
+  }
+  .healthGrid,
+  .aboutGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .formGrid,
+  .healthGrid,
+  .aboutGrid {
+    grid-template-columns: 1fr;
+  }
+  .panel {
+    padding: var(--vx-space-4);
+  }
+}

@@ -1,9 +1,18 @@
-import { ChevronDown, ChevronLeft, ChevronRight, LogOut, X } from 'lucide-react'
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  LogOut,
+  UserRound,
+  X,
+} from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 
 import { Icon } from '@/design-system'
 import { useAuth } from '@/modules/auth'
+import { getProfile } from '@/modules/account/api'
+import { useApiResource } from '@/shared/hooks/use-api-resource'
 
 import type { NavigationGroup, NavigationItem } from './navigation'
 import styles from './app-shell.module.css'
@@ -117,6 +126,26 @@ export function UserMenu() {
   const triggerRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const user = state.status === 'authenticated' ? state.user : null
+  const profile = useApiResource('user-menu-profile', getProfile)
+  const displayName =
+    profile.status === 'success'
+      ? profile.data.display_name || profile.data.username
+      : user?.username
+  const initial = (displayName || '?').slice(0, 1).toUpperCase()
+  const profileReload = useRef(profile.reload)
+
+  useEffect(() => {
+    profileReload.current = profile.reload
+  }, [profile])
+
+  useEffect(() => {
+    function onProfileUpdated() {
+      profileReload.current()
+    }
+    window.addEventListener('verix:profile-updated', onProfileUpdated)
+    return () =>
+      window.removeEventListener('verix:profile-updated', onProfileUpdated)
+  }, [])
 
   useEffect(() => {
     if (!open) return
@@ -171,9 +200,9 @@ export function UserMenu() {
         aria-label="账号菜单"
       >
         <span className={styles.avatar} aria-hidden="true">
-          {user.username.slice(0, 1).toUpperCase()}
+          {initial}
         </span>
-        <span className={styles.userName}>{user.username}</span>
+        <span className={styles.userName}>{displayName || user.username}</span>
         <Icon icon={ChevronDown} size="sm" />
       </button>
 
@@ -185,9 +214,21 @@ export function UserMenu() {
           ref={menuRef}
         >
           <div className={styles.userSummary}>
-            <strong>{user.username}</strong>
+            <strong>{displayName || user.username}</strong>
             <span>{user.is_admin ? '管理员' : '成员'}</span>
           </div>
+          <button
+            type="button"
+            role="menuitem"
+            className={styles.menuItem}
+            onClick={() => {
+              setOpen(false)
+              navigate('/app/account')
+            }}
+          >
+            <Icon icon={UserRound} size="sm" />
+            个人设置
+          </button>
           <button
             type="button"
             role="menuitem"

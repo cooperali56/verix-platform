@@ -59,6 +59,8 @@
 
 当前 37 components / 4 layouts，机器清单见 [frontend-v2-components.json](frontend-v2-components.json)。详表见 [FRONTEND-V2-COMPONENTS.md](FRONTEND-V2-COMPONENTS.md)。
 
+设置页模式：个人设置从账号菜单进入并使用左侧局部分类；系统设置使用全局「系统设置」分组内的平台设置入口与左侧分类，不创建全局多级树。
+
 管理页模式：`ManagementPage` + `ModuleLayout` / `ModuleTabs` + `MetricCard` / `MetricOverview` + `DataToolbar` + `DataTable` + `Pagination`；角色/权限页面复用同一模式。统计卡支持 `default / primary / information / success / warning / danger / intelligence`。
 
 核心：Button、Input、PasswordInput、Checkbox、FormField、Label、Link、Alert、Toast、Skeleton、Spinner、StatusBadge、EmptyState（compact）、ErrorState、PageHeader、PageSection、Surface、Metric、MetricCard、Avatar、WorkspaceHero、Timeline/TimelineItem、DataTable、DataToolbar、SearchInput、SegmentedFilter、Pagination、RowActionMenu、Drawer、ConfirmDialog、ManagementPage、MetricOverview、RoleBadgeList、ModuleTabs、ModuleLayout、ThemeToggle、AppShell、AuthLayout。
