@@ -101,9 +101,7 @@ test.describe('home workbench', () => {
     await mockHome(page)
     await page.goto('/app')
 
-    await expect(
-      page.getByRole('heading', { name: '质量工程工作台' }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: /你好，/ })).toBeVisible()
     await expect(page.getByText(/你好，operator/)).toBeVisible()
     await expect(page.getByText('质量工程平台')).toBeVisible()
     await expect(page.getByText('健康检查')).toBeVisible()
@@ -137,9 +135,7 @@ test.describe('home workbench', () => {
   }) => {
     await mockHome(page)
     await page.goto('/app')
-    await expect(
-      page.getByRole('heading', { name: '质量工程工作台' }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: /你好，/ })).toBeVisible()
 
     await page.getByRole('button', { name: '折叠侧边栏' }).click()
     await expect
@@ -154,9 +150,7 @@ test.describe('home workbench', () => {
       .toBeLessThan(100)
 
     await page.reload()
-    await expect(
-      page.getByRole('heading', { name: '质量工程工作台' }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: /你好，/ })).toBeVisible()
     expect(
       await page.evaluate(
         () =>
@@ -186,7 +180,7 @@ test.describe('home workbench', () => {
     await page.goto('/app')
 
     await expect(page.getByText('暂无可见项目。')).toBeVisible()
-    await expect(page.getByText('暂无待办')).toBeVisible()
+    await expect(page.getByText('暂无处理中的工作')).toBeVisible()
   })
 
   test('shows permission states without requesting forbidden resources', async ({
@@ -202,8 +196,8 @@ test.describe('home workbench', () => {
     await mockHome(page, { permissions: [] })
     await page.goto('/app')
 
-    await expect(page.getByText('无权限查看待办')).toBeVisible()
-    await expect(page.getByText(/当前账号缺少 `project:read`/)).toBeVisible()
+    await expect(page.getByText('无权限查看工作列表')).toBeVisible()
+    await expect(page.getByText(/当前账号无项目读取权限/)).toBeVisible()
     expect(dataRequests).toEqual([])
   })
 
@@ -211,17 +205,15 @@ test.describe('home workbench', () => {
     await mockHome(page, { projectsStatus: 500, tasksStatus: 500 })
     await page.goto('/app')
 
-    await expect(page.getByText('不可用', { exact: true })).toBeVisible()
-    await expect(page.getByText('待办加载失败')).toBeVisible()
+    await expect(page.getByText('工作列表暂不可用')).toBeVisible()
+    await expect(page.getByText('工作记录暂不可用')).toBeVisible()
   })
 
   test('supports tablet and mobile layouts with a drawer', async ({ page }) => {
     await mockHome(page)
     await page.setViewportSize({ width: 1024, height: 768 })
     await page.goto('/app')
-    await expect(
-      page.getByRole('heading', { name: '质量工程工作台' }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: /你好，/ })).toBeVisible()
     expect(
       await page.evaluate(
         () =>
@@ -232,9 +224,7 @@ test.describe('home workbench', () => {
 
     await page.setViewportSize({ width: 390, height: 844 })
     await page.reload()
-    await expect(
-      page.getByRole('heading', { name: '质量工程工作台' }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: /你好，/ })).toBeVisible()
     expect(
       await page.evaluate(
         () =>
@@ -253,7 +243,7 @@ test.describe('home workbench', () => {
               ?.getBoundingClientRect().left ?? -999,
         ),
       )
-      .toBe(0)
+      .toBeLessThan(20)
     await page
       .getByRole('button', { name: '关闭导航遮罩' })
       .click({ position: { x: 350, y: 400 } })
@@ -274,9 +264,7 @@ test.describe('home workbench', () => {
   }) => {
     await mockHome(page)
     await page.goto('/app')
-    await expect(
-      page.getByRole('heading', { name: '质量工程工作台' }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: /你好，/ })).toBeVisible()
 
     await page.getByRole('button', { name: '账号菜单' }).click()
     await expect(page.getByRole('menuitem', { name: '退出登录' })).toBeVisible()
@@ -296,9 +284,7 @@ test.describe('home workbench', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
     await page.reload()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-    await expect(
-      page.getByRole('heading', { name: '质量工程工作台' }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: /你好，/ })).toBeVisible()
   })
 
   test('passes an automated accessibility scan in both themes', async ({
@@ -306,9 +292,7 @@ test.describe('home workbench', () => {
   }) => {
     await mockHome(page)
     await page.goto('/app')
-    await expect(
-      page.getByRole('heading', { name: '质量工程工作台' }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: /你好，/ })).toBeVisible()
 
     for (const theme of ['dark', 'light'] as const) {
       await page.evaluate(
@@ -320,12 +304,12 @@ test.describe('home workbench', () => {
       await expect(page.getByText('质量工程平台')).toBeVisible()
       await expect(page.getByText('健康检查')).toBeVisible()
       await expect(
-        page.getByRole('button', { name: '刷新工作台' }).first(),
+        page.getByRole('button', { name: '刷新' }).first(),
       ).toBeEnabled()
       await expect
         .poll(async () =>
           page
-            .getByRole('button', { name: '刷新工作台' })
+            .getByRole('button', { name: '刷新' })
             .evaluateAll((buttons) =>
               buttons.every(
                 (button) => getComputedStyle(button).opacity === '1',

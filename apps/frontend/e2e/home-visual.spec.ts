@@ -50,10 +50,10 @@ const tasks = [
     id: 'task-2',
     business_number: 'TSK-0002',
     kind: 'maintenance.audit_retention',
-    status: 'queued',
-    progress: 0,
-    created_at: '2026-12-07T08:00:00Z',
-    updated_at: '2026-12-07T08:03:00Z',
+    status: 'succeeded',
+    progress: 100,
+    created_at: '2026-12-07T07:00:00Z',
+    updated_at: '2026-12-07T07:30:00Z',
     actor_id: 'home-user',
     schedule_kind: null,
     error_code: null,
@@ -63,7 +63,7 @@ const tasks = [
   },
 ]
 
-async function mockHome(page: Page) {
+async function mockHome(page: Page, empty = false) {
   await page.route('**/api/v1/identity/refresh', (route) =>
     route.fulfill({
       status: 200,
@@ -75,7 +75,7 @@ async function mockHome(page: Page) {
     route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify(projects),
+      body: JSON.stringify(empty ? [] : projects),
     }),
   )
   await page.route('**/api/v1/tasks*', (route) =>
@@ -83,8 +83,8 @@ async function mockHome(page: Page) {
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
-        items: tasks,
-        total: tasks.length,
+        items: empty ? [] : tasks,
+        total: empty ? 0 : tasks.length,
         limit: 100,
         offset: 0,
       }),
@@ -99,40 +99,57 @@ async function setTheme(page: Page, theme: 'dark' | 'light') {
   )
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
-  await expect(
-    page.getByRole('heading', { name: '质量工程工作台' }),
-  ).toBeVisible()
+  await expect(page.getByRole('heading', { name: /你好，/ })).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
 }
 
 test.describe('home visual baselines', () => {
-  test.beforeEach(async ({ page }) => {
-    await mockHome(page)
-  })
-
   test.skip(
     process.platform !== 'darwin',
-    'macOS baselines are the Phase 03 visual reference; Linux baselines remain pending.',
+    'macOS baselines are the Phase 03.1 visual reference; Linux baselines remain pending.',
   )
 
-  test('desktop dark', async ({ page }) => {
+  test('1440 dark', async ({ page }) => {
+    await mockHome(page)
     await page.goto('/app')
     await setTheme(page, 'dark')
-    await expect(page).toHaveScreenshot('home-desktop-dark.png', {
+    await expect(page).toHaveScreenshot('home-1440-dark.png', {
       fullPage: true,
     })
   })
 
-  test('desktop light', async ({ page }) => {
+  test('1440 light', async ({ page }) => {
+    await mockHome(page)
     await page.goto('/app')
     await setTheme(page, 'light')
-    await expect(page).toHaveScreenshot('home-desktop-light.png', {
+    await expect(page).toHaveScreenshot('home-1440-light.png', {
+      fullPage: true,
+    })
+  })
+
+  test('1920 dark', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 })
+    await mockHome(page)
+    await page.goto('/app')
+    await setTheme(page, 'dark')
+    await expect(page).toHaveScreenshot('home-1920-dark.png', {
+      fullPage: true,
+    })
+  })
+
+  test('1920 light', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 })
+    await mockHome(page)
+    await page.goto('/app')
+    await setTheme(page, 'light')
+    await expect(page).toHaveScreenshot('home-1920-light.png', {
       fullPage: true,
     })
   })
 
   test('tablet dark', async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 768 })
+    await mockHome(page)
     await page.goto('/app')
     await setTheme(page, 'dark')
     await expect(page).toHaveScreenshot('home-tablet-dark.png', {
@@ -142,6 +159,7 @@ test.describe('home visual baselines', () => {
 
   test('mobile dark', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
+    await mockHome(page)
     await page.goto('/app')
     await setTheme(page, 'dark')
     await expect(page).toHaveScreenshot('home-mobile-dark.png', {
@@ -149,7 +167,19 @@ test.describe('home visual baselines', () => {
     })
   })
 
+  test('real empty state dark', async ({ page }) => {
+    await mockHome(page, true)
+    await page.goto('/app')
+    await setTheme(page, 'dark')
+    await expect(page.getByText('暂无处理中的工作')).toBeVisible()
+    await expect(page.getByText('暂无工作记录')).toBeVisible()
+    await expect(page).toHaveScreenshot('home-empty-dark.png', {
+      fullPage: true,
+    })
+  })
+
   test('collapsed sidebar dark', async ({ page }) => {
+    await mockHome(page)
     await page.goto('/app')
     await setTheme(page, 'dark')
     await page.getByRole('button', { name: '折叠侧边栏' }).click()
@@ -164,6 +194,17 @@ test.describe('home visual baselines', () => {
       )
       .toBe(64)
     await expect(page).toHaveScreenshot('home-collapsed-dark.png', {
+      fullPage: true,
+    })
+  })
+
+  test('account menu interaction dark', async ({ page }) => {
+    await mockHome(page)
+    await page.goto('/app')
+    await setTheme(page, 'dark')
+    await page.getByRole('button', { name: '账号菜单' }).click()
+    await expect(page.getByRole('menuitem', { name: '退出登录' })).toBeVisible()
+    await expect(page).toHaveScreenshot('home-menu-open-dark.png', {
       fullPage: true,
     })
   })

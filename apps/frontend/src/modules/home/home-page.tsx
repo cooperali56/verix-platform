@@ -1,26 +1,28 @@
 import {
-  ArrowUpRight,
+  AlertCircle,
+  Boxes,
   CheckCircle2,
   History,
-  Palette,
   RefreshCw,
   ShieldX,
 } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
 
 import {
   Button,
   EmptyState,
-  ErrorState,
   Icon,
-  PageHeader,
+  Metric,
   PageSection,
   Skeleton,
   StatusBadge,
+  Surface,
+  WorkspaceHero,
 } from '@/design-system'
-import { useAuth, hasPermission } from '@/modules/auth'
 import { buildNavigation } from '@/layouts/app-shell/navigation'
 import { useRecentVisits } from '@/layouts/app-shell/recent-visits'
+import { hasPermission, useAuth } from '@/modules/auth'
 import { isApiError, userMessage } from '@/shared/api'
 import {
   useApiResource,
@@ -62,20 +64,24 @@ export function HomePage() {
     (projects.status === 'loading' && projects.data !== undefined) ||
     (tasks.status === 'loading' && tasks.data !== undefined)
 
-  const activeTasks =
+  const userTasks =
     tasks.status === 'success'
-      ? tasks.data.items
-          .filter(
-            (task) =>
-              task.actor_id === user.id &&
-              ACTIVE_TASK_STATUSES.has(task.status),
-          )
-          .sort(
-            (left, right) =>
-              new Date(right.updated_at).getTime() -
-              new Date(left.updated_at).getTime(),
-          )
+      ? tasks.data.items.filter((task) => task.actor_id === user.id)
       : []
+  const activeTasks = userTasks
+    .filter((task) => ACTIVE_TASK_STATUSES.has(task.status))
+    .sort(
+      (left, right) =>
+        new Date(right.updated_at).getTime() -
+        new Date(left.updated_at).getTime(),
+    )
+  const workRecords = userTasks
+    .filter((task) => !ACTIVE_TASK_STATUSES.has(task.status))
+    .sort(
+      (left, right) =>
+        new Date(right.updated_at).getTime() -
+        new Date(left.updated_at).getTime(),
+    )
 
   const visibleGroups = buildNavigation(user, { dev: import.meta.env.DEV })
   const visibleTargets = new Set(
@@ -90,6 +96,23 @@ export function HomePage() {
     visibleTargets.has(visit.to),
   )
 
+  const projectMetric = projectMetricFor(projects, canReadProjects)
+  const taskMetric = taskMetricFor(
+    tasks,
+    canReadTasks,
+    activeTasks.length,
+    '处理中任务',
+    '由你提交且仍在处理中。',
+  )
+  const recordMetric = taskMetricFor(
+    tasks,
+    canReadTasks,
+    workRecords.length,
+    '工作记录',
+    '已完成或结束的任务。',
+    '最近完成或结束的任务。',
+  )
+
   function refreshAll() {
     projects.reload()
     tasks.reload()
@@ -97,72 +120,57 @@ export function HomePage() {
 
   return (
     <div className={styles.home}>
-      <PageHeader
-        eyebrow="工作台"
-        title="质量工程工作台"
-        description={
-          <>你好，{user.username}。这里汇总你的待办、可见项目与最近访问。</>
+      <WorkspaceHero
+        eyebrow="VERIX · 质量工程工作空间"
+        title={
+          <>
+            你好，<span className={styles.heroAccent}>{user.username}</span>
+          </>
         }
+        description="让质量工程更精准，更高效。今天从这里继续你的工作。"
         actions={
           <Button
-            variant="secondary"
+            variant="ghost"
             size="sm"
             leadingIcon={RefreshCw}
-            loading={
-              projects.status === 'loading' || tasks.status === 'loading'
-            }
+            loading={refreshing}
             onClick={refreshAll}
           >
-            刷新工作台
+            刷新
           </Button>
         }
       />
 
-      <div className={styles.grid}>
-        <div className={styles.primaryColumn}>
-          <PageSection
-            title="工作概览"
-            description="账号、权限与当前真实数据能力。"
-            className={styles.panel}
-          >
-            <dl className={styles.overview}>
-              <div className={styles.overviewRow}>
-                <dt>当前账号</dt>
-                <dd>
-                  <span className={styles.account}>{user.username}</span>
-                  <StatusBadge tone={user.is_admin ? 'success' : 'neutral'}>
-                    {user.is_admin ? '管理员' : '成员'}
-                  </StatusBadge>
-                </dd>
-              </div>
-              <div className={styles.overviewRow}>
-                <dt>可用权限</dt>
-                <dd>{user.permissions.length} 项</dd>
-              </div>
-              <div className={styles.overviewRow}>
-                <dt>可见项目</dt>
-                <dd>
-                  <ProjectSummary state={projects} canRead={canReadProjects} />
-                </dd>
-              </div>
-            </dl>
-          </PageSection>
+      <div className={styles.metrics} id="overview" aria-label="工作数据概览">
+        <Metric
+          label="可见项目"
+          value={projectMetric.value}
+          hint={projectMetric.hint}
+          loading={projectMetric.loading}
+          className={styles.metric}
+        />
+        <Metric
+          label={taskMetric.label}
+          value={taskMetric.value}
+          hint={taskMetric.hint}
+          loading={taskMetric.loading}
+          className={styles.metric}
+        />
+        <Metric
+          label={recordMetric.label}
+          value={recordMetric.value}
+          hint={recordMetric.hint}
+          loading={recordMetric.loading}
+          className={styles.metric}
+        />
+      </div>
 
+      <div className={styles.grid}>
+        <Surface className={styles.workSurface}>
           <PageSection
-            title="我的待办"
-            description="由当前账号提交且仍在处理中的任务。"
-            className={`${styles.panel} ${styles.todoPanel}`}
-            action={
-              <Button
-                variant="ghost"
-                size="sm"
-                leadingIcon={RefreshCw}
-                onClick={tasks.reload}
-                disabled={!canReadTasks}
-              >
-                刷新
-              </Button>
-            }
+            id="work"
+            title="我的工作"
+            description="由你提交且仍在处理中的任务。"
           >
             <TaskPanel
               state={tasks}
@@ -170,124 +178,126 @@ export function HomePage() {
               tasks={activeTasks}
             />
           </PageSection>
-        </div>
+        </Surface>
 
-        <div className={styles.secondaryColumn}>
-          <PageSection
-            title="快捷入口"
-            description="仅展示已实现页面和可执行操作。"
-            className={styles.panel}
-          >
-            <div className={styles.quickActions}>
-              <Button
-                variant="secondary"
-                fullWidth
-                leadingIcon={RefreshCw}
-                onClick={refreshAll}
-                loading={refreshing}
-              >
-                刷新工作台
-              </Button>
-              {import.meta.env.DEV ? (
-                <RouterLink to="/design" className={styles.quickLink}>
-                  <Icon icon={Palette} size="sm" />
-                  设计系统预览
-                  <Icon icon={ArrowUpRight} size="sm" />
-                </RouterLink>
-              ) : null}
+        <div className={styles.sideColumn}>
+          <Surface className={styles.sideSurface}>
+            <PageSection
+              title="工作记录与最近访问"
+              description="已完成记录与本机访问历史。"
+            >
+              <div className={styles.recordBlock}>
+                <h3 className={styles.subheading}>工作记录</h3>
+                <WorkRecordPanel
+                  state={tasks}
+                  canRead={canReadTasks}
+                  records={workRecords.slice(0, 3)}
+                />
+              </div>
+              <div className={styles.recordBlock}>
+                <h3 className={styles.subheading}>最近访问</h3>
+                {visibleRecentVisits.length === 0 ? (
+                  <EmptyState
+                    size="compact"
+                    icon={History}
+                    title="暂无最近访问"
+                    description="访问过的页面会显示在这里。"
+                  />
+                ) : (
+                  <ul className={styles.recentList}>
+                    {visibleRecentVisits.map((visit) => (
+                      <li key={visit.to}>
+                        <RouterLink to={visit.to} className={styles.recentLink}>
+                          <Icon icon={History} size="sm" />
+                          {visit.label}
+                        </RouterLink>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </PageSection>
+          </Surface>
+
+          <Surface tone="muted" className={styles.capability}>
+            <div className={styles.capabilityHeader}>
+              <div className={styles.capabilityTitle}>
+                <Icon icon={Boxes} size="sm" />
+                <h2>能力边界</h2>
+              </div>
+              <StatusBadge tone="neutral">仅展示已实现</StatusBadge>
             </div>
-            <p className={styles.availability}>
-              <StatusBadge tone="neutral">未接入</StatusBadge>
-              项目详情与任务详情页面尚未接入；当前只提供概览和列表查看。
-            </p>
-          </PageSection>
-
-          <PageSection
-            title="最近访问"
-            description="保留最近访问过的已实现页面。"
-            className={styles.panel}
-          >
-            {visibleRecentVisits.length === 0 ? (
-              <EmptyState
-                icon={History}
-                title="暂无最近访问"
-                description="访问过的页面会显示在这里。"
-              />
-            ) : (
-              <ul className={styles.recentList}>
-                {visibleRecentVisits.map((visit) => (
-                  <li key={visit.to}>
-                    <RouterLink to={visit.to} className={styles.recentLink}>
-                      <Icon icon={History} size="sm" />
-                      {visit.label}
-                    </RouterLink>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </PageSection>
+            <div className={styles.capabilityLinks}>
+              <a href="#overview">项目概览</a>
+              <a href="#work">我的工作</a>
+              <span className={styles.capabilityMuted}>
+                项目详情与任务详情 · 未接入
+              </span>
+            </div>
+          </Surface>
         </div>
       </div>
     </div>
   )
 }
 
-function ProjectSummary({
-  state,
-  canRead,
-}: {
-  state: ApiResource<Project[]>
-  canRead: boolean
-}) {
+function projectMetricFor(
+  state: ApiResource<Project[]>,
+  canRead: boolean,
+): { value: ReactNode; hint: string; loading: boolean } {
   if (!canRead) {
-    return (
-      <span className={styles.inlineState}>
-        <StatusBadge tone="neutral">无权限</StatusBadge>
-        当前账号缺少 `project:read` 权限。
-      </span>
-    )
+    return { value: '—', hint: '当前账号无项目读取权限。', loading: false }
   }
   if (state.status === 'loading') {
-    return <Skeleton lines={2} width="100%" />
+    return { value: '—', hint: '正在读取项目。', loading: true }
   }
   if (state.status === 'error') {
-    if (isApiError(state.error) && state.error.status === 403) {
-      return (
-        <span className={styles.inlineState}>
-          <StatusBadge tone="neutral">无权限</StatusBadge>
-          {state.error.message}
-        </span>
-      )
-    }
-    return (
-      <span className={styles.inlineState}>
-        <StatusBadge tone="failure">不可用</StatusBadge>
-        {state.error.message}
-        <Button variant="ghost" size="sm" onClick={state.reload}>
-          重试
-        </Button>
-      </span>
-    )
+    return { value: '—', hint: '项目数据暂不可用。', loading: false }
   }
   if (state.status !== 'success' || state.data.length === 0) {
-    return <span className={styles.muted}>暂无可见项目。</span>
+    return { value: 0, hint: '暂无可见项目。', loading: false }
   }
-  return (
-    <div className={styles.projectSummary}>
-      <span className={styles.muted}>共 {state.data.length} 个</span>
-      <ul>
-        {state.data.slice(0, 3).map((project) => (
-          <li key={project.id}>
-            <strong>{project.name}</strong>
-            <code>{project.business_number}</code>
-          </li>
-        ))}
-      </ul>
-      {state.data.length > 3 ? (
-        <span className={styles.muted}>另有 {state.data.length - 3} 个</span>
-      ) : null}
-    </div>
-  )
+  return {
+    value: state.data.length,
+    hint: state.data
+      .slice(0, 3)
+      .map((project) => project.name)
+      .join(' · '),
+    loading: false,
+  }
+}
+
+function taskMetricFor(
+  state: ApiResource<TaskPage>,
+  canRead: boolean,
+  count: number,
+  label: string,
+  emptyHint: string,
+  nonEmptyHint?: string,
+): { value: ReactNode; hint: string; loading: boolean; label: string } {
+  if (!canRead) {
+    return {
+      value: '—',
+      hint: '当前账号无任务读取权限。',
+      loading: false,
+      label,
+    }
+  }
+  if (state.status === 'loading') {
+    return { value: '—', hint: '正在读取任务。', loading: true, label }
+  }
+  if (state.status === 'error') {
+    return { value: '—', hint: '任务数据暂不可用。', loading: false, label }
+  }
+  if (state.status !== 'success') {
+    return { value: 0, hint: emptyHint, loading: false, label }
+  }
+  return {
+    value: count,
+    hint: count === 0 ? emptyHint : (nonEmptyHint ?? `${count} 项需要关注。`),
+    loading: false,
+    label,
+  }
 }
 
 function TaskPanel({
@@ -302,8 +312,9 @@ function TaskPanel({
   if (!canRead) {
     return (
       <EmptyState
+        size="compact"
         icon={ShieldX}
-        title="无权限查看待办"
+        title="无权限查看工作列表"
         description="当前账号缺少 task:read 权限，无法读取任务数据。"
       />
     )
@@ -321,18 +332,24 @@ function TaskPanel({
     if (isApiError(state.error) && state.error.status === 403) {
       return (
         <EmptyState
+          size="compact"
           icon={ShieldX}
-          title="无权限查看待办"
+          title="无权限查看工作列表"
           description="当前账号缺少 task:read 权限，无法读取任务数据。"
         />
       )
     }
     return (
-      <ErrorState
-        title="待办加载失败"
+      <EmptyState
+        size="compact"
+        icon={AlertCircle}
+        title="工作列表暂不可用"
         description={userMessage(state.error, '任务数据暂时不可用。')}
-        requestId={isApiError(state.error) ? state.error.requestId : undefined}
-        onRetry={state.reload}
+        action={
+          <Button variant="ghost" size="sm" onClick={state.reload}>
+            重试
+          </Button>
+        }
       />
     )
   }
@@ -340,8 +357,9 @@ function TaskPanel({
   if (tasks.length === 0) {
     return (
       <EmptyState
+        size="compact"
         icon={CheckCircle2}
-        title="暂无待办"
+        title="暂无处理中的工作"
         description="当前没有由你提交且仍在处理中的任务。"
       />
     )
@@ -362,7 +380,20 @@ function TaskPanel({
               </StatusBadge>
             </div>
             <div className={styles.taskMeta}>
-              <span>进度 {task.progress}%</span>
+              <div
+                className={styles.progressTrack}
+                role="progressbar"
+                aria-label={`${taskKindLabel(task.kind)}进度`}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={task.progress}
+              >
+                <span
+                  className={styles.progressValue}
+                  style={{ width: `${task.progress}%` }}
+                />
+              </div>
+              <span>{task.progress}%</span>
               <span>更新于 {formatDateTime(task.updated_at)}</span>
             </div>
           </li>
@@ -375,5 +406,71 @@ function TaskPanel({
         </p>
       ) : null}
     </div>
+  )
+}
+
+function WorkRecordPanel({
+  state,
+  canRead,
+  records,
+}: {
+  state: ApiResource<TaskPage>
+  canRead: boolean
+  records: TaskSummary[]
+}) {
+  if (!canRead) {
+    return (
+      <EmptyState
+        size="compact"
+        icon={ShieldX}
+        title="无权限查看工作记录"
+        description="当前账号缺少 task:read 权限。"
+      />
+    )
+  }
+
+  if (state.status === 'loading' && !state.data) {
+    return <Skeleton lines={3} />
+  }
+
+  if (state.status === 'error') {
+    return (
+      <EmptyState
+        size="compact"
+        icon={AlertCircle}
+        title="工作记录暂不可用"
+        description="任务数据暂时不可用。"
+      />
+    )
+  }
+
+  if (records.length === 0) {
+    return (
+      <EmptyState
+        size="compact"
+        icon={CheckCircle2}
+        title="暂无工作记录"
+        description="已完成或结束的任务会显示在这里。"
+      />
+    )
+  }
+
+  return (
+    <ul className={styles.recordList}>
+      {records.map((task) => (
+        <li key={task.id} className={styles.recordItem}>
+          <div className={styles.recordTitle}>
+            <strong>{taskKindLabel(task.kind)}</strong>
+            <code>{task.business_number}</code>
+          </div>
+          <div className={styles.recordMeta}>
+            <StatusBadge tone={TASK_STATUS_TONES[task.status] ?? 'neutral'}>
+              {TASK_STATUS_LABELS[task.status] ?? task.status}
+            </StatusBadge>
+            <span>{formatDateTime(task.updated_at)}</span>
+          </div>
+        </li>
+      ))}
+    </ul>
   )
 }

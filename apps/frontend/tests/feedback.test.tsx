@@ -75,6 +75,17 @@ describe('feedback components', () => {
     expect(onRetry).toHaveBeenCalledTimes(1)
   })
 
+  it('renders the compact empty state variant', () => {
+    render(
+      <EmptyState
+        size="compact"
+        title="暂无工作记录"
+        description="完成或结束的任务会显示在这里。"
+      />,
+    )
+    expect(screen.getByRole('status').getAttribute('data-size')).toBe('compact')
+  })
+
   it('shows and dismisses a toast', () => {
     render(
       <ToastProvider>

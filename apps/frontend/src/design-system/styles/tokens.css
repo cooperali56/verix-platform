@@ -7,7 +7,16 @@
   --vx-color-bg-sidebar: #432e23;
   --vx-color-bg-surface: #35312c;
   --vx-color-bg-hover: #403a33;
+  --vx-color-surface-app: var(--vx-color-bg-canvas);
+  --vx-color-surface-workspace: #2f2b26;
+  --vx-color-surface-content: var(--vx-color-bg-surface);
+  --vx-color-surface-hover: var(--vx-color-bg-hover);
   --vx-color-border-subtle: #554d43;
+  --vx-color-border-hairline: color-mix(
+    in srgb,
+    var(--vx-color-border-subtle) 52%,
+    transparent
+  );
   --vx-color-border-control: #8c7d6d;
   --vx-color-text-primary: #f1ebe2;
   --vx-color-text-secondary: #c2b5a5;
@@ -102,6 +111,7 @@
     'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono',
     monospace;
   --vx-text-display: 34px;
+  --vx-text-metric: 38px;
   --vx-text-page: 26px;
   --vx-text-section: 20px;
   --vx-text-content: 16px;
@@ -127,9 +137,12 @@
 
   --vx-page-gutter: 32px;
   --vx-section-gap: 32px;
+  --vx-shell-gutter: 12px;
+  --vx-shell-gap: 12px;
   --vx-radius-sm: 6px;
   --vx-radius-md: 8px;
   --vx-radius-lg: 12px;
+  --vx-radius-xl: 16px;
   --vx-radius-full: 999px;
   --vx-control-sm: 32px;
   --vx-control-md: 40px;
@@ -160,7 +173,16 @@
   --vx-color-bg-sidebar: #805538;
   --vx-color-bg-surface: #e9e0d3;
   --vx-color-bg-hover: #ded3c3;
+  --vx-color-surface-app: var(--vx-color-bg-canvas);
+  --vx-color-surface-workspace: #f2ebe1;
+  --vx-color-surface-content: var(--vx-color-bg-surface);
+  --vx-color-surface-hover: var(--vx-color-bg-hover);
   --vx-color-border-subtle: #d0c3b2;
+  --vx-color-border-hairline: color-mix(
+    in srgb,
+    var(--vx-color-border-subtle) 52%,
+    transparent
+  );
   --vx-color-border-control: #8c7d6d;
   --vx-color-text-primary: #332b24;
   --vx-color-text-secondary: #685a4b;

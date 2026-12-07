@@ -20,6 +20,13 @@
   border-radius: var(--vx-radius-full);
 }
 
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
 .title {
   margin: 0;
   font-size: var(--vx-text-content);
@@ -36,4 +43,50 @@
 
 .action {
   margin-top: var(--vx-space-2);
+}
+
+.compact {
+  flex-direction: row;
+  gap: var(--vx-space-3);
+  align-items: center;
+  padding: var(--vx-space-3) 0;
+  text-align: left;
+}
+
+.compact .icon {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  background: var(--vx-color-surface-workspace);
+  border-color: transparent;
+}
+
+.compact .copy {
+  flex: 1 1 auto;
+}
+
+.compact .title {
+  font-size: var(--vx-text-small);
+}
+
+.compact .description {
+  max-width: 58ch;
+  font-size: var(--vx-text-caption);
+}
+
+.compact .action {
+  flex: 0 0 auto;
+  margin-top: 0;
+}
+
+@media (max-width: 520px) {
+  .compact {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .compact .action {
+    width: 100%;
+  }
 }

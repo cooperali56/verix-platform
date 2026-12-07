@@ -2,7 +2,7 @@
   "version": 1,
   "designSystem": "VERIX Design System 1.0",
   "colorSystem": "V2.1",
-  "phase": "Phase 03",
+  "phase": "Phase 03.1",
   "components": [
     {
       "id": "core.theme-provider",
@@ -356,7 +356,8 @@
       ],
       "states": [
         "default",
-        "with-action"
+        "with-action",
+        "compact"
       ],
       "tests": [
         "apps/frontend/tests/feedback.test.tsx"
@@ -423,6 +424,67 @@
         "apps/frontend/tests/page-layout.test.tsx"
       ],
       "usage": "页面内容分区标题与操作位，自动关联 h2 与 aria-labelledby。"
+    },
+    {
+      "id": "layout.surface",
+      "name": "Surface",
+      "exportName": "Surface",
+      "kind": "layout",
+      "sourcePath": "apps/frontend/src/design-system/components/surface.tsx",
+      "status": "implemented",
+      "variants": [
+        "content",
+        "muted",
+        "plain"
+      ],
+      "states": [
+        "default"
+      ],
+      "tests": [
+        "apps/frontend/tests/page-layout.test.tsx"
+      ],
+      "usage": "Surface 语义容器，提供内容层/工作区层/透明层，统一 16px 圆角和发丝边界。"
+    },
+    {
+      "id": "data.metric",
+      "name": "Metric",
+      "exportName": "Metric",
+      "kind": "data",
+      "sourcePath": "apps/frontend/src/design-system/components/metric.tsx",
+      "status": "implemented",
+      "variants": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "with-hint",
+        "loading"
+      ],
+      "tests": [
+        "apps/frontend/tests/page-layout.test.tsx"
+      ],
+      "usage": "轻量数据概览指标排版：小标签、36–40px 数值、可选说明和加载骨架。"
+    },
+    {
+      "id": "layout.workspace-hero",
+      "name": "WorkspaceHero",
+      "exportName": "WorkspaceHero",
+      "kind": "layout",
+      "sourcePath": "apps/frontend/src/design-system/components/workspace-hero.tsx",
+      "status": "implemented",
+      "variants": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "with-eyebrow",
+        "with-description",
+        "with-actions"
+      ],
+      "tests": [
+        "apps/frontend/tests/page-layout.test.tsx"
+      ],
+      "usage": "品牌化工作空间欢迎区域，34px 主标题、辅助说明和单一操作位。"
     }
   ],
   "layouts": [
@@ -462,12 +524,13 @@
         "collapsed",
         "dark",
         "light",
+        "menu-open",
         "context-panel"
       ],
       "tests": [
         "apps/frontend/tests/app-shell.test.tsx"
       ],
-      "usage": "登录后全局应用框架：焦糖侧栏、顶部操作区、面包屑、页面出口与可选上下文面板；支持折叠持久化和移动端抽屉。"
+      "usage": "登录后现代工程工作空间：12px 内嵌边距、248/64px 焦糖侧栏、16px 圆角、60px 顶栏、面包屑、用户菜单与可选上下文面板；支持折叠持久化和移动端抽屉。"
     }
   ]
 }

@@ -17,13 +17,16 @@ Pair = tuple[str, str, str, float]
 # Token pairs that must remain readable for normal text, large text or UI boundaries.
 PAIRS: list[Pair] = [
     ("text-primary / canvas", "text-primary", "bg-canvas", 4.5),
+    ("text-primary / workspace", "text-primary", "surface-workspace", 4.5),
     ("text-primary / surface", "text-primary", "bg-surface", 4.5),
     ("text-secondary / canvas", "text-secondary", "bg-canvas", 4.5),
+    ("text-secondary / workspace", "text-secondary", "surface-workspace", 4.5),
     ("text-secondary / surface", "text-secondary", "bg-surface", 4.5),
     ("accent-foreground / accent", "accent-foreground", "accent-default", 4.5),
     ("accent-foreground / accent-hover", "accent-foreground", "accent-hover", 4.5),
     ("accent-foreground / accent-active", "accent-foreground", "accent-active", 4.5),
     ("link / canvas", "link", "bg-canvas", 4.5),
+    ("link / workspace", "link", "surface-workspace", 4.5),
     ("link-hover / canvas", "link-hover", "bg-canvas", 4.5),
     ("accent-auxiliary / canvas", "accent-auxiliary", "bg-canvas", 4.5),
     ("on-brand / sidebar", "on-brand", "bg-sidebar", 4.5),
@@ -94,6 +97,15 @@ def run() -> tuple[list[str], int]:
                 f"{theme:5} {label:34} {value:5.2f}:1  >= {threshold:.1f}  "
                 f"{'PASS' if passed else 'FAIL'}"
             )
+
+        selected_nav = blend(tokens["accent-foreground"], tokens["bg-sidebar"], 0.10)
+        selected_value = ratio(tokens["accent-default"], selected_nav)
+        selected_passed = selected_value >= 4.5
+        failures += not selected_passed
+        rows.append(
+            f"{theme:5} {'accent / selected nav':34} {selected_value:5.2f}:1  "
+            f">= 4.5  {'PASS' if selected_passed else 'FAIL'}"
+        )
 
         for status in STATUS:
             foreground = tokens[f"status-{status}"]

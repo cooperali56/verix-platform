@@ -20,11 +20,49 @@
   border-color: var(--vx-color-border-control);
 }
 
+.compact {
+  width: var(--vx-control-sm);
+  height: var(--vx-control-sm);
+  min-height: var(--vx-control-sm);
+  padding: 0;
+  justify-content: center;
+  border-color: transparent;
+  border-radius: var(--vx-radius-full);
+}
+
+.compact .label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 .label {
   font-size: var(--vx-text-small);
 }
 
 @media (max-width: 480px) {
+  .compact {
+    width: var(--vx-control-sm);
+    height: var(--vx-control-sm);
+    min-height: var(--vx-control-sm);
+    padding: 0;
+    justify-content: center;
+    border-color: transparent;
+    border-radius: var(--vx-radius-full);
+  }
+
+  .compact .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
   .label {
     position: absolute;
     width: 1px;

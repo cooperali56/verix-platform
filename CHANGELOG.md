@@ -3,6 +3,7 @@
 - P06-FE-03 扩展前端资产为可操作展厅，增加组件图库、布局与场景、图表、交互和深链接。[验收记录](docs/progress/p06-fe-03/playground.md)
 
 ## [Unreleased]
+- 2026-12-07：FE2-03.1 完成 Modern Workspace 视觉升级，重塑内嵌式 App Shell、Surface 层级、导航选中态与首页信息结构；新增 Metric、Surface、WorkspaceHero 与紧凑空状态，更新 1440/1920/响应式/空状态证据。[实施报告](docs/progress/fe2-03.1.md)
 - 2026-12-07：FE2-03 建立全局 App Shell 与个人质量工程工作台首页，加入权限导航、折叠侧栏、真实项目/任务数据、空/无权限/异常状态、响应式与视觉基线；登录页保持不变。[实施报告](docs/progress/fe2-03.md)
 - 2026-12-07：FE2-02.5.1 优化登录页品牌区为 Editorial 极简风，移除几何背景，桌面 42/58，品牌标题两行并使用青柠强调；登录表单与认证逻辑不变。[实施报告](docs/progress/fe2-02.5.1.md)
 - 2026-12-07：FE2-02.5 重构 Color System V2.1（暖沙陶灰/焦糖浓棕/电光青柠），建立独立状态语义色与品牌区高对比文字 Token；新增对比度/旧色扫描门禁，更新组件、登录页、Playground 与视觉基线。[实施报告](docs/progress/fe2-02.5.md)

@@ -76,9 +76,6 @@ export function Sidebar({
           title={collapsed ? '展开侧边栏' : '折叠侧边栏'}
         >
           <Icon icon={collapsed ? ChevronRight : ChevronLeft} size="sm" />
-          <span className={styles.collapseLabel}>
-            {collapsed ? '展开' : '折叠'}
-          </span>
         </button>
       </div>
     </aside>

@@ -15,10 +15,8 @@ export function Breadcrumbs({ groups }: { groups: NavigationGroup[] }) {
   return (
     <nav className={styles.breadcrumbs} aria-label="面包屑">
       <ol>
-        <li className={styles.breadcrumbRoot}>VERIX</li>
         {current ? (
           <>
-            <li aria-hidden="true">/</li>
             <li>{current.group.label}</li>
             <li aria-hidden="true">/</li>
             <li aria-current="page">{current.item.label}</li>
@@ -50,7 +48,7 @@ export function TopBar({
         <Breadcrumbs groups={groups} />
       </div>
       <div className={styles.topbarActions}>
-        <ThemeToggle />
+        <ThemeToggle compact />
         <UserMenu />
       </div>
     </header>

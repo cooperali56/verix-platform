@@ -98,9 +98,7 @@ test.describe('login page', () => {
     await page.keyboard.press('Enter')
 
     await expect(page).toHaveURL(/\/app$/)
-    await expect(
-      page.getByRole('heading', { name: '质量工程工作台' }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: /你好，/ })).toBeVisible()
   })
 
   test('shows a generic invalid-credential error', async ({ page }) => {
@@ -161,9 +159,7 @@ test.describe('login page', () => {
     await page.goto('/login')
 
     await expect(page).toHaveURL(/\/app$/)
-    await expect(
-      page.getByRole('heading', { name: '质量工程工作台' }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: /你好，/ })).toBeVisible()
   })
 
   test('redirects an anonymous visitor away from the protected entry', async ({

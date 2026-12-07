@@ -1,6 +1,6 @@
 # VERIX Color System V2.1
 
-状态：Phase 02.5 已实现，待人工视觉验收。运行时唯一来源为 `apps/frontend/src/design-system/styles/tokens.css`。
+状态：Phase 03.1 已实现，待人工视觉验收。运行时唯一来源为 `apps/frontend/src/design-system/styles/tokens.css`。
 
 ## 构成原则
 
@@ -23,7 +23,11 @@
 | `bg.surface` | `#35312C` | 内容容器 |
 | `bg.sidebar` | `#432E23` | 导航/品牌区域 |
 | `bg.hover` | `#403A33` | 悬停背景 |
+| `surface.workspace` | `#2F2B26` | 内嵌工作区 |
+| `surface.content` | `#35312C` | 内容容器 |
+| `surface.hover` | `#403A33` | 悬停层 |
 | `border.subtle` | `#554D43` | 分割线 |
+| `border.hairline` | 55% 混合 | 发丝分隔 |
 | `border.control` | `#8C7D6D` | 控件边界 |
 | `text.primary` | `#F1EBE2` | 主要文字 |
 | `text.secondary` | `#C2B5A5` | 次要文字 |
@@ -47,7 +51,11 @@
 | `bg.surface` | `#E9E0D3` | 内容容器 |
 | `bg.sidebar` | `#805538` | 导航/品牌区域 |
 | `bg.hover` | `#DED3C3` | 悬停背景 |
+| `surface.workspace` | `#F2EBE1` | 内嵌工作区 |
+| `surface.content` | `#E9E0D3` | 内容容器 |
+| `surface.hover` | `#DED3C3` | 悬停层 |
 | `border.subtle` | `#D0C3B2` | 分割线 |
+| `border.hairline` | 55% 混合 | 发丝分隔 |
 | `border.control` | `#8C7D6D` | 控件边界 |
 | `text.primary` | `#332B24` | 主要文字 |
 | `text.secondary` | `#685A4B` | 次要文字 |
@@ -62,6 +70,17 @@
 | `focus.ring` | `#526B16` | 焦点环 |
 | `on-brand` | `#FFF8EF` | 焦糖品牌区主要文字 |
 | `on-brand-muted` | `#F3E4D3` | 焦糖品牌区辅助文字 |
+
+### Surface 层级
+
+| 语义 | Dark | Light | 用途 |
+|---|---|---|---|
+| `surface.app` | `#292622` | `#F7F2E9` | 应用背景 |
+| `surface.workspace` | `#2F2B26` | `#F2EBE1` | 内嵌主工作区 |
+| `surface.content` | `#35312C` | `#E9E0D3` | 页面内容容器 / Surface |
+| `surface.hover` | `#403A33` | `#DED3C3` | 悬停与局部选中层 |
+
+层级按“应用 < 工作区 < 内容 < 悬停”递进，优先用明度和留白区分；边框只使用 `border.hairline` 或分隔线，不包围每个区块。
 
 ## 状态语义色（独立于品牌青柠）
 
@@ -82,12 +101,12 @@
 - **Input/Checkbox**：`bg.canvas` 输入底、`border.control` 边界、`focus.ring` 焦点；错误使用 `status.failure`。
 - **Link**：`link` / `link.hover`，不直接复用青柠按钮 Token。
 - **Alert/Toast/StatusBadge**：成功、失败、警告、信息、运行、中性分别使用独立状态 Token；状态同时有文字/图标，不依赖色相。
-- **导航/品牌区域**：`bg.sidebar` + `on-brand` / `on-brand-muted`；不使用页面正文 Token。
+- **导航/品牌区域**：`bg.sidebar` + `on-brand` / `on-brand-muted`；选中态使用 10% 深色叠加层、`accent.default` 文字/图标和左侧 3px 标记，不使用整块青柠填充。
 - **图表/表格/弹窗**（后续阶段）：必须从同一语义 Token 派生；新增颜色先登记 Token。
 
 ## 对比度
 
-`pnpm --filter @verix/frontend contrast:check` 校验 60 组组合，当前 0 失败。关键结果：
+`pnpm --filter @verix/frontend contrast:check` 校验 68 组组合，当前 0 失败。关键结果：
 
 | 组合 | 比例 |
 |---|---|
@@ -101,9 +120,13 @@
 | 深色焦糖品牌文字 / 品牌区 | 10.72:1 |
 | 浅色焦糖品牌文字 / 品牌区 | 6.09:1 |
 | 电光青柠品牌主标题 / 焦糖品牌区 | 5.20:1 |
+| 深色正文 / 工作区 | 11.86:1 |
+| 浅色正文 / 工作区 | 11.74:1 |
+| 深色导航选中青柠 / 选中层 | 10.52:1 |
+| 浅色导航选中青柠 / 选中层 | 5.70:1 |
 | 浅色控件边界 / 内容面 | 3.05:1（非文本 ≥3） |
 
-完整逐项结果见 [Phase 02.5 对比度报告](../progress/fe2-02.5-contrast.md)。自动检查覆盖可计算文本/边界对比度，不等同于完整 WCAG 认证；键盘、焦点、axe 与人工视觉仍需验收。
+完整逐项结果见 [Color System 对比度报告](../progress/fe2-02.5-contrast.md)（Phase 03.1 增补 Surface 与导航选中组合）。自动检查覆盖可计算文本/边界对比度，不等同于完整 WCAG 认证；键盘、焦点、axe 与人工视觉仍需验收。
 
 ## 旧色清理
 

@@ -10,10 +10,16 @@ export { EmptyState, type EmptyStateProps } from './components/empty-state'
 export { ErrorState, type ErrorStateProps } from './components/error-state'
 export { FormField, type FormFieldProps } from './components/form-field'
 export { Icon, type IconProps, type IconSize } from './components/icon'
+export { Metric, type MetricProps } from './components/metric'
 export { Input, type InputProps, type InputSize } from './components/input'
 export { Label, type LabelProps } from './components/label'
 export { Link, type LinkProps, type LinkVariant } from './components/link'
 export { PageHeader, type PageHeaderProps } from './components/page-header'
+export {
+  Surface,
+  type SurfaceProps,
+  type SurfaceTone,
+} from './components/surface'
 export { PageSection, type PageSectionProps } from './components/page-section'
 export {
   PasswordInput,
@@ -41,6 +47,10 @@ export {
   type ToastTone,
 } from './components/toast'
 export { ThemeToggle } from './theme-toggle'
+export {
+  WorkspaceHero,
+  type WorkspaceHeroProps,
+} from './components/workspace-hero'
 export {
   DEFAULT_THEME,
   THEME_STORAGE_KEY,

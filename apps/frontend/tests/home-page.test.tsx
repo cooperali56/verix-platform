@@ -87,9 +87,8 @@ describe('HomePage', () => {
     renderHome()
 
     expect(
-      await screen.findByRole('heading', { name: '质量工程工作台' }),
+      await screen.findByRole('heading', { name: /你好，operator/ }),
     ).not.toBeNull()
-    expect(screen.getByText(/你好，operator/)).not.toBeNull()
     expect(await screen.findByText('质量工程平台')).not.toBeNull()
     expect(await screen.findByText('健康检查')).not.toBeNull()
     expect(screen.getByText('运行中')).not.toBeNull()
@@ -100,7 +99,8 @@ describe('HomePage', () => {
     renderHome()
 
     expect(await screen.findByText('暂无可见项目。')).not.toBeNull()
-    expect(await screen.findByText('暂无待办')).not.toBeNull()
+    expect(await screen.findByText('暂无处理中的工作')).not.toBeNull()
+    expect(await screen.findByText('暂无工作记录')).not.toBeNull()
   })
 
   it('shows permission states without calling data APIs', async () => {
@@ -114,10 +114,8 @@ describe('HomePage', () => {
       }),
     )
 
-    expect(await screen.findByText('无权限查看待办')).not.toBeNull()
-    expect(
-      await screen.findByText(/当前账号缺少 `project:read`/),
-    ).not.toBeNull()
+    expect(await screen.findByText('无权限查看工作列表')).not.toBeNull()
+    expect(await screen.findByText(/当前账号无项目读取权限/)).not.toBeNull()
     expect(request).not.toHaveBeenCalled()
   })
 
@@ -133,8 +131,8 @@ describe('HomePage', () => {
     }) as typeof apiClient.request)
     renderHome()
 
-    expect(await screen.findByText('不可用')).not.toBeNull()
-    expect(await screen.findByText('待办加载失败')).not.toBeNull()
+    expect(await screen.findByText('工作列表暂不可用')).not.toBeNull()
+    expect(await screen.findByText('工作记录暂不可用')).not.toBeNull()
   })
 
   it('shows a recent implemented page from local navigation history', async () => {

@@ -3,7 +3,14 @@ import type { ReactNode } from 'react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 
-import { Button, PageHeader, PageSection } from '@/design-system'
+import {
+  Button,
+  Metric,
+  PageHeader,
+  PageSection,
+  Surface,
+  WorkspaceHero,
+} from '@/design-system'
 
 describe('page layout components', () => {
   it('renders a page header with description and actions', () => {
@@ -36,6 +43,29 @@ describe('page layout components', () => {
     expect(screen.getByRole('heading', { name: '我的待办' })).not.toBeNull()
     expect(screen.getByText('说明')).not.toBeNull()
     expect(screen.getByRole('button', { name: '刷新' })).not.toBeNull()
+  })
+
+  it('renders surface, metric and workspace hero primitives', () => {
+    const { container } = render(
+      <>
+        <Surface tone="muted" data-testid="surface">
+          <WorkspaceHero
+            eyebrow="VERIX · 工作空间"
+            title="你好，operator"
+            description="继续你的质量工程工作。"
+            actions={<Button size="sm">刷新</Button>}
+          />
+          <Metric label="可见项目" value={3} hint="质量工程平台" />
+        </Surface>
+      </>,
+    )
+    expect(
+      screen.getByRole('heading', { name: '你好，operator' }),
+    ).not.toBeNull()
+    expect(screen.getByText('VERIX · 工作空间')).not.toBeNull()
+    expect(screen.getByText('质量工程平台')).not.toBeNull()
+    expect(screen.getByRole('button', { name: '刷新' })).not.toBeNull()
+    expect(container.querySelector('[data-tone="muted"]')).not.toBeNull()
   })
 
   it('renders links inside a router context', () => {

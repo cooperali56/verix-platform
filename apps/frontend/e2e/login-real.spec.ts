@@ -25,21 +25,15 @@ test.describe('real authentication', () => {
     await page.getByRole('button', { name: '登录' }).click()
 
     await expect(page).toHaveURL(/\/app$/)
-    await expect(
-      page.getByRole('heading', { name: '质量工程工作台' }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: /你好，/ })).toBeVisible()
     await expect(page.getByText(username).first()).toBeVisible()
 
     await page.goto('/login')
     await expect(page).toHaveURL(/\/app$/)
-    await expect(
-      page.getByRole('heading', { name: '质量工程工作台' }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: /你好，/ })).toBeVisible()
 
     await page.reload()
-    await expect(
-      page.getByRole('heading', { name: '质量工程工作台' }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: /你好，/ })).toBeVisible()
 
     await page.getByRole('button', { name: '账号菜单' }).click()
     await page.getByRole('menuitem', { name: '退出登录' }).click()

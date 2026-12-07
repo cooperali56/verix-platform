@@ -1,0 +1,39 @@
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vx-space-1);
+  min-width: 0;
+}
+
+.label {
+  margin: 0;
+  font-size: var(--vx-text-caption);
+  font-weight: var(--vx-weight-medium);
+  letter-spacing: 0.06em;
+  color: var(--vx-color-text-secondary);
+}
+
+.value {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: var(--vx-text-metric);
+  font-weight: var(--vx-weight-semibold);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--vx-color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.skeleton {
+  border-radius: var(--vx-radius-sm);
+}
+
+.hint {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--vx-text-caption);
+  color: var(--vx-color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
