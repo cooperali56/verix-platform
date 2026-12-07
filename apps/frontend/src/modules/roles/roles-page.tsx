@@ -20,7 +20,7 @@ import {
   FormField,
   Input,
   ManagementPage,
-  Metric,
+  MetricCard,
   MetricOverview,
   PageSection,
   Pagination,
@@ -154,7 +154,11 @@ export function RolesPage() {
       width: '27%',
       cell: (row) => (
         <div className={styles.roleIdentity}>
-          <span className={styles.roleIcon} aria-hidden="true">
+          <span
+            className={styles.roleIcon}
+            data-builtin={row.builtin}
+            aria-hidden="true"
+          >
             {row.builtin ? <ShieldCheck size={16} /> : <Shield size={16} />}
           </span>
           <div className={styles.roleCopy}>
@@ -324,35 +328,30 @@ export function RolesPage() {
       }
       metrics={
         <MetricOverview>
-          <Surface variant="feature" className={styles.featureMetric}>
-            <Metric
-              tone="feature"
-              label="角色总数"
-              value={stats?.total ?? '—'}
-              hint="全部已登记角色"
-              icon={Users}
-              loading={roles.status === 'loading'}
-            />
-          </Surface>
-          <Surface variant="standard" className={styles.metricModule}>
-            <Metric
-              label="启用角色"
-              value={stats?.enabled ?? '—'}
-              hint="可参与有效授权"
-              icon={ShieldCheck}
-              iconTone="info"
-              loading={roles.status === 'loading'}
-            />
-          </Surface>
-          <Surface variant="standard" className={styles.metricModule}>
-            <Metric
-              label="内置角色"
-              value={stats?.builtin ?? '—'}
-              hint="由系统维护"
-              icon={Shield}
-              loading={roles.status === 'loading'}
-            />
-          </Surface>
+          <MetricCard
+            variant="primary"
+            label="角色总数"
+            value={stats?.total ?? '—'}
+            hint="全部已登记角色"
+            icon={Users}
+            loading={roles.status === 'loading'}
+          />
+          <MetricCard
+            variant="success"
+            label="启用角色"
+            value={stats?.enabled ?? '—'}
+            hint="可参与有效授权"
+            icon={ShieldCheck}
+            loading={roles.status === 'loading'}
+          />
+          <MetricCard
+            variant="intelligence"
+            label="内置角色"
+            value={stats?.builtin ?? '—'}
+            hint="由系统维护"
+            icon={Shield}
+            loading={roles.status === 'loading'}
+          />
         </MetricOverview>
       }
     >

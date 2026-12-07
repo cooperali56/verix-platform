@@ -34,8 +34,8 @@
 
 .active,
 .active:hover {
-  color: var(--vx-color-link);
-  border-bottom-color: var(--vx-color-accent-default);
+  color: var(--vx-color-action-emphasis);
+  border-bottom-color: var(--vx-color-action-default);
 }
 
 .tab:focus-visible {

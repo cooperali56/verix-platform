@@ -3,6 +3,7 @@
 - P06-FE-03 扩展前端资产为可操作展厅，增加组件图库、布局与场景、图表、交互和深链接。[验收记录](docs/progress/p06-fe-03/playground.md)
 
 ## [Unreleased]
+- 2026-12-07：Phase 02.1 Visual Enhancement：Color System V2.2、五级 Surface、语义统计卡与权限目录冷暖对比；补充前后视觉对比与回归。[实施报告](docs/progress/fe2-02.1.md)
 - 2026-12-07：FE2-06 新增角色管理、权限管理与用户角色联动；角色状态/权限授权/关联用户、权限目录反查、停用角色撤权、`permission:read` 迁移、审计与真实接口闭环。[实施报告](docs/progress/fe2-06.md)
 - 2026-12-07：FE2-05.1.2 精修 Management UI：ModuleLayout 标题去重、用户账号业务区、Feature/Standard 指标、搜索防抖、头像/角色标签/表格/工具栏、焦点边框范围修正。[实施报告](docs/progress/fe2-05.1.2.md)
 - 2026-12-07：FE2-05.1.1 重构全局导航为 Global/Module/Page 三层与 Navigation Registry，新增 ModuleTabs/ModuleLayout、ManagementPage、DataToolbar、SegmentedFilter、RoleBadgeList；精修用户管理表格、搜索/筛选、角色、分页与刷新。[实施报告](docs/progress/fe2-05.1.1.md)

@@ -1,6 +1,6 @@
 # VERIX Component Registry — V2.3
 
-状态：Phase 06 更新；以 [frontend-v2-components.json](frontend-v2-components.json) 为机器可读唯一清单，`pnpm --filter @verix/frontend components:check` 校验源码覆盖、导出与测试路径。
+状态：Phase 02.1 Visual Enhancement 更新；以 [frontend-v2-components.json](frontend-v2-components.json) 为机器可读唯一清单，`pnpm --filter @verix/frontend components:check` 校验源码覆盖、导出与测试路径。
 
 当前：**37 components / 4 layouts**（Phase 06 角色/权限管理；Phase 05.1.2 增加 Avatar 与管理页精修）。
 
@@ -37,7 +37,7 @@
 | `data.filter-group` | FilterGroup | 状态筛选分组 |
 | `data.pagination` | Pagination | 服务端分页 |
 | `control.row-action-menu` | RowActionMenu | 行内操作菜单 |
-| `data.metric-card` | MetricCard | 轻量指标卡 |
+| `data.metric-card` | MetricCard | 7 种语义统计卡 |
 | `layout.drawer` | Drawer | 新建/编辑/详情右侧抽屉 |
 | `feedback.confirm-dialog` | ConfirmDialog | 风险操作确认 |
 | `layout.management-page` | ManagementPage | 管理页统一骨架 |

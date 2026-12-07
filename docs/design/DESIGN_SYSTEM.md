@@ -1,30 +1,32 @@
 # VERIX Design System V2.3
 
-状态：Design System V2.3（Phase 04 固化，Phase 06 角色/权限管理）。色彩系统仍为 **Color System V2.1**。
+状态：Design System V2.3（Phase 04 固化，Phase 06 角色/权限；Phase 02.1 Visual Enhancement 更新）。色彩系统为 **Color System V2.2**。
 
 ## 1. 品牌与比例
 
-暖沙陶灰 × 焦糖浓棕 × 电光青柠，视觉构成约 70% / 22% / 8%。比例是设计原则，不是像素配额。
+深岩暖灰 × 矿物陶灰 × 焦糖浓棕 × 电光青柠 × 冰川科技蓝，视觉构成约 45% / 25% / 16% / 8% / 6%。比例是设计原则，不是像素配额。
 
-- 暖沙陶灰：页面、工作区、内容容器、文字和发丝分隔。
-- 焦糖浓棕：侧栏、品牌/Feature 容器、导航。
-- 电光青柠：主操作、焦点、选中标记和少量品牌强调，不大面积铺底。
-- 状态色独立于品牌青柠。
+- 深岩/矿物暖灰：页面、工作区、卡片、表头和文字基底。
+- 焦糖浓棕：侧栏、品牌区和少量 Feature 容器。
+- 电光青柠：主操作、当前选中、焦点和关键数据，不大面积铺底。
+- 冰川科技蓝：链接、信息、普通详情操作和部分模块分类。
+- 薄荷绿/琥珀/危险粉/智能紫：Success、Warning、Danger、Intelligence，不替代品牌青柠。
+- 语义色族完整提供 `default/foreground/surface/border/hover/active/emphasis/muted` Token。
 
-详细颜色与对比度见 [Color System V2.1](FRONTEND-V2-COLOR-SYSTEM.md)。
+详细颜色与对比度见 [Color System V2.2](FRONTEND-V2-COLOR-SYSTEM.md)。
 
 ## 2. Surface 与容器
 
 | 语义 | Dark | Light | 用途 |
 |---|---|---|---|
-| `surface.app` | `#1D1B18` | `#F4EEE5` | 应用底层 |
-| `surface.workspace` | `#292622` | `#F7F2E9` | 主工作区 |
-| `surface.content` | `#38342E` | `#FCF8F1` | Standard Surface |
-| `surface.subtle` | `#312E29` | `#F0E9DE` | Subtle Surface |
-| `surface.elevated` | `#454039` | `#FFFDF8` | Elevated / 浮层 |
-| `surface.feature` | `#51392B` | `#805538` | Feature Surface |
-| `surface.hover` | `#403B35` | `#E8DFD1` | 悬停层 |
-| `border.weak` | `#5B5145` | `#D8CCBA` | 容器弱边框 |
+| `surface.0` | `#1E1E1B` | `#EFE7DB` | 应用最外层 |
+| `surface.1` | `#272622` | `#F7F1E7` | 主工作区 |
+| `surface.2` | `#35332E` | `#FFFDF8` | 卡片/数据区 |
+| `surface.3` | `#434039` | `#F0E7D9` | 表头/控件/工具栏 |
+| `surface.4` | `#514C42` | `#FFFFFF` | 菜单/抽屉/弹窗 |
+| `surface.feature` | `#5A3D2C` | `#7A4F35` | Feature Surface |
+| `surface.hover` | `#434039` | `#EDE3D5` | 悬停层 |
+| `border.weak` | `#6A6255` | `#DED2C2` | 容器弱边框 |
 | `border.hairline` | `border.weak` 44% 混合 | 同左 | 内部发丝分隔 |
 
 五种公共容器：
@@ -57,7 +59,7 @@
 
 当前 37 components / 4 layouts，机器清单见 [frontend-v2-components.json](frontend-v2-components.json)。详表见 [FRONTEND-V2-COMPONENTS.md](FRONTEND-V2-COMPONENTS.md)。
 
-管理页模式：`ManagementPage` + `ModuleLayout` / `ModuleTabs` + `MetricOverview` + `DataToolbar` + `DataTable` + `Pagination`；角色/权限页面复用同一模式。
+管理页模式：`ManagementPage` + `ModuleLayout` / `ModuleTabs` + `MetricCard` / `MetricOverview` + `DataToolbar` + `DataTable` + `Pagination`；角色/权限页面复用同一模式。统计卡支持 `default / primary / information / success / warning / danger / intelligence`。
 
 核心：Button、Input、PasswordInput、Checkbox、FormField、Label、Link、Alert、Toast、Skeleton、Spinner、StatusBadge、EmptyState（compact）、ErrorState、PageHeader、PageSection、Surface、Metric、MetricCard、Avatar、WorkspaceHero、Timeline/TimelineItem、DataTable、DataToolbar、SearchInput、SegmentedFilter、Pagination、RowActionMenu、Drawer、ConfirmDialog、ManagementPage、MetricOverview、RoleBadgeList、ModuleTabs、ModuleLayout、ThemeToggle、AppShell、AuthLayout。
 
@@ -65,7 +67,7 @@
 
 - 文本 WCAG AA 4.5:1；大文本 3:1；控件/焦点 3:1。
 - 语义 HTML、可见焦点、键盘可达、状态不只依赖颜色。
-- 自动对比度检查覆盖 82 组组合；axe 覆盖登录、首页、Playground。
+- 自动对比度检查覆盖 86 组组合；axe 覆盖登录、首页、Playground、用户、角色、权限。
 
 ## 7. 变更规则
 

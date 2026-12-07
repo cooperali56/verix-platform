@@ -1,17 +1,17 @@
 # VERIX 设计规范入口
 
-Frontend 2.0 Phase 01/02/02.5/02.5.1 已验收；Phase 03/03.1/03.2 已验收；Phase 03.3 Modular UI & Spatial Hierarchy 已验收；Phase 04 Design System V2.3 已固化；Phase 05.1 已验收；Phase 05.1.1 已验收；Phase 05.1.2 已验收；Phase 06 角色管理 / 权限管理已实现，等待人工验收。Frontend 1.0 的 ORBIT V3 已归档，旧页面、组件、Token 和样式不得恢复或搬运复用。
+Frontend 2.0 Phase 01/02/02.5/02.5.1 已验收；Phase 03/03.1/03.2 已验收；Phase 03.3 Modular UI & Spatial Hierarchy 已验收；Phase 04 Design System V2.3 已固化；Phase 05.1 已验收；Phase 05.1.1 已验收；Phase 05.1.2 已验收；Phase 06 已实现；Phase 02.1 Visual Enhancement 已实现，等待人工验收。Frontend 1.0 的 ORBIT V3 已归档，旧页面、组件、Token 和样式不得恢复或搬运复用。
 
 ## 设计方向
 
-暖沙陶灰 × 焦糖浓棕 × 电光青柠（Color System V2.1）；Modern Modular UI、Bento Grid、五种 Surface 容器、Spatial Hierarchy、轻量时间线；默认深色、支持浅色；低密度、留白优先；简体中文；内嵌式单侧边栏与按需二级导航。避免蓝紫渐变、霓虹、玻璃拟态、堆叠卡片和无意义英文标语。
+深岩暖灰 × 矿物陶灰 × 焦糖浓棕 × 电光青柠 × 冰川科技蓝（Color System V2.2）；Modern Modular UI、Bento Grid、五种 Surface 容器、Spatial Hierarchy、轻量时间线；默认深色、支持浅色；低密度、留白优先；简体中文；内嵌式单侧边栏与按需二级导航。避免蓝紫渐变、霓虹、玻璃拟态、堆叠卡片和无意义英文标语。
 
 ## 当前入口
 
 | 内容 | 位置 |
 |---|---|
 | 设计方向与 Token 规范 | [Frontend 2.0 Design System](docs/frontend-v2/01_DESIGN_SYSTEM.md) |
-| Color System V2.1 | [色彩系统与对比度](docs/design/FRONTEND-V2-COLOR-SYSTEM.md) |
+| Color System V2.2 | [色彩系统与对比度](docs/design/FRONTEND-V2-COLOR-SYSTEM.md) |
 | 架构与依赖决策 | [ADR-0012](docs/adr/0012-frontend-v2-foundation.md) |
 | 组件登记与使用 | [Frontend 2.0 组件清单](docs/design/FRONTEND-V2-COMPONENTS.md) |
 | 前端工程规范 | [04 · 前端工程规范](docs/standards/04-FRONTEND-STANDARD.md) |

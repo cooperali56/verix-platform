@@ -1,170 +1,109 @@
-# VERIX Color System V2.1
+# VERIX Color System V2.2
 
-状态：Phase 03.3 已实现，待人工视觉验收。运行时唯一来源为 `apps/frontend/src/design-system/styles/tokens.css`。
+状态：Phase 02.1 Visual Enhancement 已实现，待人工视觉验收。运行时唯一来源为 `apps/frontend/src/design-system/styles/tokens.css`。
 
-## 构成原则
+## 1. 构成原则
 
-暖沙陶灰 × 焦糖浓棕 × 电光青柠，视觉构成约 70% / 22% / 8%。比例是设计原则，不是像素配额：
+保留暖沙陶灰 × 焦糖浓棕 × 电光青柠的品牌识别，引入冰川科技蓝、薄荷绿、琥珀与智能紫形成克制的冷暖对比。目标视觉面积约为：
 
-- 暖沙陶灰承担页面、容器、边框和文字基底。
-- 焦糖浓棕用于导航/品牌区域，使用独立高对比文字 Token。
-- 电光青柠只用于主操作、链接、焦点和少量品牌强调，不作为大面积背景。
-- 状态色独立于品牌青柠，避免“青柠 = 成功”的误读。
+- 45% 深岩暖灰 `#242320`：页面与主工作区。
+- 25% 矿物陶灰 `#393630` 区间：卡片、表头与控件。
+- 16% 焦糖浓棕 `#65412D` 区间：侧栏、品牌区和少量 Feature 容器。
+- 8% 电光青柠 `#CFF65C`：主操作、当前选中、焦点与关键数据。
+- 6% 冰川科技蓝 `#69B9E8`：信息、链接、辅助详情与部分分类。
 
-废弃原鼠尾草绿单色系及石墨暖铜候选方案。
+比例是整体视觉指导，不要求每个页面机械执行。禁止把系统改成传统蓝白后台，也禁止所有组件都变成彩色组件。
 
-## 语义色
+## 2. 五级 Surface
 
 ### 深色
 
-| Token | 值 | 用途 |
+| Surface | 值 | 用途 |
 |---|---|---|
-| `bg.canvas` | `#292622` | 页面背景 |
-| `bg.surface` | `#38342E` | 标准内容容器 |
-| `bg.sidebar` | `#432E23` | 导航/品牌区域 |
-| `bg.hover` | `#403B35` | 悬停背景 |
-| `surface.app` | `#1D1B18` | 应用底层 |
-| `surface.workspace` | `#292622` | 主工作区 |
-| `surface.content` | `#38342E` | 标准内容容器 |
-| `surface.subtle` | `#312E29` | 弱内容容器 |
-| `surface.elevated` | `#454039` | 提升容器/浮层 |
-| `surface.feature` | `#51392B` | 品牌特色容器 |
-| `surface.hover` | `#403B35` | 悬停层 |
-| `border.subtle` | `#554D43` | 分割线 |
-| `border.weak` | `#5B5145` | 容器弱边框 |
-| `border.hairline` | 44% 混合 | 内部发丝分隔 |
-| `border.control` | `#8C7D6D` | 控件边界 |
-| `text.primary` | `#F1EBE2` | 主要文字 |
-| `text.secondary` | `#C2B5A5` | 次要文字 |
-| `accent.default` | `#D0F65A` | 主操作色 |
-| `accent.hover` | `#DDFB83` | 操作悬停 |
-| `accent.active` | `#B7DE3F` | 操作按下 |
-| `accent.border` | `#D0F65A` | 主操作边界 |
-| `accent.foreground` | `#22271A` | 主按钮文字 |
-| `accent.auxiliary` | `#C9A181` | 品牌辅助色 |
-| `link` | `#D0F65A` | 链接 |
-| `link.hover` | `#DDFB83` | 链接悬停 |
-| `focus.ring` | `#D0F65A` | 焦点环 |
-| `on-brand` | `#F1EBE2` | 焦糖品牌区主要文字 |
-| `on-brand-muted` | `#C2B5A5` | 焦糖品牌区辅助文字 |
-| `on-feature` | `#F1EBE2` | 特色容器主要文字 |
-| `on-feature-muted` | `#C2B5A5` | 特色容器辅助文字 |
+| Surface 0 | `#1E1E1B` | 应用最外层 |
+| Surface 1 | `#272622` | 主工作区 |
+| Surface 2 | `#35332E` | 卡片、内容区 |
+| Surface 3 | `#434039` | 表头、控件、工具栏 |
+| Surface 4 | `#514C42` | 菜单、抽屉、弹窗 |
+
+页面背景使用 `#242320` 深岩暖灰；侧栏/品牌区使用焦糖棕。表头使用 Surface 3，数据区使用 Surface 2，浮层使用 Surface 4。
 
 ### 浅色
 
-| Token | 值 | 用途 |
+| Surface | 值 | 用途 |
 |---|---|---|
-| `bg.canvas` | `#F7F2E9` | 页面背景 |
-| `bg.surface` | `#FCF8F1` | 标准内容容器 |
-| `bg.sidebar` | `#805538` | 导航/品牌区域 |
-| `bg.hover` | `#E8DFD1` | 悬停背景 |
-| `surface.app` | `#F4EEE5` | 应用底层 |
-| `surface.workspace` | `#F7F2E9` | 主工作区 |
-| `surface.content` | `#FCF8F1` | 标准内容容器 |
-| `surface.subtle` | `#F0E9DE` | 弱内容容器 |
-| `surface.elevated` | `#FFFDF8` | 提升容器/浮层 |
-| `surface.feature` | `#805538` | 品牌特色容器 |
-| `surface.hover` | `#E8DFD1` | 悬停层 |
-| `border.subtle` | `#D0C3B2` | 分割线 |
-| `border.weak` | `#D8CCBA` | 容器弱边框 |
-| `border.hairline` | 44% 混合 | 内部发丝分隔 |
-| `border.control` | `#8C7D6D` | 控件边界 |
-| `text.primary` | `#332B24` | 主要文字 |
-| `text.secondary` | `#685A4B` | 次要文字 |
-| `accent.default` | `#D0F65A` | 主操作色 |
-| `accent.hover` | `#B7DE3F` | 操作悬停 |
-| `accent.active` | `#99BE2C` | 操作按下 |
-| `accent.border` | `#526B16` | 浅色青柠按钮深色边界 |
-| `accent.foreground` | `#22271A` | 主按钮文字 |
-| `accent.auxiliary` | `#805538` | 品牌辅助色 |
-| `link` | `#526B16` | 链接 |
-| `link.hover` | `#3F5410` | 链接悬停 |
-| `focus.ring` | `#526B16` | 焦点环 |
-| `on-brand` | `#FFF8EF` | 焦糖品牌区主要文字 |
-| `on-brand-muted` | `#F3E4D3` | 焦糖品牌区辅助文字 |
-| `on-feature` | `#FFF8EF` | 特色容器主要文字 |
-| `on-feature-muted` | `#F3E4D3` | 特色容器辅助文字 |
+| Surface 0 | `#EFE7DB` | 应用最外层 |
+| Surface 1 | `#F7F1E7` | 主工作区 |
+| Surface 2 | `#FFFDF8` | 卡片、内容区 |
+| Surface 3 | `#F0E7D9` | 表头、控件、工具栏 |
+| Surface 4 | `#FFFFFF` | 菜单、抽屉、弹窗 |
 
-### Surface 层级与容器体系
+浅色主题使用独立的值，不直接复用深色背景。
 
-| 语义 | Dark | Light | 用途 |
+## 3. 语义色族
+
+每个色族均暴露以下完整 Token：
+
+`default`、`foreground`、`surface`、`border`、`hover`、`active`、`emphasis`、`muted`。
+
+| 色族 | 深色默认/强调 | 浅色默认/强调 | 主要用途 |
 |---|---|---|---|
-| `surface.app` | `#1D1B18` | `#F4EEE5` | 应用底层 |
-| `surface.workspace` | `#292622` | `#F7F2E9` | 主工作区 |
-| `surface.content` | `#38342E` | `#FCF8F1` | Standard Surface |
-| `surface.subtle` | `#312E29` | `#F0E9DE` | Subtle Surface |
-| `surface.elevated` | `#454039` | `#FFFDF8` | Elevated Surface / 浮层 |
-| `surface.feature` | `#51392B` | `#805538` | Feature Surface |
-| `surface.hover` | `#403B35` | `#E8DFD1` | 悬停层 |
+| Action | `#CFF65C` | `#CFF65C` / `#526B16` | 主按钮、选中、焦点、关键数据 |
+| Information | `#69B9E8` | `#1E5F82` | 链接、普通详情操作、信息标签 |
+| Success | `#4ED6A5` | `#1E6B4C` | 成功、启用、健康 |
+| Warning | `#F2B66D` | `#7A4B0F` | 警告、受保护权限、需关注 |
+| Danger | `#F17883` | `#9C3040` | 失败、风险、危险操作 |
+| Intelligence | `#B69DF5` | `#5D4093` | 智能能力、内置/分类辅助色 |
 
-公共容器五种变体：
+深色 Danger/Intelligence 的文字强调使用 `#F59AA3` / `#C8B6F8`，以在低饱和表面上保持 WCAG AA；默认色仍保留品牌指定值用于填充和图标。
 
-1. **Standard Surface**：独立背景、弱边框、12px 圆角。
-2. **Feature Surface**：焦糖品牌背景、16px 圆角、独立前景文字。
-3. **Subtle Surface**：独立弱背景、可选弱边界、12px 圆角。
-4. **Open Section**：透明无边框，仅用于标题、说明和工具栏。
-5. **Elevated Surface**：提升背景、弱边框、16px 圆角与浮层阴影。
+`surface` 使用色族与 Surface 2 的低比例混合；`border` 使用中低比例混合，避免大面积高饱和色块。
 
-层级按“应用 < 工作区 < Subtle < Standard < Elevated”递进；Feature 是横向品牌分支，不参与普通层级排序。禁止所有模块统一成同一种卡片，也禁止把容器全部取消。
+## 4. 兼容语义别名
 
-## 状态语义色（独立于品牌青柠）
+既有组件继续使用 V2.1 语义变量，值已映射到新色族：
 
-| 语义 | Dark | Light |
-|---|---|---|
-| success | `#9ACB8D` | `#35602E` |
-| failure | `#ECA99C` | `#92372E` |
-| warning | `#E3B56A` | `#6E4610` |
-| info | `#A6C4DA` | `#2F5570` |
-| running | `#8FB8C8` | `#2F5F6A` |
-| neutral | `#C2B5A5` | `#5E5043` |
+- `accent.*` → `action.*`
+- `link` → `information.default`
+- `status.success` → `success`
+- `status.failure` → `danger.emphasis`
+- `status.warning` → `warning`
+- `status.info/running` → `information`
+- `status.intelligence` → `intelligence.emphasis`
+- `status.neutral` → `text.secondary`
 
-状态背景为对应状态色 12% 混合，边框为 38% 混合；状态文字与 12% 状态背景在页面/内容面上均 ≥ 4.5:1。
+这样业务页面不需要硬编码颜色，也不需要为新旧 Token 维护两套样式。
 
-## 组件映射
+## 5. 统计卡片
 
-- **Button primary**：`accent.default` 背景 + `accent.foreground` 文字 + `accent.border` 边界；悬停/按下切换对应 Token。浅色主题保留深色边界。
-- **Input/Checkbox**：`bg.canvas` 输入底、`border.control` 边界、`focus.ring` 焦点；错误使用 `status.failure`。
-- **Link**：`link` / `link.hover`，不直接复用青柠按钮 Token。
-- **Alert/Toast/StatusBadge**：成功、失败、警告、信息、运行、中性分别使用独立状态 Token；状态同时有文字/图标，不依赖色相。
-- **导航/品牌区域**：`bg.sidebar` + `on-brand` / `on-brand-muted`；选中态使用 10% 深色叠加层、`accent.default` 文字/图标和左侧 3px 标记，不使用整块青柠填充。
-- **图表/表格/弹窗**（后续阶段）：必须从同一语义 Token 派生；新增颜色先登记 Token。
+`MetricCard` 支持 `default / primary / information / success / warning / danger / intelligence`：
 
-## 对比度
+- 低饱和度语义 surface 背景；
+- 同色系边框；
+- 图标容器使用语义默认色与浅色底；
+- 数字使用文字安全的 emphasis 色；
+- Default 使用 Standard Surface 与主文字色。
 
-`pnpm --filter @verix/frontend contrast:check` 校验 82 组组合，当前 0 失败。关键结果：
+页面映射：
 
-| 组合 | 比例 |
-|---|---|
-| 深色正文 / 页面背景 | 12.71:1 |
-| 深色次要文字 / 页面背景 | 7.49:1 |
-| 浅色正文 / 页面背景 | 12.46:1 |
-| 浅色次要文字 / 页面背景 | 5.97:1 |
-| 主按钮文字 / 青柠（深/浅） | 12.39:1 |
-| 浅色青柠悬停 / 按下 | 9.86:1 / 7.11:1 |
-| 浅色链接 / 页面背景 | 5.42:1 |
-| 深色焦糖品牌文字 / 品牌区 | 10.72:1 |
-| 浅色焦糖品牌文字 / 品牌区 | 6.09:1 |
-| 电光青柠品牌主标题 / 焦糖品牌区 | 5.20:1 |
-| 深色正文 / 工作区 | 12.71:1 |
-| 浅色正文 / 工作区 | 12.46:1 |
-| 深色正文 / 标准容器 | 10.43:1 |
-| 浅色正文 / 标准容器 | 13.12:1 |
-| 特色容器文字 / 焦糖 | 9.00:1 / 6.09:1 |
-| 深色导航选中青柠 / 选中层 | 10.52:1 |
-| 浅色导航选中青柠 / 选中层 | 5.70:1 |
-| 浅色控件边界 / 内容面 | 3.05:1（非文本 ≥3） |
+- 用户管理：筛选结果 Primary；本页启用 Success；本页停用 Warning。
+- 角色管理：角色总数 Primary；启用角色 Success；内置角色 Intelligence。
+- 权限管理：权限点总数 Primary；业务模块 Information；受保护权限 Warning。
 
-完整逐项结果见 [Color System 对比度报告](../progress/fe2-02.5-contrast.md)（Phase 03.1 增补 Surface 与导航选中组合）。自动检查覆盖可计算文本/边界对比度，不等同于完整 WCAG 认证；键盘、焦点、axe 与人工视觉仍需验收。
+不再允许所有统计卡片使用同一背景和同一数字颜色。
 
-## 旧色清理
+## 6. 文字与对比度
 
-`pnpm --filter @verix/frontend colors:check` 扫描 `apps/frontend/src` 与 `index.html` 中的旧鼠尾草/石墨/暖铜色值和术语，当前 0 命中。
+- 深色主要文字 `#F5F0E8`，次要文字 `#CEC4B7`。
+- 浅色主要文字 `#2C2620`，次要文字 `#5F5346`。
+- 正常字号目标 WCAG AA 4.5:1；控件/焦点 3:1。
+- `make check` 自动检查 86 组 Token 对比度；axe 覆盖登录、首页、用户、角色、权限。axe 不替代人工视觉验收。
 
-历史 `docs/progress/fe2-00`、`fe2-01`、`fe2-02` 记录保留旧主题作为历史证据，不参与运行时扫描，也不得作为新页面依据。
+## 7. 视觉约束
 
-## 迁移与扩展
-
-- 新增颜色先加入 `tokens.css` 的深/浅主题块，再在组件中使用；业务页面禁止硬编码十六进制色值。
-- 状态色保持独立；不要把品牌青柠用于成功/警告等状态语义。
-- 修改 Token 后运行 `pnpm check`、`pnpm test`、`make visual`，并重新生成受影响的视觉基线。
-- 对比度或旧色扫描失败时先修复 Token/组件，不要跳过检查或更新基线掩盖差异。
+- 不使用渐变、霓虹、玻璃拟态或过度阴影。
+- 不使用大面积高饱和蓝紫；Information/Intelligence 只用于信息、分类和智能能力。
+- 青柠只用于主操作、当前选中和关键数据，不作为页面大面积底色。
+- 侧栏保留焦糖棕品牌区，但页面主体以深岩暖灰、矿物陶灰和冷色信息层为主，降低单一暖棕色占比。
+- 所有组件必须使用语义 Token，禁止散落十六进制颜色。
+- 新颜色或新状态必须先扩展 Token 与对比度检查，再进入业务页面。

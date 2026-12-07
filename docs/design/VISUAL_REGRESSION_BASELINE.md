@@ -2,7 +2,7 @@
 
 基线日期：2026-12-07。环境：macOS Darwin + Playwright Chromium/Firefox/WebKit；视觉项目 Chromium。
 
-Phase 04 基线 15 张；Phase 05.1/05.1.1 用户管理 9 张；Phase 06 角色/权限 6 张，共 30 张。
+Phase 04 基线 15 张；Phase 05.1/05.1.1 用户管理 9 张；Phase 06 角色/权限 6 张，共 30 张；Phase 02.1 已全部按 Color System V2.2 重生成。
 
 ## 覆盖
 

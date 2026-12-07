@@ -1,4 +1,11 @@
-import { ArrowRight, Plus, Trash2 } from 'lucide-react'
+import {
+  Activity,
+  ArrowRight,
+  Layers,
+  Plus,
+  ShieldCheck,
+  Trash2,
+} from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import {
@@ -10,6 +17,7 @@ import {
   FormField,
   Input,
   Link,
+  MetricCard,
   PasswordInput,
   Skeleton,
   Spinner,
@@ -23,6 +31,11 @@ import { useDocumentTitle } from '@/shared/lib/use-document-title'
 import styles from './design-playground-page.module.css'
 
 const colorTokens = [
+  ['--vx-color-surface-0', 'Surface 0 · 应用底'],
+  ['--vx-color-surface-1', 'Surface 1 · 工作区'],
+  ['--vx-color-surface-2', 'Surface 2 · 卡片'],
+  ['--vx-color-surface-3', 'Surface 3 · 表头/控件'],
+  ['--vx-color-surface-4', 'Surface 4 · 抽屉/菜单'],
   ['--vx-color-bg-canvas', '页面背景'],
   ['--vx-color-bg-sidebar', '侧栏背景'],
   ['--vx-color-bg-surface', '内容面'],
@@ -50,6 +63,7 @@ const statusTokens = [
   ['--vx-color-status-warning', '警告'],
   ['--vx-color-status-info', '信息'],
   ['--vx-color-status-running', '运行'],
+  ['--vx-color-status-intelligence', '智能'],
   ['--vx-color-status-neutral', '中性'],
 ] as const
 
@@ -70,6 +84,8 @@ const statusBadges: Array<{ tone: StatusTone; label: string }> = [
   { tone: 'failure', label: '失败' },
   { tone: 'warning', label: '待处理' },
   { tone: 'running', label: '运行中' },
+  { tone: 'info', label: '信息' },
+  { tone: 'intelligence', label: '智能' },
   { tone: 'neutral', label: '未开始' },
 ]
 
@@ -104,6 +120,7 @@ export function DesignPlaygroundPage() {
           <a href="#colors">色彩</a>
           <a href="#typography">文字层级</a>
           <a href="#spacing">间距与尺寸</a>
+          <a href="#metrics">统计卡片</a>
           <a href="#controls">表单控件</a>
           <a href="#feedback">状态与反馈</a>
           <a href="#states">空状态与异常</a>
@@ -174,6 +191,57 @@ export function DesignPlaygroundPage() {
               目标 WCAG
               AA。自动检查覆盖可检测的对比度与语义问题，最终视觉仍以人工验收为准。
             </p>
+          </Section>
+
+          <Section
+            id="metrics"
+            title="统计卡片"
+            description="统计卡片统一使用语义变体；背景低饱和、边框与图标容器同色系，数字使用可读强调色。"
+          >
+            <div className={styles.metricGrid}>
+              <MetricCard
+                variant="primary"
+                label="Action"
+                value="128"
+                hint="主行动指标"
+                icon={Activity}
+              />
+              <MetricCard
+                variant="information"
+                label="Information"
+                value="5"
+                hint="系统与模块信息"
+                icon={Layers}
+              />
+              <MetricCard
+                variant="success"
+                label="Success"
+                value="96%"
+                hint="健康或完成率"
+                icon={ShieldCheck}
+              />
+              <MetricCard
+                variant="warning"
+                label="Warning"
+                value="7"
+                hint="需关注事项"
+                icon={ShieldCheck}
+              />
+              <MetricCard
+                variant="danger"
+                label="Danger"
+                value="3"
+                hint="失败或风险"
+                icon={ShieldCheck}
+              />
+              <MetricCard
+                variant="intelligence"
+                label="Intelligence"
+                value="12"
+                hint="AI/智能能力"
+                icon={Activity}
+              />
+            </div>
           </Section>
 
           <Section

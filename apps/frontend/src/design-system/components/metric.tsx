@@ -6,7 +6,15 @@ import { Icon } from './icon'
 import { Skeleton } from './skeleton'
 import styles from './metric.module.css'
 
-export type MetricTone = 'default' | 'feature'
+export type MetricTone =
+  | 'default'
+  | 'feature'
+  | 'primary'
+  | 'information'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'intelligence'
 export type MetricIconTone = 'neutral' | 'info' | 'accent'
 
 export type MetricProps = {

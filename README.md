@@ -4,7 +4,7 @@
 
 新会话从 [START-HERE](START-HERE.md) 开始。了解当前进度请查看 [PROJECT_STATUS](PROJECT_STATUS.md) 和 [TASKS](TASKS.md)。
 
-**Frontend 2.0 Phase 04 基线已固化；Phase 06 角色管理 / 权限管理已实现，等待人工验收。** Frontend 1.0 已归档；当前提供设计系统、App Shell、真实登录页、个人质量工程工作台和开发预览。前端工作先读 [执行包](docs/frontend-v2/README.md) 与 [前端 AI 约束](docs/frontend-v2/AGENTS.frontend.md)，一次只执行一个已验收阶段。
+**Frontend 2.0 Phase 02.1 Visual Enhancement 已实现，等待人工验收。** Frontend 1.0 已归档；当前提供设计系统、App Shell、真实登录页、个人质量工程工作台和开发预览。前端工作先读 [执行包](docs/frontend-v2/README.md) 与 [前端 AI 约束](docs/frontend-v2/AGENTS.frontend.md)，一次只执行一个已验收阶段。
 
 ## 本地开发
 
@@ -26,7 +26,7 @@ make dev-migrate
 | 前后端工程 | [后端规范](docs/standards/03-BACKEND-STANDARD.md)、[前端规范](docs/standards/04-FRONTEND-STANDARD.md) |
 | 平台导航与项目上下文 | [导航与项目上下文规范](docs/standards/15-NAVIGATION-AND-PROJECT-CONTEXT.md) |
 | Frontend 2.0 | [执行包](docs/frontend-v2/README.md)、[前端 AI 约束](docs/frontend-v2/AGENTS.frontend.md)、[设计方向](DESIGN.md)、[ADR-0012](docs/adr/0012-frontend-v2-foundation.md) |
-| 设计系统与组件 | [Color System V2.1](docs/design/FRONTEND-V2-COLOR-SYSTEM.md)、[组件登记](docs/design/FRONTEND-V2-COMPONENTS.md)、[组件 JSON](docs/design/frontend-v2-components.json)、[前端规范](docs/standards/04-FRONTEND-STANDARD.md) |
+| 设计系统与组件 | [Color System V2.2](docs/design/FRONTEND-V2-COLOR-SYSTEM.md)、[组件登记](docs/design/FRONTEND-V2-COMPONENTS.md)、[组件 JSON](docs/design/frontend-v2-components.json)、[前端规范](docs/standards/04-FRONTEND-STANDARD.md) |
 | 历史 Frontend 1.0 | [设计系统](docs/design/05-UI-DESIGN-SYSTEM.md)、[组件目录](docs/design/COMPONENTS.md)、[页面模式](docs/design/PAGE-PATTERNS.md)（仅归档参考） |
 | 数据、消息与安全 | [数据与任务规范](docs/standards/06-DATABASE-STANDARD.md)、[安全规范](docs/standards/07-SECURITY-STANDARD.md) |
 | 验收与进度 | [质量门禁](docs/standards/08-TESTING-STANDARD.md)、[实施计划](docs/progress/10-IMPLEMENTATION-PLAN.md)、[验收标准](docs/progress/11-ACCEPTANCE-CRITERIA.md)、[路线图](ROADMAP.md)、[变更记录](CHANGELOG.md) |
@@ -93,7 +93,7 @@ make backend-openapi > /tmp/verix-openapi.json
 
 ## 前端工作区（Frontend 2.0 Phase 01）
 
-Phase 01 建立了语义 Token、深浅主题、公共组件、API 客户端、认证状态、访问守卫、错误边界和开发专用 Playground；Phase 02 加入真实登录页、认证布局与受保护占位；Phase 02.5 将色彩迁移到暖沙陶灰 × 焦糖浓棕 × 电光青柠（Color System V2.1）；Phase 02.5.1 将登录页品牌区调整为 Editorial 极简排版与 42/58 布局；Phase 03 建立 App Shell 与个人工作台首页；Phase 03.1 升级为 Modern Workspace 内嵌布局与品牌化工作台；Phase 03.2 进一步移除厚边框与卡片嵌套；Phase 03.3 建立 Modern Modular UI / Bento Grid 与五种 Surface 容器，恢复明确空间层次。`/app` 是受保护的正式首页；`/design` 只在开发环境注册。
+Phase 01 建立了语义 Token、深浅主题、公共组件、API 客户端、认证状态、访问守卫、错误边界和开发专用 Playground；Phase 02 加入真实登录页、认证布局与受保护占位；Phase 02.5 将色彩迁移到暖沙陶灰 × 焦糖浓棕 × 电光青柠（Color System V2.1）；Phase 02.1 Visual Enhancement 升级到 Color System V2.2；Phase 02.5.1 将登录页品牌区调整为 Editorial 极简排版与 42/58 布局；Phase 03 建立 App Shell 与个人工作台首页；Phase 03.1 升级为 Modern Workspace 内嵌布局与品牌化工作台；Phase 03.2 进一步移除厚边框与卡片嵌套；Phase 03.3 建立 Modern Modular UI / Bento Grid 与五种 Surface 容器，恢复明确空间层次。`/app` 是受保护的正式首页；`/design` 只在开发环境注册。
 
 ```sh
 pnpm --filter @verix/frontend dev          # http://127.0.0.1:5173/design

@@ -16,7 +16,7 @@ import {
   Button,
   EmptyState,
   Icon,
-  Metric,
+  MetricCard,
   PageSection,
   Skeleton,
   StatusBadge,
@@ -143,26 +143,22 @@ export function HomePage() {
 
       <div className={styles.overviewGrid}>
         <ProjectFeature state={projects} canRead={canReadProjects} />
-        <Surface variant="standard" className={styles.metricModule}>
-          <Metric
-            icon={Info}
-            iconTone="info"
-            label={taskMetric.label}
-            value={taskMetric.value}
-            hint={taskMetric.hint}
-            loading={taskMetric.loading}
-          />
-        </Surface>
-        <Surface variant="standard" className={styles.metricModule}>
-          <Metric
-            icon={Clock3}
-            iconTone="accent"
-            label={recordMetric.label}
-            value={recordMetric.value}
-            hint={recordMetric.hint}
-            loading={recordMetric.loading}
-          />
-        </Surface>
+        <MetricCard
+          variant="information"
+          icon={Info}
+          label={taskMetric.label}
+          value={taskMetric.value}
+          hint={taskMetric.hint}
+          loading={taskMetric.loading}
+        />
+        <MetricCard
+          variant="success"
+          icon={Clock3}
+          label={recordMetric.label}
+          value={recordMetric.value}
+          hint={recordMetric.hint}
+          loading={recordMetric.loading}
+        />
       </div>
 
       <div className={styles.bento}>

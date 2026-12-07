@@ -141,3 +141,5 @@ FE2-05.1.1 完成全局导航与管理页视觉精修：建立 Navigation Regist
 FE2-05.1.2 完成 Management UI Polish：ModuleLayout 保留模块横向导航并移除模块页头；侧栏分组“系统设置”下模块入口为“用户与权限”，用户业务区使用 h1“用户账号”并承载新建操作；指标区使用 Feature 总量模块 + Standard 本页统计并压缩高度；搜索支持防抖/回车/清除且避免重复请求；DataTable 固定列宽、56px 行高、独立表头 Surface、14px 正文、字母头像与后端真实角色标签；移除重复搜索边框、技术性说明，收敛分页/刷新/Tooltip/行操作。将全局 `:focus-visible` 收窄到交互元素，消除应用外围异常绿色焦点边框，保留键盘焦点。登录页、首页、导航结构、品牌色、权限与接口不变。待人工验收。 [实施报告](docs/progress/fe2-05.1.2.md)
 
 FE2-06 完成角色管理、权限管理与用户角色联动：新增真实角色元数据/状态/显示名称、角色搜索筛选分页、角色详情与关联用户、权限分组授权、状态与删除保护、权限目录/模块分类/关联角色反查；用户角色分配接入真实启用角色，停用角色立即退出有效授权。新增 `permission:read` 权限并迁移内置角色授权；所有写操作服务端事务、内置角色/最后超级管理员/绑定角色保护、审计记录。前端新增 `/app/settings/roles`、`/app/settings/permissions` 与 ModuleTabs，深浅主题和响应式适配。待人工验收。 [实施报告](docs/progress/fe2-06.md)
+
+Phase 02.1 Visual Enhancement 完成全局视觉系统升级：Color System V2.2 引入深岩暖灰/矿物陶灰/焦糖/青柠/冰川蓝 45/25/16/8/6 构成，补齐 Action/Information/Success/Warning/Danger/Intelligence 完整语义 Tokens；新增五级 Surface、语义 MetricCard 7 种变体，用户/角色/权限卡片不再同底色；权限目录独立分类 Surface、模块语义标签、受保护琥珀标签、信息蓝详情动作，表头/行悬浮/选中态强化；登录、首页、用户、角色、权限深浅主题同步。原有业务、导航、权限、接口未改。待人工验收。 [实施报告](docs/progress/fe2-02.1.md)

@@ -1,3 +1,35 @@
 .card {
-  padding: var(--vx-space-5);
+  padding: var(--vx-space-4) var(--vx-space-5);
+  background: var(--vx-color-surface-content);
+  border-color: var(--vx-color-border-weak);
+}
+
+.card[data-metric-variant='primary'] {
+  background: var(--vx-color-action-surface);
+  border-color: var(--vx-color-action-border);
+}
+
+.card[data-metric-variant='information'] {
+  background: var(--vx-color-information-surface);
+  border-color: var(--vx-color-information-border);
+}
+
+.card[data-metric-variant='success'] {
+  background: var(--vx-color-success-surface);
+  border-color: var(--vx-color-success-border);
+}
+
+.card[data-metric-variant='warning'] {
+  background: var(--vx-color-warning-surface);
+  border-color: var(--vx-color-warning-border);
+}
+
+.card[data-metric-variant='danger'] {
+  background: var(--vx-color-danger-surface);
+  border-color: var(--vx-color-danger-border);
+}
+
+.card[data-metric-variant='intelligence'] {
+  background: var(--vx-color-intelligence-surface);
+  border-color: var(--vx-color-intelligence-border);
 }

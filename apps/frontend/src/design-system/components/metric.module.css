@@ -79,3 +79,81 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.metric[data-tone='primary'] .value {
+  color: var(--vx-color-action-emphasis);
+}
+
+.metric[data-tone='primary'] .icon {
+  color: var(--vx-color-action-default);
+  background: var(--vx-color-action-surface);
+}
+
+.metric[data-tone='primary'] .label {
+  color: var(--vx-color-text-secondary);
+}
+
+.metric[data-tone='information'] .value {
+  color: var(--vx-color-information-emphasis);
+}
+
+.metric[data-tone='information'] .icon {
+  color: var(--vx-color-information-default);
+  background: var(--vx-color-information-surface);
+}
+
+.metric[data-tone='information'] .label {
+  color: var(--vx-color-text-secondary);
+}
+
+.metric[data-tone='success'] .value {
+  color: var(--vx-color-success-emphasis);
+}
+
+.metric[data-tone='success'] .icon {
+  color: var(--vx-color-success-default);
+  background: var(--vx-color-success-surface);
+}
+
+.metric[data-tone='success'] .label {
+  color: var(--vx-color-text-secondary);
+}
+
+.metric[data-tone='warning'] .value {
+  color: var(--vx-color-warning-emphasis);
+}
+
+.metric[data-tone='warning'] .icon {
+  color: var(--vx-color-warning-default);
+  background: var(--vx-color-warning-surface);
+}
+
+.metric[data-tone='warning'] .label {
+  color: var(--vx-color-text-secondary);
+}
+
+.metric[data-tone='danger'] .value {
+  color: var(--vx-color-danger-emphasis);
+}
+
+.metric[data-tone='danger'] .icon {
+  color: var(--vx-color-danger-default);
+  background: var(--vx-color-danger-surface);
+}
+
+.metric[data-tone='danger'] .label {
+  color: var(--vx-color-text-secondary);
+}
+
+.metric[data-tone='intelligence'] .value {
+  color: var(--vx-color-intelligence-emphasis);
+}
+
+.metric[data-tone='intelligence'] .icon {
+  color: var(--vx-color-intelligence-default);
+  background: var(--vx-color-intelligence-surface);
+}
+
+.metric[data-tone='intelligence'] .label {
+  color: var(--vx-color-text-secondary);
+}

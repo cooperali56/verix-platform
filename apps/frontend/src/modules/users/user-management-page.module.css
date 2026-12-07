@@ -2,11 +2,6 @@
   padding: var(--vx-space-5);
 }
 
-.featureMetric,
-.metricModule {
-  padding: var(--vx-space-4) var(--vx-space-5);
-}
-
 .userIdentity {
   display: flex;
   gap: var(--vx-space-2);

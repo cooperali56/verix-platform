@@ -38,6 +38,7 @@
 - [x] FE2-01 Frontend 2.0 Phase 01 设计系统与工程基座（人工确认通过；Token/双主题、公共组件、API/认证、访问守卫、Playground、单测/E2E/视觉门禁，见 [实施报告](docs/progress/fe2-01.md)）
 - [x] FE2-02 Frontend 2.0 Phase 02 登录页与认证流程（人工确认通过；真实登录、会话恢复、过期/退出、内部重定向、响应式与双主题，见 [实施报告](docs/progress/fe2-02.md)）
 - [x] FE2-02.5 Frontend 2.0 Color System V2.1（人工确认通过；暖沙陶灰/焦糖/青柠 Token、独立状态色、组件与登录页换色、对比度与旧色扫描，见 [实施报告](docs/progress/fe2-02.5.md)）
+- [ ] FE2-02.1 Visual Enhancement（已实施：Color System V2.2、五级 Surface、语义 MetricCard、权限目录/表格/标签冷暖对比；待人工验收，见 [实施报告](docs/progress/fe2-02.1.md)）
 - [x] FE2-02.5.1 Frontend 2.0 登录页 Editorial 品牌区（人工确认通过；移除几何背景、42/58 布局、两行品牌标题、底部标语，见 [实施报告](docs/progress/fe2-02.5.1.md)）
 - [x] FE2-03 Frontend 2.0 Phase 03 全局应用框架与首页（功能基线人工确认通过；App Shell、导航、个人工作台、真实项目/任务数据与状态，见 [实施报告](docs/progress/fe2-03.md)）
 - [x] FE2-03.1 Frontend 2.0 Phase 03.1 Modern Workspace（人工确认通过；内嵌式 App Shell、Surface 层级、欢迎区、指标、工作重组，见 [实施报告](docs/progress/fe2-03.1.md)）

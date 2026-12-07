@@ -1,4 +1,4 @@
-import { RefreshCw, ShieldCheck, ShieldX } from 'lucide-react'
+import { Layers, RefreshCw, ShieldX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import {
@@ -9,7 +9,7 @@ import {
   EmptyState,
   ErrorState,
   ManagementPage,
-  Metric,
+  MetricCard,
   MetricOverview,
   PageSection,
   Pagination,
@@ -29,6 +29,17 @@ import styles from './permissions-page.module.css'
 
 const PAGE_SIZE = 20
 type ProtectedFilter = 'all' | 'protected' | 'standard'
+type ModuleTone = 'info' | 'success' | 'warning' | 'intelligence' | 'neutral'
+const MODULE_TONES: Record<string, ModuleTone> = {
+  用户与权限: 'intelligence',
+  系统设置: 'info',
+  审计: 'warning',
+  任务: 'success',
+  项目: 'intelligence',
+}
+function moduleTone(module: string): ModuleTone {
+  return MODULE_TONES[module] ?? 'neutral'
+}
 
 export function PermissionsPage() {
   useDocumentTitle('权限管理 · VERIX')
@@ -105,7 +116,11 @@ export function PermissionsPage() {
       id: 'module',
       header: '所属模块',
       width: '16%',
-      cell: (permission) => permission.module,
+      cell: (permission) => (
+        <StatusBadge tone={moduleTone(permission.module)} withDot={false}>
+          {permission.module}
+        </StatusBadge>
+      ),
     },
     {
       id: 'protected',
@@ -145,33 +160,31 @@ export function PermissionsPage() {
       description="查看系统注册的权限点、所属模块与角色授权关系。"
       metrics={
         <MetricOverview>
-          <Surface variant="feature" className={styles.featureMetric}>
-            <Metric
-              tone="feature"
-              label="权限点总数"
-              value={all.length || '—'}
-              hint="系统注册的权限资源"
-            />
-          </Surface>
-          <Surface variant="standard" className={styles.metricModule}>
-            <Metric
-              label="业务模块"
-              value={modules.length || '—'}
-              hint="按功能域分组"
-              icon={ShieldCheck}
-              iconTone="info"
-            />
-          </Surface>
-          <Surface variant="standard" className={styles.metricModule}>
-            <Metric
-              label="受保护权限"
-              value={
-                all.filter((permission) => permission.protected).length || '—'
-              }
-              hint="需重点审计的授权"
-              icon={ShieldX}
-            />
-          </Surface>
+          <MetricCard
+            variant="primary"
+            label="权限点总数"
+            value={all.length || '—'}
+            hint="系统注册的权限资源"
+            loading={permissions.status === 'loading'}
+          />
+          <MetricCard
+            variant="information"
+            label="业务模块"
+            value={modules.length || '—'}
+            hint="按功能域分组"
+            icon={Layers}
+            loading={permissions.status === 'loading'}
+          />
+          <MetricCard
+            variant="warning"
+            label="受保护权限"
+            value={
+              all.filter((permission) => permission.protected).length || '—'
+            }
+            hint="需重点审计的授权"
+            icon={ShieldX}
+            loading={permissions.status === 'loading'}
+          />
         </MetricOverview>
       }
     >
@@ -195,42 +208,58 @@ export function PermissionsPage() {
             )
           ) : (
             <div className={styles.catalog}>
-              <aside className={styles.modules} aria-label="权限模块">
-                <button
-                  type="button"
-                  className={[
-                    styles.moduleButton,
-                    module === 'all' ? styles.moduleActive : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                  onClick={() => selectModule('all')}
-                >
-                  <span>全部权限</span>
-                  <span>{all.length}</span>
-                </button>
-                {modules.map((item) => (
+              <Surface
+                variant="subtle"
+                className={styles.modulesSurface}
+                role="navigation"
+                aria-label="权限模块"
+              >
+                <div className={styles.modules}>
                   <button
-                    key={item}
                     type="button"
                     className={[
                       styles.moduleButton,
-                      module === item ? styles.moduleActive : '',
+                      module === 'all' ? styles.moduleActive : '',
                     ]
                       .filter(Boolean)
                       .join(' ')}
-                    onClick={() => selectModule(item)}
+                    onClick={() => selectModule('all')}
                   >
-                    <span>{item}</span>
-                    <span>
-                      {
-                        all.filter((permission) => permission.module === item)
-                          .length
-                      }
+                    <span className={styles.moduleName}>
+                      <span className={styles.moduleDot} data-tone="action" />
+                      全部权限
                     </span>
+                    <span className={styles.moduleCount}>{all.length}</span>
                   </button>
-                ))}
-              </aside>
+                  {modules.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      className={[
+                        styles.moduleButton,
+                        module === item ? styles.moduleActive : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      onClick={() => selectModule(item)}
+                    >
+                      <span className={styles.moduleName}>
+                        <span
+                          className={styles.moduleDot}
+                          data-tone={moduleTone(item)}
+                        />
+                        {item}
+                      </span>
+                      <span className={styles.moduleCount}>
+                        {
+                          all.filter((permission) => permission.module === item)
+                            .length
+                        }
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </Surface>
               <div className={styles.catalogMain}>
                 <DataToolbar>
                   <SearchInput

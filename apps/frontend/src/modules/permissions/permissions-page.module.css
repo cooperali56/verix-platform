@@ -1,25 +1,22 @@
-.featureMetric,
-.metricModule {
-  padding: var(--vx-space-4) var(--vx-space-5);
-}
-
 .listSurface {
   padding: var(--vx-space-5);
 }
 
 .catalog {
   display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
+  grid-template-columns: 200px minmax(0, 1fr);
   gap: var(--vx-space-4);
+}
+
+.modulesSurface {
+  align-self: start;
+  padding: var(--vx-space-2);
 }
 
 .modules {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  align-self: start;
-  padding-right: var(--vx-space-3);
-  border-right: 1px solid var(--vx-color-border-hairline);
 }
 
 .moduleButton {
@@ -27,13 +24,13 @@
   gap: var(--vx-space-2);
   align-items: center;
   justify-content: space-between;
-  min-height: 34px;
+  min-height: 36px;
   padding: 0 var(--vx-space-2);
   font-size: var(--vx-text-caption);
   color: var(--vx-color-text-secondary);
   text-align: left;
   background: transparent;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--vx-radius-sm);
 }
 
@@ -44,8 +41,64 @@
 
 .moduleActive,
 .moduleActive:hover {
-  color: var(--vx-color-link);
-  background: var(--vx-color-surface-subtle);
+  color: var(--vx-color-text-primary);
+  background: var(--vx-color-action-surface);
+  border-color: var(--vx-color-action-border);
+}
+
+.moduleName {
+  display: inline-flex;
+  gap: var(--vx-space-2);
+  align-items: center;
+  min-width: 0;
+}
+
+.moduleDot {
+  width: 7px;
+  height: 7px;
+  background: var(--vx-color-text-secondary);
+  border-radius: var(--vx-radius-full);
+}
+
+.moduleDot[data-tone='action'] {
+  background: var(--vx-color-action-default);
+}
+
+.moduleDot[data-tone='info'] {
+  background: var(--vx-color-information-default);
+}
+
+.moduleDot[data-tone='success'] {
+  background: var(--vx-color-success-default);
+}
+
+.moduleDot[data-tone='warning'] {
+  background: var(--vx-color-warning-default);
+}
+
+.moduleDot[data-tone='intelligence'] {
+  background: var(--vx-color-intelligence-default);
+}
+
+.moduleCount {
+  min-width: 24px;
+  padding: 1px 6px;
+  font-variant-numeric: tabular-nums;
+  color: var(--vx-color-text-secondary);
+  text-align: center;
+  background: var(--vx-color-surface-content);
+  border: 1px solid var(--vx-color-border-hairline);
+  border-radius: var(--vx-radius-full);
+}
+
+.moduleActive .moduleCount {
+  color: var(--vx-color-action-emphasis);
+  background: var(--vx-color-surface-content);
+  border-color: var(--vx-color-action-border);
+}
+
+.detailButton {
+  color: var(--vx-color-information-default);
 }
 
 .catalogMain {
@@ -74,7 +127,7 @@
 .detailButton {
   padding: 3px 7px;
   font-size: var(--vx-text-caption);
-  color: var(--vx-color-link);
+  color: var(--vx-color-information-default);
   background: transparent;
   border: 1px solid transparent;
   border-radius: var(--vx-radius-sm);
@@ -157,11 +210,12 @@
     grid-template-columns: 1fr;
   }
 
+  .modulesSurface {
+    width: 100%;
+  }
+
   .modules {
     flex-flow: row wrap;
-    padding-right: 0;
-    border-right: 0;
-    border-bottom: 1px solid var(--vx-color-border-hairline);
   }
 
   .moduleButton {

@@ -9,10 +9,10 @@ import {
   Drawer,
   FilterGroup,
   ManagementPage,
+  MetricCard,
   MetricOverview,
   RoleBadgeList,
   SegmentedFilter,
-  MetricCard,
   Pagination,
   RowActionMenu,
   SearchInput,
@@ -193,6 +193,30 @@ describe('data components', () => {
     expect(screen.getByText('+1')).not.toBeNull()
     await user.click(screen.getByRole('button', { name: '启用' }))
     expect(onChange).toHaveBeenCalledWith('enabled')
+  })
+
+  it('renders semantic metric card variants with distinct data hooks', () => {
+    render(
+      <div>
+        <MetricCard variant="primary" label="Action" value={128} />
+        <MetricCard variant="information" label="Information" value={5} />
+        <MetricCard variant="success" label="Success" value={96} />
+        <MetricCard variant="warning" label="Warning" value={7} />
+        <MetricCard variant="danger" label="Danger" value={3} />
+        <MetricCard variant="intelligence" label="Intelligence" value={12} />
+      </div>,
+    )
+    for (const variant of [
+      'primary',
+      'information',
+      'success',
+      'warning',
+      'danger',
+      'intelligence',
+    ]) {
+      const card = document.querySelector(`[data-metric-variant="${variant}"]`)
+      expect(card).not.toBeNull()
+    }
   })
 
   it('renders a unified letter avatar', () => {

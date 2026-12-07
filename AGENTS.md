@@ -16,13 +16,13 @@
 
 VERIX 前端正在按 [docs/frontend-v2/](docs/frontend-v2/README.md) 执行包重建。Frontend 1.0（ORBIT V3）已归档，旧页面、路由、布局、组件、样式和资产清单均已删除，不得恢复、改名或搬运复用。
 
-Phase 00（旧前端清理）、Phase 01（设计系统与工程基座）、Phase 02（登录页与认证流程）、Phase 02.5（Color System V2.1）与 Phase 02.5.1（登录页 Editorial 品牌区）已人工验收；Phase 03（全局应用框架与首页功能基线）与 Phase 03.1（Modern Workspace）已验收；Phase 03.2（Visual Refinement）已验收；Phase 03.3（Modular UI & Spatial Hierarchy）已验收；Phase 04（Design System V2.3 基线）已固化；Phase 05.1（系统设置/用户管理）已验收；Phase 05.1.1（全局导航与管理页视觉精修）已验收；Phase 05.1.2（Management UI Polish）已验收；Phase 06（角色管理 / 权限管理 / 用户角色联动）已实现并等待人工验收。架构决策见 [ADR-0012](docs/adr/0012-frontend-v2-foundation.md)，色彩定义见 [Color System V2.1](docs/design/FRONTEND-V2-COLOR-SYSTEM.md)，组件与布局登记见 [前端 2.0 组件清单](docs/design/FRONTEND-V2-COMPONENTS.md)，开发入口见 [前端工程规范](docs/standards/04-FRONTEND-STANDARD.md)。
+Phase 00（旧前端清理）、Phase 01（设计系统与工程基座）、Phase 02（登录页与认证流程）、Phase 02.5（Color System V2.1）与 Phase 02.5.1（登录页 Editorial 品牌区）已人工验收；Phase 03（全局应用框架与首页功能基线）与 Phase 03.1（Modern Workspace）已验收；Phase 03.2（Visual Refinement）已验收；Phase 03.3（Modular UI & Spatial Hierarchy）已验收；Phase 04（Design System V2.3 基线）已固化；Phase 05.1（系统设置/用户管理）已验收；Phase 05.1.1（全局导航与管理页视觉精修）已验收；Phase 05.1.2（Management UI Polish）已验收；Phase 06（角色管理 / 权限管理 / 用户角色联动）已实现；Phase 02.1 Visual Enhancement（Color System V2.2）已实现并等待人工验收。架构决策见 [ADR-0012](docs/adr/0012-frontend-v2-foundation.md)，色彩定义见 [Color System V2.2](docs/design/FRONTEND-V2-COLOR-SYSTEM.md)，组件与布局登记见 [前端 2.0 组件清单](docs/design/FRONTEND-V2-COMPONENTS.md)，开发入口见 [前端工程规范](docs/standards/04-FRONTEND-STANDARD.md)。
 
 每次前端工作先读执行包 README、当前阶段文件和 [前端 AI 约束](docs/frontend-v2/AGENTS.frontend.md)，并遵守以下门禁：
 
 - 一次只执行一个阶段；未经验收不得进入下一阶段，不得自行增加业务页面、依赖、架构迁移或后端变更。
 - 不复制旧 UI，不搬运整套第三方后台模板；成熟基础能力按需评估。
-- 产品语言为简体中文；默认深色、浅色可切换；暖沙陶灰 × 焦糖浓棕 × 电光青柠（Color System V2.1）；Modern Modular UI / Bento Grid、五种 Surface 容器、开放式欢迎区、轻量时间线、内嵌式 App Shell、低密度、单侧边栏与按需二级导航。
+- 产品语言为简体中文；默认深色、浅色可切换；深岩暖灰 × 矿物陶灰 × 焦糖浓棕 × 电光青柠 × 冰川科技蓝（Color System V2.2）；Modern Modular UI / Bento Grid、五种 Surface 容器、开放式欢迎区、轻量时间线、内嵌式 App Shell、低密度、单侧边栏与按需二级导航。
 - 设计 Token 与公共组件由 Phase 01 统一定义。业务页面不得自造主题、重复组件或绕过 Token。
 - 原型先于页面代码；正式设计未批准前不得开始对应页面编码。
 - 页面只使用真实后端契约，不虚构数据或入口；不得修改认证、权限与安全机制。

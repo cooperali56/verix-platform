@@ -20,7 +20,7 @@ import {
   EmptyState,
   ErrorState,
   ManagementPage,
-  Metric,
+  MetricCard,
   MetricOverview,
   RoleBadgeList,
   SegmentedFilter,
@@ -329,36 +329,30 @@ export function UserManagementPage() {
       }
       metrics={
         <MetricOverview>
-          <Surface variant="feature" className={styles.featureMetric}>
-            <Metric
-              tone="feature"
-              label="筛选结果"
-              value={total}
-              hint="当前搜索与筛选总量"
-              icon={Users}
-              loading={users.status === 'loading'}
-            />
-          </Surface>
-          <Surface variant="standard" className={styles.metricModule}>
-            <Metric
-              label="本页启用"
-              value={enabledCount}
-              hint="当前页账号"
-              icon={UserCheck}
-              iconTone="info"
-              loading={users.status === 'loading'}
-            />
-          </Surface>
-          <Surface variant="standard" className={styles.metricModule}>
-            <Metric
-              label="本页停用"
-              value={disabledCount}
-              hint="当前页账号"
-              icon={UserX}
-              tone="default"
-              loading={users.status === 'loading'}
-            />
-          </Surface>
+          <MetricCard
+            variant="primary"
+            label="筛选结果"
+            value={total}
+            hint="当前搜索与筛选总量"
+            icon={Users}
+            loading={users.status === 'loading'}
+          />
+          <MetricCard
+            variant="success"
+            label="本页启用"
+            value={enabledCount}
+            hint="当前页账号"
+            icon={UserCheck}
+            loading={users.status === 'loading'}
+          />
+          <MetricCard
+            variant="warning"
+            label="本页停用"
+            value={disabledCount}
+            hint="当前页账号"
+            icon={UserX}
+            loading={users.status === 'loading'}
+          />
         </MetricOverview>
       }
     >

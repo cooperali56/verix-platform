@@ -10,7 +10,9 @@ TOKENS = ROOT / "apps" / "frontend" / "src" / "design-system" / "styles" / "toke
 
 DARK_BLOCK = re.compile(r":root,\s*:root\[data-theme='dark'\]\s*\{(?P<body>.*?)\n\}", re.DOTALL)
 LIGHT_BLOCK = re.compile(r":root\[data-theme='light'\]\s*\{(?P<body>.*?)\n\}", re.DOTALL)
-HEX = re.compile(r"--vx-color-([a-z-]+):\s*(#[0-9a-fA-F]{6})")
+TOKEN = re.compile(r"(--vx-color-[a-z0-9-]+):\s*([^;]+);")
+VAR = re.compile(r"var\(--vx-color-([a-z0-9-]+)\)")
+HEX_VALUE = re.compile(r"#[0-9a-fA-F]{6}")
 
 Pair = tuple[str, str, str, float]
 
@@ -46,7 +48,7 @@ PAIRS: list[Pair] = [
     ("accent-border / canvas", "accent-border", "bg-canvas", 3.0),
 ]
 
-STATUS = ("success", "failure", "warning", "info", "running", "neutral")
+STATUS = ("success", "failure", "warning", "info", "running", "neutral", "intelligence")
 
 
 def parse_tokens() -> dict[str, dict[str, str]]:
@@ -56,7 +58,41 @@ def parse_tokens() -> dict[str, dict[str, str]]:
         match = pattern.search(text)
         if not match:
             raise SystemExit(f"Could not find the {name} token block.")
-        themes[name] = {key: value.lower() for key, value in HEX.findall(match.group("body"))}
+        raw = {
+            key.removeprefix("--vx-color-"): value.strip()
+            for key, value in TOKEN.findall(match.group("body"))
+        }
+        resolved: dict[str, str] = {}
+
+        def resolve(
+            key: str,
+            seen: set[str] | None = None,
+            *,
+            raw: dict[str, str] = raw,
+            resolved: dict[str, str] = resolved,
+        ) -> str:
+            if key in resolved:
+                return resolved[key]
+            if seen is None:
+                seen = set()
+            if key in seen or key not in raw:
+                raise KeyError(key)
+            seen.add(key)
+            value = raw[key]
+            alias = VAR.fullmatch(value)
+            if alias:
+                value = resolve(alias.group(1), seen)
+            if not HEX_VALUE.fullmatch(value):
+                raise KeyError(key)
+            resolved[key] = value.lower()
+            return resolved[key]
+
+        for key in raw:
+            try:
+                resolve(key)
+            except KeyError:
+                continue
+        themes[name] = resolved
     return themes
 
 

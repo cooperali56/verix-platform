@@ -33,11 +33,12 @@
   font-size: 12px;
   font-weight: var(--vx-weight-semibold);
   letter-spacing: 0.03em;
-  color: var(--vx-color-text-secondary);
+  color: var(--vx-color-text-primary);
   text-align: center;
   vertical-align: middle;
   white-space: nowrap;
-  background: var(--vx-color-surface-subtle);
+  background: var(--vx-color-surface-3);
+  border-bottom-color: var(--vx-color-border-weak);
 }
 
 .table th:first-child {
@@ -58,8 +59,17 @@
   border-bottom: 0;
 }
 
+.table tbody tr {
+  transition: background-color var(--vx-motion-fast) var(--vx-ease-standard);
+}
+
 .table tbody tr:hover {
-  background: var(--vx-color-surface-hover);
+  background: color-mix(
+    in srgb,
+    var(--vx-color-surface-hover) 82%,
+    var(--vx-color-action-surface)
+  );
+  box-shadow: inset 2px 0 0 var(--vx-color-action-border);
 }
 
 .table [data-align='left'],

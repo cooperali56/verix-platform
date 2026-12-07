@@ -546,3 +546,15 @@
     padding: var(--vx-space-5) 0;
   }
 }
+
+.metricGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--vx-space-4);
+}
+
+@media (max-width: 900px) {
+  .metricGrid {
+    grid-template-columns: 1fr;
+  }
+}

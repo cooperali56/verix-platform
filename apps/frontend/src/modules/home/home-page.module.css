@@ -98,10 +98,6 @@
   color: var(--vx-color-on-feature-muted);
 }
 
-.metricModule {
-  padding: var(--vx-space-5);
-}
-
 .bento {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
@@ -280,7 +276,6 @@
   }
 
   .projectModule,
-  .metricModule,
   .workModule,
   .recentModule,
   .activityModule {

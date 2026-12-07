@@ -37,7 +37,11 @@ export {
   ManagementPage,
   type ManagementPageProps,
 } from './components/management-page'
-export { MetricCard, type MetricCardProps } from './components/metric-card'
+export {
+  MetricCard,
+  type MetricCardProps,
+  type MetricCardVariant,
+} from './components/metric-card'
 export {
   MetricOverview,
   type MetricOverviewProps,

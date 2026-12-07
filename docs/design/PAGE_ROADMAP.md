@@ -7,6 +7,7 @@
 | Phase 00–02 | 清理、设计系统、登录与认证 | 已验收 |
 | Phase 02.5 | Color System V2.1 | 已验收 |
 | Phase 02.5.1 | 登录 Editorial 品牌区 | 已验收 |
+| Phase 02.1 | Visual Enhancement / Color System V2.2 | 本批次 |
 | Phase 03 | App Shell + 首页功能基线 | 已验收 |
 | Phase 03.1–03.3 | Modern Workspace / Visual Refinement / Modular UI | 已验收 |
 | Phase 04 | 设计系统 V2.3 基线固化 | 本批次 |

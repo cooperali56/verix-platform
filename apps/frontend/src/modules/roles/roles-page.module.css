@@ -1,8 +1,3 @@
-.featureMetric,
-.metricModule {
-  padding: var(--vx-space-4) var(--vx-space-5);
-}
-
 .listSurface {
   padding: var(--vx-space-5);
 }
@@ -21,10 +16,16 @@
   justify-content: center;
   width: 30px;
   height: 30px;
-  color: var(--vx-color-link);
-  background: var(--vx-color-surface-subtle);
-  border: 1px solid var(--vx-color-border-hairline);
+  color: var(--vx-color-information-default);
+  background: var(--vx-color-information-surface);
+  border: 1px solid var(--vx-color-information-border);
   border-radius: var(--vx-radius-sm);
+}
+
+.roleIcon[data-builtin='true'] {
+  color: var(--vx-color-intelligence-default);
+  background: var(--vx-color-intelligence-surface);
+  border-color: var(--vx-color-intelligence-border);
 }
 
 .roleCopy {
