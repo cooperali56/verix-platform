@@ -62,12 +62,12 @@ verix-platform/
 
 后端目标包路径为 `apps/backend/src/verix/`，包含 core、infrastructure、shared、modules、workers 和 main.py。迁移与测试放在 backend 下。基础模块包括 identity（用户、角色与权限）、system（健康与配置）、audit（审计）和 tasks（异步任务）。projects 等业务在基础验收后引入。
 
-前端 `apps/frontend/` 按 [Frontend 2.0 执行包](../frontend-v2/README.md) 重建。Phase 00 已删除 Frontend 1.0 的页面、路由、布局、组件、样式、Storybook、E2E 与视觉基线；Phase 01 建立 `app/`、`design-system/`、`modules/auth/`、`pages/`、`shared/`，以及 React Router 路由、Fetch API 客户端、认证状态、访问守卫、Error Boundary、Playground 和 Vitest/Playwright/视觉门禁；Phase 02 增加 `layouts/auth-layout/`、真实登录页、受保护认证占位和内部重定向防护。设计系统与路由决策见 [ADR-0012](../adr/0012-frontend-v2-foundation.md)。
+前端 `apps/frontend/` 按 [Frontend 2.0 执行包](../frontend-v2/README.md) 重建。Phase 00 已删除 Frontend 1.0 的页面、路由、布局、组件、样式、Storybook、E2E 与视觉基线；Phase 01 建立 `app/`、`design-system/`、`modules/auth/`、`pages/`、`shared/`，以及 React Router 路由、Fetch API 客户端、认证状态、访问守卫、Error Boundary、Playground 和 Vitest/Playwright/视觉门禁；Phase 02 增加 `layouts/auth-layout/`、真实登录页、受保护认证占位和内部重定向防护；Phase 03 增加 `layouts/app-shell/`、`modules/home/`、页面级公共组件、权限导航配置与个人工作台首页。设计系统与路由决策见 [ADR-0012](../adr/0012-frontend-v2-foundation.md)。
 
 ## 依赖方向
 后端 API → application → domain；infrastructure 实现 application/domain 定义的端口，组合根注入具体依赖。domain 不依赖 FastAPI、ORM、队列；简单 CRUD 允许简化分层，但事务与授权不可绕过。跨模块仅调用公开服务或契约，不直接操作其他模块的私有 ORM/repository。禁止循环依赖。shared 仅放稳定通用能力，不成为业务杂物目录。
 
-前端采用应用层组装、模块公开入口依赖的方向。当前 `design-system` 不依赖页面或业务模块，`shared` 提供 API 与通用工具，`modules/auth` 提供会话与守卫；Phase 03 新增业务模块前先按[前端工程规范](../standards/04-FRONTEND-STANDARD.md)与 ADR-0012 确认边界。
+前端采用应用层组装、模块公开入口依赖的方向。当前 `design-system` 不依赖页面或业务模块，`shared` 提供 API 与通用工具，`modules/auth` 提供会话与守卫，`modules/home` 提供首页数据与展示；新增业务模块前先按[前端工程规范](../standards/04-FRONTEND-STANDARD.md)与 ADR-0012 确认边界。
 
 ## 规范位置
 

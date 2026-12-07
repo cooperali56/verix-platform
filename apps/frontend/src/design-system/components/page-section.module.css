@@ -1,0 +1,43 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vx-space-4);
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vx-space-3) var(--vx-space-4);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vx-space-1);
+  min-width: 0;
+}
+
+.copy h2 {
+  margin: 0;
+  font-size: var(--vx-text-section);
+  font-weight: var(--vx-weight-semibold);
+  line-height: var(--vx-leading-tight);
+  color: var(--vx-color-text-primary);
+}
+
+.copy p {
+  margin: 0;
+  font-size: var(--vx-text-small);
+  color: var(--vx-color-text-secondary);
+}
+
+.action {
+  flex: 0 0 auto;
+}
+
+.body {
+  min-width: 0;
+}

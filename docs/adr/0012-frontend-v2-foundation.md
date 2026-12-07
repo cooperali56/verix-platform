@@ -1,6 +1,6 @@
 # ADR-0012 · Frontend 2.0 工程基座与设计系统
 
-状态：Proposed（等待 Phase 01 人工验收）
+状态：Accepted（Phase 01–03 已按此基座实现）
 
 日期：2026-12-07
 
@@ -87,6 +87,10 @@ macOS 27 + 本地桌面沙箱下 Firefox 需要独立应用数据目录并关闭
 | Tailwind | 开发快，但 Token 到工具类的映射需要额外治理；CSS Modules 让语义 Token 成为唯一颜色源。 |
 | shadcn/Radix 全套 | 无障碍基础成熟，但 Phase 01 控件以原生语义为主；待复杂浮层出现后再按需引入。 |
 | Storybook | 组件隔离展示成熟，但需要额外构建链；开发专用 Playground 已覆盖本阶段验收，后续阶段可重新评估。 |
+
+## 后续扩展（已发生）
+
+Phase 02 在该基座上增加 Auth Layout、登录页、认证流程与受保护路由；Phase 03 增加 App Shell、权限导航配置、首页与真实项目/任务读取。均未改变本 ADR 的技术选型，也未新增运行时依赖；页面级权限守卫 `RequirePermission` 和导航过滤在 Phase 03 落地。
 
 ## 影响
 

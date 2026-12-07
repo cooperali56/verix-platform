@@ -2,7 +2,7 @@
   "version": 1,
   "designSystem": "VERIX Design System 1.0",
   "colorSystem": "V2.1",
-  "phase": "Phase 02.5",
+  "phase": "Phase 03",
   "components": [
     {
       "id": "core.theme-provider",
@@ -382,6 +382,47 @@
         "apps/frontend/tests/feedback.test.tsx"
       ],
       "usage": "可恢复异常展示，支持请求编号和重试操作。"
+    },
+    {
+      "id": "layout.page-header",
+      "name": "PageHeader",
+      "exportName": "PageHeader",
+      "kind": "layout",
+      "sourcePath": "apps/frontend/src/design-system/components/page-header.tsx",
+      "status": "implemented",
+      "variants": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "with-eyebrow",
+        "with-description",
+        "with-actions"
+      ],
+      "tests": [
+        "apps/frontend/tests/page-layout.test.tsx"
+      ],
+      "usage": "页面标题区，提供 eyebrow、标题、说明和操作位；用于 App Shell 内页面。"
+    },
+    {
+      "id": "layout.page-section",
+      "name": "PageSection",
+      "exportName": "PageSection",
+      "kind": "layout",
+      "sourcePath": "apps/frontend/src/design-system/components/page-section.tsx",
+      "status": "implemented",
+      "variants": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "with-description",
+        "with-action"
+      ],
+      "tests": [
+        "apps/frontend/tests/page-layout.test.tsx"
+      ],
+      "usage": "页面内容分区标题与操作位，自动关联 h2 与 aria-labelledby。"
     }
   ],
   "layouts": [
@@ -404,6 +445,29 @@
         "apps/frontend/tests/login-page.test.tsx"
       ],
       "usage": "登录等认证页面使用的独立品牌/表单布局，不含业务导航；桌面 42/58，移动端单列；品牌区采用 Editorial 极简排版。"
+    },
+    {
+      "id": "layout.app-shell",
+      "name": "AppShell",
+      "exportName": "AppShell",
+      "sourcePath": "apps/frontend/src/layouts/app-shell/app-shell.tsx",
+      "status": "implemented",
+      "variants": [
+        "desktop",
+        "tablet",
+        "mobile"
+      ],
+      "states": [
+        "expanded",
+        "collapsed",
+        "dark",
+        "light",
+        "context-panel"
+      ],
+      "tests": [
+        "apps/frontend/tests/app-shell.test.tsx"
+      ],
+      "usage": "登录后全局应用框架：焦糖侧栏、顶部操作区、面包屑、页面出口与可选上下文面板；支持折叠持久化和移动端抽屉。"
     }
   ]
 }

@@ -16,7 +16,7 @@
 
 VERIX 前端正在按 [docs/frontend-v2/](docs/frontend-v2/README.md) 执行包重建。Frontend 1.0（ORBIT V3）已归档，旧页面、路由、布局、组件、样式和资产清单均已删除，不得恢复、改名或搬运复用。
 
-Phase 00（旧前端清理）、Phase 01（设计系统与工程基座）、Phase 02（登录页与认证流程）与 Phase 02.5（Color System V2.1）已人工验收；Phase 02.5.1（登录页 Editorial 品牌区）已实现并等待人工视觉验收。架构决策见 [ADR-0012](docs/adr/0012-frontend-v2-foundation.md)，色彩定义见 [Color System V2.1](docs/design/FRONTEND-V2-COLOR-SYSTEM.md)，组件与布局登记见 [前端 2.0 组件清单](docs/design/FRONTEND-V2-COMPONENTS.md)，开发入口见 [前端工程规范](docs/standards/04-FRONTEND-STANDARD.md)。
+Phase 00（旧前端清理）、Phase 01（设计系统与工程基座）、Phase 02（登录页与认证流程）、Phase 02.5（Color System V2.1）与 Phase 02.5.1（登录页 Editorial 品牌区）已人工验收；Phase 03（全局应用框架与首页）已实现并等待人工验收。架构决策见 [ADR-0012](docs/adr/0012-frontend-v2-foundation.md)，色彩定义见 [Color System V2.1](docs/design/FRONTEND-V2-COLOR-SYSTEM.md)，组件与布局登记见 [前端 2.0 组件清单](docs/design/FRONTEND-V2-COMPONENTS.md)，开发入口见 [前端工程规范](docs/standards/04-FRONTEND-STANDARD.md)。
 
 每次前端工作先读执行包 README、当前阶段文件和 [前端 AI 约束](docs/frontend-v2/AGENTS.frontend.md)，并遵守以下门禁：
 
@@ -28,7 +28,7 @@ Phase 00（旧前端清理）、Phase 01（设计系统与工程基座）、Phas
 - 页面只使用真实后端契约，不虚构数据或入口；不得修改认证、权限与安全机制。
 - 复杂页面、新交互和全局视觉变更先提供预览并取得人工确认。
 - 每阶段真实执行适用检查，记录结果、未执行原因、变更报告与回滚方式。
-- 当前 `/` 是工程基座页，`/login` 是登录页，`/app` 是仅用于验证认证的受保护占位，`/design` 是开发专用预览。Phase 03 之前不得实现正式首页、统计卡片或业务导航。
+- 当前 `/` 重定向到 `/app`；`/app` 是正式首页与 App Shell，`/login` 是登录页，`/design` 是开发专用预览。后续业务页面必须同时提供已实现路由、真实数据和导航声明，禁止用占位页面填充菜单。
 
 ## 前端国际化
 
@@ -50,11 +50,11 @@ Frontend 2.0 当前以简体中文为产品语言。用户可见文案涵盖提�
 
 ## 前端模块边界
 
-Frontend 2.0 当前目录为 `app/`、`design-system/`、`layouts/auth-layout/`、`modules/auth/`、`pages/`、`shared/`；组件只从 `@/design-system` 导入，`design-system` 不反向依赖页面或业务模块。当前没有正式业务 feature；Phase 03 新增模块前先按 [前端工程规范](docs/standards/04-FRONTEND-STANDARD.md) 与 [ADR-0012](docs/adr/0012-frontend-v2-foundation.md) 确认边界。应用层负责组装，后端始终是授权最终裁决方。
+Frontend 2.0 当前目录为 `app/`、`design-system/`、`layouts/auth-layout/`、`layouts/app-shell/`、`modules/auth/`、`modules/home/`、`pages/`、`shared/`；组件只从 `@/design-system` 导入，`design-system` 不反向依赖页面或业务模块。当前 `modules/home` 是首页模块；新增业务模块前先按 [前端工程规范](docs/standards/04-FRONTEND-STANDARD.md) 与 [ADR-0012](docs/adr/0012-frontend-v2-foundation.md) 确认边界。应用层负责组装，后端始终是授权最终裁决方。
 
 ## 导航与项目上下文
 
-Frontend 2.0 的侧栏与导航在 Phase 03 重建，当前不提供旧导航入口。涉及项目路由、项目归属、权限和缓存时，继续遵循[导航与项目上下文规范](docs/standards/15-NAVIGATION-AND-PROJECT-CONTEXT.md)；Phase 03 验收时分别验证真实权限、项目切换和跨项目访问。
+Frontend 2.0 的侧栏、顶部操作区、面包屑与用户菜单已在 Phase 03 建立，导航由 `src/layouts/app-shell/navigation.ts` 统一声明并按真实权限/已实现路由过滤。涉及项目路由、项目归属、权限和缓存时，继续遵循[导航与项目上下文规范](docs/standards/15-NAVIGATION-AND-PROJECT-CONTEXT.md)。
 
 ## 日常开发与发布
 

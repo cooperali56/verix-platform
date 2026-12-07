@@ -24,7 +24,7 @@ REQUIRED_KEYS = (
     "tests",
     "usage",
 )
-KINDS = {"foundation", "control", "feedback"}
+KINDS = {"foundation", "control", "feedback", "layout"}
 LAYOUT_KEYS = (
     "id",
     "name",

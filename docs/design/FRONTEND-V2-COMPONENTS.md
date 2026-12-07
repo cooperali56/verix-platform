@@ -1,6 +1,6 @@
 # Frontend 2.0 公共组件登记
 
-状态：Phase 02.5 Color System V2.1 已实现，待人工视觉验收。机器可读清单为 [frontend-v2-components.json](frontend-v2-components.json)，由 `pnpm --filter @verix/frontend components:check` 校验。
+状态：Phase 03 全局应用框架与首页已实现，待人工视觉验收。机器可读清单为 [frontend-v2-components.json](frontend-v2-components.json)，由 `pnpm --filter @verix/frontend components:check` 校验。
 
 ## 使用约定
 
@@ -33,12 +33,15 @@
 | `feedback.skeleton` | `Skeleton` | [skeleton.tsx](../../apps/frontend/src/design-system/components/skeleton.tsx) | text/circle/rect、多行、减少动效 | [feedback.test.tsx](../../apps/frontend/tests/feedback.test.tsx) |
 | `feedback.empty-state` | `EmptyState` | [empty-state.tsx](../../apps/frontend/src/design-system/components/empty-state.tsx) | 默认、带操作 | [feedback.test.tsx](../../apps/frontend/tests/feedback.test.tsx) |
 | `feedback.error-state` | `ErrorState` | [error-state.tsx](../../apps/frontend/src/design-system/components/error-state.tsx) | 默认、请求编号、重试 | [feedback.test.tsx](../../apps/frontend/tests/feedback.test.tsx) |
+| `layout.page-header` | `PageHeader` | [page-header.tsx](../../apps/frontend/src/design-system/components/page-header.tsx) | eyebrow、标题、说明、操作 | [page-layout.test.tsx](../../apps/frontend/tests/page-layout.test.tsx) |
+| `layout.page-section` | `PageSection` | [page-section.tsx](../../apps/frontend/src/design-system/components/page-section.tsx) | 标题、说明、操作、aria-labelledby | [page-layout.test.tsx](../../apps/frontend/tests/page-layout.test.tsx) |
 
 ## 布局登记
 
 | ID | 布局 | 源码 | 变体/状态 | 测试 |
 |---|---|---|---|---|
 | `layout.auth` | `AuthLayout` | [auth-layout.tsx](../../apps/frontend/src/layouts/auth-layout/auth-layout.tsx) | 桌面 42/58、移动端单列、Editorial 品牌区、深/浅主题 | [login-page.test.tsx](../../apps/frontend/tests/login-page.test.tsx) |
+| `layout.app-shell` | `AppShell` | [app-shell.tsx](../../apps/frontend/src/layouts/app-shell/app-shell.tsx) | 桌面/平板/移动、展开/折叠、深/浅主题、上下文面板 | [app-shell.test.tsx](../../apps/frontend/tests/app-shell.test.tsx) |
 
 Auth Layout 只用于登录等认证页面，不包含业务导航；桌面品牌区 42%、表单区 58%，移动端单列。品牌区采用 Editorial 极简排版，不使用几何背景图案。
 

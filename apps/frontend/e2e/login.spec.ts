@@ -99,7 +99,7 @@ test.describe('login page', () => {
 
     await expect(page).toHaveURL(/\/app$/)
     await expect(
-      page.getByRole('heading', { name: '受保护入口' }),
+      page.getByRole('heading', { name: '质量工程工作台' }),
     ).toBeVisible()
   })
 
@@ -162,7 +162,7 @@ test.describe('login page', () => {
 
     await expect(page).toHaveURL(/\/app$/)
     await expect(
-      page.getByRole('heading', { name: '受保护入口' }),
+      page.getByRole('heading', { name: '质量工程工作台' }),
     ).toBeVisible()
   })
 

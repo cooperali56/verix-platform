@@ -1,0 +1,104 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
+
+import { useAuth } from '@/modules/auth'
+
+import { buildNavigation, findNavigationItem } from './navigation'
+import { recordRecentVisit } from './recent-visits'
+import { Sidebar } from './sidebar'
+import { TopBar } from './topbar'
+import styles from './app-shell.module.css'
+
+export const SIDEBAR_STORAGE_KEY = 'verix-sidebar-collapsed'
+
+function readCollapsed(): boolean {
+  try {
+    return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function persistCollapsed(collapsed: boolean) {
+  try {
+    window.localStorage.setItem(SIDEBAR_STORAGE_KEY, collapsed ? '1' : '0')
+  } catch {
+    /* Layout preference is best-effort. */
+  }
+}
+
+export type AppShellProps = {
+  contextPanel?: ReactNode
+}
+
+export function AppShell({ contextPanel }: AppShellProps) {
+  const { state } = useAuth()
+  const location = useLocation()
+  const [collapsed, setCollapsed] = useState(readCollapsed)
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const user = state.status === 'authenticated' ? state.user : null
+  const groups = buildNavigation(user, { dev: import.meta.env.DEV })
+  const current = findNavigationItem(location.pathname, groups)
+
+  const currentId = current?.item.id
+  const currentLabel = current?.item.label
+  const currentTo = current?.item.to
+
+  useEffect(() => {
+    if (!currentId || !currentLabel || !currentTo) return
+    recordRecentVisit({
+      id: currentId,
+      label: currentLabel,
+      to: currentTo,
+    })
+  }, [currentId, currentLabel, currentTo])
+
+  function toggleCollapsed() {
+    setCollapsed((current) => {
+      persistCollapsed(!current)
+      return !current
+    })
+  }
+
+  return (
+    <div className={styles.shell} data-collapsed={collapsed || undefined}>
+      <a className={styles.skipLink} href="#main">
+        跳到主要内容
+      </a>
+
+      <Sidebar
+        groups={groups}
+        collapsed={collapsed}
+        mobileOpen={mobileOpen}
+        onToggle={toggleCollapsed}
+        onClose={() => setMobileOpen(false)}
+      />
+
+      {mobileOpen ? (
+        <button
+          type="button"
+          className={styles.navigationOverlay}
+          aria-label="关闭导航遮罩"
+          onClick={() => setMobileOpen(false)}
+        />
+      ) : null}
+
+      <div className={styles.main}>
+        <TopBar groups={groups} onOpenNavigation={() => setMobileOpen(true)} />
+        <div
+          className={styles.workspace}
+          data-context={contextPanel ? true : undefined}
+        >
+          <main id="main" className={styles.content}>
+            <Outlet />
+          </main>
+          {contextPanel ? (
+            <aside className={styles.contextPanel} aria-label="上下文面板">
+              {contextPanel}
+            </aside>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  )
+}

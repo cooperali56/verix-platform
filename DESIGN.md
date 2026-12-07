@@ -1,10 +1,10 @@
 # VERIX 设计规范入口
 
-Frontend 2.0 Phase 01/02/02.5 已验收；Phase 02.5.1 登录页 Editorial 品牌区已实现，等待人工视觉验收。Frontend 1.0 的 ORBIT V3 已归档，旧页面、组件、Token 和样式不得恢复或搬运复用。
+Frontend 2.0 Phase 01/02/02.5/02.5.1 已验收；Phase 03 全局应用框架与首页已实现，等待人工视觉验收。Frontend 1.0 的 ORBIT V3 已归档，旧页面、组件、Token 和样式不得恢复或搬运复用。
 
 ## 设计方向
 
-暖沙陶灰 × 焦糖浓棕 × 电光青柠（Color System V2.1）；默认深色、支持浅色；低密度、留白优先；简体中文；单侧边栏与按需二级导航（框架在 Phase 03 实现）。避免蓝紫渐变、霓虹、玻璃拟态、堆叠卡片和无意义英文标语。
+暖沙陶灰 × 焦糖浓棕 × 电光青柠（Color System V2.1）；默认深色、支持浅色；低密度、留白优先；简体中文；单侧边栏与按需二级导航。避免蓝紫渐变、霓虹、玻璃拟态、堆叠卡片和无意义英文标语。
 
 ## 当前入口
 
@@ -16,6 +16,8 @@ Frontend 2.0 Phase 01/02/02.5 已验收；Phase 02.5.1 登录页 Editorial 品�
 | 组件登记与使用 | [Frontend 2.0 组件清单](docs/design/FRONTEND-V2-COMPONENTS.md) |
 | 前端工程规范 | [04 · 前端工程规范](docs/standards/04-FRONTEND-STANDARD.md) |
 | Token 源码 | `apps/frontend/src/design-system/styles/tokens.css` |
+| 首页 | `/app`（开发栈 `http://127.0.0.1:8080/app`） |
+| 全局框架 | `src/layouts/app-shell/`；248/64px 焦糖侧栏、60px 顶栏、面包屑、用户菜单、上下文面板容器 |
 | 登录页 | `/login`（开发栈 `http://127.0.0.1:8080/login`） |
 | 认证布局 | `src/layouts/auth-layout/`；桌面 42/58，移动端单列，表单最大 420px；Editorial 品牌区 |
 | 开发预览 | `pnpm --filter @verix/frontend dev` → `http://127.0.0.1:5173/design`；Docker 开发栈 → `http://127.0.0.1:8080/design` |
@@ -26,6 +28,6 @@ Frontend 2.0 Phase 01/02/02.5 已验收；Phase 02.5.1 登录页 Editorial 品�
 - 公共组件统一从 `@/design-system` 导入；新增/修改组件同步更新 JSON 清单、文档、测试与 Playground。
 - 原型先于页面代码；复杂页面、新交互和全局视觉变更取得人工确认后再实施。
 - Playground 仅用于开发和设计验收，不是生产业务入口；生产构建不注册 `/design`。
-- 登录页已实现；正式首页和其他业务页面在 Phase 03 实现，本阶段不提前开发。
+- 登录页与首页已实现；其他业务页面必须同时提供真实路由、真实数据和导航声明后才能加入，禁止用占位页面填充菜单。
 
 旧设计文档（`docs/design/` 下的 Frontend 1.0 记录、P06-FE 系列）仅作历史参考，不构成当前开发依据。

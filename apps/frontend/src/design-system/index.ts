@@ -13,6 +13,8 @@ export { Icon, type IconProps, type IconSize } from './components/icon'
 export { Input, type InputProps, type InputSize } from './components/input'
 export { Label, type LabelProps } from './components/label'
 export { Link, type LinkProps, type LinkVariant } from './components/link'
+export { PageHeader, type PageHeaderProps } from './components/page-header'
+export { PageSection, type PageSectionProps } from './components/page-section'
 export {
   PasswordInput,
   type PasswordInputProps,

@@ -1,16 +1,17 @@
 import { lazy, Suspense, type ReactNode } from 'react'
 import {
   createBrowserRouter,
+  Navigate,
   RouterProvider,
   type RouteObject,
 } from 'react-router-dom'
 
 import { Spinner } from '@/design-system'
+import { AppShell } from '@/layouts/app-shell/app-shell'
 import { RequireAuth } from '@/modules/auth'
-import { FoundationPage } from '@/pages/foundation-page/foundation-page'
+import { HomePage } from '@/modules/home/home-page'
 import { LoginPage } from '@/pages/login-page/login-page'
 import { NotFoundPage } from '@/pages/not-found-page/not-found-page'
-import { ProtectedPlaceholderPage } from '@/pages/protected-placeholder-page/protected-placeholder-page'
 
 import { RouteErrorBoundary } from './route-error-boundary'
 
@@ -47,8 +48,7 @@ function designPlaygroundRoutes(): RouteObject[] {
 export const routes: RouteObject[] = [
   {
     path: '/',
-    element: <FoundationPage />,
-    errorElement: <RouteErrorBoundary />,
+    element: <Navigate to="/app" replace />,
   },
   {
     path: '/login',
@@ -59,10 +59,11 @@ export const routes: RouteObject[] = [
     path: '/app',
     element: (
       <RequireAuth>
-        <ProtectedPlaceholderPage />
+        <AppShell />
       </RequireAuth>
     ),
     errorElement: <RouteErrorBoundary />,
+    children: [{ index: true, element: <HomePage /> }],
   },
   ...designPlaygroundRoutes(),
   {

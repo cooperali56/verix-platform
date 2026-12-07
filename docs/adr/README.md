@@ -24,4 +24,4 @@
 
 [ADR-0011 开发栈与发布工作区隔离](0011-dev-and-release-isolation.md) · Proposed
 
-[ADR-0012 Frontend 2.0 工程基座与设计系统](0012-frontend-v2-foundation.md) · Proposed
+[ADR-0012 Frontend 2.0 工程基座与设计系统](0012-frontend-v2-foundation.md) · Accepted

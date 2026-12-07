@@ -1,6 +1,6 @@
 # 04 · 前端工程规范（Frontend 2.0）
 
-当前阶段：Phase 01 已验收，Phase 02 登录页及认证流程已实现，待人工验收。权威设计/架构输入是 [Frontend 2.0 执行包](../frontend-v2/README.md)、[Design System](../frontend-v2/01_DESIGN_SYSTEM.md)、[工程架构](../frontend-v2/02_ARCHITECTURE.md) 与 [ADR-0012](../adr/0012-frontend-v2-foundation.md)。
+当前阶段：Phase 02.5.1 已验收，Phase 03 全局应用框架与首页已实现，待人工验收。权威设计/架构输入是 [Frontend 2.0 执行包](../frontend-v2/README.md)、[Design System](../frontend-v2/01_DESIGN_SYSTEM.md)、[工程架构](../frontend-v2/02_ARCHITECTURE.md) 与 [ADR-0012](../adr/0012-frontend-v2-foundation.md)。
 
 ## 目录结构
 
@@ -10,7 +10,9 @@ apps/frontend/src/
   design-system/       tokens、主题、公共组件、开发预览使用的样式基础
   modules/auth/        API 会话、认证状态、访问守卫
   layouts/auth-layout/ 独立认证布局（桌面 42/58，移动端单列）
-  pages/               基座、登录、受保护占位、Playground 与 NotFound
+  layouts/app-shell/   登录后全局框架：侧栏、顶栏、面包屑、用户菜单、上下文面板
+  modules/home/        个人质量工程工作台与真实数据读取
+  pages/               登录、Playground 与 NotFound
   shared/api/          Fetch 客户端、错误映射
   shared/lib/          通用非业务工具
   api/generated/       后端 OpenAPI 生成类型（禁止手改）
@@ -36,11 +38,22 @@ apps/frontend/src/
 
 ## 路由与访问控制
 
-- 使用 React Router 7 手动路由表；Phase 02 提供 `/` 基座、`/login` 登录、`/app` 受保护占位、开发环境 `/design` 和 `*`。
+- 使用 React Router 7 手动路由表；Phase 03 提供 `/` → `/app`、`/login` 登录、`/app` 受保护首页、开发环境 `/design` 和 `*`。
 - `/design` 只在 `import.meta.env.DEV` 为真时注册；生产构建不得包含预览路由或预览 chunk。
-- 受保护页面统一使用 `RequireAuth`；未登录重定向 `/login`，会话过期通过 `location.state.expired` 提示。客户端守卫只改善体验，后端始终执行最终授权。
+- 受保护页面统一使用 `RequireAuth`；未登录重定向 `/login`，会话过期通过 `location.state.expired` 提示。需要页面级权限时使用 `RequirePermission`；客户端守卫只改善体验，后端始终执行最终授权。
 - 登录成功后的跳转只接受同源内部路径；禁止协议相对、绝对 URL、`javascript:`、`/login` 自循环和反斜杠绕过，统一回退 `/app`。
-- 登录页、首页和业务路由在对应阶段实现；Phase 02 不得提前实现正式首页或其他业务页面。
+- 导航由 `src/layouts/app-shell/navigation.ts` 统一声明，只登记已实现路由；按 `permission`、`devOnly` 和当前账号过滤。禁止为填充菜单创建占位页面。
+- Phase 03 只实现首页；其他业务页面在后续阶段连同真实路由、权限和导航声明一起加入。
+
+## App Shell 与首页
+
+- `AppShell` 由侧栏、60px 顶栏、面包屑、页面出口和可选上下文面板组成；侧栏展开 248px、折叠 64px，状态写入本地偏好。
+- 侧栏使用焦糖背景与 `on-brand` 文字 Token；选中态使用电光青柠；内容区使用页面背景与 32px 页面边距。
+- 移动端 ≤900px 使用抽屉与遮罩；≤640px 收敛用户菜单文字和面包屑层级。
+- 首页为个人质量工程工作台，不采用统计大屏。区块：欢迎/工作概览、我的待办、快捷入口、最近访问。
+- 首页数据只来自真实接口：项目列表、任务列表（当前账号 + 处理中状态）、认证用户信息。没有接口的“最近访问”使用本地导航历史；“项目/任务详情”等未接入能力必须显式标注，不提供死链接或虚构统计。
+- 加载、空数据、无权限、接口异常必须分别呈现；401 由会话层处理，403 显示无权限，其他错误提供重试。
+- 当前没有个人待办 API，首页“我的待办”映射为当前账号提交且状态为 queued/running/cancel_requested 的任务；不得把它描述为独立待办服务。
 
 ## 认证页面
 
