@@ -1,3 +1,5 @@
+> **历史文档（Frontend 1.0）。** Frontend 2.0 Phase 00 已归档并删除旧 UI，本文仅作历史参考，不构成当前开发依据。当前规范见 [Frontend 2.0 执行包](../frontend-v2/README.md)。
+
 # UI/UX 开发与验收清单
 
 ## 开发流程

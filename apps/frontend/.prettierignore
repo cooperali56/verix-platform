@@ -1,6 +1,3 @@
 dist
-storybook-static
-playwright-report
-test-results
-src/routeTree.gen.ts
+coverage
 src/api/generated/

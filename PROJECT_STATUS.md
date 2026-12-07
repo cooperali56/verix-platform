@@ -113,3 +113,5 @@ P06-FE-04 按 ORBIT Home Demo 调整全局侧栏。桌面收起 68px、展开 20
 全局侧栏的「平台管理」按钮采用纯图标展示，组件保留无障碍名称和展开内容。前端检查与 Chromium 导航专项通过。
 
 P06-FE-05 将全局侧栏收敛为单一纵向导航：工作台、项目置顶，平台管理与开发工具按域折叠，平台子入口按身份与权限、系统设置分组回到侧栏，平台页不再提供页内左侧目录。类型、ESLint、格式、资产清单、55 项前端测试及 8080 Chromium 交互验证通过。E2E 集成复跑与 4 张视觉基线待人工确认。 [实施报告](docs/progress/p06-fe-05.md)
+
+FE2-00 完成 Frontend 2.0 Phase 00 清理：归档 Frontend 1.0 到 `archive/frontend-v1-20261207` 与标签 `frontend-v1-archive-20261207`（提交 `d86681f`），在 `feat/frontend-v2` 删除 227 个旧前端受控文件及旧 UI 门禁，保留后端、数据库、API/OpenAPI、认证权限、部署入口和最小占位入口。清理后前端 check/单测/构建、OpenAPI 契约检查、后端 32 项测试、Ruff/格式/Pyright/Import Linter、Alembic head 与漂移检查、真实 API 冒烟均通过；全量 `make ci` 未执行。待人工验收，未进入 Phase 01。 [清理报告](docs/progress/fe2-00.md)

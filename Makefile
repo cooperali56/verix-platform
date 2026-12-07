@@ -1,7 +1,7 @@
 .PHONY: help init doctor dev stop check format test migrate build logs verify \
 	backend-dev backend-stop backend-migration-check backend-openapi admin-init \
 	app-dev app-dev-stop app-up app-stop app-restart app-status app-upgrade app-admin-init backup restore gateway-start gateway-stop api-generate api-check \
-	ci ci-integration security test-e2e test-storybook visual visual-candidates hooks backend-build
+	ci ci-integration security hooks backend-build
 
 ENV_FILE ?= .env
 COMPOSE = docker compose --env-file "$(ENV_FILE)" -f compose.yaml
@@ -137,23 +137,7 @@ backend-build:
 
 build:
 	pnpm --filter @verix/frontend build
-	pnpm --filter @verix/frontend storybook:build
 	$(GATEWAY_COMPOSE) build backend gateway
-
-test-storybook:
-	pnpm --filter @verix/frontend exec playwright test --config storybook-playwright.config.ts
-
-test-e2e:
-	@test -n "$$VERIX_E2E_URL" || { echo 'Set VERIX_E2E_URL to a running VERIX gateway.' >&2; exit 2; }
-	pnpm --filter @verix/frontend test:e2e --project=chromium --project=firefox --project=webkit
-
-visual:
-	@test -n "$$VERIX_E2E_URL" || { echo 'Set VERIX_E2E_URL to a running VERIX gateway.' >&2; exit 2; }
-	VERIX_VISUAL_REPORT=1 pnpm --filter @verix/frontend test:e2e --project=visual
-
-visual-candidates:
-	@test -n "$$VERIX_E2E_URL" || { echo 'Set VERIX_E2E_URL to a running VERIX gateway.' >&2; exit 2; }
-	VERIX_VISUAL_REPORT=1 VERIX_VISUAL_CANDIDATES=1 pnpm --filter @verix/frontend test:e2e --project=visual
 
 security:
 	sh scripts/quality/security.sh

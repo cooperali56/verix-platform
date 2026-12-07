@@ -5,7 +5,6 @@ COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/frontend/package.json apps/frontend/package.json
 RUN --mount=type=cache,target=/pnpm-store pnpm install --frozen-lockfile --store-dir /pnpm-store
 COPY apps/frontend apps/frontend
-COPY docs/progress/p06-fe-01/frontend-asset-manifest.json docs/progress/p06-fe-01/frontend-asset-manifest.json
 CMD ["pnpm", "--filter", "@verix/frontend", "exec", "vite", "--host", "0.0.0.0", "--strictPort"]
 
 FROM dev AS build

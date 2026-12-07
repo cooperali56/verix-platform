@@ -1,3 +1,5 @@
+> **历史文档（Frontend 1.0）。** Frontend 2.0 Phase 00 已归档并删除旧 UI，本文仅作历史参考，不构成当前开发依据。当前规范见 [Frontend 2.0 执行包](../frontend-v2/README.md)。
+
 # 05 · VERIX UI / UX 设计系统
 
 ORBIT V3 Chromatic 是 VERIX 的默认产品设计体系。工作台体现品牌与空间感，管理页面优先保证信息密度和操作效率。正式实现以现有组件、主题和页面源码为准。[首批改造记录](../progress/p06-fe-04/first-wave.md)保留历史对照。

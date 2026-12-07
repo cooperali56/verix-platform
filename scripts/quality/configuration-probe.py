@@ -64,7 +64,9 @@ async def main() -> None:
             return {"Authorization": "Bearer " + result.json()["access_token"]}
 
         owner = await login("rbac-probe")
-        viewer = await login("rbac-assignee-firefox")
+        # The RBAC probe seeds this account with SYSTEM_VIEWER; do not rely on
+        # browser E2E side effects to grant system:read.
+        viewer = await login("task-viewer-firefox")
         endpoint = f"{PREFIX}/configuration"
 
         async def change(

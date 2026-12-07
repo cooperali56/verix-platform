@@ -16,8 +16,6 @@ services:
     environment:
       CHOKIDAR_USEPOLLING: "true"
       CHOKIDAR_INTERVAL: "300"
-    volumes:
-      - ./docs/progress/p06-fe-01/frontend-asset-manifest.json:/app/docs/progress/p06-fe-01/frontend-asset-manifest.json:ro
   worker:
     environment:
       PYTHONPATH: /app/apps/backend/src

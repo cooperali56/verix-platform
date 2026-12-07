@@ -2,7 +2,7 @@
 set -eu
 
 mode=${1:-all}
-case "$mode" in all|integration|candidates) ;; *) exit 2 ;; esac
+case "$mode" in all|integration) ;; *) exit 2 ;; esac
 if [ "${CI:-}" = true ] && [ "$(uname -sm)" != 'Linux x86_64' ]; then
     echo 'CI must run on a native Linux x86_64 runner.' >&2
     exit 1
@@ -10,7 +10,6 @@ fi
 if [ "$mode" = all ]; then
     make check
     make test
-    make test-storybook
 fi
 
 temp_dir=$(mktemp -d)
@@ -23,8 +22,8 @@ for key in POSTGRES_PASSWORD REDIS_PASSWORD RABBITMQ_DEFAULT_PASS VERIX_AUTH_SIG
     printf '%s=%s\n' "$key" "$(openssl rand -hex 32)" >> "$ENV_FILE"
 done
 export VERIX_PROJECT_PROBE_URL="http://gateway:8080/api/v1/"
-export VERIX_E2E_URL="http://127.0.0.1:$VERIX_GATEWAY_PORT"
-printf 'VERIX_AUTH_ORIGIN=%s\n' "$VERIX_E2E_URL" >> "$ENV_FILE"
+export VERIX_GATEWAY_URL="http://127.0.0.1:$VERIX_GATEWAY_PORT"
+printf 'VERIX_AUTH_ORIGIN=%s\n' "$VERIX_GATEWAY_URL" >> "$ENV_FILE"
 compose() {
     docker compose --env-file "$ENV_FILE" -f compose.yaml -f compose.backend.yaml -f compose.gateway.yaml "$@"
 }
@@ -49,11 +48,6 @@ fi
 # Explicit stack identity and disposable volumes keep the restart probe isolated.
 compose up --detach --build --wait --wait-timeout 180
 
-if [ "$mode" = candidates ]; then
-    make migrate
-    make visual-candidates
-    exit
-fi
 make migrate backend-migration-check api-check
 compose exec -T backend python - write < scripts/quality/infra-probe.py
 compose restart postgres redis rabbitmq
@@ -64,9 +58,7 @@ export VERIX_E2E_PASSWORD="$(openssl rand -hex 24)"
 compose exec -T -e VERIX_E2E_PASSWORD backend python - < scripts/quality/identity-probe.py
 compose exec -T -e VERIX_E2E_PASSWORD backend python - < scripts/quality/rbac-probe.py
 compose exec -T -e VERIX_E2E_PASSWORD backend python - < scripts/quality/accounts-probe.py
-compose exec -T -e VERIX_E2E_PASSWORD backend python - < scripts/quality/frontend-assets-probe.py
 result=0
-make test-e2e || result=1
 compose exec -T -e VERIX_E2E_PASSWORD backend python - < scripts/quality/configuration-probe.py
 compose restart backend redis
 compose up --detach --wait --wait-timeout 180
@@ -92,6 +84,5 @@ compose start worker
 probe_tasks worker-up
 if [ "$mode" = all ]; then
     make security || result=1
-    make visual || result=1
 fi
 exit "$result"

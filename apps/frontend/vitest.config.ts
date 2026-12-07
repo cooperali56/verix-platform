@@ -1,4 +1,5 @@
 import { resolve } from 'node:path'
+
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
@@ -13,11 +14,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: [
-        'src/**/*.stories.tsx',
-        'src/**/*.d.ts',
-        'src/routeTree.gen.ts',
-      ],
+      exclude: ['src/**/*.d.ts'],
       reportsDirectory: '../../artifacts/frontend/coverage',
       reporter: ['text', 'html', 'cobertura'],
     },

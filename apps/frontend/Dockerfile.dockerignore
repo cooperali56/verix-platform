@@ -3,12 +3,9 @@
 !pnpm-workspace.yaml
 !pnpm-lock.yaml
 !apps/frontend/**
-!docs/progress/p06-fe-01/frontend-asset-manifest.json
 !infra/nginx/default.conf
 **/.env
 **/.env.*
 **/node_modules
 **/dist
-**/storybook-static
-**/playwright-report
-**/test-results
+**/coverage

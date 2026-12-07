@@ -1,3 +1,5 @@
+> **历史文档（Frontend 1.0）。** Frontend 2.0 Phase 00 已归档并删除旧 UI，本文仅作历史参考，不构成当前开发依据。当前规范见 [Frontend 2.0 执行包](../frontend-v2/README.md)。
+
 # VERIX 页面模式指南
 
 开发前选择最相近的模式，沿用既有工作台布局、导航与 Token。将权限、远端请求和业务决策留在所属 feature。以下结构可直接组合使用。

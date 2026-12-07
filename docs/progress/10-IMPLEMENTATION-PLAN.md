@@ -19,6 +19,7 @@
 | P05-05 | 操作审计与安全日志 | 事务一致性、追加保护、检索与导出、视觉回归 |
 | P05-06 | Celery 异步任务、定时调度、维护任务和任务中心 | 投递一致性、故障恢复、数据保留、SSE、权限及视觉回归 |
 | P06-01 | 首个业务模块需求设计 | 默认建议项目管理；确认范围、权限、验收后才编码 |
+| FE2-00 | Frontend 2.0 Phase 00 旧前端清理 | 旧 UI 清零、归档/回滚点、后端回归、最小入口可构建 |
 
 ## 统一命令
 
@@ -29,14 +30,14 @@
 | make init | 校验工具、安装锁定依赖、准备本地配置，不覆盖已有 .env |
 | make dev | 后台启动基础设施并等待健康，后端单独通过 `make backend-dev` 启动 |
 | make stop | 停止开发服务，不删除数据卷 |
-| make check | 静态、类型与架构检查 |
+| make check | 静态、类型与格式检查 |
 | make format | 格式化受控源码 |
 | make test | 执行测试，失败返回非零 |
 | make migrate | 当前升级开发 PostgreSQL 到 Alembic head，生产需审批 |
-| make build | 构建前端、Storybook、后端镜像与网关镜像 |
+| make build | 构建前端最小入口、后端镜像与网关镜像 |
 | make doctor | 检查依赖、配置和服务健康，不泄露密钥 |
 | make logs | 查看最近的基础设施日志，遮蔽当前配置的密码 |
-| make ci / make verify | 执行隔离集成、浏览器、视觉和安全门禁 |
+| make ci / make verify | 执行隔离集成与安全门禁；浏览器/视觉门禁在对应页面重建后恢复 |
 
 GitHub/GitHub Actions、Make 为暂定基线；Windows 如无 Make，优先验证 WSL2 或提供等价脚本（不维护两套业务逻辑）。不未经确认安装全局工具或改变主机环境。开发启动方式、端口等在实际环境验证后记录。
 
