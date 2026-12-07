@@ -31,6 +31,7 @@
 | FE2-04 | Design System V2.3 基线固化 | 设计系统、App Shell、组件、页面路线、AI 约束、15 张视觉基线 |
 | FE2-05.1 | 系统设置 / 用户管理 | 真实用户列表、创建/编辑/详情、一次性凭据、角色、启停、权限与恢复页 |
 | FE2-05.1.1 | Global Navigation & Management UI Refinement | 三层导航、Navigation Registry、ModuleTabs、ManagementPage、DataToolbar、RoleBadgeList、视觉回归 |
+| FE2-05.1.2 | Management UI Polish | ModuleLayout 标题、用户账号、Feature 指标、搜索防抖、头像/角色/表格/工具栏、焦点修正 |
 
 ## 统一命令
 

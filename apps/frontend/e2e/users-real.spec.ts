@@ -29,7 +29,7 @@ test.describe('real user management', () => {
     await expect(page).toHaveURL(/\/app$/)
 
     await page.goto('/app/settings/users')
-    await expect(page.getByRole('heading', { name: '用户管理' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '系统设置' })).toBeVisible()
     await page.getByRole('button', { name: '新建用户' }).click()
     await page.getByRole('textbox', { name: /^账号/ }).fill(candidate)
     await page.getByRole('textbox', { name: /^显示名称/ }).fill('UI Test User')

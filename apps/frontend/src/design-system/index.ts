@@ -1,4 +1,5 @@
 export { Alert, type AlertProps, type AlertTone } from './components/alert'
+export { Avatar, type AvatarProps, type AvatarSize } from './components/avatar'
 export {
   Button,
   type ButtonProps,
@@ -30,6 +31,7 @@ export {
   Metric,
   type MetricIconTone,
   type MetricProps,
+  type MetricTone,
 } from './components/metric'
 export {
   ManagementPage,

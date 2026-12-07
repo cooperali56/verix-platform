@@ -8,9 +8,10 @@ import {
   Users,
   UserX,
 } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 import {
+  Avatar,
   Button,
   Checkbox,
   ConfirmDialog,
@@ -19,13 +20,12 @@ import {
   EmptyState,
   ErrorState,
   ManagementPage,
+  Metric,
   MetricOverview,
   RoleBadgeList,
   SegmentedFilter,
   FormField,
   Input,
-  MetricCard,
-  PageHeader,
   PageSection,
   Pagination,
   RowActionMenu,
@@ -103,6 +103,9 @@ export function UserManagementPage() {
   const [drawer, setDrawer] = useState<DrawerState>(null)
   const [confirm, setConfirm] = useState<ConfirmState>(null)
   const [confirmLoading, setConfirmLoading] = useState(false)
+  const searchTimer = useRef<number | undefined>(undefined)
+
+  useEffect(() => () => window.clearTimeout(searchTimer.current), [])
 
   const users = useApiResource(
     `users:${search}:${statusFilter}:${page}:${pageSize}`,
@@ -131,9 +134,17 @@ export function UserManagementPage() {
     roles.reload()
   }
 
-  function applySearch() {
-    setSearch(searchDraft.trim())
+  function applySearch(value = searchDraft) {
+    const next = value.trim()
+    if (next === search) return
+    setSearch(next)
     setPage(1)
+  }
+
+  function scheduleSearch(value: string) {
+    setSearchDraft(value)
+    window.clearTimeout(searchTimer.current)
+    searchTimer.current = window.setTimeout(() => applySearch(value), 350)
   }
 
   function selectStatus(next: StatusFilter) {
@@ -145,10 +156,14 @@ export function UserManagementPage() {
     {
       id: 'user',
       header: '用户',
+      width: '30%',
       cell: (row) => (
-        <div className={styles.userCell}>
-          <strong>{row.display_name || row.username}</strong>
-          <span>{row.username}</span>
+        <div className={styles.userIdentity}>
+          <Avatar name={row.display_name || row.username} />
+          <div className={styles.userCell}>
+            <strong>{row.display_name || row.username}</strong>
+            <span>{row.username}</span>
+          </div>
         </div>
       ),
     },
@@ -156,11 +171,12 @@ export function UserManagementPage() {
       id: 'number',
       header: '编号',
       cell: (row) => <code className={styles.mono}>{row.business_number}</code>,
-      width: '120px',
+      width: '110px',
     },
     {
       id: 'roles',
       header: '角色',
+      width: '26%',
       cell: (row) =>
         roles.status === 'loading' ? (
           <Skeleton width={96} height={14} />
@@ -181,7 +197,7 @@ export function UserManagementPage() {
           {row.enabled ? '启用' : '已停用'}
         </StatusBadge>
       ),
-      width: '88px',
+      width: '84px',
     },
     {
       id: 'created',
@@ -195,7 +211,7 @@ export function UserManagementPage() {
       id: 'actions',
       header: '操作',
       align: 'right',
-      width: '56px',
+      width: '48px',
       cell: (row) => (
         <RowActionMenu
           label={`${row.username} 操作`}
@@ -299,47 +315,50 @@ export function UserManagementPage() {
 
   return (
     <ManagementPage
-      header={
-        <PageHeader
-          eyebrow="系统设置"
-          title="用户管理"
-          description="管理账号、角色与访问状态。"
-          actions={
-            canCreate ? (
-              <Button
-                leadingIcon={UserPlus}
-                onClick={() => setDrawer({ kind: 'create' })}
-              >
-                新建用户
-              </Button>
-            ) : null
-          }
-        />
+      title="用户账号"
+      description="管理账号资料、角色与访问状态。"
+      actions={
+        canCreate ? (
+          <Button
+            leadingIcon={UserPlus}
+            onClick={() => setDrawer({ kind: 'create' })}
+          >
+            新建用户
+          </Button>
+        ) : null
       }
       metrics={
         <MetricOverview>
-          <MetricCard
-            label="筛选结果"
-            value={total}
-            hint="当前搜索与筛选条件"
-            icon={Users}
-            loading={users.status === 'loading'}
-          />
-          <MetricCard
-            label="本页启用"
-            value={enabledCount}
-            hint="当前页账号"
-            icon={UserCheck}
-            iconTone="info"
-            loading={users.status === 'loading'}
-          />
-          <MetricCard
-            label="本页停用"
-            value={disabledCount}
-            hint="当前页账号"
-            icon={UserX}
-            loading={users.status === 'loading'}
-          />
+          <Surface variant="feature" className={styles.featureMetric}>
+            <Metric
+              tone="feature"
+              label="筛选结果"
+              value={total}
+              hint="当前搜索与筛选总量"
+              icon={Users}
+              loading={users.status === 'loading'}
+            />
+          </Surface>
+          <Surface variant="standard" className={styles.metricModule}>
+            <Metric
+              label="本页启用"
+              value={enabledCount}
+              hint="当前页账号"
+              icon={UserCheck}
+              iconTone="info"
+              loading={users.status === 'loading'}
+            />
+          </Surface>
+          <Surface variant="standard" className={styles.metricModule}>
+            <Metric
+              label="本页停用"
+              value={disabledCount}
+              hint="当前页账号"
+              icon={UserX}
+              tone="default"
+              loading={users.status === 'loading'}
+            />
+          </Surface>
         </MetricOverview>
       }
     >
@@ -361,8 +380,8 @@ export function UserManagementPage() {
             <SearchInput
               label="搜索用户"
               value={searchDraft}
-              onChange={setSearchDraft}
-              onSubmit={applySearch}
+              onChange={scheduleSearch}
+              onSubmit={() => applySearch()}
               placeholder="用户名、显示名称或编号"
             />
             <SegmentedFilter

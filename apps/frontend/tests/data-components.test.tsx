@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
+  Avatar,
   ConfirmDialog,
   DataTable,
   Drawer,
@@ -161,7 +162,7 @@ describe('data components', () => {
     const user = userEvent.setup()
     render(
       <ManagementPage
-        header={<h1>用户管理</h1>}
+        title="用户管理"
         metrics={
           <MetricOverview>
             <MetricCard label="用户总数" value={12} />
@@ -192,6 +193,11 @@ describe('data components', () => {
     expect(screen.getByText('+1')).not.toBeNull()
     await user.click(screen.getByRole('button', { name: '启用' }))
     expect(onChange).toHaveBeenCalledWith('enabled')
+  })
+
+  it('renders a unified letter avatar', () => {
+    render(<Avatar name="Operator" />)
+    expect(screen.getByText('O')).not.toBeNull()
   })
 
   it('renders a metric card and its loading state', () => {

@@ -3,6 +3,7 @@
 - P06-FE-03 扩展前端资产为可操作展厅，增加组件图库、布局与场景、图表、交互和深链接。[验收记录](docs/progress/p06-fe-03/playground.md)
 
 ## [Unreleased]
+- 2026-12-07：FE2-05.1.2 精修 Management UI：ModuleLayout 标题去重、用户账号业务区、Feature/Standard 指标、搜索防抖、头像/角色标签/表格/工具栏、焦点边框范围修正。[实施报告](docs/progress/fe2-05.1.2.md)
 - 2026-12-07：FE2-05.1.1 重构全局导航为 Global/Module/Page 三层与 Navigation Registry，新增 ModuleTabs/ModuleLayout、ManagementPage、DataToolbar、SegmentedFilter、RoleBadgeList；精修用户管理表格、搜索/筛选、角色、分页与刷新。[实施报告](docs/progress/fe2-05.1.1.md)
 - 2026-12-07：FE2-05.1 新增系统设置/用户管理：真实用户列表与筛选分页、详情、新建/编辑、一次性凭据重置、角色分配、启停、权限状态和 `/recover` 激活页；新增 DataTable/Drawer/ConfirmDialog 等组件。[实施报告](docs/progress/fe2-05.1.md)
 - 2026-12-07：FE2-04 固化 Design System V2.3 与 Frontend 2.0 架构/组件/页面路线/AI 约束，确认 15 张视觉回归基线；不重新设计登录页或首页。[实施报告](docs/progress/fe2-04.md)

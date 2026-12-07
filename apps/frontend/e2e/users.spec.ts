@@ -183,7 +183,7 @@ test.describe('user management', () => {
     await mockUsers(page)
     await page.goto('/app/settings/users')
 
-    await expect(page.getByRole('heading', { name: '用户管理' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '系统设置' })).toBeVisible()
     await expect(page.getByText('Operator', { exact: true })).toBeVisible()
     await expect(page.getByRole('link', { name: '系统设置' })).toBeVisible()
     await expect(page.getByRole('link', { name: '用户管理' })).toHaveAttribute(
@@ -201,6 +201,16 @@ test.describe('user management', () => {
     await mockUsers(page, { total: 45 })
     await page.goto('/app/settings/users')
     await expect(page.getByText('Operator', { exact: true })).toBeVisible()
+    let searchRequests = 0
+    page.on('request', (request) => {
+      const url = new URL(request.url())
+      if (
+        url.pathname.endsWith('/identity/users') &&
+        url.searchParams.has('q')
+      ) {
+        searchRequests += 1
+      }
+    })
 
     const searchRequest = page.waitForRequest((request) => {
       const url = new URL(request.url())
@@ -213,6 +223,8 @@ test.describe('user management', () => {
     expect(new URL((await searchRequest).url()).searchParams.get('q')).toBe(
       'operator',
     )
+    await page.waitForTimeout(500)
+    expect(searchRequests).toBe(1)
 
     const statusRequest = page.waitForRequest((request) => {
       const url = new URL(request.url())
@@ -324,7 +336,7 @@ test.describe('user management', () => {
   }) => {
     await mockUsers(page)
     await page.goto('/app/settings/users')
-    await expect(page.getByRole('heading', { name: '用户管理' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '系统设置' })).toBeVisible()
 
     for (const theme of ['dark', 'light'] as const) {
       await page.evaluate(
@@ -345,7 +357,7 @@ test.describe('user management', () => {
   }) => {
     await mockUsers(page, { permissions: ['user:read'] })
     await page.goto('/app/settings/users')
-    await expect(page.getByRole('heading', { name: '用户管理' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '系统设置' })).toBeVisible()
     await expect(page.getByRole('button', { name: '新建用户' })).toHaveCount(0)
     await expect(page.getByRole('link', { name: '用户管理' })).toBeVisible()
 

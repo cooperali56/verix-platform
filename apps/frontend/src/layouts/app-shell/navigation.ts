@@ -27,6 +27,7 @@ export type ModulePage = {
 export type ModuleDefinition = {
   id: string
   label: string
+  description?: string
   group: 'workspace' | 'system'
   to: string
   icon: LucideIcon
@@ -69,6 +70,7 @@ export const navigationRegistry: {
     {
       id: 'settings',
       label: '系统设置',
+      description: '管理平台账号、角色与访问状态。',
       group: 'system',
       to: '/app/settings',
       icon: Settings,

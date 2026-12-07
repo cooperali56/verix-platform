@@ -2,7 +2,7 @@
   "version": 1,
   "designSystem": "VERIX Design System 1.0",
   "colorSystem": "V2.1",
-  "phase": "Phase 05.1.1",
+  "phase": "Phase 05.1.2",
   "components": [
     {
       "id": "core.theme-provider",
@@ -719,7 +719,7 @@
       "tests": [
         "apps/frontend/tests/data-components.test.tsx"
       ],
-      "usage": "管理页统一骨架：PageHeader、MetricOverview、数据工作区。"
+      "usage": "管理页统一骨架：模块下业务区标题/说明/主操作、MetricOverview 与数据工作区。"
     },
     {
       "id": "data.metric-overview",
@@ -779,6 +779,25 @@
         "apps/frontend/tests/user-management.test.tsx"
       ],
       "usage": "后端角色名称标签；多角色溢出显示 +N，title/aria 提供完整名称。"
+    },
+    {
+      "id": "control.avatar",
+      "name": "Avatar",
+      "exportName": "Avatar",
+      "kind": "control",
+      "sourcePath": "apps/frontend/src/design-system/components/avatar.tsx",
+      "status": "implemented",
+      "variants": [
+        "sm",
+        "md"
+      ],
+      "states": [
+        "default"
+      ],
+      "tests": [
+        "apps/frontend/tests/data-components.test.tsx"
+      ],
+      "usage": "用户列表统一字母头像，圆形、主文字色、弱边界。"
     }
   ],
   "layouts": [

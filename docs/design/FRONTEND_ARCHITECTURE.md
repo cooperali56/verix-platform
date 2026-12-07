@@ -1,6 +1,6 @@
 # VERIX Frontend 2.0 Architecture Baseline
 
-状态：Phase 04 固化，基于 React 19 + Vite 8 + TypeScript 5.9 + React Router 7。
+状态：Phase 05.1.2，基于 React 19 + Vite 8 + TypeScript 5.9 + React Router 7。
 
 ## 目录与边界
 

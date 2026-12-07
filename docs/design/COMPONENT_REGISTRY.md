@@ -1,8 +1,8 @@
 # VERIX Component Registry — V2.3
 
-状态：Phase 05.1.1 更新；以 [frontend-v2-components.json](frontend-v2-components.json) 为机器可读唯一清单，`pnpm --filter @verix/frontend components:check` 校验源码覆盖、导出与测试路径。
+状态：Phase 05.1.2 更新；以 [frontend-v2-components.json](frontend-v2-components.json) 为机器可读唯一清单，`pnpm --filter @verix/frontend components:check` 校验源码覆盖、导出与测试路径。
 
-当前：**36 components / 4 layouts**（Phase 05.1.1 增加模块导航与 DataToolbar）。
+当前：**37 components / 4 layouts**（Phase 05.1.2 增加 Avatar 与管理页精修）。
 
 ## Components
 
@@ -15,6 +15,7 @@
 | `control.input` | Input | 单行输入 |
 | `control.password-input` | PasswordInput | 密码显示/隐藏 |
 | `control.checkbox` | Checkbox | 单选/复选 |
+| `control.avatar` | Avatar | 统一字母头像 |
 | `control.form-field` | FormField | 标签、错误、帮助 |
 | `control.label` | Label | 表单标签 |
 | `control.link` | Link | 文本链接 |

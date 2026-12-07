@@ -57,7 +57,15 @@ a:hover {
   background: var(--vx-color-accent-default);
 }
 
-:focus-visible {
+:where(
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [tabindex]:not([tabindex='-1'])
+):focus-visible {
   outline: var(--vx-focus-ring-width) solid var(--vx-color-focus-ring);
   outline-offset: var(--vx-focus-ring-offset);
 }

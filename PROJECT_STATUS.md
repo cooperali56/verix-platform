@@ -137,3 +137,5 @@ FE2-04 完成 Frontend Design System V2.3 基线固化：以已验收 Phase 03.3
 FE2-05.1 完成系统设置/用户管理：复用 App Shell 新增系统设置二级导航与用户管理页面，接入真实 `/identity/users`、`/identity/roles`、`/identity/members/*`、一次性凭据重置与 `/recover`；实现用户列表/搜索/状态筛选/分页、详情、新建、编辑、角色分配、启停、密码重置、权限/空/异常状态与操作确认。前后端权限最终由服务端裁决；新建/重置不提交明文密码，只提交 CSPRNG 原码的 SHA-256 摘要。角色/权限页面未创建空壳路由。待人工验收。 [实施报告](docs/progress/fe2-05.1.md)
 
 FE2-05.1.1 完成全局导航与管理页视觉精修：建立 Navigation Registry 与 Global Navigation + Module Navigation + Page Navigation 三层结构；侧栏仅一级模块，系统设置为独立模块，移除树形下拉，用户管理通过主工作区的 ModuleTabs 切换；面包屑按真实路由生成。用户管理采用 ManagementPage 模式，统一 PageHeader/MetricOverview/DataToolbar/DataTable/Pagination；搜索框去除重复边框，角色使用后端真实名称和 RoleBadgeList 溢出，筛选改为 SegmentedFilter，表格列宽/行高/刷新/Tooltip/行操作统一。登录页、首页、权限模型、后端接口和品牌色未修改。待人工验收。 [实施报告](docs/progress/fe2-05.1.1.md)
+
+FE2-05.1.2 完成 Management UI Polish：ModuleLayout 统一提供模块主标题/说明与横向导航，消除系统设置与用户管理重复标题；用户业务区改称“用户账号”并承载新建操作；指标区使用 Feature 总量模块 + Standard 本页统计并压缩高度；搜索支持防抖/回车/清除且避免重复请求；DataTable 固定列宽、56px 行高、独立表头 Surface、14px 正文、字母头像与后端真实角色标签；移除重复搜索边框、技术性说明，收敛分页/刷新/Tooltip/行操作。将全局 `:focus-visible` 收窄到交互元素，消除应用外围异常绿色焦点边框，保留键盘焦点。登录页、首页、导航结构、品牌色、权限与接口不变。待人工验收。 [实施报告](docs/progress/fe2-05.1.2.md)

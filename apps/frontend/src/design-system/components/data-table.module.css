@@ -6,9 +6,10 @@
 
 .table {
   width: 100%;
-  min-width: 720px;
+  min-width: 820px;
+  table-layout: fixed;
   border-collapse: collapse;
-  font-size: var(--vx-text-small);
+  font-size: var(--vx-text-body);
 }
 
 .caption {
@@ -22,7 +23,7 @@
 
 .table th,
 .table td {
-  padding: var(--vx-space-3) var(--vx-space-3);
+  padding: var(--vx-space-3);
   text-align: left;
   border-bottom: 1px solid var(--vx-color-border-hairline);
 }
@@ -38,14 +39,25 @@
 }
 
 .table th {
-  font-size: 11px;
+  height: 44px;
+  font-size: 12px;
   font-weight: var(--vx-weight-medium);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--vx-color-text-secondary);
   white-space: nowrap;
+  background: var(--vx-color-surface-subtle);
+}
+
+.table th:first-child {
+  border-radius: var(--vx-radius-sm) 0 0 var(--vx-radius-sm);
+}
+
+.table th:last-child {
+  border-radius: 0 var(--vx-radius-sm) var(--vx-radius-sm) 0;
 }
 
 .table td {
+  height: 56px;
   color: var(--vx-color-text-primary);
   vertical-align: middle;
 }

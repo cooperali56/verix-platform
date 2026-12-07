@@ -6,6 +6,7 @@ import { Icon } from './icon'
 import { Skeleton } from './skeleton'
 import styles from './metric.module.css'
 
+export type MetricTone = 'default' | 'feature'
 export type MetricIconTone = 'neutral' | 'info' | 'accent'
 
 export type MetricProps = {
@@ -14,6 +15,7 @@ export type MetricProps = {
   iconTone?: MetricIconTone
   value: ReactNode
   hint?: ReactNode
+  tone?: MetricTone
   loading?: boolean
   className?: string
 }
@@ -24,11 +26,15 @@ export function Metric({
   iconTone = 'neutral',
   value,
   hint,
+  tone = 'default',
   loading = false,
   className,
 }: MetricProps) {
   return (
-    <div className={[styles.metric, className].filter(Boolean).join(' ')}>
+    <div
+      className={[styles.metric, className].filter(Boolean).join(' ')}
+      data-tone={tone}
+    >
       <div className={styles.header}>
         {icon ? (
           <span className={styles.icon} data-tone={iconTone} aria-hidden="true">

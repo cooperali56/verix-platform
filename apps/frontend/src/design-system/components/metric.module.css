@@ -33,6 +33,20 @@
   background: color-mix(in srgb, var(--vx-color-link) 12%, transparent);
 }
 
+.metric[data-tone='feature'] .label,
+.metric[data-tone='feature'] .hint {
+  color: var(--vx-color-on-feature-muted);
+}
+
+.metric[data-tone='feature'] .value {
+  color: var(--vx-color-on-feature);
+}
+
+.metric[data-tone='feature'] .icon {
+  color: var(--vx-color-on-feature);
+  background: color-mix(in srgb, var(--vx-color-on-feature) 12%, transparent);
+}
+
 .label {
   margin: 0;
   font-size: var(--vx-text-caption);

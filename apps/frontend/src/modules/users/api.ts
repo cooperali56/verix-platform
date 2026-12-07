@@ -129,5 +129,5 @@ export function recoverAccount(input: {
 }
 
 export function roleName(roleId: string, roles: RoleDetails[]): string {
-  return roles.find((role) => role.id === roleId)?.name ?? '未知角色'
+  return roles.find((role) => role.id === roleId)?.name ?? roleId.slice(0, 8)
 }

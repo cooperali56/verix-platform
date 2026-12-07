@@ -1,0 +1,20 @@
+.avatar {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  font-size: var(--vx-text-caption);
+  font-weight: var(--vx-weight-semibold);
+  color: var(--vx-color-text-primary);
+  background: var(--vx-color-surface-subtle);
+  border: 1px solid var(--vx-color-border-hairline);
+  border-radius: var(--vx-radius-full);
+}
+
+.avatar[data-size='sm'] {
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
+}
