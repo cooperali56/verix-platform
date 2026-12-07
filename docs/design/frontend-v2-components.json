@@ -1,7 +1,7 @@
 {
   "version": 1,
   "designSystem": "VERIX Design System 1.0",
-  "phase": "Phase 01",
+  "phase": "Phase 02",
   "components": [
     {
       "id": "core.theme-provider",
@@ -10,9 +10,18 @@
       "kind": "foundation",
       "sourcePath": "apps/frontend/src/design-system/theme.tsx",
       "status": "implemented",
-      "variants": ["dark", "light"],
-      "states": ["default", "persisted", "cross-tab"],
-      "tests": ["apps/frontend/tests/theme.test.tsx"],
+      "variants": [
+        "dark",
+        "light"
+      ],
+      "states": [
+        "default",
+        "persisted",
+        "cross-tab"
+      ],
+      "tests": [
+        "apps/frontend/tests/theme.test.tsx"
+      ],
       "usage": "应用根节点提供深色/浅色主题、持久化和首屏前主题恢复。"
     },
     {
@@ -22,9 +31,19 @@
       "kind": "foundation",
       "sourcePath": "apps/frontend/src/design-system/theme-toggle.tsx",
       "status": "implemented",
-      "variants": ["dark", "light"],
-      "states": ["default", "hover", "focus", "persisted"],
-      "tests": ["apps/frontend/tests/theme.test.tsx"],
+      "variants": [
+        "dark",
+        "light"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus",
+        "persisted"
+      ],
+      "tests": [
+        "apps/frontend/tests/theme.test.tsx"
+      ],
       "usage": "顶部栏或设置区域的主题切换按钮，带中文可访问名称。"
     },
     {
@@ -34,9 +53,24 @@
       "kind": "control",
       "sourcePath": "apps/frontend/src/design-system/components/button.tsx",
       "status": "implemented",
-      "variants": ["primary", "secondary", "ghost", "danger"],
-      "states": ["default", "hover", "focus", "active", "disabled", "loading"],
-      "tests": ["apps/frontend/tests/form-controls.test.tsx"],
+      "variants": [
+        "primary",
+        "secondary",
+        "ghost",
+        "danger",
+        "xl"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus",
+        "active",
+        "disabled",
+        "loading"
+      ],
+      "tests": [
+        "apps/frontend/tests/form-controls.test.tsx"
+      ],
       "usage": "主要、次要、幽灵和危险操作的统一按钮，支持图标与加载态。"
     },
     {
@@ -46,9 +80,23 @@
       "kind": "control",
       "sourcePath": "apps/frontend/src/design-system/components/input.tsx",
       "status": "implemented",
-      "variants": ["sm", "md", "lg"],
-      "states": ["default", "hover", "focus", "disabled", "error", "with-icon"],
-      "tests": ["apps/frontend/tests/form-controls.test.tsx"],
+      "variants": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus",
+        "disabled",
+        "error",
+        "with-icon"
+      ],
+      "tests": [
+        "apps/frontend/tests/form-controls.test.tsx"
+      ],
       "usage": "文本输入基础控件，可加前置图标或尾部插槽。"
     },
     {
@@ -58,9 +106,19 @@
       "kind": "control",
       "sourcePath": "apps/frontend/src/design-system/components/password-input.tsx",
       "status": "implemented",
-      "variants": ["hidden", "visible"],
-      "states": ["default", "focus", "disabled", "error"],
-      "tests": ["apps/frontend/tests/form-controls.test.tsx"],
+      "variants": [
+        "hidden",
+        "visible"
+      ],
+      "states": [
+        "default",
+        "focus",
+        "disabled",
+        "error"
+      ],
+      "tests": [
+        "apps/frontend/tests/form-controls.test.tsx"
+      ],
       "usage": "带显示/隐藏按钮的密码输入，使用可访问的切换按钮。"
     },
     {
@@ -70,9 +128,17 @@
       "kind": "control",
       "sourcePath": "apps/frontend/src/design-system/components/label.tsx",
       "status": "implemented",
-      "variants": ["default", "required"],
-      "states": ["default", "with-hint"],
-      "tests": ["apps/frontend/tests/form-controls.test.tsx"],
+      "variants": [
+        "default",
+        "required"
+      ],
+      "states": [
+        "default",
+        "with-hint"
+      ],
+      "tests": [
+        "apps/frontend/tests/form-controls.test.tsx"
+      ],
       "usage": "表单标签，支持必填标记和可选提示。"
     },
     {
@@ -82,9 +148,19 @@
       "kind": "control",
       "sourcePath": "apps/frontend/src/design-system/components/form-field.tsx",
       "status": "implemented",
-      "variants": ["default", "required"],
-      "states": ["default", "hint", "error", "disabled"],
-      "tests": ["apps/frontend/tests/form-controls.test.tsx"],
+      "variants": [
+        "default",
+        "required"
+      ],
+      "states": [
+        "default",
+        "hint",
+        "error",
+        "disabled"
+      ],
+      "tests": [
+        "apps/frontend/tests/form-controls.test.tsx"
+      ],
       "usage": "组合标签、控件、提示和错误，并自动连接 aria-describedby/aria-invalid。"
     },
     {
@@ -94,9 +170,21 @@
       "kind": "control",
       "sourcePath": "apps/frontend/src/design-system/components/checkbox.tsx",
       "status": "implemented",
-      "variants": ["checked", "unchecked", "indeterminate"],
-      "states": ["default", "hover", "focus", "disabled", "error"],
-      "tests": ["apps/frontend/tests/form-controls.test.tsx"],
+      "variants": [
+        "checked",
+        "unchecked",
+        "indeterminate"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus",
+        "disabled",
+        "error"
+      ],
+      "tests": [
+        "apps/frontend/tests/form-controls.test.tsx"
+      ],
       "usage": "原生复选框语义，带标签、描述、错误和不确定状态。"
     },
     {
@@ -106,9 +194,19 @@
       "kind": "control",
       "sourcePath": "apps/frontend/src/design-system/components/link.tsx",
       "status": "implemented",
-      "variants": ["inline", "standalone"],
-      "states": ["default", "hover", "focus", "external"],
-      "tests": ["apps/frontend/tests/form-controls.test.tsx"],
+      "variants": [
+        "inline",
+        "standalone"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus",
+        "external"
+      ],
+      "tests": [
+        "apps/frontend/tests/form-controls.test.tsx"
+      ],
       "usage": "文本链接样式；外链自动补 target 与 rel。"
     },
     {
@@ -118,9 +216,18 @@
       "kind": "foundation",
       "sourcePath": "apps/frontend/src/design-system/components/icon.tsx",
       "status": "implemented",
-      "variants": ["sm", "md", "lg"],
-      "states": ["decorative", "labelled"],
-      "tests": ["apps/frontend/tests/form-controls.test.tsx"],
+      "variants": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "states": [
+        "decorative",
+        "labelled"
+      ],
+      "tests": [
+        "apps/frontend/tests/form-controls.test.tsx"
+      ],
       "usage": "Lucide 图标的统一包装；装饰性图标默认对辅助技术隐藏。"
     },
     {
@@ -130,9 +237,19 @@
       "kind": "feedback",
       "sourcePath": "apps/frontend/src/design-system/components/spinner.tsx",
       "status": "implemented",
-      "variants": ["sm", "md", "lg"],
-      "states": ["default", "labelled", "reduced-motion"],
-      "tests": ["apps/frontend/tests/feedback.test.tsx"],
+      "variants": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "states": [
+        "default",
+        "labelled",
+        "reduced-motion"
+      ],
+      "tests": [
+        "apps/frontend/tests/feedback.test.tsx"
+      ],
       "usage": "加载指示；有文案时暴露 status 角色，无文案时作为装饰元素。"
     },
     {
@@ -142,9 +259,20 @@
       "kind": "feedback",
       "sourcePath": "apps/frontend/src/design-system/components/alert.tsx",
       "status": "implemented",
-      "variants": ["info", "success", "warning", "danger"],
-      "states": ["default", "with-description", "with-action"],
-      "tests": ["apps/frontend/tests/feedback.test.tsx"],
+      "variants": [
+        "info",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "states": [
+        "default",
+        "with-description",
+        "with-action"
+      ],
+      "tests": [
+        "apps/frontend/tests/feedback.test.tsx"
+      ],
       "usage": "页面内联反馈，按语义使用 status 或 alert 角色。"
     },
     {
@@ -154,9 +282,20 @@
       "kind": "feedback",
       "sourcePath": "apps/frontend/src/design-system/components/status-badge.tsx",
       "status": "implemented",
-      "variants": ["success", "failure", "warning", "running", "neutral"],
-      "states": ["with-dot", "without-dot"],
-      "tests": ["apps/frontend/tests/feedback.test.tsx"],
+      "variants": [
+        "success",
+        "failure",
+        "warning",
+        "running",
+        "neutral"
+      ],
+      "states": [
+        "with-dot",
+        "without-dot"
+      ],
+      "tests": [
+        "apps/frontend/tests/feedback.test.tsx"
+      ],
       "usage": "状态标签；文字承载语义，圆点仅辅助识别。"
     },
     {
@@ -166,9 +305,20 @@
       "kind": "feedback",
       "sourcePath": "apps/frontend/src/design-system/components/toast.tsx",
       "status": "implemented",
-      "variants": ["info", "success", "warning", "danger"],
-      "states": ["default", "auto-dismiss", "manual-dismiss"],
-      "tests": ["apps/frontend/tests/feedback.test.tsx"],
+      "variants": [
+        "info",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "states": [
+        "default",
+        "auto-dismiss",
+        "manual-dismiss"
+      ],
+      "tests": [
+        "apps/frontend/tests/feedback.test.tsx"
+      ],
       "usage": "全局消息提示；危险/警告使用 alert，其余使用 status 角色。"
     },
     {
@@ -178,9 +328,19 @@
       "kind": "feedback",
       "sourcePath": "apps/frontend/src/design-system/components/skeleton.tsx",
       "status": "implemented",
-      "variants": ["text", "circle", "rect"],
-      "states": ["single-line", "multi-line", "reduced-motion"],
-      "tests": ["apps/frontend/tests/feedback.test.tsx"],
+      "variants": [
+        "text",
+        "circle",
+        "rect"
+      ],
+      "states": [
+        "single-line",
+        "multi-line",
+        "reduced-motion"
+      ],
+      "tests": [
+        "apps/frontend/tests/feedback.test.tsx"
+      ],
       "usage": "加载占位；只表达结构，不呈现业务数据。"
     },
     {
@@ -190,9 +350,16 @@
       "kind": "feedback",
       "sourcePath": "apps/frontend/src/design-system/components/empty-state.tsx",
       "status": "implemented",
-      "variants": ["default"],
-      "states": ["default", "with-action"],
-      "tests": ["apps/frontend/tests/feedback.test.tsx"],
+      "variants": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "with-action"
+      ],
+      "tests": [
+        "apps/frontend/tests/feedback.test.tsx"
+      ],
       "usage": "空数据说明，包含可选图标、说明和下一步操作。"
     },
     {
@@ -202,10 +369,40 @@
       "kind": "feedback",
       "sourcePath": "apps/frontend/src/design-system/components/error-state.tsx",
       "status": "implemented",
-      "variants": ["default"],
-      "states": ["default", "request-id", "retry"],
-      "tests": ["apps/frontend/tests/feedback.test.tsx"],
+      "variants": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "request-id",
+        "retry"
+      ],
+      "tests": [
+        "apps/frontend/tests/feedback.test.tsx"
+      ],
       "usage": "可恢复异常展示，支持请求编号和重试操作。"
+    }
+  ],
+  "layouts": [
+    {
+      "id": "layout.auth",
+      "name": "AuthLayout",
+      "exportName": "AuthLayout",
+      "sourcePath": "apps/frontend/src/layouts/auth-layout/auth-layout.tsx",
+      "status": "implemented",
+      "variants": [
+        "desktop",
+        "mobile"
+      ],
+      "states": [
+        "dark",
+        "light",
+        "default"
+      ],
+      "tests": [
+        "apps/frontend/tests/login-page.test.tsx"
+      ],
+      "usage": "登录等认证页面使用的独立品牌/表单布局，不含业务导航；桌面 52/48，移动端单列。"
     }
   ]
 }

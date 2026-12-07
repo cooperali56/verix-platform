@@ -21,6 +21,10 @@
   min-height: var(--vx-control-lg);
 }
 
+.wrapper[data-size='xl'] {
+  min-height: var(--vx-control-xl);
+}
+
 .wrapper:hover:not([data-disabled]) {
   border-color: var(--vx-color-text-secondary);
 }
@@ -73,6 +77,11 @@
 }
 
 .wrapper[data-size='lg'] .control {
+  padding-right: var(--vx-space-4);
+  padding-left: var(--vx-space-4);
+}
+
+.wrapper[data-size='xl'] .control {
   padding-right: var(--vx-space-4);
   padding-left: var(--vx-space-4);
 }

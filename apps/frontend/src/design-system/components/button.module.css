@@ -34,6 +34,12 @@
   font-size: var(--vx-text-content);
 }
 
+.button[data-size='xl'] {
+  min-height: var(--vx-control-xl);
+  padding: 0 var(--vx-space-6);
+  font-size: var(--vx-text-content);
+}
+
 .button[data-full-width] {
   width: 100%;
 }

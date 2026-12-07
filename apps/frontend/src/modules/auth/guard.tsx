@@ -31,7 +31,10 @@ export function RequireAuth({
       <Navigate
         to={redirectTo}
         replace
-        state={{ from: `${location.pathname}${location.search}` }}
+        state={{
+          from: `${location.pathname}${location.search}`,
+          expired: state.expired,
+        }}
       />
     )
   }

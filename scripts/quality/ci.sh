@@ -58,6 +58,11 @@ compose exec -T backend python - read < scripts/quality/infra-probe.py
 make backend-migration-check
 export VERIX_E2E_PASSWORD="$(openssl rand -hex 24)"
 compose exec -T -e VERIX_E2E_PASSWORD backend python - < scripts/quality/identity-probe.py
+# Real login/session/logout flow against the production gateway build.
+VERIX_E2E_URL="http://127.0.0.1:$VERIX_GATEWAY_PORT" \
+VERIX_REAL_AUTH_USER=p05-chromium \
+VERIX_REAL_AUTH_PASSWORD="$VERIX_E2E_PASSWORD" \
+    pnpm --filter @verix/frontend exec playwright test e2e/login-real.spec.ts --project=chromium
 compose exec -T -e VERIX_E2E_PASSWORD backend python - < scripts/quality/rbac-probe.py
 compose exec -T -e VERIX_E2E_PASSWORD backend python - < scripts/quality/accounts-probe.py
 result=0

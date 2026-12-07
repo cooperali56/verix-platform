@@ -7,3 +7,4 @@ export {
   type AuthState,
 } from './session'
 export type { AuthGrant, AuthUser, Credentials } from './api'
+export { DEFAULT_AUTH_REDIRECT, safeAuthRedirect } from './redirect'

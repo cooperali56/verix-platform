@@ -4,7 +4,7 @@ import { forwardRef, type InputHTMLAttributes, type ReactNode } from 'react'
 import { Icon } from './icon'
 import styles from './input.module.css'
 
-export type InputSize = 'sm' | 'md' | 'lg'
+export type InputSize = 'sm' | 'md' | 'lg' | 'xl'
 
 export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & {
   size?: InputSize

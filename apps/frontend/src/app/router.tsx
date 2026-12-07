@@ -6,8 +6,11 @@ import {
 } from 'react-router-dom'
 
 import { Spinner } from '@/design-system'
+import { RequireAuth } from '@/modules/auth'
 import { FoundationPage } from '@/pages/foundation-page/foundation-page'
+import { LoginPage } from '@/pages/login-page/login-page'
 import { NotFoundPage } from '@/pages/not-found-page/not-found-page'
+import { ProtectedPlaceholderPage } from '@/pages/protected-placeholder-page/protected-placeholder-page'
 
 import { RouteErrorBoundary } from './route-error-boundary'
 
@@ -45,6 +48,20 @@ export const routes: RouteObject[] = [
   {
     path: '/',
     element: <FoundationPage />,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: '/login',
+    element: <LoginPage />,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: '/app',
+    element: (
+      <RequireAuth>
+        <ProtectedPlaceholderPage />
+      </RequireAuth>
+    ),
     errorElement: <RouteErrorBoundary />,
   },
   ...designPlaygroundRoutes(),

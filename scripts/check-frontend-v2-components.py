@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "docs" / "design" / "frontend-v2-components.json"
 DESIGN_SYSTEM = ROOT / "apps" / "frontend" / "src" / "design-system"
+LAYOUTS = ROOT / "apps" / "frontend" / "src" / "layouts"
 PUBLIC_SOURCES = [DESIGN_SYSTEM / "theme.tsx", DESIGN_SYSTEM / "theme-toggle.tsx"]
 PUBLIC_SOURCES.extend((DESIGN_SYSTEM / "components").glob("*.tsx"))
 REQUIRED_KEYS = (
@@ -24,6 +25,17 @@ REQUIRED_KEYS = (
     "usage",
 )
 KINDS = {"foundation", "control", "feedback"}
+LAYOUT_KEYS = (
+    "id",
+    "name",
+    "exportName",
+    "sourcePath",
+    "status",
+    "variants",
+    "states",
+    "tests",
+    "usage",
+)
 HEX_COLOR = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 
 
@@ -88,6 +100,47 @@ def run() -> list[str]:
             if not path.is_relative_to(ROOT) or not path.is_file():
                 errors.append(f"{asset_id}: invalid test path {test_path}")
 
+    layouts = data.get("layouts", [])
+    if not isinstance(layouts, list):
+        errors.append("layouts must be a list")
+        layouts = []
+    for entry in layouts:
+        asset_id = entry.get("id")
+        if not isinstance(asset_id, str) or not asset_id:
+            errors.append("layout entry is missing id")
+            continue
+        if asset_id in seen:
+            errors.append(f"{asset_id}: duplicate id")
+        seen.add(asset_id)
+        for key in LAYOUT_KEYS:
+            if key not in entry:
+                errors.append(f"{asset_id}: missing {key}")
+        if any(key not in entry for key in LAYOUT_KEYS):
+            continue
+        if entry["status"] != "implemented":
+            errors.append(f"{asset_id}: status must be implemented")
+        for key in ("variants", "states", "tests"):
+            value = entry[key]
+            if (
+                not isinstance(value, list)
+                or not value
+                or not all(isinstance(item, str) and item for item in value)
+            ):
+                errors.append(f"{asset_id}: {key} must be a non-empty string list")
+        if not isinstance(entry["usage"], str) or not entry["usage"].strip():
+            errors.append(f"{asset_id}: usage must be a non-empty string")
+        source = (ROOT / entry["sourcePath"]).resolve()
+        if not source.is_relative_to(ROOT) or not source.is_file():
+            errors.append(f"{asset_id}: invalid sourcePath {entry['sourcePath']}")
+            continue
+        declaration = rf"\bexport\s+(?:function|const|class)\s+{re.escape(entry['exportName'])}\b"
+        if not re.search(declaration, source.read_text(encoding="utf-8")):
+            errors.append(f"{asset_id}: export {entry['exportName']} not found")
+        for test_path in entry["tests"]:
+            path = (ROOT / test_path).resolve()
+            if not path.is_relative_to(ROOT) or not path.is_file():
+                errors.append(f"{asset_id}: invalid test path {test_path}")
+
     expected = {relative(path) for path in PUBLIC_SOURCES}
     missing = expected - registered
     extra = registered - expected
@@ -96,15 +149,16 @@ def run() -> list[str]:
     if extra:
         errors.append(f"registry points outside public design-system sources: {sorted(extra)}")
 
-    for path in DESIGN_SYSTEM.rglob("*"):
-        if path.suffix not in {".ts", ".tsx", ".css"} or path.name == "tokens.css":
-            continue
-        text = path.read_text(encoding="utf-8")
-        match = HEX_COLOR.search(text)
-        if match:
-            errors.append(
-                f"{relative(path)}: hardcoded color {match.group(0)}; use a semantic token"
-            )
+    for root in (DESIGN_SYSTEM, LAYOUTS):
+        for path in root.rglob("*"):
+            if path.suffix not in {".ts", ".tsx", ".css"} or path.name == "tokens.css":
+                continue
+            text = path.read_text(encoding="utf-8")
+            match = HEX_COLOR.search(text)
+            if match:
+                errors.append(
+                    f"{relative(path)}: hardcoded color {match.group(0)}; use a semantic token"
+                )
 
     return errors
 
@@ -116,4 +170,7 @@ if __name__ == "__main__":
             print(f"ERROR: {problem}")
         raise SystemExit(1)
     data = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    print(f"Frontend 2.0 component registry OK ({len(data['components'])} components)")
+    print(
+        "Frontend 2.0 component registry OK "
+        f"({len(data['components'])} components, {len(data.get('layouts', []))} layouts)"
+    )

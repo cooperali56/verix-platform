@@ -35,7 +35,8 @@
 - [ ] P06-FE-04 ORBIT V3 Chromatic 设计体系升级（[首批应用框架与工作台](docs/progress/p06-fe-04/first-wave.md)已验收；前端资产与复用规则已更新，模块入口、身份权限视图及平台管理归并已实施；[统一页面母版](docs/design/PAGE-PATTERNS.md#orbit-平台管理布局模板)已接入正式管理页面，全局侧栏统一平台管理入口；Global App Shell、ORBIT Home 及系统设置分组已接入，全站单侧栏与顶部工具栏已实现，待人工验收）
 - [ ] P06-FE-05 全局侧栏单列化与平台导航归并（已实施，类型、单测与浏览器验证通过；E2E 集成复跑与视觉基线待人工验收，见 [实施报告](docs/progress/p06-fe-05.md)）
 - [x] FE2-00 Frontend 2.0 Phase 00 旧前端彻底清理（人工确认通过；旧 UI 清零、归档与回滚点、后端回归通过，见 [清理报告](docs/progress/fe2-00.md)）
-- [ ] FE2-01 Frontend 2.0 Phase 01 设计系统与工程基座（已实施：Token/双主题、公共组件、API/认证、访问守卫、Playground、单测/E2E/视觉门禁；待人工验收，见 [实施报告](docs/progress/fe2-01.md)）
+- [x] FE2-01 Frontend 2.0 Phase 01 设计系统与工程基座（人工确认通过；Token/双主题、公共组件、API/认证、访问守卫、Playground、单测/E2E/视觉门禁，见 [实施报告](docs/progress/fe2-01.md)）
+- [ ] FE2-02 Frontend 2.0 Phase 02 登录页与认证流程（已实施：真实登录、会话恢复、过期/退出、内部重定向、响应式与双主题；待人工验收，见 [实施报告](docs/progress/fe2-02.md)）
 
 本表跟踪实际批次交付与授权。阶段整体验收见[验收标准](docs/progress/11-ACCEPTANCE-CRITERIA.md)。完成批次时附实际证据，并在记录中保留未完成项与阻塞。
 

@@ -50,7 +50,10 @@ describe('auth session', () => {
 
     await session.initialize()
 
-    expect(session.getSnapshot()).toEqual({ status: 'anonymous' })
+    expect(session.getSnapshot()).toEqual({
+      status: 'anonymous',
+      expired: false,
+    })
     expect(session.getAccessToken()).toBeUndefined()
   })
 
@@ -76,7 +79,10 @@ describe('auth session', () => {
 
     await session.logout()
     expect(logout).toHaveBeenCalledTimes(1)
-    expect(session.getSnapshot()).toEqual({ status: 'anonymous' })
+    expect(session.getSnapshot()).toEqual({
+      status: 'anonymous',
+      expired: false,
+    })
     expect(session.getAccessToken()).toBeUndefined()
   })
 
@@ -92,6 +98,26 @@ describe('auth session', () => {
 
     await vi.waitFor(() => expect(refresh).toHaveBeenCalledTimes(2))
     expect(session.getAccessToken()).toBe('rotated-token')
+  })
+
+  it('marks an authenticated session as expired when refresh is rejected', async () => {
+    const refresh = vi
+      .fn()
+      .mockResolvedValueOnce(grant)
+      .mockRejectedValueOnce(
+        new ApiError('Unauthorized', { status: 401, code: 'unauthenticated' }),
+      )
+    const session = createAuthSession({ api: apiWith({ refresh }) })
+
+    await session.initialize()
+    session.handleUnauthorized()
+
+    await vi.waitFor(() =>
+      expect(session.getSnapshot()).toEqual({
+        status: 'anonymous',
+        expired: true,
+      }),
+    )
   })
 
   it('notifies subscribers when state changes', async () => {

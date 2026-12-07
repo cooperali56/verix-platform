@@ -13,7 +13,7 @@ const evidence = resolve(
 const browserProjects = (['chromium', 'firefox', 'webkit'] as const).map(
   (browserName) => ({
     name: browserName,
-    testIgnore: '**/visual.spec.ts',
+    testIgnore: '**/*visual.spec.ts',
     use: { browserName },
   }),
 )
@@ -24,7 +24,7 @@ export default defineConfig({
     ...browserProjects,
     {
       name: 'visual',
-      testMatch: '**/visual.spec.ts',
+      testMatch: '**/*visual.spec.ts',
       use: { browserName: 'chromium', viewport: { width: 1440, height: 900 } },
     },
   ],

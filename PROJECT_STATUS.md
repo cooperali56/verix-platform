@@ -1,6 +1,6 @@
 # PROJECT_STATUS
 
-更新日期 2026-12-02。Phase 04 本地开发基线验收完成。P05-01 功能及人工视觉验收通过。P05-02 视觉与操作体验已获人工确认。P05-03 人工视觉验收通过。P05-04 人工视觉验收通过。P05-05 人工视觉验收通过。P05-06 人工功能及视觉验收通过。
+更新日期 2026-12-07。Phase 04 本地开发基线验收完成。P05-01 功能及人工视觉验收通过。P05-02 视觉与操作体验已获人工确认。P05-03 人工视觉验收通过。P05-04 人工视觉验收通过。P05-05 人工视觉验收通过。P05-06 人工功能及视觉验收通过。
 
 已完成（仅设计确认）：后端/前端核心技术方向、UI 主题、数据库与中间件、异步任务、工程架构、AI 治理。
 
@@ -117,3 +117,5 @@ P06-FE-05 将全局侧栏收敛为单一纵向导航：工作台、项目置顶�
 FE2-00 完成 Frontend 2.0 Phase 00 清理：归档 Frontend 1.0 到 `archive/frontend-v1-20261207` 与标签 `frontend-v1-archive-20261207`（提交 `d86681f`），在 `feat/frontend-v2` 删除 227 个旧前端受控文件及旧 UI 门禁，保留后端、数据库、API/OpenAPI、认证权限、部署入口和最小占位入口。清理后前端 check/单测/构建、OpenAPI 契约检查、后端 32 项测试、Ruff/格式/Pyright/Import Linter、Alembic head 与漂移检查、真实 API 冒烟均通过；全量 `make ci` 未执行。待人工验收，未进入 Phase 01。 [清理报告](docs/progress/fe2-00.md)
 
 FE2-01 完成 Frontend 2.0 Phase 01 设计系统与工程基座：建立语义 Token 与深色/浅色主题、防闪烁初始化、17 个公共组件及登记、Fetch API 客户端、认证会话与 RequireAuth、React Router 路由、Error Boundary、开发专用 Playground；前端 check、32 项单测、生产构建、三浏览器 12 项 E2E、axe WCAG AA、深浅视觉基线与后端回归通过。生产构建不注册 `/design`。待人工视觉与工程验收，未进入 Phase 02。 [实施报告](docs/progress/fe2-01.md)
+
+FE2-02 完成 Frontend 2.0 Phase 02 登录页与认证流程：独立 Auth Layout（桌面 52/48、移动端单列、表单 420px、52px 控件）、真实 `/identity/login` 对接、会话恢复、过期提示、退出、内部重定向防护、加载/重复提交/错误/网络/服务器状态和双主题；新增 Auth Layout 与 xl 控件变体登记。前端 49 项单测、三浏览器 E2E、axe、深浅桌面/移动视觉基线与隔离真实登录联调通过。待人工视觉与工程验收，未进入 Phase 03。 [实施报告](docs/progress/fe2-02.md)

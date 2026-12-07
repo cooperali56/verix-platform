@@ -4,7 +4,7 @@
 
 新会话从 [START-HERE](START-HERE.md) 开始。了解当前进度请查看 [PROJECT_STATUS](PROJECT_STATUS.md) 和 [TASKS](TASKS.md)。
 
-**Frontend 2.0 Phase 01 已实现，等待人工验收。** Frontend 1.0 已归档；当前提供设计系统、工程基座、开发预览和访问守卫，尚未实现登录页与首页。前端工作先读 [执行包](docs/frontend-v2/README.md) 与 [前端 AI 约束](docs/frontend-v2/AGENTS.frontend.md)，一次只执行一个已验收阶段。
+**Frontend 2.0 Phase 02 已实现，等待人工验收。** Frontend 1.0 已归档；当前提供设计系统、工程基座、真实登录页、受保护认证占位和开发预览，尚未实现正式首页。前端工作先读 [执行包](docs/frontend-v2/README.md) 与 [前端 AI 约束](docs/frontend-v2/AGENTS.frontend.md)，一次只执行一个已验收阶段。
 
 ## 本地开发
 
@@ -15,7 +15,7 @@ make dev-up
 make dev-migrate
 ```
 
-开发入口为 [8080](http://127.0.0.1:8080/)，当前显示 Phase 01 工程基座；设计系统预览为 [8080/design](http://127.0.0.1:8080/design)（仅开发环境注册）。真实登录页在 Phase 02 实现。空库使用 `make dev-admin USERNAME=operator` 初始化管理员；历史账号沿用已迁移的数据。发布演练使用独立项目，参见[开发与发布规范](docs/standards/16-DEVELOPMENT-RELEASE.md)。
+开发入口为 [8080](http://127.0.0.1:8080/)，登录页为 [8080/login](http://127.0.0.1:8080/login)，设计系统预览为 [8080/design](http://127.0.0.1:8080/design)（仅开发环境注册）。`/app` 是仅用于验证认证的受保护占位，不是正式首页。空库使用 `make dev-admin USERNAME=operator` 初始化管理员；历史账号沿用已迁移的数据。发布演练使用独立项目，参见[开发与发布规范](docs/standards/16-DEVELOPMENT-RELEASE.md)。
 
 ## 规范索引
 
@@ -93,7 +93,7 @@ make backend-openapi > /tmp/verix-openapi.json
 
 ## 前端工作区（Frontend 2.0 Phase 01）
 
-Phase 01 建立了语义 Token、深浅主题、公共组件、API 客户端、认证状态、访问守卫、错误边界和开发专用 Playground。`/` 是工程基座页，不是正式首页；`/design` 只在开发环境注册。
+Phase 01 建立了语义 Token、深浅主题、公共组件、API 客户端、认证状态、访问守卫、错误边界和开发专用 Playground；Phase 02 加入真实登录页、认证布局与受保护占位。`/` 是工程基座页，`/app` 是认证占位，均不是正式首页；`/design` 只在开发环境注册。
 
 ```sh
 pnpm --filter @verix/frontend dev          # http://127.0.0.1:5173/design
@@ -101,11 +101,11 @@ pnpm --filter @verix/frontend check        # 类型、Lint、格式、组件登�
 pnpm --filter @verix/frontend test         # Vitest
 pnpm --filter @verix/frontend build        # 生产构建（不含 /design）
 make test-e2e                              # Chromium / Firefox / WebKit
-make visual                                # macOS 深浅主题视觉基线
+make visual                                # macOS 深/浅主题桌面与移动端视觉基线
 make api-generate / make api-check         # OpenAPI 类型生成与漂移检查
 ```
 
-API 契约类型位于 `apps/frontend/src/api/generated/schema.d.ts`。前端公开环境变量见 [前端模板](apps/frontend/.env.example)。Phase 01 报告见 [实施与验收记录](docs/progress/fe2-01.md)。
+API 契约类型位于 `apps/frontend/src/api/generated/schema.d.ts`。前端公开环境变量见 [前端模板](apps/frontend/.env.example)。Phase 02 报告见 [实施与验收记录](docs/progress/fe2-02.md)。
 
 ## P04-06 前后端集成
 

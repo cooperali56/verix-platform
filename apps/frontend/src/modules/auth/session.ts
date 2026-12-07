@@ -10,7 +10,7 @@ import {
 
 export type AuthState =
   | { status: 'unknown' }
-  | { status: 'anonymous' }
+  | { status: 'anonymous'; expired: boolean }
   | { status: 'authenticated'; user: AuthUser }
   | { status: 'error'; message: string; requestId?: string }
 
@@ -53,9 +53,9 @@ export function createAuthSession({
     setState({ status: 'authenticated', user: grant.user })
   }
 
-  function clear() {
+  function clear(expired = false) {
     accessToken = undefined
-    setState({ status: 'anonymous' })
+    setState({ status: 'anonymous', expired })
   }
 
   async function refresh() {
@@ -65,7 +65,8 @@ export function createAuthSession({
         applyGrant(await api.refresh())
       } catch (error) {
         if (isApiError(error) && error.status === 401) {
-          clear()
+          // A rejected refresh after an authenticated session means it expired.
+          clear(state.status === 'authenticated')
           return
         }
         setState({
@@ -91,11 +92,10 @@ export function createAuthSession({
   }
 
   async function login(credentials: Credentials) {
-    setState({ status: 'unknown' })
     try {
       applyGrant(await api.login(credentials))
     } catch (error) {
-      setState({ status: 'anonymous' })
+      setState({ status: 'anonymous', expired: false })
       throw error
     }
   }

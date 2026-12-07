@@ -16,7 +16,7 @@
 
 VERIX 前端正在按 [docs/frontend-v2/](docs/frontend-v2/README.md) 执行包重建。Frontend 1.0（ORBIT V3）已归档，旧页面、路由、布局、组件、样式和资产清单均已删除，不得恢复、改名或搬运复用。
 
-Phase 00（旧前端清理）已人工验收；Phase 01（设计系统与工程基座）已实现并等待人工验收。架构决策见 [ADR-0012](docs/adr/0012-frontend-v2-foundation.md)，组件登记见 [前端 2.0 组件清单](docs/design/FRONTEND-V2-COMPONENTS.md)，开发入口见 [前端工程规范](docs/standards/04-FRONTEND-STANDARD.md)。
+Phase 00（旧前端清理）与 Phase 01（设计系统与工程基座）已人工验收；Phase 02（登录页与认证流程）已实现并等待人工验收。架构决策见 [ADR-0012](docs/adr/0012-frontend-v2-foundation.md)，组件与布局登记见 [前端 2.0 组件清单](docs/design/FRONTEND-V2-COMPONENTS.md)，开发入口见 [前端工程规范](docs/standards/04-FRONTEND-STANDARD.md)。
 
 每次前端工作先读执行包 README、当前阶段文件和 [前端 AI 约束](docs/frontend-v2/AGENTS.frontend.md)，并遵守以下门禁：
 
@@ -28,11 +28,11 @@ Phase 00（旧前端清理）已人工验收；Phase 01（设计系统与工程�
 - 页面只使用真实后端契约，不虚构数据或入口；不得修改认证、权限与安全机制。
 - 复杂页面、新交互和全局视觉变更先提供预览并取得人工确认。
 - 每阶段真实执行适用检查，记录结果、未执行原因、变更报告与回滚方式。
-- Phase 01 的 `/` 是工程基座页，`/design` 是开发专用预览；二者都不是正式业务页面。Phase 02 之前不得实现登录页、首页或业务路由。
+- 当前 `/` 是工程基座页，`/login` 是登录页，`/app` 是仅用于验证认证的受保护占位，`/design` 是开发专用预览。Phase 03 之前不得实现正式首页、统计卡片或业务导航。
 
 ## 前端国际化
 
-Frontend 2.0 当前以简体中文为产品语言。用户可见文案涵盖提示、错误、占位符及无障碍名称；品牌、代码和必要技术术语可保留原文。Phase 01 未引入 i18n 框架，是否恢复双语在 Phase 02/03 按真实页面需求决策；决策前不得散落重复文案或自建第二套翻译机制。详情见[前端工程规范](docs/standards/04-FRONTEND-STANDARD.md)。
+Frontend 2.0 当前以简体中文为产品语言。用户可见文案涵盖提示、错误、占位符及无障碍名称；品牌、代码和必要技术术语可保留原文。Phase 02 未引入 i18n 框架，是否恢复双语在后续阶段按真实页面需求决策；决策前不得散落重复文案或自建第二套翻译机制。详情见[前端工程规范](docs/standards/04-FRONTEND-STANDARD.md)。
 
 ## 实体 ID
 
@@ -50,7 +50,7 @@ Frontend 2.0 当前以简体中文为产品语言。用户可见文案涵盖提�
 
 ## 前端模块边界
 
-Frontend 2.0 当前目录为 `app/`、`design-system/`、`modules/auth/`、`pages/`、`shared/`；组件只从 `@/design-system` 导入，`design-system` 不反向依赖页面或业务模块。Phase 01 没有业务 feature；Phase 02/03 新增模块前先按 [前端工程规范](docs/standards/04-FRONTEND-STANDARD.md) 与 [ADR-0012](docs/adr/0012-frontend-v2-foundation.md) 确认边界。应用层负责组装，后端始终是授权最终裁决方。
+Frontend 2.0 当前目录为 `app/`、`design-system/`、`layouts/auth-layout/`、`modules/auth/`、`pages/`、`shared/`；组件只从 `@/design-system` 导入，`design-system` 不反向依赖页面或业务模块。当前没有正式业务 feature；Phase 03 新增模块前先按 [前端工程规范](docs/standards/04-FRONTEND-STANDARD.md) 与 [ADR-0012](docs/adr/0012-frontend-v2-foundation.md) 确认边界。应用层负责组装，后端始终是授权最终裁决方。
 
 ## 导航与项目上下文
 

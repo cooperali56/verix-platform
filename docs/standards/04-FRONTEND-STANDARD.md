@@ -1,6 +1,6 @@
 # 04 · 前端工程规范（Frontend 2.0）
 
-当前阶段：Phase 01 已实现，待人工验收。权威设计/架构输入是 [Frontend 2.0 执行包](../frontend-v2/README.md)、[Design System](../frontend-v2/01_DESIGN_SYSTEM.md)、[工程架构](../frontend-v2/02_ARCHITECTURE.md) 与 [ADR-0012](../adr/0012-frontend-v2-foundation.md)。
+当前阶段：Phase 01 已验收，Phase 02 登录页及认证流程已实现，待人工验收。权威设计/架构输入是 [Frontend 2.0 执行包](../frontend-v2/README.md)、[Design System](../frontend-v2/01_DESIGN_SYSTEM.md)、[工程架构](../frontend-v2/02_ARCHITECTURE.md) 与 [ADR-0012](../adr/0012-frontend-v2-foundation.md)。
 
 ## 目录结构
 
@@ -9,7 +9,8 @@ apps/frontend/src/
   app/                 启动、Provider、路由、Error Boundary
   design-system/       tokens、主题、公共组件、开发预览使用的样式基础
   modules/auth/        API 会话、认证状态、访问守卫
-  pages/               当前仅有基座页、Playground 与 NotFound
+  layouts/auth-layout/ 独立认证布局（桌面 52/48，移动端单列）
+  pages/               基座、登录、受保护占位、Playground 与 NotFound
   shared/api/          Fetch 客户端、错误映射
   shared/lib/          通用非业务工具
   api/generated/       后端 OpenAPI 生成类型（禁止手改）
@@ -35,10 +36,19 @@ apps/frontend/src/
 
 ## 路由与访问控制
 
-- 使用 React Router 7 手动路由表；Phase 01 只有 `/`、开发环境 `/design`、`*`。
+- 使用 React Router 7 手动路由表；Phase 02 提供 `/` 基座、`/login` 登录、`/app` 受保护占位、开发环境 `/design` 和 `*`。
 - `/design` 只在 `import.meta.env.DEV` 为真时注册；生产构建不得包含预览路由或预览 chunk。
-- 受保护页面统一使用 `RequireAuth`；客户端守卫只改善体验，后端始终执行最终授权。
-- 登录页、首页和业务路由在对应阶段实现；Phase 01 不得提前添加。
+- 受保护页面统一使用 `RequireAuth`；未登录重定向 `/login`，会话过期通过 `location.state.expired` 提示。客户端守卫只改善体验，后端始终执行最终授权。
+- 登录成功后的跳转只接受同源内部路径；禁止协议相对、绝对 URL、`javascript:`、`/login` 自循环和反斜杠绕过，统一回退 `/app`。
+- 登录页、首页和业务路由在对应阶段实现；Phase 02 不得提前实现正式首页或其他业务页面。
+
+## 认证页面
+
+- 认证页面使用 `AuthLayout`，不包含业务导航；桌面品牌区 52%、表单区 48%，移动端单列；表单最大宽度 420px。
+- 登录控件使用 `xl`（52px）尺寸变体；账号 `autocomplete=username`，密码 `autocomplete=current-password`；密码显示/隐藏使用可访问按钮。
+- 表单必须覆盖空字段、服务端 401/429/503、网络失败、超时、加载与重复提交保护；认证失败不得泄露账户是否存在。
+- Token 只保存在内存，刷新依赖同源 Cookie 与 CSRF；不得新增后端未支持的注册、找回、记住登录或 SSO 入口。
+- 登录页不得使用 Mock 成功替代真实接口；UI 测试可用隔离 fixture，真实登录由隔离集成门禁验证。
 
 ## API 与认证
 

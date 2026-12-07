@@ -1,6 +1,6 @@
 # Frontend 2.0 公共组件登记
 
-状态：Phase 01 已实现，待人工验收。机器可读清单为 [frontend-v2-components.json](frontend-v2-components.json)，由 `pnpm --filter @verix/frontend components:check` 校验。
+状态：Phase 01 已验收，Phase 02 登录页已实现，待人工验收。机器可读清单为 [frontend-v2-components.json](frontend-v2-components.json)，由 `pnpm --filter @verix/frontend components:check` 校验。
 
 ## 使用约定
 
@@ -17,8 +17,8 @@
 |---|---|---|---|---|
 | `core.theme-provider` | `ThemeProvider` | [theme.tsx](../../apps/frontend/src/design-system/theme.tsx) | dark/light、持久化、跨标签页 | [theme.test.tsx](../../apps/frontend/tests/theme.test.tsx) |
 | `core.theme-toggle` | `ThemeToggle` | [theme-toggle.tsx](../../apps/frontend/src/design-system/theme-toggle.tsx) | dark/light、hover、focus | [theme.test.tsx](../../apps/frontend/tests/theme.test.tsx) |
-| `control.button` | `Button` | [button.tsx](../../apps/frontend/src/design-system/components/button.tsx) | primary/secondary/ghost/danger、sm/md/lg、loading、disabled | [form-controls.test.tsx](../../apps/frontend/tests/form-controls.test.tsx) |
-| `control.input` | `Input` | [input.tsx](../../apps/frontend/src/design-system/components/input.tsx) | sm/md/lg、hover、focus、disabled、error、前后插槽 | [form-controls.test.tsx](../../apps/frontend/tests/form-controls.test.tsx) |
+| `control.button` | `Button` | [button.tsx](../../apps/frontend/src/design-system/components/button.tsx) | primary/secondary/ghost/danger、sm/md/lg/xl、loading、disabled | [form-controls.test.tsx](../../apps/frontend/tests/form-controls.test.tsx) |
+| `control.input` | `Input` | [input.tsx](../../apps/frontend/src/design-system/components/input.tsx) | sm/md/lg/xl、hover、focus、disabled、error、前后插槽 | [form-controls.test.tsx](../../apps/frontend/tests/form-controls.test.tsx) |
 | `control.password-input` | `PasswordInput` | [password-input.tsx](../../apps/frontend/src/design-system/components/password-input.tsx) | 显示/隐藏、focus、disabled、error | [form-controls.test.tsx](../../apps/frontend/tests/form-controls.test.tsx) |
 | `control.label` | `Label` | [label.tsx](../../apps/frontend/src/design-system/components/label.tsx) | 默认、必填、提示 | [form-controls.test.tsx](../../apps/frontend/tests/form-controls.test.tsx) |
 | `control.form-field` | `FormField` | [form-field.tsx](../../apps/frontend/src/design-system/components/form-field.tsx) | 默认、提示、错误、必填 | [form-controls.test.tsx](../../apps/frontend/tests/form-controls.test.tsx) |
@@ -32,6 +32,14 @@
 | `feedback.skeleton` | `Skeleton` | [skeleton.tsx](../../apps/frontend/src/design-system/components/skeleton.tsx) | text/circle/rect、多行、减少动效 | [feedback.test.tsx](../../apps/frontend/tests/feedback.test.tsx) |
 | `feedback.empty-state` | `EmptyState` | [empty-state.tsx](../../apps/frontend/src/design-system/components/empty-state.tsx) | 默认、带操作 | [feedback.test.tsx](../../apps/frontend/tests/feedback.test.tsx) |
 | `feedback.error-state` | `ErrorState` | [error-state.tsx](../../apps/frontend/src/design-system/components/error-state.tsx) | 默认、请求编号、重试 | [feedback.test.tsx](../../apps/frontend/tests/feedback.test.tsx) |
+
+## 布局登记
+
+| ID | 布局 | 源码 | 变体/状态 | 测试 |
+|---|---|---|---|---|
+| `layout.auth` | `AuthLayout` | [auth-layout.tsx](../../apps/frontend/src/layouts/auth-layout/auth-layout.tsx) | 桌面 52/48、移动端单列、深/浅主题 | [login-page.test.tsx](../../apps/frontend/tests/login-page.test.tsx) |
+
+Auth Layout 只用于登录等认证页面，不包含业务导航；品牌区与表单区通过布局组件组合，登录页不重复实现骨架。
 
 ## 导入示例
 
