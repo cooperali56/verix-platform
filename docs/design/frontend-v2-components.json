@@ -879,7 +879,7 @@
       "tests": [
         "apps/frontend/tests/app-shell.test.tsx"
       ],
-      "usage": "模块页布局：ModuleTabs + 页面出口，宽度与首页/管理页对齐。"
+      "usage": "模块页布局：ModuleTabs + 页面出口；模块页头由页面业务标题承载。"
     }
   ]
 }

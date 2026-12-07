@@ -30,7 +30,7 @@ apps/frontend/src/
 | `/recover` | 一次性凭据设置/恢复密码 | 公开 |
 | `/app` | 正式首页 | 已登录 |
 | `/app/settings` | 重定向 `/app/settings/users` | 已登录 + `user:read` |
-| `/app/settings/users` | 用户管理 | `user:read` |
+| `/app/settings/users` | 用户与权限 / 用户管理 | `user:read` |
 | `/design` | 开发预览 | 仅 DEV |
 | `*` | NotFound | 公开 |
 
@@ -42,7 +42,7 @@ apps/frontend/src/
 - `RequireAuth` 做路由登录保护；`RequirePermission` 做页面权限守卫；后端始终最终授权。
 - 导航统一来自 `layouts/app-shell/navigation.ts` 的 Navigation Registry：Global Navigation 只渲染一级模块；ModuleTabs 只渲染当前模块的页面。均只登记已实现路由并过滤权限。
 - `ModuleLayout` 包裹模块页面并渲染 `ModuleTabs`；全局只允许一个模块高亮，模块内只允许一个页面高亮；面包屑由真实路由推导。
-- 用户管理使用 `ManagementPage` 模式：PageHeader + MetricOverview + DataToolbar + DataTable + Pagination。
+- 用户管理使用 `ManagementPage` 模式：业务标题 + MetricOverview + DataToolbar + DataTable + Pagination；模块入口为“用户与权限”，页面内不再渲染模块页头。
 - 用户管理所有操作按 `user:create` / `user:update` / `user:assign` / `user:status` / `user:reset-password` 条件渲染并接受后端 403。
 
 ## 数据层

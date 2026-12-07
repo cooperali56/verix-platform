@@ -88,7 +88,7 @@ describe('module navigation', () => {
     )
     expect(await screen.findByText('用户管理内容')).not.toBeNull()
     expect(
-      screen.getByRole('navigation', { name: '系统设置模块导航' }),
+      screen.getByRole('navigation', { name: '用户与权限模块导航' }),
     ).not.toBeNull()
     expect(
       screen

@@ -210,7 +210,6 @@ export function UserManagementPage() {
     {
       id: 'actions',
       header: '操作',
-      align: 'right',
       width: '48px',
       cell: (row) => (
         <RowActionMenu
@@ -363,20 +362,8 @@ export function UserManagementPage() {
       }
     >
       <Surface className={styles.listSurface}>
-        <PageSection title="账号列表" description="查找账号并管理状态与角色。">
-          <DataToolbar
-            actions={
-              <Button
-                variant="ghost"
-                size="sm"
-                leadingIcon={RefreshCw}
-                onClick={refresh}
-                loading={users.status === 'loading' && users.data !== undefined}
-              >
-                刷新
-              </Button>
-            }
-          >
+        <PageSection title="账号列表">
+          <DataToolbar>
             <SearchInput
               label="搜索用户"
               value={searchDraft}
@@ -394,6 +381,15 @@ export function UserManagementPage() {
                 { value: 'disabled', label: '已停用' },
               ]}
             />
+            <Button
+              variant="ghost"
+              size="sm"
+              leadingIcon={RefreshCw}
+              onClick={refresh}
+              loading={users.status === 'loading' && users.data !== undefined}
+            >
+              刷新
+            </Button>
           </DataToolbar>
 
           {users.status === 'error' ? (

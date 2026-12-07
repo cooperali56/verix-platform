@@ -1,7 +1,7 @@
 import { Menu } from 'lucide-react'
 import { Icon, ThemeToggle } from '@/design-system'
 
-import type { NavigationLocation } from './navigation'
+import { navigationRegistry, type NavigationLocation } from './navigation'
 import { UserMenu } from './sidebar'
 import styles from './app-shell.module.css'
 
@@ -11,11 +11,17 @@ export function Breadcrumbs({ location }: { location?: NavigationLocation }) {
       <ol>
         {location ? (
           <>
-            <li>{location.module.label}</li>
+            <li>
+              {location.page
+                ? (navigationRegistry.groups.find(
+                    (group) => group.id === location.module.group,
+                  )?.label ?? location.module.label)
+                : location.module.label}
+            </li>
             {location.page ? (
               <>
                 <li aria-hidden="true">/</li>
-                <li aria-current="page">{location.page.label}</li>
+                <li aria-current="page">{location.module.label}</li>
               </>
             ) : null}
           </>

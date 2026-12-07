@@ -23,7 +23,7 @@ export function ManagementPage({
     <div className={[styles.page, className].filter(Boolean).join(' ')}>
       <header className={styles.header}>
         <div className={styles.copy}>
-          <h2>{title}</h2>
+          <h1>{title}</h1>
           {description ? <p>{description}</p> : null}
         </div>
         {actions ? <div className={styles.actions}>{actions}</div> : null}

@@ -56,7 +56,7 @@ export const navigationRegistry: {
 } = {
   groups: [
     { id: 'workspace', label: '工作空间', items: [] },
-    { id: 'system', label: '平台管理', items: [] },
+    { id: 'system', label: '系统设置', items: [] },
   ],
   modules: [
     {
@@ -69,8 +69,7 @@ export const navigationRegistry: {
     },
     {
       id: 'settings',
-      label: '系统设置',
-      description: '管理平台账号、角色与访问状态。',
+      label: '用户与权限',
       group: 'system',
       to: '/app/settings',
       icon: Settings,

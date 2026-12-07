@@ -183,9 +183,9 @@ test.describe('user management', () => {
     await mockUsers(page)
     await page.goto('/app/settings/users')
 
-    await expect(page.getByRole('heading', { name: '系统设置' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '用户账号' })).toBeVisible()
     await expect(page.getByText('Operator', { exact: true })).toBeVisible()
-    await expect(page.getByRole('link', { name: '系统设置' })).toBeVisible()
+    await expect(page.getByRole('link', { name: '用户与权限' })).toBeVisible()
     await expect(page.getByRole('link', { name: '用户管理' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -336,7 +336,7 @@ test.describe('user management', () => {
   }) => {
     await mockUsers(page)
     await page.goto('/app/settings/users')
-    await expect(page.getByRole('heading', { name: '系统设置' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '用户账号' })).toBeVisible()
 
     for (const theme of ['dark', 'light'] as const) {
       await page.evaluate(
@@ -357,7 +357,7 @@ test.describe('user management', () => {
   }) => {
     await mockUsers(page, { permissions: ['user:read'] })
     await page.goto('/app/settings/users')
-    await expect(page.getByRole('heading', { name: '系统设置' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '用户账号' })).toBeVisible()
     await expect(page.getByRole('button', { name: '新建用户' })).toHaveCount(0)
     await expect(page.getByRole('link', { name: '用户管理' })).toBeVisible()
 
@@ -374,6 +374,6 @@ test.describe('user management', () => {
     )
     await page.goto('/app/settings/users')
     await expect(page.getByText('没有访问权限')).toBeVisible()
-    await expect(page.getByText('用户管理')).toHaveCount(0)
+    await expect(page.getByText('用户与权限')).toHaveCount(0)
   })
 })

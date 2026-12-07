@@ -109,7 +109,7 @@ async function setTheme(page: Page, theme: 'dark' | 'light') {
     theme,
   )
   await page.reload()
-  await expect(page.getByRole('heading', { name: '系统设置' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '用户账号' })).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
 }
 

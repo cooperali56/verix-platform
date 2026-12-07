@@ -61,7 +61,7 @@ describe('navigation registry', () => {
       ...member,
       is_admin: true,
     })
-    expect(location?.module.label).toBe('系统设置')
+    expect(location?.module.label).toBe('用户与权限')
     expect(location?.page?.label).toBe('用户管理')
     expect(
       findNavigationItem('/app', buildNavigation(member, { dev: false }))?.item

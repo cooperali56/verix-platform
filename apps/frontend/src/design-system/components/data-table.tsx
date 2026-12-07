@@ -9,7 +9,7 @@ export type DataColumn<T> = {
   header: ReactNode
   cell: (row: T) => ReactNode
   width?: string
-  align?: 'left' | 'right'
+  align?: 'left' | 'center' | 'right'
   className?: string
 }
 
