@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import styles from './status-badge.module.css'
 
 export type StatusTone =
-  'success' | 'failure' | 'warning' | 'running' | 'neutral'
+  'success' | 'failure' | 'warning' | 'running' | 'info' | 'neutral'
 
 export type StatusBadgeProps = {
   tone?: StatusTone

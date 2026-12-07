@@ -46,7 +46,8 @@
 - [ ] FE2-04 Frontend Design System V2.3 基线固化（已固化设计系统、App Shell、组件登记、页面路线、AI 约束与 15 张视觉基线；待验收，见 [实施报告](docs/progress/fe2-04.md)）
 - [x] FE2-05.1 系统设置 / 用户管理（人工确认通过；真实用户列表/创建/编辑/角色/启停/重置与恢复，见 [实施报告](docs/progress/fe2-05.1.md)）
 - [x] FE2-05.1.1 全局导航与用户管理视觉精修（人工确认通过；Global/Module/Page Navigation、ModuleTabs、ManagementPage、RoleBadgeList，见 [实施报告](docs/progress/fe2-05.1.1.md)）
-- [ ] FE2-05.1.2 Management UI Polish（已实施：统一 ModuleLayout 标题、用户账号业务标题、Feature 指标、搜索防抖、头像/角色/表格/工具栏精修、焦点边框修正；待人工验收，见 [实施报告](docs/progress/fe2-05.1.2.md)）
+- [x] FE2-05.1.2 Management UI Polish（人工确认通过；ModuleLayout、用户账号、Feature 指标、搜索防抖、头像/角色/表格、焦点修正，见 [实施报告](docs/progress/fe2-05.1.2.md)）
+- [ ] FE2-06 角色管理 / 权限管理 / 用户角色联动（已实施：角色 CRUD/状态/授权、权限目录与反查、用户多角色绑定、停用角色撤权、审计与真实接口；待人工验收，见 [实施报告](docs/progress/fe2-06.md)）
 
 本表跟踪实际批次交付与授权。阶段整体验收见[验收标准](docs/progress/11-ACCEPTANCE-CRITERIA.md)。完成批次时附实际证据，并在记录中保留未完成项与阻塞。
 

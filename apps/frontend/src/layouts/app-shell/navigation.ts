@@ -77,8 +77,20 @@ export const navigationRegistry: {
         {
           id: 'users',
           label: '用户管理',
-          to: '/app/settings',
+          to: '/app/settings/users',
           permission: 'user:read',
+        },
+        {
+          id: 'roles',
+          label: '角色管理',
+          to: '/app/settings/roles',
+          permission: 'role:read',
+        },
+        {
+          id: 'permissions',
+          label: '权限管理',
+          to: '/app/settings/permissions',
+          permission: 'permission:read',
         },
       ],
     },

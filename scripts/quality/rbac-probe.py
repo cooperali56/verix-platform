@@ -206,6 +206,79 @@ async def main() -> None:
             await client.post(roles, headers=owner, json={"name": "operators", "permissions": []}),
             409,
         )
+        status(await client.get(f"{PREFIX}/permissions", headers=member), 403)
+        permissions_catalog = status(
+            await client.get(f"{PREFIX}/permissions", headers=manager), 200
+        ).json()
+        assert {row["code"] for row in permissions_catalog} >= {"permission:read", "role:read"}
+        permission_detail = status(
+            await client.get(f"{PREFIX}/permissions/permission:read", headers=manager), 200
+        ).json()
+        assert permission_detail["permission"]["code"] == "permission:read"
+        filtered_roles = status(
+            await client.get(f"{roles}?q=Reviewers&limit=1", headers=manager), 200
+        ).json()
+        assert filtered_roles["total"] == 1
+        assert filtered_roles["stats"]["total"] >= filtered_roles["total"]
+
+        status(
+            await client.put(
+                f"{roles}/{builtins[SUPER_ADMIN]}/status",
+                headers=owner,
+                json={"enabled": False},
+            ),
+            403,
+        )
+
+        status_role = status(
+            await client.post(
+                roles,
+                headers=owner,
+                json={
+                    "name": "status-probe",
+                    "display_name": "状态探针",
+                    "description": "RBAC status and permission probe",
+                    "permissions": ["system:read"],
+                },
+            ),
+            201,
+        ).json()
+        assert status_role["display_name"] == "状态探针"
+        assert status_role["enabled"] is True
+        status(
+            await client.put(
+                f"{member_path}/roles", headers=owner, json={"roles": [status_role["id"]]}
+            ),
+            204,
+        )
+        status(await client.get(system, headers=member), 200)
+        status(
+            await client.put(
+                f"{roles}/{status_role['id']}/status", headers=owner, json={"enabled": False}
+            ),
+            204,
+        )
+        status(await client.get(system, headers=member), 403)
+        status(
+            await client.put(
+                f"{members}/{actors['other']}/roles",
+                headers=owner,
+                json={"roles": [status_role["id"]]},
+            ),
+            409,
+        )
+        status(
+            await client.put(
+                f"{roles}/{status_role['id']}/status", headers=owner, json={"enabled": True}
+            ),
+            204,
+        )
+        status(await client.get(system, headers=member), 200)
+        role_users = status(
+            await client.get(f"{roles}/{status_role['id']}/users", headers=owner), 200
+        ).json()
+        assert [row["username"] for row in role_users] == ["rbac-member"]
+        status(await client.get(f"{roles}/{status_role['id']}/users", headers=manager), 403)
         status(
             await client.put(
                 f"{member_path}/roles",

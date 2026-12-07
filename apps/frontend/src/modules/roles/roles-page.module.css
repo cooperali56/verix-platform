@@ -1,0 +1,253 @@
+.featureMetric,
+.metricModule {
+  padding: var(--vx-space-4) var(--vx-space-5);
+}
+
+.listSurface {
+  padding: var(--vx-space-5);
+}
+
+.roleIdentity {
+  display: flex;
+  gap: var(--vx-space-2);
+  align-items: center;
+  min-width: 0;
+}
+
+.roleIcon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  color: var(--vx-color-link);
+  background: var(--vx-color-surface-subtle);
+  border: 1px solid var(--vx-color-border-hairline);
+  border-radius: var(--vx-radius-sm);
+}
+
+.roleCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.roleCopy strong {
+  overflow: hidden;
+  font-weight: var(--vx-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.roleCopy span {
+  overflow: hidden;
+  font-family: var(--vx-font-mono);
+  font-size: var(--vx-text-caption);
+  color: var(--vx-color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: var(--vx-font-mono);
+  font-size: 11px;
+  color: var(--vx-color-text-secondary);
+}
+
+.muted {
+  font-size: var(--vx-text-caption);
+  color: var(--vx-color-text-secondary);
+}
+
+.countButton {
+  padding: 2px 6px;
+  font-size: var(--vx-text-caption);
+  color: var(--vx-color-link);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--vx-radius-sm);
+}
+
+.countButton:hover {
+  background: var(--vx-color-surface-hover);
+  border-color: var(--vx-color-border-hairline);
+}
+
+.select {
+  min-height: var(--vx-control-md);
+  padding: 0 var(--vx-space-2);
+  font-size: var(--vx-text-caption);
+  color: var(--vx-color-text-primary);
+  background: var(--vx-color-surface-content);
+  border: 1px solid var(--vx-color-border-control);
+  border-radius: var(--vx-radius-sm);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vx-space-4);
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--vx-space-3);
+}
+
+.textarea {
+  width: 100%;
+  padding: var(--vx-space-2) var(--vx-space-3);
+  color: var(--vx-color-text-primary);
+  resize: vertical;
+  background: var(--vx-color-bg-canvas);
+  border: 1px solid var(--vx-color-border-control);
+  border-radius: var(--vx-radius-sm);
+}
+
+.textarea:focus-visible {
+  outline: 2px solid var(--vx-color-focus-ring);
+  outline-offset: 0;
+}
+
+.permissionHeading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-top: var(--vx-space-2);
+  border-top: 1px solid var(--vx-color-border-hairline);
+}
+
+.permissionHeading h3 {
+  margin: 0;
+  font-size: var(--vx-text-section);
+  font-weight: var(--vx-weight-semibold);
+}
+
+.permissionHeading p {
+  margin: 2px 0 0;
+  font-size: var(--vx-text-caption);
+  color: var(--vx-color-text-secondary);
+}
+
+.permissionGroup {
+  padding: var(--vx-space-3);
+  margin: 0;
+  border: 1px solid var(--vx-color-border-hairline);
+  border-radius: var(--vx-radius-md);
+}
+
+.permissionGroup legend {
+  padding: 0 var(--vx-space-1);
+}
+
+.groupLabel {
+  display: inline-flex;
+  gap: var(--vx-space-2);
+  align-items: center;
+  font-size: var(--vx-text-small);
+  font-weight: var(--vx-weight-medium);
+}
+
+.groupLabel input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--vx-color-accent-default);
+}
+
+.groupCount {
+  font-size: var(--vx-text-caption);
+  font-weight: var(--vx-weight-regular);
+  color: var(--vx-color-text-secondary);
+}
+
+.permissionOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--vx-space-2) var(--vx-space-4);
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vx-space-5);
+}
+
+.detail dl {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+}
+
+.detail dl > div {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: var(--vx-space-3);
+  padding: var(--vx-space-3) 0;
+  border-bottom: 1px solid var(--vx-color-border-hairline);
+}
+
+.detail dl > div:last-child {
+  border-bottom: 0;
+}
+
+.detail dt {
+  font-size: var(--vx-text-caption);
+  color: var(--vx-color-text-secondary);
+}
+
+.detail dd {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--vx-text-small);
+  overflow-wrap: anywhere;
+}
+
+.detail h3 {
+  margin: 0 0 var(--vx-space-2);
+  font-size: var(--vx-text-small);
+  font-weight: var(--vx-weight-medium);
+}
+
+.permissionTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vx-space-2);
+  font-size: var(--vx-text-caption);
+}
+
+.memberList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vx-space-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.memberList li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--vx-space-3);
+  align-items: center;
+  padding: var(--vx-space-2) 0;
+  border-bottom: 1px solid var(--vx-color-border-hairline);
+}
+
+.memberList li:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 760px) {
+  .formGrid,
+  .permissionOptions {
+    grid-template-columns: 1fr;
+  }
+
+  .listSurface {
+    padding: var(--vx-space-4);
+  }
+}

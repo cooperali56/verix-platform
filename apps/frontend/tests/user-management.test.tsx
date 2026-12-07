@@ -52,12 +52,22 @@ const roles = {
       id: 'role-1',
       business_number: 'ROL-0001',
       name: 'system-viewer',
+      display_name: '系统查看员',
+      description: null,
       builtin: true,
+      enabled: true,
+      created_at: '2026-12-07T08:00:00Z',
       permissions: ['system:read'],
+      user_count: 0,
+      permission_count: 1,
     },
   ],
   permissions: ['system:read'],
   protected_permissions: [],
+  stats: { total: 1, enabled: 1, builtin: 1 },
+  total: 1,
+  limit: null,
+  offset: 0,
 }
 
 function renderPage() {

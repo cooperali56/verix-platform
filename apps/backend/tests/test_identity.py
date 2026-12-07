@@ -77,3 +77,11 @@ async def test_frontend_asset_access_requires_an_explicit_role_grant() -> None:
         )
         access = await access_for(cast(AsyncSession, db), user_id)
         assert access.allows(Permission.FRONTEND_ASSET_READ) is expected
+
+
+def test_rbac_permission_metadata_covers_the_catalog() -> None:
+    from verix.modules.identity.permissions import PERMISSION_BY_CODE, Permission
+
+    assert set(PERMISSION_BY_CODE) == set(Permission)
+    assert PERMISSION_BY_CODE[Permission.ROLE_READ].name == "查看角色"
+    assert PERMISSION_BY_CODE[Permission.PERMISSION_READ].module == "用户与权限"

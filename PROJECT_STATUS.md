@@ -139,3 +139,5 @@ FE2-05.1 完成系统设置/用户管理：复用 App Shell 新增系统设置�
 FE2-05.1.1 完成全局导航与管理页视觉精修：建立 Navigation Registry 与 Global Navigation + Module Navigation + Page Navigation 三层结构；侧栏仅一级模块，系统设置为独立模块，移除树形下拉，用户管理通过主工作区的 ModuleTabs 切换；面包屑按真实路由生成。用户管理采用 ManagementPage 模式，统一 PageHeader/MetricOverview/DataToolbar/DataTable/Pagination；搜索框去除重复边框，角色使用后端真实名称和 RoleBadgeList 溢出，筛选改为 SegmentedFilter，表格列宽/行高/刷新/Tooltip/行操作统一。登录页、首页、权限模型、后端接口和品牌色未修改。待人工验收。 [实施报告](docs/progress/fe2-05.1.1.md)
 
 FE2-05.1.2 完成 Management UI Polish：ModuleLayout 保留模块横向导航并移除模块页头；侧栏分组“系统设置”下模块入口为“用户与权限”，用户业务区使用 h1“用户账号”并承载新建操作；指标区使用 Feature 总量模块 + Standard 本页统计并压缩高度；搜索支持防抖/回车/清除且避免重复请求；DataTable 固定列宽、56px 行高、独立表头 Surface、14px 正文、字母头像与后端真实角色标签；移除重复搜索边框、技术性说明，收敛分页/刷新/Tooltip/行操作。将全局 `:focus-visible` 收窄到交互元素，消除应用外围异常绿色焦点边框，保留键盘焦点。登录页、首页、导航结构、品牌色、权限与接口不变。待人工验收。 [实施报告](docs/progress/fe2-05.1.2.md)
+
+FE2-06 完成角色管理、权限管理与用户角色联动：新增真实角色元数据/状态/显示名称、角色搜索筛选分页、角色详情与关联用户、权限分组授权、状态与删除保护、权限目录/模块分类/关联角色反查；用户角色分配接入真实启用角色，停用角色立即退出有效授权。新增 `permission:read` 权限并迁移内置角色授权；所有写操作服务端事务、内置角色/最后超级管理员/绑定角色保护、审计记录。前端新增 `/app/settings/roles`、`/app/settings/permissions` 与 ModuleTabs，深浅主题和响应式适配。待人工验收。 [实施报告](docs/progress/fe2-06.md)

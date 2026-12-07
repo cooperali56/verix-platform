@@ -11,6 +11,8 @@ import { AppShell } from '@/layouts/app-shell/app-shell'
 import { ModuleLayout } from '@/layouts/app-shell/module-layout'
 import { RequireAuth, RequirePermission } from '@/modules/auth'
 import { HomePage } from '@/modules/home/home-page'
+import { PermissionsPage } from '@/modules/permissions/permissions-page'
+import { RolesPage } from '@/modules/roles/roles-page'
 import { UserManagementPage } from '@/modules/users/user-management-page'
 import { AccountRecoveryPage } from '@/pages/account-recovery/account-recovery-page'
 import { LoginPage } from '@/pages/login-page/login-page'
@@ -83,6 +85,22 @@ export const routes: RouteObject[] = [
             element: (
               <RequirePermission permission="user:read">
                 <UserManagementPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'roles',
+            element: (
+              <RequirePermission permission="role:read">
+                <RolesPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'permissions',
+            element: (
+              <RequirePermission permission="permission:read">
+                <PermissionsPage />
               </RequirePermission>
             ),
           },

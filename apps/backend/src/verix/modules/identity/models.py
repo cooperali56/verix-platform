@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, text
@@ -51,11 +51,18 @@ class RefreshToken(Base):
 
 class Role(Base):
     __tablename__ = "identity_roles"
+    __table_args__ = (Index("ix_identity_roles_enabled", "enabled"),)
 
     id: Mapped[EntityID]
     business_number: Mapped[BusinessNumber]
     name: Mapped[str] = mapped_column(String(80), unique=True)
+    display_name: Mapped[str | None] = mapped_column(String(80))
+    description: Mapped[str | None] = mapped_column(String(255))
     builtin: Mapped[bool]
+    enabled: Mapped[bool] = mapped_column(default=True, server_default=text("true"))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), server_default=text("now()")
+    )
 
 
 class RegisteredPermission(Base):

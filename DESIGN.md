@@ -1,6 +1,6 @@
 # VERIX 设计规范入口
 
-Frontend 2.0 Phase 01/02/02.5/02.5.1 已验收；Phase 03/03.1/03.2 已验收；Phase 03.3 Modular UI & Spatial Hierarchy 已验收；Phase 04 Design System V2.3 已固化；Phase 05.1 已验收；Phase 05.1.1 已验收；Phase 05.1.2 Management UI Polish 已实现，等待人工验收。Frontend 1.0 的 ORBIT V3 已归档，旧页面、组件、Token 和样式不得恢复或搬运复用。
+Frontend 2.0 Phase 01/02/02.5/02.5.1 已验收；Phase 03/03.1/03.2 已验收；Phase 03.3 Modular UI & Spatial Hierarchy 已验收；Phase 04 Design System V2.3 已固化；Phase 05.1 已验收；Phase 05.1.1 已验收；Phase 05.1.2 已验收；Phase 06 角色管理 / 权限管理已实现，等待人工验收。Frontend 1.0 的 ORBIT V3 已归档，旧页面、组件、Token 和样式不得恢复或搬运复用。
 
 ## 设计方向
 

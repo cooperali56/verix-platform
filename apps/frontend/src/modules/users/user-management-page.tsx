@@ -51,6 +51,7 @@ import {
   listRoles,
   listUsers,
   resetUserPassword,
+  roleLabel,
   roleName,
   setUserRoles,
   setUserStatus,
@@ -386,7 +387,6 @@ export function UserManagementPage() {
               size="sm"
               leadingIcon={RefreshCw}
               onClick={refresh}
-              loading={users.status === 'loading' && users.data !== undefined}
             >
               刷新
             </Button>
@@ -760,9 +760,10 @@ function RoleAssignmentDrawer({
             {roles.map((role) => (
               <Checkbox
                 key={role.id}
-                label={`${role.name}${role.builtin ? ' · 内置' : ''}`}
-                description={role.permissions.join(' · ')}
+                label={`${roleLabel(role)}${role.builtin ? ' · 内置' : ''}`}
+                description={`${role.name} · ${role.enabled ? '启用' : '已停用'}`}
                 checked={selected.includes(role.id)}
+                disabled={!role.enabled && !selected.includes(role.id)}
                 onChange={(event) =>
                   setSelected((current) =>
                     event.target.checked

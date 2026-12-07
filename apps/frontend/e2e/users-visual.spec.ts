@@ -17,6 +17,7 @@ const grant = {
       'user:status',
       'user:reset-password',
       'role:read',
+      'permission:read',
     ],
   },
 }

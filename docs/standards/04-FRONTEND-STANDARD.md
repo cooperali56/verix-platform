@@ -113,3 +113,11 @@ make api-check
 - 复杂页面、新交互和全局视觉变更先提供预览并取得确认。
 - 开发预览入口：`pnpm --filter @verix/frontend dev` → `http://127.0.0.1:5173/design`；Docker 开发栈 → `http://127.0.0.1:8080/design`。
 - Playground 仅用于开发与设计验收，不属于生产业务入口；不得在正式导航中提供入口。
+## 角色与权限管理
+
+- 路由 `/app/settings/roles`、`/app/settings/permissions` 与用户管理共用 ModuleTabs；分别要求 `role:read`、`permission:read`。
+- 角色编辑/授权/状态/删除按 `role:create/update/delete` 条件渲染；权限目录只读，权限码由后端注册，禁止前端任意创建。
+- 角色停用后不参与有效授权；有用户绑定的自定义角色不可删除；内置角色由后端保护。
+- 权限目录展示真实注册权限、模块、保护级别和关联角色；不伪造风险等级。
+- 用户角色分配只能新增启用角色；已有停用角色可保留或解除，服务端最终校验。
+- 角色写入、状态变化、删除与用户角色分配继续写入审计事件。

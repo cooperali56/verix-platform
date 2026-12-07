@@ -39,6 +39,31 @@ test.describe('real user management', () => {
     const code = await page.getByText(/^[a-f0-9]{64}$/).textContent()
     expect(code).toMatch(/^[a-f0-9]{64}$/)
 
+    const roleCode = `ui-role-${Date.now()}`
+    await page.goto('/app/settings/roles')
+    await expect(page.getByRole('heading', { name: '角色管理' })).toBeVisible()
+    await page.getByRole('button', { name: '新建角色' }).click()
+    await page.getByLabel(/^角色标识/).fill(roleCode)
+    await page.getByLabel(/^显示名称/).fill('UI 角色验收')
+    await page.getByRole('checkbox', { name: /查看系统状态/ }).check()
+    await page.getByRole('button', { name: '保存角色' }).click()
+    await expect(page.getByText('角色已保存')).toBeVisible()
+    await page.getByRole('textbox', { name: '搜索角色' }).fill(roleCode)
+    await page.getByRole('button', { name: '搜索', exact: true }).click()
+    await expect(page.getByText('UI 角色验收')).toBeVisible()
+    await page.getByRole('button', { name: 'UI 角色验收 操作' }).click()
+    await page.getByRole('menuitem', { name: '删除角色' }).click()
+    await page.getByRole('button', { name: '删除', exact: true }).click()
+    await expect(page.getByText('角色已删除')).toBeVisible()
+
+    await page.goto('/app/settings/permissions')
+    await expect(page.getByRole('heading', { name: '权限管理' })).toBeVisible()
+    await page.getByRole('textbox', { name: '搜索权限' }).fill('查看系统状态')
+    await page.getByRole('button', { name: '搜索', exact: true }).click()
+    await expect(page.getByText('查看系统状态')).toBeVisible()
+    await page.getByRole('button', { name: '详情' }).first().click()
+    await expect(page.getByRole('dialog', { name: '权限详情' })).toBeVisible()
+
     const userContext = await browser.newContext()
     const userPage = await userContext.newPage()
     await userPage.goto(

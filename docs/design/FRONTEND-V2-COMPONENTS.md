@@ -1,6 +1,6 @@
 # Frontend 2.0 公共组件登记
 
-状态：Phase 05.1.2 Management UI Polish 已实现，待人工验收。机器可读清单为 [frontend-v2-components.json](frontend-v2-components.json)，由 `pnpm --filter @verix/frontend components:check` 校验。
+状态：Phase 06 角色/权限管理已实现，待人工验收。机器可读清单为 [frontend-v2-components.json](frontend-v2-components.json)，由 `pnpm --filter @verix/frontend components:check` 校验。
 
 ## 使用约定
 

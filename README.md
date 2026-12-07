@@ -4,7 +4,7 @@
 
 新会话从 [START-HERE](START-HERE.md) 开始。了解当前进度请查看 [PROJECT_STATUS](PROJECT_STATUS.md) 和 [TASKS](TASKS.md)。
 
-**Frontend 2.0 Phase 04 基线已固化；Phase 05.1.2 Management UI Polish 已实现，等待人工验收。** Frontend 1.0 已归档；当前提供设计系统、App Shell、真实登录页、个人质量工程工作台和开发预览。前端工作先读 [执行包](docs/frontend-v2/README.md) 与 [前端 AI 约束](docs/frontend-v2/AGENTS.frontend.md)，一次只执行一个已验收阶段。
+**Frontend 2.0 Phase 04 基线已固化；Phase 06 角色管理 / 权限管理已实现，等待人工验收。** Frontend 1.0 已归档；当前提供设计系统、App Shell、真实登录页、个人质量工程工作台和开发预览。前端工作先读 [执行包](docs/frontend-v2/README.md) 与 [前端 AI 约束](docs/frontend-v2/AGENTS.frontend.md)，一次只执行一个已验收阶段。
 
 ## 本地开发
 

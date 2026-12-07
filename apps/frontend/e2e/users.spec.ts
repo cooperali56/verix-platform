@@ -11,6 +11,7 @@ const adminPermissions = [
   'user:status',
   'user:reset-password',
   'role:read',
+  'permission:read',
 ]
 
 const adminGrant = {
@@ -190,6 +191,8 @@ test.describe('user management', () => {
       'aria-current',
       'page',
     )
+    await expect(page.getByRole('link', { name: '角色管理' })).toBeVisible()
+    await expect(page.getByRole('link', { name: '权限管理' })).toBeVisible()
     await page.getByRole('button', { name: 'operator 操作' }).click()
     await page.getByRole('menuitem', { name: '查看详情' }).click()
     await expect(page.getByRole('dialog', { name: '用户详情' })).toBeVisible()

@@ -31,10 +31,12 @@ apps/frontend/src/
 | `/app` | 正式首页 | 已登录 |
 | `/app/settings` | 重定向 `/app/settings/users` | 已登录 + `user:read` |
 | `/app/settings/users` | 用户与权限 / 用户管理 | `user:read` |
+| `/app/settings/roles` | 用户与权限 / 角色管理 | `role:read` |
+| `/app/settings/permissions` | 用户与权限 / 权限管理 | `permission:read` |
 | `/design` | 开发预览 | 仅 DEV |
 | `*` | NotFound | 公开 |
 
-角色管理、权限管理页面尚未实现，不注册空壳路由。
+角色管理、权限管理均使用独立路由与 ModuleTabs；权限目录由后端注册并只读，角色授权由角色管理写入同一套 RBAC 表。
 
 ## 认证与权限
 
@@ -43,14 +45,19 @@ apps/frontend/src/
 - 导航统一来自 `layouts/app-shell/navigation.ts` 的 Navigation Registry：Global Navigation 只渲染一级模块；ModuleTabs 只渲染当前模块的页面。均只登记已实现路由并过滤权限。
 - `ModuleLayout` 包裹模块页面并渲染 `ModuleTabs`；全局只允许一个模块高亮，模块内只允许一个页面高亮；面包屑由真实路由推导。
 - 用户管理使用 `ManagementPage` 模式：业务标题 + MetricOverview + DataToolbar + DataTable + Pagination；模块入口为“用户与权限”，页面内不再渲染模块页头。
+- 角色管理使用 `role:create/update/delete`；权限目录使用 `permission:read`；用户角色分配继续使用 `user:assign`。
+- 权限目录允许按模块/保护级别筛选并反查关联角色，不允许在页面创建任意权限码。
 - 用户管理所有操作按 `user:create` / `user:update` / `user:assign` / `user:status` / `user:reset-password` 条件渲染并接受后端 403。
 
 ## 数据层
 
 - 原生 Fetch + OpenAPI 生成类型；`useApiResource` 负责取消、重试和加载/错误状态。
 - 用户管理使用真实 `GET/POST/PUT /identity/users`、`PUT /identity/users/{id}/password-reset`、`GET /identity/roles`、`PUT /identity/members/{id}/roles|status`。
+- 角色管理使用 `GET/POST/PUT/DELETE /identity/roles`、`PUT /identity/roles/{id}/status`、`GET /identity/roles/{id}/users`。
+- 权限目录使用 `GET /identity/permissions` 与 `GET /identity/permissions/{code}`；权限码来自后端注册的 `Permission` 目录。
 - 一次性凭据：浏览器生成 32 字节 CSPRNG 原码，只提交 SHA-256 摘要；原码仅显示一次，不持久化、不写日志。
-- 无后端聚合统计接口；指标使用分页返回的真实 `total` 与当前页数据，并标注“当前页”。
+- 角色列表使用服务端搜索、状态/类型筛选和分页；权限目录使用服务端注册目录与客户端分页。
+- 角色创建/编辑/授权/状态/删除均在服务端事务内执行并记录审计；停用角色立即退出有效权限计算。
 
 ## 开发与发布
 

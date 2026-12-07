@@ -41,6 +41,10 @@ export function listRoles(signal: AbortSignal): Promise<RoleCatalog> {
   return apiClient.request<RoleCatalog>('/identity/roles', { signal })
 }
 
+export function roleLabel(role: RoleDetails): string {
+  return role.display_name || role.name
+}
+
 export function getUserLogins(
   id: string,
   signal: AbortSignal,
@@ -129,5 +133,9 @@ export function recoverAccount(input: {
 }
 
 export function roleName(roleId: string, roles: RoleDetails[]): string {
-  return roles.find((role) => role.id === roleId)?.name ?? roleId.slice(0, 8)
+  return (
+    roles.find((role) => role.id === roleId)?.display_name ??
+    roles.find((role) => role.id === roleId)?.name ??
+    roleId.slice(0, 8)
+  )
 }

@@ -31,6 +31,12 @@
   border-color: var(--vx-color-status-warning-border);
 }
 
+.badge[data-tone='info'] {
+  color: var(--vx-color-status-info);
+  background: var(--vx-color-status-info-bg);
+  border-color: var(--vx-color-status-info-border);
+}
+
 .badge[data-tone='running'] {
   color: var(--vx-color-status-running);
   background: var(--vx-color-status-running-bg);

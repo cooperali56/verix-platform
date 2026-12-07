@@ -30,7 +30,7 @@ async def access_for(db: AsyncSession, user_id: UUID) -> Access:
         select(Role.name, Role.builtin, RolePermission.permission_code)
         .join(UserRole, UserRole.role_id == Role.id)
         .outerjoin(RolePermission, RolePermission.role_id == Role.id)
-        .where(UserRole.user_id == user_id)
+        .where(UserRole.user_id == user_id, Role.enabled.is_(True))
     )
     rows = grants.all()
     codes = {code for _, _, code in rows}

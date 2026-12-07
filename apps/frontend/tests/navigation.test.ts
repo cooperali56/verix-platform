@@ -28,7 +28,7 @@ describe('navigation registry', () => {
     ).toEqual(['/app'])
     expect(
       navigationRegistry.modules.find((item) => item.id === 'settings')?.pages,
-    ).toHaveLength(1)
+    ).toHaveLength(3)
   })
 
   it('derives the system module and module page from permissions', () => {
@@ -37,7 +37,7 @@ describe('navigation registry', () => {
     expect(
       production.flatMap((group) => group.items.map((item) => item.to)),
     ).toEqual(['/app', '/app/settings'])
-    expect(buildModulePages('settings', admin, { dev: false })).toHaveLength(1)
+    expect(buildModulePages('settings', admin, { dev: false })).toHaveLength(3)
     expect(buildModulePages('settings', member, { dev: false })).toHaveLength(0)
   })
 

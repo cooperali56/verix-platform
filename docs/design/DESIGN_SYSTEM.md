@@ -1,6 +1,6 @@
 # VERIX Design System V2.3
 
-状态：Design System V2.3（Phase 04 固化，Phase 05.1.2 管理页精修）。色彩系统仍为 **Color System V2.1**。
+状态：Design System V2.3（Phase 04 固化，Phase 06 角色/权限管理）。色彩系统仍为 **Color System V2.1**。
 
 ## 1. 品牌与比例
 
@@ -57,7 +57,7 @@
 
 当前 37 components / 4 layouts，机器清单见 [frontend-v2-components.json](frontend-v2-components.json)。详表见 [FRONTEND-V2-COMPONENTS.md](FRONTEND-V2-COMPONENTS.md)。
 
-管理页模式：`ManagementPage` + `ModuleLayout` / `ModuleTabs` + `PageHeader` + `MetricOverview` + `DataToolbar` + `DataTable` + `Pagination`。
+管理页模式：`ManagementPage` + `ModuleLayout` / `ModuleTabs` + `MetricOverview` + `DataToolbar` + `DataTable` + `Pagination`；角色/权限页面复用同一模式。
 
 核心：Button、Input、PasswordInput、Checkbox、FormField、Label、Link、Alert、Toast、Skeleton、Spinner、StatusBadge、EmptyState（compact）、ErrorState、PageHeader、PageSection、Surface、Metric、MetricCard、Avatar、WorkspaceHero、Timeline/TimelineItem、DataTable、DataToolbar、SearchInput、SegmentedFilter、Pagination、RowActionMenu、Drawer、ConfirmDialog、ManagementPage、MetricOverview、RoleBadgeList、ModuleTabs、ModuleLayout、ThemeToggle、AppShell、AuthLayout。
 
