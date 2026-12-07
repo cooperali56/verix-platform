@@ -1,0 +1,324 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, type Page } from '@playwright/test'
+
+import { test } from './fixtures'
+
+const adminPermissions = [
+  'user:read',
+  'user:create',
+  'user:update',
+  'user:assign',
+  'user:status',
+  'user:reset-password',
+  'role:read',
+]
+
+const adminGrant = {
+  access_token: 'users-fixture-token',
+  expires_in: 300,
+  user: {
+    id: 'admin-user',
+    username: 'admin',
+    is_admin: true,
+    permissions: adminPermissions,
+  },
+}
+
+const operator = {
+  id: 'operator-user',
+  business_number: 'USR-0001',
+  username: 'operator',
+  display_name: 'Operator',
+  enabled: true,
+  created_at: '2026-12-07T08:00:00Z',
+  roles: ['role-viewer'],
+}
+
+const roles = {
+  roles: [
+    {
+      id: 'role-viewer',
+      business_number: 'ROL-0001',
+      name: 'system-viewer',
+      builtin: true,
+      permissions: ['system:read'],
+    },
+    {
+      id: 'role-admin',
+      business_number: 'ROL-0002',
+      name: 'role-admin',
+      builtin: true,
+      permissions: ['system:read', 'role:read', 'user:read'],
+    },
+  ],
+  permissions: ['system:read', 'role:read', 'user:read'],
+  protected_permissions: [],
+}
+
+async function mockUsers(
+  page: Page,
+  options: { empty?: boolean; error?: boolean; permissions?: string[] } = {},
+) {
+  const grant = {
+    ...adminGrant,
+    user: {
+      ...adminGrant.user,
+      is_admin: options.permissions ? false : adminGrant.user.is_admin,
+      permissions: options.permissions ?? adminPermissions,
+    },
+  }
+  const rows = options.empty ? [] : [operator]
+  let created = false
+  await page.route('**/api/v1/identity/refresh', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(grant),
+    }),
+  )
+  await page.route('**/api/v1/identity/roles', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(roles),
+    }),
+  )
+  await page.route('**/api/v1/identity/members/**', async (route) => {
+    await route.fulfill({ status: 204, body: '' })
+  })
+  await page.route('**/api/v1/identity/users**', async (route) => {
+    const request = route.request()
+    const url = new URL(request.url())
+    if (options.error && request.method() === 'GET') {
+      await route.fulfill({
+        status: 500,
+        contentType: 'application/json',
+        body: '{"code":"server_error"}',
+      })
+      return
+    }
+    if (request.method() === 'POST') {
+      created = true
+      await route.fulfill({
+        status: 201,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ...operator,
+          id: 'new-user',
+          business_number: 'USR-0002',
+          username: 'newuser',
+          display_name: 'New User',
+          roles: [],
+        }),
+      })
+      return
+    }
+    if (
+      request.method() === 'PUT' &&
+      url.pathname.endsWith('/password-reset')
+    ) {
+      await route.fulfill({ status: 204, body: '' })
+      return
+    }
+    if (request.method() === 'PUT') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(operator),
+      })
+      return
+    }
+    if (url.pathname.endsWith('/logins')) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([
+          { occurred_at: '2026-12-07T08:00:00Z', success: true },
+        ]),
+      })
+      return
+    }
+    if (/\/identity\/users\/[^/]+$/.test(url.pathname)) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(operator),
+      })
+      return
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        items: created
+          ? [
+              {
+                ...operator,
+                id: 'new-user',
+                business_number: 'USR-0002',
+                username: 'newuser',
+                display_name: 'New User',
+                roles: [],
+              },
+              ...rows,
+            ]
+          : rows,
+        total: created ? rows.length + 1 : rows.length,
+        limit: 20,
+        offset: 0,
+      }),
+    })
+  })
+}
+
+test.describe('user management', () => {
+  test('shows system settings navigation, real list and details', async ({
+    page,
+  }) => {
+    await mockUsers(page)
+    await page.goto('/app/settings/users')
+
+    await expect(page.getByRole('heading', { name: '用户管理' })).toBeVisible()
+    await expect(page.getByText('Operator', { exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: '系统设置' })).toBeVisible()
+    await expect(page.getByRole('link', { name: '用户管理' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    await page.getByRole('button', { name: 'operator 操作' }).click()
+    await page.getByRole('menuitem', { name: '查看详情' }).click()
+    await expect(page.getByRole('dialog', { name: '用户详情' })).toBeVisible()
+    await expect(page.getByText('最近登录')).toBeVisible()
+    await expect(page.getByText('成功')).toBeVisible()
+  })
+
+  test('creates a user and shows the one-time credential once', async ({
+    page,
+  }) => {
+    await mockUsers(page)
+    await page.goto('/app/settings/users')
+    await page.getByRole('button', { name: '新建用户' }).click()
+    await page.getByRole('textbox', { name: /^账号/ }).fill('newuser')
+    await page.getByRole('textbox', { name: /^显示名称/ }).fill('New User')
+    await page.getByRole('checkbox', { name: /system-viewer/ }).check()
+    await page.getByRole('button', { name: '创建并生成凭据' }).click()
+
+    await expect(
+      page.getByRole('dialog', { name: '一次性设置凭据' }),
+    ).toBeVisible()
+    await expect(page.getByText(/^[a-f0-9]{64}$/)).toBeVisible()
+    await expect(page.getByText(/\/recover\?username=newuser/)).toBeVisible()
+    await expect(page.getByText('凭据仅显示一次')).toBeVisible()
+  })
+
+  test('edits a user, assigns roles and resets a credential', async ({
+    page,
+  }) => {
+    await mockUsers(page)
+    await page.goto('/app/settings/users')
+
+    await page.getByRole('button', { name: 'operator 操作' }).click()
+    await page.getByRole('menuitem', { name: '编辑用户' }).click()
+    await expect(page.getByRole('dialog', { name: '编辑用户' })).toBeVisible()
+    await page
+      .getByRole('textbox', { name: /^显示名称/ })
+      .fill('Updated Operator')
+    await page.getByRole('button', { name: '保存' }).click()
+    await expect(page.getByRole('dialog', { name: '编辑用户' })).toBeHidden()
+
+    await page.getByRole('button', { name: 'operator 操作' }).click()
+    await page.getByRole('menuitem', { name: '分配角色' }).click()
+    await expect(page.getByRole('dialog', { name: '分配角色' })).toBeVisible()
+    await page.getByRole('button', { name: '保存角色' }).click()
+    await expect(page.getByRole('dialog', { name: '分配角色' })).toBeHidden()
+
+    await page.getByRole('button', { name: 'operator 操作' }).click()
+    await page.getByRole('menuitem', { name: '重置密码' }).click()
+    await expect(
+      page.getByRole('alertdialog', { name: '重置密码' }),
+    ).toBeVisible()
+    await page.getByRole('button', { name: '签发凭据' }).click()
+    await expect(
+      page.getByRole('dialog', { name: '一次性设置凭据' }),
+    ).toBeVisible()
+    await expect(page.getByText(/^[a-f0-9]{64}$/)).toBeVisible()
+  })
+
+  test('confirms disabling a user and sends the status request', async ({
+    page,
+  }) => {
+    await mockUsers(page)
+    await page.goto('/app/settings/users')
+    const statusRequest = page.waitForRequest(
+      (request) =>
+        request.url().endsWith('/identity/members/operator-user/status') &&
+        request.method() === 'PUT',
+    )
+
+    await page.getByRole('button', { name: 'operator 操作' }).click()
+    await page.getByRole('menuitem', { name: '停用账号' }).click()
+    await expect(
+      page.getByRole('alertdialog', { name: '停用账号' }),
+    ).toBeVisible()
+    await page.getByRole('button', { name: '停用', exact: true }).click()
+    expect((await statusRequest).postDataJSON()).toEqual({ enabled: false })
+    await expect(page.getByText('账号已停用')).toBeVisible()
+  })
+
+  test('distinguishes empty and failed list states', async ({ page }) => {
+    await mockUsers(page, { empty: true })
+    await page.goto('/app/settings/users')
+    await expect(page.getByText('没有匹配的用户')).toBeVisible()
+
+    await page.unroute('**/api/v1/identity/users**')
+    await mockUsers(page, { error: true })
+    await page.reload()
+    await expect(page.getByText('用户列表加载失败')).toBeVisible()
+  })
+
+  test('passes an automated accessibility scan in both themes', async ({
+    page,
+  }) => {
+    await mockUsers(page)
+    await page.goto('/app/settings/users')
+    await expect(page.getByRole('heading', { name: '用户管理' })).toBeVisible()
+
+    for (const theme of ['dark', 'light'] as const) {
+      await page.evaluate(
+        (value) => window.localStorage.setItem('verix-theme', value),
+        theme,
+      )
+      await page.reload()
+      await expect(page.getByText('Operator', { exact: true })).toBeVisible()
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze()
+      expect(results.violations).toEqual([])
+    }
+  })
+
+  test('hides actions and blocks the route without real permission', async ({
+    page,
+  }) => {
+    await mockUsers(page, { permissions: ['user:read'] })
+    await page.goto('/app/settings/users')
+    await expect(page.getByRole('heading', { name: '用户管理' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '新建用户' })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: '用户管理' })).toBeVisible()
+
+    await page.unroute('**/api/v1/identity/refresh')
+    await page.route('**/api/v1/identity/refresh', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ...adminGrant,
+          user: { ...adminGrant.user, is_admin: false, permissions: [] },
+        }),
+      }),
+    )
+    await page.goto('/app/settings/users')
+    await expect(page.getByText('没有访问权限')).toBeVisible()
+    await expect(page.getByText('用户管理')).toHaveCount(0)
+  })
+})

@@ -126,9 +126,15 @@ function NavEntry({
     )
   }
 
+  if (!item.to) return null
+
   return (
     <li>
-      <NavLeafLink item={item} collapsed={collapsed} onNavigate={onNavigate} />
+      <NavLeafLink
+        item={{ ...item, to: item.to }}
+        collapsed={collapsed}
+        onNavigate={onNavigate}
+      />
     </li>
   )
 }

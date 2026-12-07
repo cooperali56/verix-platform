@@ -1,6 +1,6 @@
 # Frontend 2.0 公共组件登记
 
-状态：Phase 03.3 Modular UI & Spatial Hierarchy 已实现，待人工视觉验收。机器可读清单为 [frontend-v2-components.json](frontend-v2-components.json)，由 `pnpm --filter @verix/frontend components:check` 校验。
+状态：Phase 05.1 用户管理已实现，待人工验收；Design System V2.3 + 用户管理组件。机器可读清单为 [frontend-v2-components.json](frontend-v2-components.json)，由 `pnpm --filter @verix/frontend components:check` 校验。
 
 ## 使用约定
 

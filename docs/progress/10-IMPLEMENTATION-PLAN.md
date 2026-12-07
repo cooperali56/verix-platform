@@ -28,6 +28,8 @@
 | FE2-03.1 | Frontend 2.0 Modern Workspace 视觉升级 | 内嵌 App Shell、Surface 层级、导航选中态、首页重组、1440/1920/空状态/响应式 |
 | FE2-03.2 | Frontend 2.0 Visual Refinement | 降低棕度、无外框 Surface、开放式欢迎区、横向指标、时间线、紧凑空状态、对比与回归 |
 | FE2-03.3 | Frontend 2.0 Modular UI & Spatial Hierarchy | 五种 Surface、Bento 栅格、三指标模块、Feature 项目、工作动态、正式导航清理 |
+| FE2-04 | Design System V2.3 基线固化 | 设计系统、App Shell、组件、页面路线、AI 约束、15 张视觉基线 |
+| FE2-05.1 | 系统设置 / 用户管理 | 真实用户列表、创建/编辑/详情、一次性凭据、角色、启停、权限与恢复页 |
 
 ## 统一命令
 

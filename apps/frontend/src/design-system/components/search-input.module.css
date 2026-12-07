@@ -1,0 +1,66 @@
+.form {
+  display: flex;
+  gap: var(--vx-space-2);
+  align-items: center;
+  min-width: min(360px, 100%);
+  padding: 0 var(--vx-space-2);
+  background: var(--vx-color-surface-content);
+  border: 1px solid var(--vx-color-border-weak);
+  border-radius: var(--vx-radius-sm);
+}
+
+.form:focus-within {
+  border-color: var(--vx-color-focus-ring);
+  box-shadow: 0 0 0 1px var(--vx-color-focus-ring);
+}
+
+.icon {
+  flex: 0 0 auto;
+  color: var(--vx-color-text-secondary);
+}
+
+.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.input:focus {
+  outline: 0;
+  box-shadow: none;
+}
+
+.clear,
+.submit {
+  flex: 0 0 auto;
+  min-height: 28px;
+  padding: 0 var(--vx-space-2);
+  font-size: var(--vx-text-caption);
+  color: var(--vx-color-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--vx-radius-sm);
+}
+
+.clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  padding: 0;
+}
+
+.clear:hover,
+.submit:hover {
+  color: var(--vx-color-text-primary);
+  background: var(--vx-color-surface-hover);
+}
+
+.clear:focus-visible,
+.submit:focus-visible {
+  outline: 2px solid var(--vx-color-focus-ring);
+  outline-offset: 2px;
+}

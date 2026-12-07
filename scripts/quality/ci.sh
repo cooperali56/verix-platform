@@ -69,6 +69,10 @@ VERIX_E2E_URL="http://127.0.0.1:$VERIX_GATEWAY_PORT" \
 VERIX_REAL_AUTH_USER=rbac-chromium \
 VERIX_REAL_AUTH_PASSWORD="$VERIX_E2E_PASSWORD" \
     pnpm --filter @verix/frontend exec playwright test e2e/home-real.spec.ts --project=chromium
+VERIX_E2E_URL="http://127.0.0.1:$VERIX_GATEWAY_PORT" \
+VERIX_REAL_AUTH_USER=rbac-chromium \
+VERIX_REAL_AUTH_PASSWORD="$VERIX_E2E_PASSWORD" \
+    pnpm --filter @verix/frontend exec playwright test e2e/users-real.spec.ts --project=chromium
 compose exec -T -e VERIX_E2E_PASSWORD backend python - < scripts/quality/accounts-probe.py
 result=0
 compose exec -T -e VERIX_E2E_PASSWORD backend python - < scripts/quality/configuration-probe.py

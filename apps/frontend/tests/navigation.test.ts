@@ -43,9 +43,9 @@ describe('navigation configuration', () => {
         { dev: true },
       ),
     ).toBe(true)
-    expect(
-      buildNavigation({ ...member, is_admin: true }, { dev: false }),
-    ).toHaveLength(1)
+    const admin = buildNavigation({ ...member, is_admin: true }, { dev: false })
+    expect(admin).toHaveLength(2)
+    expect(admin[1]?.items[0]?.children?.[0]?.to).toBe('/app/settings/users')
   })
 
   it('finds the active group and supports nested items', () => {

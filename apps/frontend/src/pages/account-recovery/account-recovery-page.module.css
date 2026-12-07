@@ -1,0 +1,39 @@
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vx-space-2);
+  margin-bottom: var(--vx-space-5);
+}
+
+.header h1 {
+  margin: 0;
+  font-size: var(--vx-text-page);
+  font-weight: var(--vx-weight-semibold);
+  line-height: var(--vx-leading-tight);
+  letter-spacing: var(--vx-letter-tight);
+}
+
+.header p {
+  margin: 0;
+  font-size: var(--vx-text-body);
+  color: var(--vx-color-text-secondary);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vx-space-4);
+}
+
+.success {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vx-space-4);
+}
+
+.note {
+  margin: var(--vx-space-5) 0 0;
+  font-size: var(--vx-text-caption);
+  line-height: var(--vx-leading-normal);
+  color: var(--vx-color-text-secondary);
+}

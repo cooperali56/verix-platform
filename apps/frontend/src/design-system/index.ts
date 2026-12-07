@@ -6,8 +6,24 @@ export {
   type ButtonVariant,
 } from './components/button'
 export { Checkbox, type CheckboxProps } from './components/checkbox'
+export {
+  ConfirmDialog,
+  type ConfirmDialogProps,
+} from './components/confirm-dialog'
 export { EmptyState, type EmptyStateProps } from './components/empty-state'
 export { ErrorState, type ErrorStateProps } from './components/error-state'
+export {
+  DataTable,
+  FilterGroup,
+  Pagination,
+  TableToolbar,
+  type DataColumn,
+  type DataTableProps,
+  type FilterGroupProps,
+  type PaginationProps,
+  type TableToolbarProps,
+} from './components/data-table'
+export { Drawer, type DrawerProps, type DrawerSize } from './components/drawer'
 export { FormField, type FormFieldProps } from './components/form-field'
 export { Icon, type IconProps, type IconSize } from './components/icon'
 export {
@@ -15,6 +31,7 @@ export {
   type MetricIconTone,
   type MetricProps,
 } from './components/metric'
+export { MetricCard, type MetricCardProps } from './components/metric-card'
 export { Input, type InputProps, type InputSize } from './components/input'
 export { Label, type LabelProps } from './components/label'
 export { Link, type LinkProps, type LinkVariant } from './components/link'
@@ -25,6 +42,12 @@ export {
   type SurfaceVariant,
 } from './components/surface'
 export { PageSection, type PageSectionProps } from './components/page-section'
+export {
+  RowActionMenu,
+  type RowAction,
+  type RowActionMenuProps,
+} from './components/row-action-menu'
+export { SearchInput, type SearchInputProps } from './components/search-input'
 export {
   PasswordInput,
   type PasswordInputProps,

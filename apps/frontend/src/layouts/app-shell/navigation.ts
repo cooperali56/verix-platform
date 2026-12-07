@@ -1,4 +1,4 @@
-import { LayoutDashboard, type LucideIcon } from 'lucide-react'
+import { LayoutDashboard, Settings, Users, type LucideIcon } from 'lucide-react'
 
 import type { AuthUser } from '@/modules/auth'
 import { hasPermission } from '@/modules/auth'
@@ -12,8 +12,19 @@ export type NavigationLeaf = {
   devOnly?: boolean
 }
 
-export type NavigationItem = NavigationLeaf & {
+export type NavigationItem = {
+  id: string
+  label: string
+  to?: string
+  icon?: LucideIcon
+  permission?: string
+  devOnly?: boolean
   children?: NavigationLeaf[]
+}
+
+type NavigationVisibility = {
+  permission?: string
+  devOnly?: boolean
 }
 
 export type NavigationGroup = {
@@ -43,10 +54,30 @@ export const navigationGroups: NavigationGroup[] = [
       },
     ],
   },
+  {
+    id: 'system',
+    label: '平台管理',
+    items: [
+      {
+        id: 'settings',
+        label: '系统设置',
+        icon: Settings,
+        children: [
+          {
+            id: 'users',
+            label: '用户管理',
+            to: '/app/settings/users',
+            icon: Users,
+            permission: 'user:read',
+          },
+        ],
+      },
+    ],
+  },
 ]
 
 export function isNavigationLeafVisible(
-  item: NavigationLeaf,
+  item: NavigationVisibility,
   user: AuthUser | null,
   options: NavigationOptions,
 ): boolean {
@@ -62,14 +93,15 @@ export function buildNavigation(
   return navigationGroups
     .map((group) => ({
       ...group,
-      items: group.items
-        .filter((item) => isNavigationLeafVisible(item, user, options))
-        .map((item) => ({
-          ...item,
-          children: item.children?.filter((child) =>
+      items: group.items.flatMap((item) => {
+        if (item.children?.length) {
+          const children = item.children.filter((child) =>
             isNavigationLeafVisible(child, user, options),
-          ),
-        })),
+          )
+          return children.length > 0 ? [{ ...item, children }] : []
+        }
+        return isNavigationLeafVisible(item, user, options) ? [item] : []
+      }),
     }))
     .filter((group) => group.items.length > 0)
 }
@@ -85,7 +117,10 @@ export function findNavigationItem(
           return { group, item: { ...child, children: undefined } }
         }
       }
-      if (pathname === item.to || pathname.startsWith(`${item.to}/`)) {
+      if (
+        item.to &&
+        (pathname === item.to || pathname.startsWith(`${item.to}/`))
+      ) {
         return { group, item }
       }
     }

@@ -2,7 +2,7 @@
   "version": 1,
   "designSystem": "VERIX Design System 1.0",
   "colorSystem": "V2.1",
-  "phase": "Phase 03.3",
+  "phase": "Phase 05.1",
   "components": [
     {
       "id": "core.theme-provider",
@@ -512,6 +512,195 @@
         "apps/frontend/tests/page-layout.test.tsx"
       ],
       "usage": "轻量时间线：1px 连接线、7px 状态节点、标题与元信息；用于工作动态等低密度历史。"
+    },
+    {
+      "status": "implemented",
+      "tests": [
+        "apps/frontend/tests/data-components.test.tsx",
+        "apps/frontend/tests/user-management.test.tsx"
+      ],
+      "id": "data.data-table",
+      "name": "DataTable",
+      "exportName": "DataTable",
+      "kind": "data",
+      "sourcePath": "apps/frontend/src/design-system/components/data-table.tsx",
+      "variants": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "loading",
+        "empty"
+      ],
+      "usage": "可访问数据表：列定义、加载骨架、紧凑空状态、横向滚动。"
+    },
+    {
+      "status": "implemented",
+      "tests": [
+        "apps/frontend/tests/data-components.test.tsx",
+        "apps/frontend/tests/user-management.test.tsx"
+      ],
+      "id": "data.table-toolbar",
+      "name": "TableToolbar",
+      "exportName": "TableToolbar",
+      "kind": "data",
+      "sourcePath": "apps/frontend/src/design-system/components/data-table.tsx",
+      "variants": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "with-actions"
+      ],
+      "usage": "搜索/筛选与操作按钮的统一工具栏。"
+    },
+    {
+      "status": "implemented",
+      "tests": [
+        "apps/frontend/tests/data-components.test.tsx",
+        "apps/frontend/tests/user-management.test.tsx"
+      ],
+      "id": "data.search-input",
+      "name": "SearchInput",
+      "exportName": "SearchInput",
+      "kind": "data",
+      "sourcePath": "apps/frontend/src/design-system/components/search-input.tsx",
+      "variants": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "focused",
+        "with-value"
+      ],
+      "usage": "带搜索图标、清除和提交的搜索输入。"
+    },
+    {
+      "status": "implemented",
+      "tests": [
+        "apps/frontend/tests/data-components.test.tsx",
+        "apps/frontend/tests/user-management.test.tsx"
+      ],
+      "id": "data.filter-group",
+      "name": "FilterGroup",
+      "exportName": "FilterGroup",
+      "kind": "data",
+      "sourcePath": "apps/frontend/src/design-system/components/data-table.tsx",
+      "variants": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "usage": "带可访问分组标签的筛选控件容器。"
+    },
+    {
+      "status": "implemented",
+      "tests": [
+        "apps/frontend/tests/data-components.test.tsx",
+        "apps/frontend/tests/user-management.test.tsx"
+      ],
+      "id": "data.pagination",
+      "name": "Pagination",
+      "exportName": "Pagination",
+      "kind": "data",
+      "sourcePath": "apps/frontend/src/design-system/components/data-table.tsx",
+      "variants": [
+        "default"
+      ],
+      "states": [
+        "first",
+        "middle",
+        "last",
+        "empty"
+      ],
+      "usage": "分页范围、页码与每页条数控制。"
+    },
+    {
+      "status": "implemented",
+      "tests": [
+        "apps/frontend/tests/data-components.test.tsx",
+        "apps/frontend/tests/user-management.test.tsx"
+      ],
+      "id": "control.row-action-menu",
+      "name": "RowActionMenu",
+      "exportName": "RowActionMenu",
+      "kind": "control",
+      "sourcePath": "apps/frontend/src/design-system/components/row-action-menu.tsx",
+      "variants": [
+        "default"
+      ],
+      "states": [
+        "closed",
+        "open",
+        "disabled-action"
+      ],
+      "usage": "表格行操作菜单；支持键盘 Escape、外部点击和危险操作色。"
+    },
+    {
+      "status": "implemented",
+      "tests": [
+        "apps/frontend/tests/data-components.test.tsx",
+        "apps/frontend/tests/user-management.test.tsx"
+      ],
+      "id": "data.metric-card",
+      "name": "MetricCard",
+      "exportName": "MetricCard",
+      "kind": "data",
+      "sourcePath": "apps/frontend/src/design-system/components/metric-card.tsx",
+      "variants": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "loading",
+        "with-icon"
+      ],
+      "usage": "Standard Surface + Metric 的轻量指标卡。"
+    },
+    {
+      "status": "implemented",
+      "tests": [
+        "apps/frontend/tests/data-components.test.tsx",
+        "apps/frontend/tests/user-management.test.tsx"
+      ],
+      "id": "layout.drawer",
+      "name": "Drawer",
+      "exportName": "Drawer",
+      "kind": "layout",
+      "sourcePath": "apps/frontend/src/design-system/components/drawer.tsx",
+      "variants": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "states": [
+        "open",
+        "closed",
+        "with-footer"
+      ],
+      "usage": "右侧抽屉：焦点管理、Escape、遮罩关闭、滚动锁定。"
+    },
+    {
+      "status": "implemented",
+      "tests": [
+        "apps/frontend/tests/data-components.test.tsx",
+        "apps/frontend/tests/user-management.test.tsx"
+      ],
+      "id": "feedback.confirm-dialog",
+      "name": "ConfirmDialog",
+      "exportName": "ConfirmDialog",
+      "kind": "feedback",
+      "sourcePath": "apps/frontend/src/design-system/components/confirm-dialog.tsx",
+      "variants": [
+        "default",
+        "danger"
+      ],
+      "states": [
+        "open",
+        "loading"
+      ],
+      "usage": "统一风险确认弹窗，支持危险色与异步确认。"
     }
   ],
   "layouts": [

@@ -1,0 +1,115 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--vx-z-overlay);
+  display: flex;
+  justify-content: flex-end;
+  background: var(--vx-color-overlay);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: min(520px, 100%);
+  height: 100%;
+  color: var(--vx-color-text-primary);
+  background: var(--vx-color-surface-elevated);
+  border-left: 1px solid var(--vx-color-border-weak);
+  box-shadow: var(--vx-shadow-md);
+  animation: slide-in var(--vx-motion-base) var(--vx-ease-standard);
+}
+
+.panel[data-size='sm'] {
+  width: min(420px, 100%);
+}
+
+.panel[data-size='lg'] {
+  width: min(640px, 100%);
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.header {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--vx-space-4);
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: var(--vx-space-5);
+  border-bottom: 1px solid var(--vx-color-border-hairline);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vx-space-1);
+  min-width: 0;
+}
+
+.heading h2 {
+  margin: 0;
+  font-size: var(--vx-text-section);
+  font-weight: var(--vx-weight-semibold);
+  line-height: var(--vx-leading-tight);
+}
+
+.heading p {
+  margin: 0;
+  font-size: var(--vx-text-small);
+  color: var(--vx-color-text-secondary);
+}
+
+.close {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--vx-control-sm);
+  height: var(--vx-control-sm);
+  color: var(--vx-color-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--vx-radius-full);
+}
+
+.close:hover {
+  color: var(--vx-color-text-primary);
+  background: var(--vx-color-surface-hover);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--vx-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.body {
+  flex: 1 1 auto;
+  padding: var(--vx-space-5);
+  overflow-y: auto;
+}
+
+.footer {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: var(--vx-space-2);
+  align-items: center;
+  justify-content: flex-end;
+  padding: var(--vx-space-4) var(--vx-space-5);
+  border-top: 1px solid var(--vx-color-border-hairline);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}

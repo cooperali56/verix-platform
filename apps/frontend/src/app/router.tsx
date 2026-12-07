@@ -8,8 +8,10 @@ import {
 
 import { Spinner } from '@/design-system'
 import { AppShell } from '@/layouts/app-shell/app-shell'
-import { RequireAuth } from '@/modules/auth'
+import { RequireAuth, RequirePermission } from '@/modules/auth'
 import { HomePage } from '@/modules/home/home-page'
+import { UserManagementPage } from '@/modules/users/user-management-page'
+import { AccountRecoveryPage } from '@/pages/account-recovery/account-recovery-page'
 import { LoginPage } from '@/pages/login-page/login-page'
 import { NotFoundPage } from '@/pages/not-found-page/not-found-page'
 
@@ -56,6 +58,11 @@ export const routes: RouteObject[] = [
     errorElement: <RouteErrorBoundary />,
   },
   {
+    path: '/recover',
+    element: <AccountRecoveryPage />,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
     path: '/app',
     element: (
       <RequireAuth>
@@ -63,7 +70,17 @@ export const routes: RouteObject[] = [
       </RequireAuth>
     ),
     errorElement: <RouteErrorBoundary />,
-    children: [{ index: true, element: <HomePage /> }],
+    children: [
+      { index: true, element: <HomePage /> },
+      {
+        path: 'settings/users',
+        element: (
+          <RequirePermission permission="user:read">
+            <UserManagementPage />
+          </RequirePermission>
+        ),
+      },
+    ],
   },
   ...designPlaygroundRoutes(),
   {

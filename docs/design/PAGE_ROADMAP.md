@@ -10,7 +10,7 @@
 | Phase 03 | App Shell + 首页功能基线 | 已验收 |
 | Phase 03.1–03.3 | Modern Workspace / Visual Refinement / Modular UI | 已验收 |
 | Phase 04 | 设计系统 V2.3 基线固化 | 本批次 |
-| Phase 05.1 | 系统设置 / 用户管理 | 本批次 |
+| Phase 05.1 | 系统设置 / 用户管理 | 已实现，待验收 |
 | 后续 | 角色管理、权限管理、项目、质量资产等 | 未授权；不得创建空壳路由 |
 
 ## Route map
@@ -21,7 +21,7 @@
 | `/login` | Login | 已验收，不修改 |
 | `/recover` | 一次性凭据设置 | 用户管理配套，公开 |
 | `/app` | Home | 真实项目/任务 |
-| `/app/settings/users` | User management | `user:read` |
+| `/app/settings/users` | User management | `user:read`；新建/编辑/角色/状态/重置按操作权限 |
 | `/design` | Design Playground | DEV only |
 | `*` | NotFound | — |
 

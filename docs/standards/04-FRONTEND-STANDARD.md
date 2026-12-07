@@ -61,6 +61,16 @@ apps/frontend/src/
 - 工作动态使用轻量 `Timeline`；正式首页不展示“能力边界”、开发阶段说明或未实现业务入口。
 - 正式页面不展示开发工具入口；`/design` 只在开发环境按 URL 受控访问，不进入生产导航。
 
+## 系统设置 / 用户管理
+
+- 路由 `/app/settings/users`，使用 App Shell 的「平台管理 → 系统设置 → 用户管理」二级导航；页面权限 `user:read`。
+- 操作按 `user:create` / `user:update` / `user:assign` / `user:status` / `user:reset-password` 条件渲染；后端 403/409 是最终结果。
+- 新建与密码重置不提交明文密码：CSPRNG 生成 32 字节一次性原码，只提交 SHA-256 摘要；原码仅显示一次，不写日志、localStorage 或 URL。
+- 用户通过 `/recover` 输入账号、一次性凭据和新密码完成激活；登录页不增加入口。
+- 角色/权限管理页面未实现，不创建空壳路由；删除、批量、导入导出不在本阶段。
+- 用户管理复用 DataTable、TableToolbar、SearchInput、FilterGroup、Pagination、RowActionMenu、MetricCard、Drawer、ConfirmDialog；不重复实现表格/抽屉。
+- 当前账号不可在 UI 中停用自己或调整自己的角色；最后超级管理员保护仍由后端 409 最终裁决。
+
 ## 认证页面
 
 - 认证页面使用 `AuthLayout`，不包含业务导航；桌面品牌区 42%、表单区 58%，移动端单列；表单最大宽度 420px。品牌区采用 Editorial 极简排版，不使用大型几何背景图案。

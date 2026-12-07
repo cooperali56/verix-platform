@@ -133,3 +133,5 @@ FE2-03.2 完成 Visual Refinement：降低主工作区棕色浓度并重排 Surf
 FE2-03.3 完成 Modular UI & Spatial Hierarchy：按候选基线重建 Surface 色阶（应用 #1D1B18、工作区 #292622、标准 #38342E、提升 #454039、品牌 #51392B、弱边框 #5B5145），建立 Standard/Feature/Subtle/Open/Elevated 五种容器；恢复顶栏轻量分隔线与独立侧栏，首页改为 Bento Grid：开放式欢迎、三个独立指标模块（可见项目 Feature、处理中任务 Standard+信息蓝图标、工作记录 Standard+青柠图标）、我的工作、工作动态时间线和紧凑最近访问；正式导航移除开发工具入口。登录页、认证、路由、权限、真实数据与后端不变。待人工视觉验收，未进入 Phase 04。 [实施报告](docs/progress/fe2-03.3.md)
 
 FE2-04 完成 Frontend Design System V2.3 基线固化：以已验收 Phase 03.3 实际代码/页面为准，固化 Color System V2.1、五种 Surface 容器、App Shell、排版/间距/边框/时间线/动效规范、路由与模块边界、页面路线和 AI 约束；建立登录/首页/Playground 共 15 张深色/浅色/1440/1920/响应式视觉基线。只固化，不重新设计登录页/首页。待验收。 [实施报告](docs/progress/fe2-04.md)
+
+FE2-05.1 完成系统设置/用户管理：复用 App Shell 新增系统设置二级导航与用户管理页面，接入真实 `/identity/users`、`/identity/roles`、`/identity/members/*`、一次性凭据重置与 `/recover`；实现用户列表/搜索/状态筛选/分页、详情、新建、编辑、角色分配、启停、密码重置、权限/空/异常状态与操作确认。前后端权限最终由服务端裁决；新建/重置不提交明文密码，只提交 CSPRNG 原码的 SHA-256 摘要。角色/权限页面未创建空壳路由。待人工验收。 [实施报告](docs/progress/fe2-05.1.md)
