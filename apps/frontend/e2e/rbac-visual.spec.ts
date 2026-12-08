@@ -124,6 +124,28 @@ async function mock(page: Page) {
       body: JSON.stringify(roles),
     })
   })
+  await page.route('**/api/v1/identity/users**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        items: [
+          {
+            id: 'u1',
+            business_number: 'USR-0001',
+            username: 'operator',
+            display_name: 'Operator',
+            enabled: true,
+            created_at: '2026-12-01T08:00:00Z',
+            roles: ['role-qa'],
+          },
+        ],
+        total: 1,
+        limit: 20,
+        offset: 0,
+      }),
+    }),
+  )
   await page.route('**/api/v1/identity/permissions/*', (route) =>
     route.fulfill({
       status: 200,
@@ -171,7 +193,7 @@ test.describe('RBAC visual baselines', () => {
     test(`roles 1440 ${theme}`, async ({ page }) => {
       await mock(page)
       await page.goto('/app/settings/roles')
-      await setTheme(page, theme, '角色管理')
+      await setTheme(page, theme, '用户与权限')
       await expect(page.getByText('测试工程师')).toBeVisible()
       await expect(page).toHaveScreenshot(`roles-1440-${theme}.png`, {
         fullPage: true,
@@ -181,7 +203,7 @@ test.describe('RBAC visual baselines', () => {
     test(`permissions 1440 ${theme}`, async ({ page }) => {
       await mock(page)
       await page.goto('/app/settings/permissions')
-      await setTheme(page, theme, '权限管理')
+      await setTheme(page, theme, '用户与权限')
       await expect(page.getByText('查看用户')).toBeVisible()
       await expect(page).toHaveScreenshot(`permissions-1440-${theme}.png`, {
         fullPage: true,
@@ -192,7 +214,7 @@ test.describe('RBAC visual baselines', () => {
   test('role editor dark', async ({ page }) => {
     await mock(page)
     await page.goto('/app/settings/roles')
-    await setTheme(page, 'dark', '角色管理')
+    await setTheme(page, 'dark', '用户与权限')
     await page.getByRole('button', { name: '新建角色' }).click()
     await expect(page.getByRole('dialog', { name: '新建角色' })).toBeVisible()
     await expect(page).toHaveScreenshot('roles-create-dark.png', {
@@ -203,9 +225,10 @@ test.describe('RBAC visual baselines', () => {
   test('permission detail dark', async ({ page }) => {
     await mock(page)
     await page.goto('/app/settings/permissions')
-    await setTheme(page, 'dark', '权限管理')
+    await setTheme(page, 'dark', '用户与权限')
     await page.getByRole('button', { name: '详情' }).first().click()
-    await expect(page.getByRole('dialog', { name: '权限详情' })).toBeVisible()
+    await expect(page.getByLabel('详情检查器')).toBeVisible()
+    await expect(page.getByRole('heading', { name: '权限详情' })).toBeVisible()
     await expect(page).toHaveScreenshot('permissions-detail-dark.png', {
       fullPage: true,
     })

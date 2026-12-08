@@ -4,6 +4,7 @@ import type { AuthUser } from '@/modules/auth'
 import {
   buildModulePages,
   buildNavigation,
+  buildNavigationLeaves,
   findNavigationItem,
   findNavigationLocation,
   isNavigationLeafVisible,
@@ -41,6 +42,41 @@ describe('navigation registry', () => {
     expect(buildModulePages('platform', admin, { dev: false })).toHaveLength(7)
     expect(buildModulePages('settings', member, { dev: false })).toHaveLength(0)
     expect(buildModulePages('platform', member, { dev: false })).toHaveLength(0)
+  })
+
+  it('flattens authorized leaves for the home quick links and command palette', () => {
+    const admin = { ...member, is_admin: true }
+    const leaves = buildNavigationLeaves(admin, { dev: false })
+    expect(leaves.map((leaf) => leaf.to)).toEqual([
+      '/app/settings/users',
+      '/app/settings/roles',
+      '/app/settings/permissions',
+      '/app/platform/health',
+      '/app/platform/general',
+      '/app/platform/security',
+      '/app/platform/audit',
+      '/app/platform/tasks',
+      '/app/platform/schedule',
+      '/app/platform/about',
+      '/app/account',
+    ])
+    expect(
+      buildNavigationLeaves(member, { dev: false }).map((leaf) => ({
+        id: leaf.id,
+        label: leaf.label,
+        to: leaf.to,
+        moduleId: leaf.moduleId,
+        moduleLabel: leaf.moduleLabel,
+      })),
+    ).toEqual([
+      {
+        id: 'account',
+        label: '个人设置',
+        to: '/app/account',
+        moduleId: 'account',
+        moduleLabel: '个人设置',
+      },
+    ])
   })
 
   it('filters leaf visibility and finds module breadcrumbs', () => {

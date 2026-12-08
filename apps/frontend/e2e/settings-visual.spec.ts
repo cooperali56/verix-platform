@@ -271,7 +271,7 @@ test.describe('settings visual baselines', () => {
       await mock(page)
       await ready(page, '/app/platform/general', '系统设置', theme)
       await expect(
-        page.getByRole('heading', { name: '系统参数' }),
+        page.getByRole('heading', { name: '平台默认值' }),
       ).toBeVisible()
       await expect(page).toHaveScreenshot(`settings-system-1440-${theme}.png`, {
         fullPage: true,
@@ -282,7 +282,7 @@ test.describe('settings visual baselines', () => {
   test('personal security dark', async ({ page }) => {
     await mock(page)
     await ready(page, '/app/account?section=security', '个人设置', 'dark')
-    await expect(page.getByRole('heading', { name: '账户安全' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '修改密码' })).toBeVisible()
     await expect(page).toHaveScreenshot('settings-security-dark.png', {
       fullPage: true,
     })
@@ -291,7 +291,7 @@ test.describe('settings visual baselines', () => {
   test('personal preferences dark', async ({ page }) => {
     await mock(page)
     await ready(page, '/app/account?section=preferences', '个人设置', 'dark')
-    await expect(page.getByRole('heading', { name: '界面偏好' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '主题' })).toBeVisible()
     await expect(page).toHaveScreenshot('settings-preferences-dark.png', {
       fullPage: true,
     })
@@ -309,7 +309,7 @@ test.describe('settings visual baselines', () => {
   test('personal access dark', async ({ page }) => {
     await mock(page)
     await ready(page, '/app/account?section=access', '个人设置', 'dark')
-    await expect(page.getByRole('heading', { name: '我的权限' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '我的角色' })).toBeVisible()
     await expect(page).toHaveScreenshot('settings-access-dark.png', {
       fullPage: true,
     })
@@ -345,7 +345,7 @@ test.describe('settings visual baselines', () => {
   test('health dark', async ({ page }) => {
     await mock(page)
     await ready(page, '/app/platform/health', '系统设置', 'dark')
-    await expect(page.getByText('整体状态')).toBeVisible()
+    await expect(page.getByRole('heading', { name: '服务健康' })).toBeVisible()
     await expect(page).toHaveScreenshot('settings-health-dark.png', {
       fullPage: true,
     })
@@ -354,7 +354,9 @@ test.describe('settings visual baselines', () => {
   test('about dark', async ({ page }) => {
     await mock(page)
     await ready(page, '/app/platform/about', '系统设置', 'dark')
-    await expect(page.getByRole('heading', { name: '系统信息' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: '版本与构建' }),
+    ).toBeVisible()
     await expect(page).toHaveScreenshot('settings-about-dark.png', {
       fullPage: true,
     })

@@ -17,7 +17,7 @@
     "components:check": "python3 ../../scripts/check-frontend-v2-components.py",
     "test:e2e": "playwright test --project=chromium --project=firefox --project=webkit",
     "test:e2e:visual": "playwright test --project=visual",
-    "visual:update": "playwright test --project=visual --update-snapshots",
+    "visual:update": "VERIX_VISUAL_UPDATE=1 playwright test --project=visual",
     "contrast:check": "python3 ../../scripts/check-frontend-contrast.py",
     "colors:check": "python3 ../../scripts/check-frontend-legacy-colors.py"
   },

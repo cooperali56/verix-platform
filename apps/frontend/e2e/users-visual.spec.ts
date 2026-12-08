@@ -50,7 +50,11 @@ const roles = {
     },
   ],
   permissions: ['system:read', 'role:read', 'user:read'],
-  protected_permissions: [],
+  protected_permissions: ['system:read'],
+  stats: { total: 2, enabled: 2, builtin: 2 },
+  total: 2,
+  limit: 20,
+  offset: 0,
 }
 
 async function mockUsers(page: Page, empty = false) {
@@ -66,6 +70,30 @@ async function mockUsers(page: Page, empty = false) {
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify(roles),
+    }),
+  )
+  await page.route('**/api/v1/identity/permissions', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([
+        {
+          code: 'user:read',
+          name: '查看用户',
+          module: '用户与权限',
+          description: '查看用户',
+          protected: true,
+          role_count: 1,
+        },
+        {
+          code: 'role:read',
+          name: '查看角色',
+          module: '用户与权限',
+          description: '查看角色',
+          protected: false,
+          role_count: 1,
+        },
+      ]),
     }),
   )
   await page.route('**/api/v1/identity/members/**', (route) =>
@@ -110,7 +138,7 @@ async function setTheme(page: Page, theme: 'dark' | 'light') {
     theme,
   )
   await page.reload()
-  await expect(page.getByRole('heading', { name: '用户账号' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '用户与权限' })).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
 }
 
@@ -165,7 +193,7 @@ test.describe('user management visual baselines', () => {
               ?.getBoundingClientRect().width ?? 0,
         ),
       )
-      .toBe(64)
+      .toBe(68)
     await expect(page).toHaveScreenshot('users-collapsed-dark.png', {
       fullPage: true,
     })
@@ -188,7 +216,8 @@ test.describe('user management visual baselines', () => {
     await setTheme(page, 'dark')
     await page.getByRole('button', { name: 'operator 操作' }).click()
     await page.getByRole('menuitem', { name: '查看详情' }).click()
-    await expect(page.getByRole('dialog', { name: '用户详情' })).toBeVisible()
+    await expect(page.getByLabel('详情检查器')).toBeVisible()
+    await expect(page.getByRole('heading', { name: '用户详情' })).toBeVisible()
     await expect(page.getByText('最近登录')).toBeVisible()
     await expect(page).toHaveScreenshot('users-detail-dark.png', {
       fullPage: true,

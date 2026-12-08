@@ -327,56 +327,141 @@ test.describe('platform settings', () => {
     await page.getByRole('button', { name: '账号菜单' }).click()
     await page.getByRole('menuitem', { name: '个人设置' }).click()
     await expect(page.getByRole('heading', { name: '个人设置' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '保存修改' })).toBeDisabled()
     await expect(
       page
         .getByRole('navigation', { name: '工作区导航' })
         .getByText('个人设置'),
     ).toHaveCount(0)
-    await page.getByRole('button', { name: '保存资料' }).click()
+    await page.getByLabel(/^显示名称/).fill('Operator Updated')
+    await page.getByRole('button', { name: '保存修改' }).click()
     await expect(page.getByText('个人资料已保存')).toBeVisible()
-    await page.getByRole('button', { name: '账户安全' }).click()
+    await page.getByRole('button', { name: '账户安全', exact: true }).click()
     await page.getByLabel(/^当前密码/).fill('current-password')
     await page.getByLabel(/^新密码/).fill('new-password-12345')
     await page.getByLabel(/^确认新密码/).fill('new-password-12345')
     await page.getByRole('button', { name: '更新密码' }).click()
+    await expect(
+      page.getByRole('alertdialog', { name: '确认修改密码？' }),
+    ).toBeVisible()
+    await page.getByRole('button', { name: '确认修改' }).click()
     await expect(page.getByText('密码已更新')).toBeVisible()
-    await page.getByRole('button', { name: '登录会话' }).click()
+    await page.getByRole('button', { name: '登录会话', exact: true }).click()
     await page.getByRole('button', { name: '退出其他会话' }).click()
     await expect(
       page.getByRole('alertdialog', { name: '撤销登录会话' }),
     ).toBeVisible()
     await page.getByRole('button', { name: '撤销', exact: true }).click()
     await expect(page.getByText('会话已撤销')).toBeVisible()
-    await page.getByRole('button', { name: '界面偏好' }).click()
-    await page.getByRole('button', { name: '浅色', exact: true }).click()
+    await page.getByRole('button', { name: '界面偏好', exact: true }).click()
+    await page.getByRole('button', { name: /^浅色/ }).click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-    await page.getByRole('button', { name: '我的权限' }).click()
+    await page.getByRole('button', { name: '保存修改' }).click()
+    await expect(page.getByText('界面偏好已保存')).toBeVisible()
+    await page.getByRole('button', { name: '我的权限', exact: true }).click()
+    await page.locator('summary').filter({ hasText: '系统设置' }).click()
     await expect(page.getByText('system:read', { exact: true })).toBeVisible()
+  })
+
+  test('validates password length and confirmation before submitting', async ({
+    page,
+  }) => {
+    await mockSettings(page)
+    await page.goto('/app/account?section=security')
+    await page.getByLabel(/^新密码/).fill('short')
+    await page.getByLabel(/^确认新密码/).fill('short')
+    await page.getByRole('button', { name: '更新密码' }).click()
+    await expect(page.getByText('请输入当前密码。')).toBeVisible()
+    await page.getByLabel(/^当前密码/).fill('current-password')
+    await page.getByRole('button', { name: '更新密码' }).click()
+    await expect(page.getByText('新密码至少 15 个字符。')).toBeVisible()
+    await page.getByLabel(/^新密码/).fill('new-password-12345')
+    await page.getByLabel(/^确认新密码/).fill('different-password')
+    await page.getByRole('button', { name: '更新密码' }).click()
+    await expect(page.getByText('两次输入的新密码不一致。')).toBeVisible()
+    await expect(
+      page.getByRole('alertdialog', { name: '确认修改密码？' }),
+    ).toHaveCount(0)
+  })
+
+  test('guards unsaved personal edits when switching categories', async ({
+    page,
+  }) => {
+    await mockSettings(page)
+    await page.goto('/app/account')
+    const display = page.getByLabel(/^显示名称/)
+    await display.fill('Changed Operator')
+    await page.getByRole('button', { name: '账户安全', exact: true }).click()
+    await expect(
+      page.getByRole('alertdialog', { name: '放弃未保存的修改？' }),
+    ).toBeVisible()
+    await page.getByRole('button', { name: '继续编辑' }).click()
+    await expect(display).toHaveValue('Changed Operator')
+    await page.getByRole('button', { name: '账户安全', exact: true }).click()
+    await page.getByRole('button', { name: '放弃修改' }).click()
+    await expect(page.getByRole('heading', { name: '修改密码' })).toBeVisible()
+  })
+
+  test('previews and persists the system theme preference', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'light' })
+    await mockSettings(page)
+    await page.goto('/app/account?section=preferences')
+    await expect(page.getByRole('heading', { name: '主题' })).toBeVisible()
+    await page.getByRole('button', { name: '跟随系统' }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await page.getByRole('button', { name: '保存修改' }).click()
+    await expect(page.getByText('界面偏好已保存')).toBeVisible()
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await page.getByRole('button', { name: /^深色/ }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  })
+
+  test('defaults the system console to the allowed health view', async ({
+    page,
+  }) => {
+    await mockSettings(page)
+    await page.goto('/app/platform')
+    await expect(page).toHaveURL(/\/app\/platform\/health$/)
+    await expect(page.getByRole('heading', { name: '系统设置' })).toBeVisible()
+    await expect(
+      page
+        .getByRole('navigation', { name: '系统设置分类' })
+        .getByRole('link', { name: '运行状态' }),
+    ).toHaveAttribute('aria-current', 'page')
+    await expect(page.getByRole('heading', { name: '服务健康' })).toBeVisible()
   })
 
   test('renders system categories and saves configuration', async ({
     page,
   }) => {
     await mockSettings(page)
-    await page.goto('/app/platform')
+    await page.goto('/app/platform/general')
     await expect(page.getByRole('heading', { name: '系统设置' })).toBeVisible()
     await expect(
       page.getByRole('navigation', { name: '系统设置分类' }),
     ).toBeVisible()
-    await expect(page.getByRole('heading', { name: '系统参数' })).toBeVisible()
-    await page.getByRole('button', { name: '保存修改' }).click()
-    await expect(page.getByText('没有待保存的修改')).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: '平台默认值' }),
+    ).toBeVisible()
+    await expect(page.getByRole('button', { name: '保存修改' })).toBeDisabled()
     await page.getByLabel(/^平台名称/).fill('VERIX QA')
+    await expect(page.getByText('待保存变更')).toBeVisible()
+    await expect(page.getByText('VERIX QA', { exact: true })).toBeVisible()
     await page.getByRole('button', { name: '保存修改' }).click()
+    await expect(
+      page.getByRole('alertdialog', { name: '确认保存系统配置' }),
+    ).toBeVisible()
+    await page.getByRole('button', { name: '确认保存' }).click()
     await expect(page.getByText('系统配置已保存')).toBeVisible()
   })
 
   test('confirms security configuration changes', async ({ page }) => {
     await mockSettings(page)
     await page.goto('/app/platform/security')
-    await expect(
-      page.getByRole('heading', { name: '认证与安全' }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: '登录保护' })).toBeVisible()
     const threshold = page.getByLabel(/^登录失败阈值/)
     await threshold.fill('3')
     const request = page.waitForRequest(
@@ -418,15 +503,156 @@ test.describe('platform settings', () => {
     await expect(page.getByText('没有访问权限')).toBeVisible()
   })
 
+  test('keeps the config draft on a version conflict', async ({ page }) => {
+    await mockSettings(page)
+    await page.route('**/api/v1/system/configuration', (route) => {
+      if (route.request().method() === 'PUT') {
+        return route.fulfill({
+          status: 409,
+          contentType: 'application/json',
+          body: JSON.stringify({ code: 'conflict' }),
+        })
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(config),
+      })
+    })
+    await page.goto('/app/platform/general')
+    await page.getByLabel(/^平台名称/).fill('VERIX CONFLICT')
+    await page.getByRole('button', { name: '保存修改' }).click()
+    await page.getByRole('button', { name: '确认保存' }).click()
+    await expect(
+      page.getByText('配置已被其他人更新，请刷新后重新修改。'),
+    ).toBeVisible()
+    await expect(page.getByLabel(/^平台名称/)).toHaveValue('VERIX CONFLICT')
+  })
+
+  test('toggles a real schedule through confirmation', async ({ page }) => {
+    await mockSettings(page)
+    await page.goto('/app/platform/schedule')
+    const request = page.waitForRequest(
+      (r) =>
+        r.url().endsWith('/tasks/schedules/maintenance.sessions') &&
+        r.method() === 'PUT',
+    )
+    await page.getByRole('button', { name: '会话清理 操作' }).click()
+    await page.getByRole('menuitem', { name: '停用调度' }).click()
+    await expect(
+      page.getByRole('alertdialog', { name: '停用调度' }),
+    ).toBeVisible()
+    await page.getByRole('button', { name: '确认', exact: true }).click()
+    expect((await request).postDataJSON().enabled).toBe(false)
+    await expect(page.getByText('调度状态已更新')).toBeVisible()
+  })
+
+  test('cancels a running platform task through confirmation', async ({
+    page,
+  }) => {
+    await mockSettings(page)
+    await page.route('**/api/v1/tasks?**', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          items: [{ ...task, status: 'running', progress: 42 }],
+          total: 1,
+          limit: 20,
+          offset: 0,
+        }),
+      }),
+    )
+    await page.route('**/api/v1/tasks/task-1/cancel', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ...task, status: 'cancel_requested' }),
+      }),
+    )
+    await page.goto('/app/platform/tasks')
+    await page.getByRole('button', { name: '会话清理 操作' }).click()
+    await page.getByRole('menuitem', { name: '取消任务' }).click()
+    await expect(
+      page.getByRole('alertdialog', { name: '取消平台任务' }),
+    ).toBeVisible()
+    await page.getByRole('button', { name: '取消任务' }).last().click()
+    await expect(page.getByText('已请求取消任务')).toBeVisible()
+  })
+
+  test('retries a failed platform task through confirmation', async ({
+    page,
+  }) => {
+    await mockSettings(page)
+    await page.route('**/api/v1/tasks?**', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          items: [{ ...task, status: 'failed', progress: 100 }],
+          total: 1,
+          limit: 20,
+          offset: 0,
+        }),
+      }),
+    )
+    await page.route('**/api/v1/tasks/task-1/retry', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ...task, status: 'queued', progress: 0 }),
+      }),
+    )
+    await page.goto('/app/platform/tasks')
+    await page.getByRole('button', { name: '会话清理 操作' }).click()
+    await page.getByRole('menuitem', { name: '重试任务' }).click()
+    await expect(
+      page.getByRole('alertdialog', { name: '重试平台任务' }),
+    ).toBeVisible()
+    await page.getByRole('button', { name: '重试', exact: true }).click()
+    await expect(page.getByText('已重新排队任务')).toBeVisible()
+  })
+
+  test('opens the system console category search with Ctrl K', async ({
+    page,
+  }) => {
+    await mockSettings(page)
+    await page.goto('/app/platform/health')
+    await expect(page.getByRole('heading', { name: '服务健康' })).toBeVisible()
+    await expect
+      .poll(async () => {
+        await page.evaluate(() => {
+          document.dispatchEvent(
+            new KeyboardEvent('keydown', {
+              key: 'k',
+              ctrlKey: true,
+              bubbles: true,
+            }),
+          )
+        })
+        return page.getByRole('dialog', { name: '搜索或跳转' }).isVisible()
+      })
+      .toBe(true)
+    await page.getByRole('option', { name: /系统参数/ }).click()
+    await expect(page).toHaveURL(/\/app\/platform\/general$/)
+    await expect(
+      page.getByRole('heading', { name: '平台默认值' }),
+    ).toBeVisible()
+  })
+
   test('passes accessibility scans for personal and platform settings', async ({
     page,
   }) => {
     await mockSettings(page)
     for (const path of [
       '/app/account',
+      '/app/platform/health',
       '/app/platform/general',
+      '/app/platform/security',
       '/app/platform/audit',
       '/app/platform/tasks',
+      '/app/platform/schedule',
+      '/app/platform/about',
     ]) {
       await page.goto(path)
       for (const theme of ['dark', 'light'] as const) {
@@ -448,28 +674,28 @@ test.describe('platform settings', () => {
   }) => {
     await mockSettings(page)
     await page.goto('/app/platform/audit')
-    await expect(page.getByRole('heading', { name: '审计日志' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '审计记录' })).toBeVisible()
     await expect(page.getByText('config.update')).toBeVisible()
     await page.getByRole('button', { name: '详情' }).click()
-    await expect(
-      page.getByRole('dialog', { name: '审计事件详情' }),
-    ).toBeVisible()
-    await page.getByLabel('关闭', { exact: true }).click()
+    await expect(page.getByRole('heading', { name: '详情' })).toBeVisible()
+    await expect(page.getByText('事件 ID')).toBeVisible()
 
     await page.goto('/app/platform/tasks')
     await expect(page.getByText('会话清理')).toBeVisible()
     await page.getByRole('button', { name: '会话清理 操作' }).click()
     await page.getByRole('menuitem', { name: '查看详情' }).click()
-    await expect(page.getByRole('dialog', { name: '任务详情' })).toBeVisible()
-    await page.getByLabel('关闭', { exact: true }).click()
+    await expect(page.getByRole('heading', { name: '任务详情' })).toBeVisible()
+    await expect(page.getByText('尝试记录')).toBeVisible()
 
     await page.goto('/app/platform/schedule')
-    await expect(page.getByRole('heading', { name: '调度管理' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: '已注册调度' }),
+    ).toBeVisible()
     await expect(page.getByText('1 小时')).toBeVisible()
 
     await page.goto('/app/platform/health')
-    await expect(page.getByText('整体状态')).toBeVisible()
-    await expect(page.getByText('Worker', { exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '服务健康' })).toBeVisible()
+    await expect(page.getByText('Task Worker', { exact: true })).toBeVisible()
 
     await page.goto('/app/platform/about')
     await expect(page.getByText('0.1.0', { exact: true })).toHaveCount(2)

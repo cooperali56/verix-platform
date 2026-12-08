@@ -4,6 +4,7 @@ import { defineConfig } from '@playwright/test'
 
 const externalURL = process.env.VERIX_E2E_URL
 const baseURL = externalURL ?? 'http://127.0.0.1:41745'
+const visualUpdate = process.env.VERIX_VISUAL_UPDATE === '1'
 const evidence = resolve(
   import.meta.dirname,
   '../../artifacts',
@@ -31,7 +32,8 @@ export default defineConfig({
   retries: 0,
   workers: process.env.CI ? 2 : 2,
   forbidOnly: true,
-  updateSnapshots: 'none',
+  // Only the manual Linux baseline workflow sets this; normal CI never updates.
+  updateSnapshots: visualUpdate ? 'all' : 'none',
   snapshotPathTemplate: '{testDir}/visual-baselines/{platform}/{arg}{ext}',
   outputDir: resolve(evidence, 'results'),
   reporter: [
@@ -48,7 +50,10 @@ export default defineConfig({
   use: {
     baseURL,
     viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: 1,
     colorScheme: 'dark',
+    locale: 'zh-CN',
+    timezoneId: 'Asia/Shanghai',
     reducedMotion: 'reduce',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',

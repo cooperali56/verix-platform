@@ -35,7 +35,7 @@ test.describe('login state screenshots', () => {
 
   test('captures field validation', async ({ page }) => {
     await page.goto('/login')
-    await page.getByRole('button', { name: '登录' }).click()
+    await page.getByRole('button', { name: '登录工作空间' }).click()
     await expect(page.getByText('请输入账号。')).toBeVisible()
     await page.screenshot({
       path: resolve(output, 'login-validation-dark.png'),
@@ -50,7 +50,7 @@ test.describe('login state screenshots', () => {
     await page.goto('/login')
     await page.getByLabel(/^账号/).fill('operator')
     await page.getByLabel(/^密码/).fill('wrong')
-    await page.getByRole('button', { name: '登录' }).click()
+    await page.getByRole('button', { name: '登录工作空间' }).click()
     await expect(page.getByText('账号或密码不正确。')).toBeVisible()
     await page.screenshot({
       path: resolve(output, 'login-error-dark.png'),
@@ -59,6 +59,27 @@ test.describe('login state screenshots', () => {
   })
 
   test('captures the loading state', async ({ page }) => {
+    await page.route('**/api/v1/identity/profile', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ username: 'operator', display_name: null }),
+      }),
+    )
+    await page.route('**/api/v1/projects', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: '[]',
+      }),
+    )
+    await page.route('**/api/v1/tasks**', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ items: [], total: 0, limit: 100, offset: 0 }),
+      }),
+    )
     await page.route('**/api/v1/identity/login', async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 1500))
       await route.fulfill({
@@ -70,8 +91,8 @@ test.describe('login state screenshots', () => {
     await page.goto('/login')
     await page.getByLabel(/^账号/).fill('operator')
     await page.getByLabel(/^密码/).fill('secret')
-    await page.getByRole('button', { name: '登录' }).click()
-    await expect(page.getByRole('button', { name: '正在登录' })).toBeVisible()
+    await page.getByRole('button', { name: '登录工作空间' }).click()
+    await expect(page.getByRole('button', { name: '正在验证' })).toBeVisible()
     await page.screenshot({
       path: resolve(output, 'login-loading-dark.png'),
       animations: 'disabled',

@@ -8,6 +8,16 @@ const unauthorized = {
   body: JSON.stringify({ code: 'unauthenticated', message: 'Unauthorized' }),
 }
 
+async function settle(page: import('@playwright/test').Page) {
+  await page.evaluate(() => {
+    window.scrollTo(0, 0)
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur()
+    }
+  })
+  await page.evaluate(() => document.fonts.ready)
+}
+
 test.describe('login visual baselines', () => {
   test.beforeEach(async ({ page }) => {
     await page.route('**/api/v1/identity/refresh', (route) =>
@@ -28,9 +38,9 @@ test.describe('login visual baselines', () => {
     await page.reload()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     await expect(
-      page.getByRole('heading', { name: '登录 VERIX' }),
+      page.getByRole('heading', { name: '欢迎回来。' }),
     ).toBeVisible()
-    await page.evaluate(() => document.fonts.ready)
+    await settle(page)
     await expect(page).toHaveScreenshot('login-desktop-dark.png')
   })
 
@@ -42,9 +52,9 @@ test.describe('login visual baselines', () => {
     await page.reload()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
     await expect(
-      page.getByRole('heading', { name: '登录 VERIX' }),
+      page.getByRole('heading', { name: '欢迎回来。' }),
     ).toBeVisible()
-    await page.evaluate(() => document.fonts.ready)
+    await settle(page)
     await expect(page).toHaveScreenshot('login-desktop-light.png')
   })
 
@@ -57,9 +67,9 @@ test.describe('login visual baselines', () => {
     await page.reload()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     await expect(
-      page.getByRole('heading', { name: '登录 VERIX' }),
+      page.getByRole('heading', { name: '欢迎回来。' }),
     ).toBeVisible()
-    await page.evaluate(() => document.fonts.ready)
+    await settle(page)
     await expect(page).toHaveScreenshot('login-mobile-dark.png')
   })
 
@@ -72,9 +82,9 @@ test.describe('login visual baselines', () => {
     await page.reload()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
     await expect(
-      page.getByRole('heading', { name: '登录 VERIX' }),
+      page.getByRole('heading', { name: '欢迎回来。' }),
     ).toBeVisible()
-    await page.evaluate(() => document.fonts.ready)
+    await settle(page)
     await expect(page).toHaveScreenshot('login-mobile-light.png')
   })
 })

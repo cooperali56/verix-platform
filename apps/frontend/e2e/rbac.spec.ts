@@ -150,6 +150,28 @@ async function mockRbac(page: Page) {
       body: JSON.stringify(roles),
     })
   })
+  await page.route('**/api/v1/identity/users**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        items: [
+          {
+            id: 'user-1',
+            business_number: 'USR-0001',
+            username: 'operator',
+            display_name: 'Operator',
+            enabled: true,
+            created_at: '2026-12-01T08:00:00Z',
+            roles: ['role-qa'],
+          },
+        ],
+        total: 1,
+        limit: 20,
+        offset: 0,
+      }),
+    }),
+  )
   await page.route('**/api/v1/identity/permissions/*', (route) =>
     route.fulfill({
       status: 200,
@@ -181,18 +203,20 @@ test.describe('role and permission management', () => {
   test('shows role tabs, list, detail and status action', async ({ page }) => {
     await mockRbac(page)
     await page.goto('/app/settings/roles')
-    await expect(page.getByRole('heading', { name: '角色管理' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: '用户与权限' }),
+    ).toBeVisible()
     await expect(page.getByText('测试工程师')).toBeVisible()
-    await expect(page.getByRole('link', { name: '角色管理' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
+    await expect(
+      page.getByRole('button', { name: '角色', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true')
 
     await page.getByRole('button', { name: '测试工程师 操作' }).click()
     await page.getByRole('menuitem', { name: '查看详情' }).click()
-    await expect(page.getByRole('dialog', { name: '角色详情' })).toBeVisible()
+    await expect(page.getByLabel('详情检查器')).toBeVisible()
+    await expect(page.getByRole('heading', { name: '角色详情' })).toBeVisible()
     await expect(page.getByText('Operator')).toBeVisible()
-    await page.getByLabel('关闭', { exact: true }).click()
+    await page.getByRole('button', { name: '关闭详情' }).click()
 
     const statusRequest = page.waitForRequest(
       (request) =>
@@ -235,9 +259,7 @@ test.describe('role and permission management', () => {
     for (const path of ['/app/settings/roles', '/app/settings/permissions']) {
       await page.goto(path)
       await expect(
-        page.getByRole('heading', {
-          name: path.endsWith('roles') ? '角色管理' : '权限管理',
-        }),
+        page.getByRole('heading', { name: '用户与权限' }),
       ).toBeVisible()
       for (const theme of ['dark', 'light'] as const) {
         await page.evaluate(
@@ -272,7 +294,9 @@ test.describe('role and permission management', () => {
     )
     await page.goto('/app/settings/permissions')
     await expect(page.getByText('没有访问权限')).toBeVisible()
-    await expect(page.getByRole('link', { name: '权限管理' })).toHaveCount(0)
+    await expect(
+      page.getByRole('button', { name: '权限', exact: true }),
+    ).toHaveCount(0)
   })
 
   test('shows permission catalog, module filter and role relationships', async ({
@@ -280,16 +304,18 @@ test.describe('role and permission management', () => {
   }) => {
     await mockRbac(page)
     await page.goto('/app/settings/permissions')
-    await expect(page.getByRole('heading', { name: '权限管理' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: '用户与权限' }),
+    ).toBeVisible()
     await expect(page.getByText('查看用户')).toBeVisible()
     await page
-      .getByRole('button', { name: /系统设置/ })
-      .last()
-      .click()
+      .getByRole('combobox', { name: '所属模块' })
+      .selectOption('系统设置')
     await expect(page.getByText('查看系统状态')).toBeVisible()
     await expect(page.getByText('查看角色')).toHaveCount(0)
     await page.getByRole('button', { name: '详情' }).first().click()
-    await expect(page.getByRole('dialog', { name: '权限详情' })).toBeVisible()
+    await expect(page.getByLabel('详情检查器')).toBeVisible()
+    await expect(page.getByRole('heading', { name: '权限详情' })).toBeVisible()
     await expect(page.getByText('超级管理员')).toBeVisible()
   })
 })

@@ -8,9 +8,31 @@ const grant = {
   user: {
     id: 'home-user',
     username: 'operator',
-    is_admin: false,
-    permissions: ['project:read', 'task:read'],
+    is_admin: true,
+    permissions: ['project:read', 'task:read', 'system:read', 'audit:read'],
   },
+}
+
+const auditEvent = {
+  id: 'audit-1',
+  actor_id: 'home-user',
+  action: 'auth.login',
+  module: 'auth',
+  category: 'login',
+  resource: 'user',
+  resource_id: 'home-user',
+  occurred_at: '2026-12-08T02:32:00Z',
+  outcome: 'success',
+  request_id: '019a0000-0000-7000-8000-000000000031',
+  source_ip: null,
+  status_code: 200,
+  before: {},
+  after: {},
+}
+
+const health = {
+  status: 'ready',
+  dependencies: { postgres: true, redis: true, rabbitmq: true },
 }
 
 const projects = [
@@ -31,44 +53,111 @@ const projects = [
 ]
 
 const tasks = [
-  {
-    id: 'task-1',
-    business_number: 'TSK-0001',
-    kind: 'maintenance.health',
-    status: 'running',
-    progress: 40,
-    created_at: '2026-12-07T08:00:00Z',
-    updated_at: '2026-12-07T08:05:00Z',
-    actor_id: 'home-user',
-    schedule_kind: null,
-    error_code: null,
-    result: null,
-    attempt_count: 1,
-    cancel_requested_at: null,
-  },
-  {
-    id: 'task-2',
-    business_number: 'TSK-0002',
-    kind: 'maintenance.audit_retention',
-    status: 'succeeded',
-    progress: 100,
-    created_at: '2026-12-07T07:00:00Z',
-    updated_at: '2026-12-07T07:30:00Z',
-    actor_id: 'home-user',
-    schedule_kind: null,
-    error_code: null,
-    result: null,
-    attempt_count: 1,
-    cancel_requested_at: null,
-  },
-]
+  [
+    'task-1',
+    'TSK-0001',
+    'maintenance.health',
+    'running',
+    40,
+    '2026-12-08T01:20:00Z',
+  ],
+  [
+    'task-2',
+    'TSK-0002',
+    'maintenance.audit_retention',
+    'succeeded',
+    100,
+    '2026-12-07T07:30:00Z',
+  ],
+  [
+    'task-3',
+    'TSK-0003',
+    'maintenance.sessions',
+    'succeeded',
+    100,
+    '2026-12-06T09:10:00Z',
+  ],
+  [
+    'task-4',
+    'TSK-0004',
+    'maintenance.health',
+    'running',
+    65,
+    '2026-12-05T04:20:00Z',
+  ],
+  [
+    'task-5',
+    'TSK-0005',
+    'maintenance.password_resets',
+    'succeeded',
+    100,
+    '2026-12-04T03:15:00Z',
+  ],
+  [
+    'task-6',
+    'TSK-0006',
+    'maintenance.health',
+    'failed',
+    100,
+    '2026-12-03T06:40:00Z',
+  ],
+  [
+    'task-7',
+    'TSK-0007',
+    'maintenance.audit_retention',
+    'succeeded',
+    100,
+    '2026-12-02T02:30:00Z',
+  ],
+].map(([id, businessNumber, kind, status, progress, updatedAt]) => ({
+  id: id as string,
+  business_number: businessNumber as string,
+  kind: kind as string,
+  status: status as string,
+  progress: progress as number,
+  created_at: '2026-12-01T08:00:00Z',
+  updated_at: updatedAt as string,
+  actor_id: 'home-user',
+  schedule_kind: null,
+  error_code: null,
+  result: null,
+  attempt_count: 1,
+  cancel_requested_at: null,
+}))
 
 async function mockHome(page: Page, empty = false) {
+  await page.clock.setFixedTime(new Date('2026-12-08T02:00:00Z'))
   await page.route('**/api/v1/identity/refresh', (route) =>
     route.fulfill({
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify(grant),
+    }),
+  )
+  await page.route('**/api/v1/identity/profile', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ username: 'operator', display_name: null }),
+    }),
+  )
+  await page.route('**/api/v1/system/health', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(health),
+    }),
+  )
+  await page.route('**/api/v1/audit/events*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        items: empty ? [] : [auditEvent],
+        total: empty ? 0 : 1,
+        limit: 6,
+        offset: 0,
+      }),
     }),
   )
   await page.route('**/api/v1/projects', (route) =>
@@ -99,7 +188,9 @@ async function setTheme(page: Page, theme: 'dark' | 'light') {
   )
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
-  await expect(page.getByRole('heading', { name: /你好，/ })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: /欢迎回来，operator/ }),
+  ).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
 }
 
@@ -171,8 +262,7 @@ test.describe('home visual baselines', () => {
     await mockHome(page, true)
     await page.goto('/app')
     await setTheme(page, 'dark')
-    await expect(page.getByText('暂无处理中的工作')).toBeVisible()
-    await expect(page.getByText('暂无工作记录')).toBeVisible()
+    await expect(page.getByText('暂无动态')).toBeVisible()
     await expect(page).toHaveScreenshot('home-empty-dark.png', {
       fullPage: true,
     })
@@ -192,7 +282,7 @@ test.describe('home visual baselines', () => {
               ?.getBoundingClientRect().width ?? 0,
         ),
       )
-      .toBe(64)
+      .toBe(68)
     await expect(page).toHaveScreenshot('home-collapsed-dark.png', {
       fullPage: true,
     })

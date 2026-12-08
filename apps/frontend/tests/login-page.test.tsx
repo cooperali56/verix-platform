@@ -59,7 +59,7 @@ function renderLogin({
 }
 
 async function showForm() {
-  await screen.findByRole('heading', { name: '登录 VERIX' })
+  await screen.findByRole('heading', { name: '欢迎回来。' })
 }
 
 describe('LoginPage', () => {
@@ -69,7 +69,7 @@ describe('LoginPage', () => {
     renderLogin({ api })
     await showForm()
 
-    await user.click(screen.getByRole('button', { name: '登录' }))
+    await user.click(screen.getByRole('button', { name: '登录工作空间' }))
 
     expect(screen.getByText('请输入账号。')).not.toBeNull()
     expect(screen.getByText('请输入密码。')).not.toBeNull()
@@ -122,14 +122,14 @@ describe('LoginPage', () => {
 
     await user.type(screen.getByLabelText(/^账号/), 'operator')
     await user.type(screen.getByLabelText(/^密码/), 'secret')
-    const submit = screen.getByRole('button', { name: '登录' })
+    const submit = screen.getByRole('button', { name: '登录工作空间' })
     await user.click(submit)
     await user.click(submit)
 
     expect(login).toHaveBeenCalledTimes(1)
     expect(
       screen
-        .getByRole('button', { name: '正在登录' })
+        .getByRole('button', { name: '正在验证' })
         .getAttribute('aria-busy'),
     ).toBe('true')
 
@@ -164,7 +164,7 @@ describe('LoginPage', () => {
 
       await user.type(screen.getByLabelText(/^账号/), 'operator')
       await user.type(screen.getByLabelText(/^密码/), 'wrong')
-      await user.click(screen.getByRole('button', { name: '登录' }))
+      await user.click(screen.getByRole('button', { name: '登录工作空间' }))
 
       expect(await screen.findByText(message)).not.toBeNull()
       expect(screen.getByRole('alert').textContent).toContain('登录失败')
@@ -184,7 +184,7 @@ describe('LoginPage', () => {
     })
 
     expect(await screen.findByText('受保护入口')).not.toBeNull()
-    expect(screen.queryByRole('heading', { name: '登录 VERIX' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: '欢迎回来。' })).toBeNull()
   })
 
   it('rejects an external next target and uses the protected entry', async () => {
@@ -198,7 +198,7 @@ describe('LoginPage', () => {
 
     await user.type(screen.getByLabelText(/^账号/), 'operator')
     await user.type(screen.getByLabelText(/^密码/), 'secret')
-    await user.click(screen.getByRole('button', { name: '登录' }))
+    await user.click(screen.getByRole('button', { name: '登录工作空间' }))
 
     expect(await screen.findByText('受保护入口')).not.toBeNull()
   })
@@ -218,9 +218,67 @@ describe('LoginPage', () => {
     renderLogin()
     await showForm()
 
-    await user.click(screen.getByRole('button', { name: '登录' }))
+    await user.click(screen.getByRole('button', { name: '登录工作空间' }))
     expect(screen.getByText('请输入账号。')).not.toBeNull()
     await user.type(screen.getByLabelText(/^账号/), 'operator')
     await waitFor(() => expect(screen.queryByText('请输入账号。')).toBeNull())
+  })
+
+  it('switches the conceptual phase without claiming live data', async () => {
+    const user = userEvent.setup()
+    renderLogin()
+    await showForm()
+
+    const design = screen.getByRole('button', { name: /02 \/ DESIGN/ })
+    expect(design.getAttribute('aria-pressed')).toBe('false')
+    await user.click(design)
+
+    expect(design.getAttribute('aria-pressed')).toBe('true')
+    expect(
+      screen.getByText('把验证目标组织成可执行、可复用的测试设计。'),
+    ).not.toBeNull()
+    expect(screen.getByRole('img', { name: /非实时运行数据/ })).not.toBeNull()
+  })
+
+  it('pauses ambient motion on request and reflects the pressed state', async () => {
+    const user = userEvent.setup()
+    renderLogin()
+    await showForm()
+
+    const toggle = screen.getByRole('button', { name: '减少动效' })
+    expect(toggle.getAttribute('aria-pressed')).toBe('false')
+    await user.click(toggle)
+
+    expect(toggle.getAttribute('aria-pressed')).toBe('true')
+    expect(toggle.getAttribute('aria-label')).toBe('恢复动效')
+    expect(
+      screen
+        .getByRole('img', { name: /软件验证流程概念图/ })
+        .getAttribute('data-motion'),
+    ).toBe('off')
+  })
+
+  it('opens real access help, traps focus and restores the trigger', async () => {
+    const user = userEvent.setup()
+    renderLogin()
+    await showForm()
+
+    const trigger = screen.getByRole('button', { name: '登录遇到问题？' })
+    await user.click(trigger)
+
+    expect(screen.getByRole('dialog', { name: '无法登录？' })).not.toBeNull()
+    expect(screen.getByText(/一次性设置凭据/)).not.toBeNull()
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: '关闭' }),
+    )
+
+    await user.tab()
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: '关闭' }),
+    )
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await waitFor(() => expect(document.activeElement).toBe(trigger))
   })
 })

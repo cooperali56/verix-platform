@@ -41,20 +41,55 @@ const roles = {
       id: 'role-viewer',
       business_number: 'ROL-0001',
       name: 'system-viewer',
+      display_name: '系统查看员',
+      description: null,
       builtin: true,
+      enabled: true,
+      created_at: '2026-12-01T08:00:00Z',
       permissions: ['system:read'],
+      user_count: 1,
+      permission_count: 1,
     },
     {
       id: 'role-admin',
       business_number: 'ROL-0002',
       name: 'role-admin',
+      display_name: '角色管理员',
+      description: null,
       builtin: true,
+      enabled: true,
+      created_at: '2026-12-01T08:00:00Z',
       permissions: ['system:read', 'role:read', 'user:read'],
+      user_count: 1,
+      permission_count: 4,
     },
   ],
   permissions: ['system:read', 'role:read', 'user:read'],
-  protected_permissions: [],
+  protected_permissions: ['system:read'],
+  stats: { total: 2, enabled: 2, builtin: 2 },
+  total: 2,
+  limit: 20,
+  offset: 0,
 }
+
+const permissionRows = [
+  {
+    code: 'user:read',
+    name: '查看用户',
+    module: '用户与权限',
+    description: '查看用户列表与详情',
+    protected: true,
+    role_count: 2,
+  },
+  {
+    code: 'role:read',
+    name: '查看角色',
+    module: '用户与权限',
+    description: '查看角色与授权',
+    protected: true,
+    role_count: 2,
+  },
+]
 
 async function mockUsers(
   page: Page,
@@ -82,11 +117,34 @@ async function mockUsers(
       body: JSON.stringify(grant),
     }),
   )
-  await page.route('**/api/v1/identity/roles', (route) =>
-    route.fulfill({
+  await page.route('**/api/v1/identity/roles**', (route) => {
+    const path = new URL(route.request().url()).pathname
+    if (path.endsWith('/users')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([
+          {
+            id: 'operator-user',
+            business_number: 'USR-0001',
+            username: 'operator',
+            display_name: 'Operator',
+            enabled: true,
+          },
+        ]),
+      })
+    }
+    return route.fulfill({
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify(roles),
+    })
+  })
+  await page.route('**/api/v1/identity/permissions', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(permissionRows),
     }),
   )
   await page.route('**/api/v1/identity/members/**', async (route) => {
@@ -184,26 +242,45 @@ test.describe('user management', () => {
     await mockUsers(page)
     await page.goto('/app/settings/users')
 
-    await expect(page.getByRole('heading', { name: '用户账号' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: '用户与权限' }),
+    ).toBeVisible()
     await expect(page.getByText('Operator', { exact: true })).toBeVisible()
     await expect(page.getByRole('link', { name: '用户与权限' })).toBeVisible()
-    await expect(page.getByRole('link', { name: '用户管理' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
-    await expect(page.getByRole('link', { name: '角色管理' })).toBeVisible()
-    await expect(page.getByRole('link', { name: '权限管理' })).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: '用户', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    await expect(
+      page.getByRole('button', { name: '角色', exact: true }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: '权限', exact: true }),
+    ).toBeVisible()
     await page.getByRole('button', { name: 'operator 操作' }).click()
     await page.getByRole('menuitem', { name: '查看详情' }).click()
-    await expect(page.getByRole('dialog', { name: '用户详情' })).toBeVisible()
+    await expect(page.getByLabel('详情检查器')).toBeVisible()
+    await expect(page.getByRole('heading', { name: '用户详情' })).toBeVisible()
     await expect(page.getByText('最近登录')).toBeVisible()
     await expect(page.getByText('成功')).toBeVisible()
+    await page.getByRole('textbox', { name: '搜索用户' }).fill('operator')
+    await page.getByRole('button', { name: '搜索', exact: true }).click()
+    await page.waitForTimeout(450)
+    await page.getByRole('link', { name: '系统查看员' }).click()
+    await expect(page).toHaveURL(/\/app\/settings\/roles\?q=/)
+    await expect(page).toHaveURL(/focus=1/)
+    await expect(
+      page.getByRole('button', { name: '角色', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('heading', { name: '角色详情' })).toBeVisible()
   })
 
   test('sends search, status and pagination parameters', async ({ page }) => {
     await mockUsers(page, { total: 45 })
     await page.goto('/app/settings/users')
     await expect(page.getByText('Operator', { exact: true })).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: /用户 45 个，启用 45/ }),
+    ).toBeVisible()
     let searchRequests = 0
     page.on('request', (request) => {
       const url = new URL(request.url())
@@ -318,7 +395,10 @@ test.describe('user management', () => {
     await expect(
       page.getByRole('alertdialog', { name: '停用账号' }),
     ).toBeVisible()
-    await page.getByRole('button', { name: '停用', exact: true }).click()
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', { name: '停用', exact: true })
+      .click()
     expect((await statusRequest).postDataJSON()).toEqual({ enabled: false })
     await expect(page.getByText('账号已停用')).toBeVisible()
   })
@@ -339,7 +419,9 @@ test.describe('user management', () => {
   }) => {
     await mockUsers(page)
     await page.goto('/app/settings/users')
-    await expect(page.getByRole('heading', { name: '用户账号' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: '用户与权限' }),
+    ).toBeVisible()
 
     for (const theme of ['dark', 'light'] as const) {
       await page.evaluate(
@@ -360,9 +442,13 @@ test.describe('user management', () => {
   }) => {
     await mockUsers(page, { permissions: ['user:read'] })
     await page.goto('/app/settings/users')
-    await expect(page.getByRole('heading', { name: '用户账号' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: '用户与权限' }),
+    ).toBeVisible()
     await expect(page.getByRole('button', { name: '新建用户' })).toHaveCount(0)
-    await expect(page.getByRole('link', { name: '用户管理' })).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: '用户', exact: true }),
+    ).toBeVisible()
 
     await page.unroute('**/api/v1/identity/refresh')
     await page.route('**/api/v1/identity/refresh', (route) =>
