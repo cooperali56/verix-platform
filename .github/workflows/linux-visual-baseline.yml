@@ -1,0 +1,79 @@
+name: VERIX Linux Visual Baseline (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag, or commit SHA to render
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verix-linux-visual-${{ inputs.ref }}
+  cancel-in-progress: false
+
+jobs:
+  visual:
+    name: Render Linux visual candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Install pinned pnpm
+        run: |
+          prefix="$RUNNER_TEMP/verix-pnpm"
+          package_manager=$(node -p "require('./package.json').packageManager")
+          npm install --global --prefix "$prefix" "$package_manager"
+          echo "$prefix/bin" >> "$GITHUB_PATH"
+
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install deterministic CJK fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y fonts-noto-cjk fonts-liberation
+          fc-cache -f
+
+      - name: Install locked Playwright browser
+        run: pnpm --filter @verix/frontend exec playwright install --with-deps chromium
+
+      - name: Build and serve frontend
+        run: |
+          pnpm --filter @verix/frontend build
+          pnpm --filter @verix/frontend exec vite preview --port 41745 --strictPort --host 127.0.0.1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:41745/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          echo 'Preview did not become ready' >&2
+          exit 1
+
+      - name: Render Linux candidate baselines (manual update mode)
+        env:
+          VERIX_E2E_URL: http://127.0.0.1:41745
+          VERIX_VISUAL_UPDATE: '1'
+        run: pnpm --filter @verix/frontend exec playwright test --project=visual
+
+      - name: Upload Linux candidate + reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: verix-linux-visual-candidate-${{ github.run_attempt }}
+          path: |
+            apps/frontend/e2e/visual-baselines/linux
+            artifacts/playwright
+          if-no-files-found: error
+          retention-days: 14
