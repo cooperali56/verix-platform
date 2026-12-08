@@ -1,7 +1,8 @@
 import {
-  LayoutDashboard,
-  Settings,
+  House,
+  Settings2,
   UserRound,
+  Users,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -46,6 +47,15 @@ export type NavigationOptions = {
   dev: boolean
 }
 
+export type NavigationLeaf = {
+  id: string
+  label: string
+  to: string
+  moduleId: string
+  moduleLabel: string
+  icon?: LucideIcon
+}
+
 type NavigationVisibility = {
   permission?: string
   devOnly?: boolean
@@ -70,7 +80,7 @@ export const navigationRegistry: {
       label: '首页',
       group: 'workspace',
       to: '/app',
-      icon: LayoutDashboard,
+      icon: House,
       pages: [],
     },
     {
@@ -78,7 +88,7 @@ export const navigationRegistry: {
       label: '用户与权限',
       group: 'system',
       to: '/app/settings',
-      icon: Settings,
+      icon: Users,
       pages: [
         {
           id: 'users',
@@ -102,11 +112,17 @@ export const navigationRegistry: {
     },
     {
       id: 'platform',
-      label: '平台设置',
+      label: '系统设置',
       group: 'system',
       to: '/app/platform',
-      icon: Settings,
+      icon: Settings2,
       pages: [
+        {
+          id: 'health',
+          label: '运行状态',
+          to: '/app/platform/health',
+          permission: 'system:read',
+        },
         {
           id: 'general',
           label: '系统参数',
@@ -136,12 +152,6 @@ export const navigationRegistry: {
           label: '调度管理',
           to: '/app/platform/schedule',
           permission: 'task:read',
-        },
-        {
-          id: 'health',
-          label: '运行状态',
-          to: '/app/platform/health',
-          permission: 'system:read',
         },
         {
           id: 'about',
@@ -218,6 +228,46 @@ export function buildNavigation(
         }),
     }))
     .filter((group) => group.items.length > 0)
+}
+
+/**
+ * Flatten the registry into authorized leaves. Used by the home quick links,
+ * command palette and recent-visit pruning so every surface shares one policy.
+ */
+export function buildNavigationLeaves(
+  user: AuthUser | null,
+  options: NavigationOptions,
+): NavigationLeaf[] {
+  const leaves: NavigationLeaf[] = []
+  for (const module of navigationRegistry.modules) {
+    if (module.id === 'home') continue
+    if (module.pages.length > 0) {
+      for (const page of buildModulePages(module.id, user, options)) {
+        leaves.push({
+          id: `${module.id}.${page.id}`,
+          label: page.label,
+          to: page.to,
+          moduleId: module.id,
+          moduleLabel: module.label,
+          icon: module.icon,
+        })
+      }
+      continue
+    }
+    if (!module.hidden || module.id === 'account') {
+      if (isNavigationLeafVisible(module, user, options)) {
+        leaves.push({
+          id: module.id,
+          label: module.label,
+          to: module.to,
+          moduleId: module.id,
+          moduleLabel: module.label,
+          icon: module.icon,
+        })
+      }
+    }
+  }
+  return leaves
 }
 
 export function moduleForPath(pathname: string): ModuleDefinition | undefined {

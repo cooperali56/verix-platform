@@ -10,7 +10,14 @@
       ;(function () {
         try {
           var stored = localStorage.getItem('verix-theme')
-          var theme = stored === 'light' || stored === 'dark' ? stored : 'dark'
+          var theme =
+            stored === 'light' || stored === 'dark'
+              ? stored
+              : stored === 'system' &&
+                  window.matchMedia &&
+                  window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark'
           document.documentElement.dataset.theme = theme
           document.documentElement.style.colorScheme = theme
         } catch (_) {

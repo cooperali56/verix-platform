@@ -8,11 +8,13 @@ import {
 
 import { Spinner } from '@/design-system'
 import { AppShell } from '@/layouts/app-shell/app-shell'
-import { ModuleLayout } from '@/layouts/app-shell/module-layout'
 import { RequireAuth, RequirePermission } from '@/modules/auth'
+import {
+  AccessSettingsRedirect,
+  AccessWorkspacePage,
+} from '@/modules/access/access-workspace-page'
 import { HomePage } from '@/modules/home/home-page'
 import { AccountSettingsPage } from '@/modules/account/account-settings-page'
-import { PermissionsPage } from '@/modules/permissions/permissions-page'
 import { AboutPage } from '@/modules/platform/about-page'
 import { AuditPage } from '@/modules/platform/audit-page'
 import {
@@ -20,11 +22,9 @@ import {
   SecurityConfigSection,
 } from '@/modules/platform/config-section'
 import { HealthPage } from '@/modules/platform/health-page'
-import { PlatformLayout } from '@/modules/platform/platform-layout'
+import { SystemConsoleLayout } from '@/modules/platform/system-console-layout'
 import { SchedulePage } from '@/modules/platform/schedule-page'
 import { TasksPage } from '@/modules/platform/tasks-page'
-import { RolesPage } from '@/modules/roles/roles-page'
-import { UserManagementPage } from '@/modules/users/user-management-page'
 import { AccountRecoveryPage } from '@/pages/account-recovery/account-recovery-page'
 import { LoginPage } from '@/pages/login-page/login-page'
 import { NotFoundPage } from '@/pages/not-found-page/not-found-page'
@@ -89,9 +89,9 @@ export const routes: RouteObject[] = [
       { path: 'account', element: <AccountSettingsPage /> },
       {
         path: 'platform',
-        element: <PlatformLayout />,
+        element: <SystemConsoleLayout />,
         children: [
-          { index: true, element: <Navigate to="general" replace /> },
+          { index: true, element: <Navigate to="health" replace /> },
           {
             path: 'general',
             element: (
@@ -152,34 +152,35 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'settings',
-        element: <ModuleLayout moduleId="settings" />,
-        children: [
-          { index: true, element: <Navigate to="users" replace /> },
-          {
-            path: 'users',
-            element: (
-              <RequirePermission permission="user:read">
-                <UserManagementPage />
-              </RequirePermission>
-            ),
-          },
-          {
-            path: 'roles',
-            element: (
-              <RequirePermission permission="role:read">
-                <RolesPage />
-              </RequirePermission>
-            ),
-          },
-          {
-            path: 'permissions',
-            element: (
-              <RequirePermission permission="permission:read">
-                <PermissionsPage />
-              </RequirePermission>
-            ),
-          },
-        ],
+        element: <AccessSettingsRedirect />,
+        errorElement: <RouteErrorBoundary />,
+      },
+      {
+        path: 'settings/users',
+        element: (
+          <RequirePermission permission="user:read">
+            <AccessWorkspacePage key="access-users" view="users" />
+          </RequirePermission>
+        ),
+        errorElement: <RouteErrorBoundary />,
+      },
+      {
+        path: 'settings/roles',
+        element: (
+          <RequirePermission permission="role:read">
+            <AccessWorkspacePage key="access-roles" view="roles" />
+          </RequirePermission>
+        ),
+        errorElement: <RouteErrorBoundary />,
+      },
+      {
+        path: 'settings/permissions',
+        element: (
+          <RequirePermission permission="permission:read">
+            <AccessWorkspacePage key="access-permissions" view="permissions" />
+          </RequirePermission>
+        ),
+        errorElement: <RouteErrorBoundary />,
       },
     ],
   },

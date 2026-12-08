@@ -9,9 +9,9 @@ import {
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 
-import { Icon } from '@/design-system'
+import { BrandMark, Icon } from '@/design-system'
 import { useAuth } from '@/modules/auth'
-import { getProfile } from '@/modules/account/api'
+import { clearSharedProfile, getSharedProfile } from '@/modules/account/api'
 import { useApiResource } from '@/shared/hooks/use-api-resource'
 
 import type { NavigationGroup, NavigationItem } from './navigation'
@@ -40,10 +40,10 @@ export function Sidebar({
       aria-label="主导航"
     >
       <div className={styles.sidebarBrand}>
-        <span className={styles.brandMark} aria-hidden="true">
-          V
+        <BrandMark size="md" />
+        <span className={styles.brandCopy}>
+          <span className={styles.brandWordmark}>VERIX</span>
         </span>
-        <span className={styles.brandWordmark}>VERIX</span>
         <button
           type="button"
           className={styles.mobileClose}
@@ -126,7 +126,11 @@ export function UserMenu() {
   const triggerRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const user = state.status === 'authenticated' ? state.user : null
-  const profile = useApiResource('user-menu-profile', getProfile)
+  const profile = useApiResource(
+    'user-menu-profile',
+    () => getSharedProfile(user?.id ?? ''),
+    Boolean(user),
+  )
   const displayName =
     profile.status === 'success'
       ? profile.data.display_name || profile.data.username
@@ -140,6 +144,7 @@ export function UserMenu() {
 
   useEffect(() => {
     function onProfileUpdated() {
+      clearSharedProfile()
       profileReload.current()
     }
     window.addEventListener('verix:profile-updated', onProfileUpdated)
@@ -181,6 +186,7 @@ export function UserMenu() {
     try {
       await logout()
     } finally {
+      clearSharedProfile()
       navigate('/login', { replace: true })
       setSigningOut(false)
     }

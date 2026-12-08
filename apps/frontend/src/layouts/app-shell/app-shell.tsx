@@ -46,12 +46,12 @@ export function AppShell({ contextPanel }: AppShellProps) {
 
   useEffect(() => {
     if (!currentId || !currentLabel || !currentTo) return
-    recordRecentVisit({
+    recordRecentVisit(user?.id, {
       id: currentId,
       label: currentLabel,
       to: currentTo,
     })
-  }, [currentId, currentLabel, currentTo])
+  }, [currentId, currentLabel, currentTo, user?.id])
 
   function toggleCollapsed() {
     setCollapsed((current) => {
