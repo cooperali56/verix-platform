@@ -1,5 +1,13 @@
-import { Layers, RefreshCw, ShieldX } from 'lucide-react'
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  KeyRound,
+  RefreshCw,
+  Shield,
+  ShieldX,
+} from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 
 import {
   Button,
@@ -8,9 +16,6 @@ import {
   Drawer,
   EmptyState,
   ErrorState,
-  ManagementPage,
-  MetricCard,
-  MetricOverview,
   PageSection,
   Pagination,
   SearchInput,
@@ -20,14 +25,25 @@ import {
   Surface,
   type DataColumn,
 } from '@/design-system'
+import { useAuth } from '@/modules/auth'
 import { isApiError } from '@/shared/api'
+import { readSessionState, writeSessionState } from '@/shared/lib/session-state'
 import { useApiResource } from '@/shared/hooks/use-api-resource'
-import { useDocumentTitle } from '@/shared/lib/use-document-title'
 
 import { getPermission, listPermissions, type PermissionDetails } from './api'
+import inspectorStyles from '@/modules/access/access-inspector.module.css'
+
 import styles from './permissions-page.module.css'
 
 const PAGE_SIZE = 20
+const PERMISSIONS_STATE_KEY = 'verix-access-permissions-state'
+const DEFAULT_PERMISSIONS_STATE = {
+  search: '',
+  module: 'all',
+  protectedFilter: 'all' as ProtectedFilter,
+  page: 1,
+  pageSize: PAGE_SIZE,
+}
 type ProtectedFilter = 'all' | 'protected' | 'standard'
 type ModuleTone = 'info' | 'success' | 'warning' | 'intelligence' | 'neutral'
 const MODULE_TONES: Record<string, ModuleTone> = {
@@ -41,14 +57,56 @@ function moduleTone(module: string): ModuleTone {
   return MODULE_TONES[module] ?? 'neutral'
 }
 
-export function PermissionsPage() {
-  useDocumentTitle('权限管理 · VERIX')
-  const [searchDraft, setSearchDraft] = useState('')
-  const [search, setSearch] = useState('')
-  const [module, setModule] = useState('all')
-  const [protectedFilter, setProtectedFilter] = useState<ProtectedFilter>('all')
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(PAGE_SIZE)
+export type PermissionsPageProps = {
+  onSelectPermission?: (permission: PermissionDetails) => void
+  selectedCode?: string
+  initialSearch?: string
+  autoSelect?: boolean
+  onDataChanged?: () => void
+}
+
+export function PermissionsPage({
+  onSelectPermission,
+  selectedCode,
+  initialSearch = '',
+  autoSelect = false,
+  onDataChanged,
+}: PermissionsPageProps = {}) {
+  const { state } = useAuth()
+  const user = state.status === 'authenticated' ? state.user : null
+  const stateKey = `${PERMISSIONS_STATE_KEY}:${user?.id ?? 'anonymous'}`
+  const [initialState] = useState(() =>
+    readSessionState(stateKey, DEFAULT_PERMISSIONS_STATE),
+  )
+  const hasInitialSearch = initialSearch.length > 0
+  const [searchDraft, setSearchDraft] = useState(
+    hasInitialSearch ? initialSearch : initialState.search,
+  )
+  const [search, setSearch] = useState(
+    hasInitialSearch ? initialSearch : initialState.search,
+  )
+  const [module, setModule] = useState(
+    hasInitialSearch ? 'all' : initialState.module,
+  )
+  const [protectedFilter, setProtectedFilter] = useState<ProtectedFilter>(
+    hasInitialSearch ? 'all' : initialState.protectedFilter,
+  )
+  const [page, setPage] = useState(
+    hasInitialSearch ? 1 : Math.max(1, initialState.page),
+  )
+  const [pageSize, setPageSize] = useState(
+    initialState.pageSize > 0 ? initialState.pageSize : PAGE_SIZE,
+  )
+
+  useEffect(() => {
+    writeSessionState(stateKey, {
+      search,
+      module,
+      protectedFilter,
+      page,
+      pageSize,
+    })
+  }, [stateKey, search, module, protectedFilter, page, pageSize])
   const [detail, setDetail] = useState<PermissionDetails | null>(null)
   const searchTimer = useRef<number | undefined>(undefined)
 
@@ -78,6 +136,12 @@ export function PermissionsPage() {
     (currentPage - 1) * pageSize,
     currentPage * pageSize,
   )
+
+  useEffect(() => {
+    if (!autoSelect || !onSelectPermission || selectedCode) return
+    const first = rows[0]
+    if (first) onSelectPermission(first)
+  }, [autoSelect, onSelectPermission, rows, selectedCode])
 
   function applySearch(value = searchDraft) {
     setSearch(value.trim())
@@ -146,7 +210,11 @@ export function PermissionsPage() {
         <button
           type="button"
           className={styles.detailButton}
-          onClick={() => setDetail(permission)}
+          onClick={() =>
+            onSelectPermission
+              ? onSelectPermission(permission)
+              : setDetail(permission)
+          }
         >
           详情
         </button>
@@ -155,40 +223,8 @@ export function PermissionsPage() {
   ]
 
   return (
-    <ManagementPage
-      title="权限管理"
-      description="查看系统注册的权限点、所属模块与角色授权关系。"
-      metrics={
-        <MetricOverview>
-          <MetricCard
-            variant="primary"
-            label="权限点总数"
-            value={all.length || '—'}
-            hint="系统注册的权限资源"
-            loading={permissions.status === 'loading'}
-          />
-          <MetricCard
-            variant="information"
-            label="业务模块"
-            value={modules.length || '—'}
-            hint="按功能域分组"
-            icon={Layers}
-            loading={permissions.status === 'loading'}
-          />
-          <MetricCard
-            variant="warning"
-            label="受保护权限"
-            value={
-              all.filter((permission) => permission.protected).length || '—'
-            }
-            hint="需重点审计的授权"
-            icon={ShieldX}
-            loading={permissions.status === 'loading'}
-          />
-        </MetricOverview>
-      }
-    >
-      <Surface className={styles.listSurface}>
+    <>
+      <Surface variant="open" className={styles.listSurface}>
         <PageSection title="权限目录">
           {permissions.status === 'error' ? (
             isApiError(permissions.error) &&
@@ -207,107 +243,76 @@ export function PermissionsPage() {
               />
             )
           ) : (
-            <div className={styles.catalog}>
-              <Surface
-                variant="subtle"
-                className={styles.modulesSurface}
-                role="navigation"
-                aria-label="权限模块"
-              >
-                <div className={styles.modules}>
-                  <button
-                    type="button"
-                    className={[
-                      styles.moduleButton,
-                      module === 'all' ? styles.moduleActive : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                    onClick={() => selectModule('all')}
-                  >
-                    <span className={styles.moduleName}>
-                      <span className={styles.moduleDot} data-tone="action" />
-                      全部权限
-                    </span>
-                    <span className={styles.moduleCount}>{all.length}</span>
-                  </button>
+            <>
+              <DataToolbar>
+                <SearchInput
+                  label="搜索权限"
+                  value={searchDraft}
+                  onChange={scheduleSearch}
+                  onSubmit={() => applySearch()}
+                  placeholder="权限名称或标识"
+                />
+                <select
+                  className={styles.select}
+                  aria-label="所属模块"
+                  value={module}
+                  onChange={(event) => selectModule(event.target.value)}
+                >
+                  <option value="all">全部模块（{all.length}）</option>
                   {modules.map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      className={[
-                        styles.moduleButton,
-                        module === item ? styles.moduleActive : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
-                      onClick={() => selectModule(item)}
-                    >
-                      <span className={styles.moduleName}>
-                        <span
-                          className={styles.moduleDot}
-                          data-tone={moduleTone(item)}
-                        />
-                        {item}
-                      </span>
-                      <span className={styles.moduleCount}>
-                        {
-                          all.filter((permission) => permission.module === item)
-                            .length
-                        }
-                      </span>
-                    </button>
+                    <option key={item} value={item}>
+                      {item}（
+                      {
+                        all.filter((permission) => permission.module === item)
+                          .length
+                      }
+                      ）
+                    </option>
                   ))}
-                </div>
-              </Surface>
-              <div className={styles.catalogMain}>
-                <DataToolbar>
-                  <SearchInput
-                    label="搜索权限"
-                    value={searchDraft}
-                    onChange={scheduleSearch}
-                    onSubmit={() => applySearch()}
-                    placeholder="权限名称或标识"
-                  />
-                  <SegmentedFilter
-                    label="权限级别"
-                    value={protectedFilter}
-                    onChange={selectProtected}
-                    options={[
-                      { value: 'all', label: '全部' },
-                      { value: 'protected', label: '受保护' },
-                      { value: 'standard', label: '标准' },
-                    ]}
-                  />
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    leadingIcon={RefreshCw}
-                    onClick={permissions.reload}
-                  >
-                    刷新
-                  </Button>
-                </DataToolbar>
-                <DataTable
-                  columns={columns}
-                  rows={rows}
-                  rowKey={(permission) => permission.code}
-                  caption="权限目录"
-                  emptyTitle="没有匹配的权限"
-                  emptyDescription="调整搜索、模块或级别筛选。"
+                </select>
+                <SegmentedFilter
+                  label="权限级别"
+                  value={protectedFilter}
+                  onChange={selectProtected}
+                  options={[
+                    { value: 'all', label: '全部' },
+                    { value: 'protected', label: '受保护' },
+                    { value: 'standard', label: '标准' },
+                  ]}
                 />
-                <Pagination
-                  page={currentPage}
-                  pageSize={pageSize}
-                  total={filtered.length}
-                  onPageChange={setPage}
-                  onPageSizeChange={(next) => {
-                    setPageSize(next)
-                    setPage(1)
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  leadingIcon={RefreshCw}
+                  onClick={() => {
+                    permissions.reload()
+                    onDataChanged?.()
                   }}
-                />
-              </div>
-            </div>
+                >
+                  刷新
+                </Button>
+              </DataToolbar>
+              <DataTable
+                columns={columns}
+                rows={rows}
+                rowKey={(permission) => permission.code}
+                selectedKey={selectedCode}
+                onRowSelect={onSelectPermission}
+                caption="权限目录"
+                emptyTitle="没有匹配的权限"
+                emptyDescription="调整搜索、模块或级别筛选。"
+              />
+              <Pagination
+                page={currentPage}
+                pageSize={pageSize}
+                total={filtered.length}
+                onPageChange={setPage}
+                onPageSizeChange={(next) => {
+                  setPageSize(next)
+                  setPage(1)
+                }}
+              />
+            </>
           )}
         </PageSection>
       </Surface>
@@ -318,10 +323,116 @@ export function PermissionsPage() {
           onClose={() => setDetail(null)}
         />
       ) : null}
-    </ManagementPage>
+    </>
   )
 }
 
+export function PermissionDetailPanel({
+  permission,
+}: {
+  permission: PermissionDetails
+}) {
+  const detail = useApiResource(`permission:${permission.code}`, (signal) =>
+    getPermission(permission.code, signal),
+  )
+  return (
+    <>
+      <div className={inspectorStyles.identity}>
+        <span
+          className={inspectorStyles.avatar}
+          data-tone="warning"
+          aria-hidden="true"
+        >
+          <KeyRound size={24} aria-hidden="true" />
+        </span>
+        <div className={inspectorStyles.identityCopy}>
+          <h2 className={inspectorStyles.title}>{permission.name}</h2>
+          <span className={inspectorStyles.code}>{permission.code}</span>
+        </div>
+      </div>
+
+      <div className={inspectorStyles.lines}>
+        <div className={inspectorStyles.line}>
+          <span className={inspectorStyles.lineLabel}>模块</span>
+          <span className={inspectorStyles.lineValue}>
+            <StatusBadge tone={moduleTone(permission.module)} withDot={false}>
+              {permission.module}
+            </StatusBadge>
+          </span>
+        </div>
+        <div className={inspectorStyles.line}>
+          <span className={inspectorStyles.lineLabel}>级别</span>
+          <span className={inspectorStyles.lineValue}>
+            <StatusBadge tone={permission.protected ? 'warning' : 'neutral'}>
+              {permission.protected ? '受保护' : '标准'}
+            </StatusBadge>
+          </span>
+        </div>
+      </div>
+
+      {permission.description ? (
+        <p className={inspectorStyles.description}>{permission.description}</p>
+      ) : null}
+
+      <section className={inspectorStyles.section}>
+        <div className={inspectorStyles.sectionHead}>
+          <h3 className={inspectorStyles.sectionTitle}>关联角色</h3>
+          <StatusBadge tone="intelligence">
+            {detail.data?.permission.role_count ?? permission.role_count} 个
+          </StatusBadge>
+        </div>
+        {detail.status === 'loading' ? (
+          <Skeleton lines={3} />
+        ) : detail.status === 'error' ? (
+          <p className={inspectorStyles.emptyRelation}>关联角色加载失败。</p>
+        ) : detail.data?.roles.length === 0 ? (
+          <p className={inspectorStyles.emptyRelation}>
+            尚未有角色获得该权限。
+          </p>
+        ) : (
+          <div className={inspectorStyles.relations}>
+            {detail.data?.roles.map((role) => (
+              <Link
+                key={role.id}
+                className={inspectorStyles.relation}
+                to={`/app/settings/roles?q=${encodeURIComponent(role.display_name || role.name)}&focus=1`}
+              >
+                <span className={inspectorStyles.relationMain}>
+                  <span
+                    className={inspectorStyles.relationIcon}
+                    data-tone="intelligence"
+                  >
+                    <Shield size={14} aria-hidden="true" />
+                  </span>
+                  <span className={inspectorStyles.relationCopy}>
+                    <span className={inspectorStyles.relationLabel}>
+                      {role.display_name || role.name}
+                    </span>
+                    <span className={inspectorStyles.relationMeta}>
+                      {role.name}
+                    </span>
+                  </span>
+                </span>
+                <ArrowUpRight
+                  size={14}
+                  className={inspectorStyles.relationArrow}
+                  aria-hidden="true"
+                />
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {permission.protected ? (
+        <p className={inspectorStyles.warning}>
+          <AlertTriangle size={15} aria-hidden="true" />
+          受保护权限，授权需审慎确认。
+        </p>
+      ) : null}
+    </>
+  )
+}
 function PermissionDetailDrawer({
   permission,
   onClose,
@@ -329,9 +440,6 @@ function PermissionDetailDrawer({
   permission: PermissionDetails
   onClose: () => void
 }) {
-  const detail = useApiResource(`permission:${permission.code}`, (signal) =>
-    getPermission(permission.code, signal),
-  )
   return (
     <Drawer
       open
@@ -339,43 +447,7 @@ function PermissionDetailDrawer({
       title="权限详情"
       description={permission.module}
     >
-      <div className={styles.detail}>
-        <div className={styles.permissionHeading}>
-          <div>
-            <h3>{permission.name}</h3>
-            <code className={styles.mono}>{permission.code}</code>
-          </div>
-          <StatusBadge tone={permission.protected ? 'warning' : 'neutral'}>
-            {permission.protected ? '受保护' : '标准'}
-          </StatusBadge>
-        </div>
-        <p className={styles.description}>{permission.description}</p>
-        <section>
-          <h3>
-            关联角色（
-            {detail.data?.permission.role_count ?? permission.role_count}）
-          </h3>
-          {detail.status === 'loading' ? (
-            <Skeleton lines={3} />
-          ) : detail.status === 'error' ? (
-            <p className={styles.muted}>关联角色加载失败。</p>
-          ) : detail.data?.roles.length === 0 ? (
-            <p className={styles.muted}>尚未有角色获得该权限。</p>
-          ) : (
-            <ul className={styles.roleList}>
-              {detail.data?.roles.map((role) => (
-                <li key={role.id}>
-                  <span>{role.display_name || role.name}</span>
-                  <code className={styles.mono}>{role.name}</code>
-                  <StatusBadge tone={role.enabled ? 'success' : 'neutral'}>
-                    {role.enabled ? '启用' : '已停用'}
-                  </StatusBadge>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
+      <PermissionDetailPanel permission={permission} />
     </Drawer>
   )
 }

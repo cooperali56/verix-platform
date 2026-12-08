@@ -222,3 +222,22 @@
     flex: 0 0 auto;
   }
 }
+
+.select {
+  min-height: var(--vx-control-md);
+  max-width: 220px;
+  padding: 0 var(--vx-space-2);
+  color: var(--vx-color-text-primary);
+  background: var(--vx-color-bg-canvas);
+  border: 1px solid var(--vx-color-border-control);
+  border-radius: var(--vx-radius-sm);
+}
+
+.relationLink {
+  color: var(--vx-color-link);
+}
+
+.relationLink:hover {
+  color: var(--vx-color-link-hover);
+  text-decoration: underline;
+}

@@ -1,4 +1,5 @@
 import {
+  ArrowUpRight,
   Plus,
   RefreshCw,
   Shield,
@@ -6,7 +7,16 @@ import {
   ShieldX,
   Users,
 } from 'lucide-react'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react'
+import { Link } from 'react-router-dom'
 
 import {
   Button,
@@ -19,9 +29,6 @@ import {
   ErrorState,
   FormField,
   Input,
-  ManagementPage,
-  MetricCard,
-  MetricOverview,
   PageSection,
   Pagination,
   RowActionMenu,
@@ -40,8 +47,8 @@ import {
   type PermissionDetails,
 } from '@/modules/permissions/api'
 import { isApiError } from '@/shared/api'
+import { readSessionState, writeSessionState } from '@/shared/lib/session-state'
 import { useApiResource } from '@/shared/hooks/use-api-resource'
-import { useDocumentTitle } from '@/shared/lib/use-document-title'
 
 import {
   createRole,
@@ -55,11 +62,21 @@ import {
   type RoleDetails,
   type RoleMember,
 } from './api'
+import inspectorStyles from '@/modules/access/access-inspector.module.css'
+
 import styles from './roles-page.module.css'
 
 type StatusFilter = 'all' | 'enabled' | 'disabled'
 type TypeFilter = 'all' | 'builtin' | 'custom'
 const PAGE_SIZE = 20
+const ROLES_STATE_KEY = 'verix-access-roles-state'
+const DEFAULT_ROLES_STATE = {
+  search: '',
+  status: 'all' as StatusFilter,
+  type: 'all' as TypeFilter,
+  page: 1,
+  pageSize: PAGE_SIZE,
+}
 
 type ConfirmState =
   | { kind: 'enable' | 'disable'; role: RoleDetails }
@@ -74,431 +91,479 @@ function formatDate(value: string): string {
   }).format(new Date(value))
 }
 
-export function RolesPage() {
-  useDocumentTitle('角色管理 · VERIX')
-  const { state } = useAuth()
-  const { toast } = useToast()
-  const user = state.status === 'authenticated' ? state.user : null
-  const canCreate = hasPermission(user, 'role:create')
-  const canUpdate = hasPermission(user, 'role:update')
-  const canDelete = hasPermission(user, 'role:delete')
-  const canReadUsers = hasPermission(user, 'user:read')
+export type RolesPageProps = {
+  onSelectRole?: (role: RoleDetails) => void
+  selectedRoleId?: string
+  initialSearch?: string
+  autoSelect?: boolean
+  onDataChanged?: () => void
+}
 
-  const [searchDraft, setSearchDraft] = useState('')
-  const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
-  const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(PAGE_SIZE)
-  const [editor, setEditor] = useState<RoleDetails | 'create' | null>(null)
-  const [detail, setDetail] = useState<RoleDetails | null>(null)
-  const [confirm, setConfirm] = useState<ConfirmState>(null)
-  const [confirmLoading, setConfirmLoading] = useState(false)
-  const searchTimer = useRef<number | undefined>(undefined)
+export type RolesHandle = {
+  editRole: (target: RoleDetails) => void
+  toggleRoleStatus: (target: RoleDetails) => void
+  removeRole: (target: RoleDetails) => void
+}
 
-  useEffect(() => () => window.clearTimeout(searchTimer.current), [])
-
-  const roles = useApiResource(
-    `roles:${search}:${statusFilter}:${typeFilter}:${page}:${pageSize}`,
-    (signal) =>
-      queryRoles(
-        {
-          q: search,
-          enabled:
-            statusFilter === 'all' ? undefined : statusFilter === 'enabled',
-          builtin: typeFilter === 'all' ? undefined : typeFilter === 'builtin',
-          limit: pageSize,
-          offset: (page - 1) * pageSize,
-        },
-        signal,
-      ),
-  )
-
-  const items = roles.status === 'success' ? roles.data.roles : []
-  const stats = roles.status === 'success' ? roles.data.stats : null
-  const total = roles.status === 'success' ? roles.data.total : 0
-  const permissionCatalog =
-    roles.status === 'success' ? roles.data.permissions : []
-
-  function refresh() {
-    roles.reload()
-  }
-
-  function applySearch(value = searchDraft) {
-    const next = value.trim()
-    if (next === search) return
-    setSearch(next)
-    setPage(1)
-  }
-
-  function scheduleSearch(value: string) {
-    setSearchDraft(value)
-    window.clearTimeout(searchTimer.current)
-    searchTimer.current = window.setTimeout(() => applySearch(value), 350)
-  }
-
-  function selectStatus(value: StatusFilter) {
-    setStatusFilter(value)
-    setPage(1)
-  }
-
-  function selectType(value: TypeFilter) {
-    setTypeFilter(value)
-    setPage(1)
-  }
-
-  const columns: DataColumn<RoleDetails>[] = [
+export const RolesPage = forwardRef<RolesHandle, RolesPageProps>(
+  function RolesPage(
     {
-      id: 'role',
-      header: '角色',
-      width: '27%',
-      cell: (row) => (
-        <div className={styles.roleIdentity}>
-          <span
-            className={styles.roleIcon}
-            data-builtin={row.builtin}
-            aria-hidden="true"
-          >
-            {row.builtin ? <ShieldCheck size={16} /> : <Shield size={16} />}
-          </span>
-          <div className={styles.roleCopy}>
-            <strong>{roleLabel(row)}</strong>
-            <span>{row.name}</span>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: 'number',
-      header: '编号',
-      width: '126px',
-      cell: (row) => <code className={styles.mono}>{row.business_number}</code>,
-    },
-    {
-      id: 'type',
-      header: '类型',
-      width: '92px',
-      cell: (row) => (
-        <StatusBadge tone={row.builtin ? 'info' : 'neutral'}>
-          {row.builtin ? '内置' : '自定义'}
-        </StatusBadge>
-      ),
-    },
-    {
-      id: 'members',
-      header: '关联用户',
-      width: '96px',
-      cell: (row) => (
-        <button
-          type="button"
-          className={styles.countButton}
-          onClick={() => setDetail(row)}
-        >
-          {row.user_count} 人
-        </button>
-      ),
-    },
-    {
-      id: 'permissions',
-      header: '权限项',
-      width: '88px',
-      cell: (row) => (
-        <button
-          type="button"
-          className={styles.countButton}
-          onClick={() => (row.builtin ? setDetail(row) : setEditor(row))}
-        >
-          {row.permission_count} 项
-        </button>
-      ),
-    },
-    {
-      id: 'status',
-      header: '状态',
-      width: '84px',
-      cell: (row) => (
-        <StatusBadge tone={row.enabled ? 'success' : 'neutral'}>
-          {row.enabled ? '启用' : '已停用'}
-        </StatusBadge>
-      ),
-    },
-    {
-      id: 'created',
-      header: '创建时间',
-      width: '116px',
-      cell: (row) => (
-        <span className={styles.muted}>{formatDate(row.created_at)}</span>
-      ),
-    },
-    {
-      id: 'actions',
-      header: '操作',
-      width: '48px',
-      cell: (row) => (
-        <RowActionMenu
-          label={`${roleLabel(row)} 操作`}
-          actions={roleActions(row)}
-        />
-      ),
-    },
-  ]
+      onSelectRole,
+      selectedRoleId,
+      initialSearch = '',
+      autoSelect = false,
+      onDataChanged,
+    }: RolesPageProps = {},
+    ref,
+  ) {
+    const { state } = useAuth()
+    const { toast } = useToast()
+    const user = state.status === 'authenticated' ? state.user : null
+    const canCreate = hasPermission(user, 'role:create')
+    const canUpdate = hasPermission(user, 'role:update')
+    const canDelete = hasPermission(user, 'role:delete')
+    const canReadUsers = hasPermission(user, 'user:read')
+    const stateKey = `${ROLES_STATE_KEY}:${user?.id ?? 'anonymous'}`
 
-  function roleActions(row: RoleDetails): RowAction[] {
-    const actions: RowAction[] = [
+    const [initialState] = useState(() =>
+      readSessionState(stateKey, DEFAULT_ROLES_STATE),
+    )
+    const hasInitialSearch = initialSearch.length > 0
+    const [searchDraft, setSearchDraft] = useState(
+      hasInitialSearch ? initialSearch : initialState.search,
+    )
+    const [search, setSearch] = useState(
+      hasInitialSearch ? initialSearch : initialState.search,
+    )
+    const [statusFilter, setStatusFilter] = useState<StatusFilter>(
+      hasInitialSearch ? 'all' : initialState.status,
+    )
+    const [typeFilter, setTypeFilter] = useState<TypeFilter>(
+      hasInitialSearch ? 'all' : initialState.type,
+    )
+    const [page, setPage] = useState(
+      hasInitialSearch ? 1 : Math.max(1, initialState.page),
+    )
+    const [pageSize, setPageSize] = useState(
+      initialState.pageSize > 0 ? initialState.pageSize : PAGE_SIZE,
+    )
+
+    useEffect(() => {
+      writeSessionState(stateKey, {
+        search,
+        status: statusFilter,
+        type: typeFilter,
+        page,
+        pageSize,
+      })
+    }, [stateKey, search, statusFilter, typeFilter, page, pageSize])
+    const [editor, setEditor] = useState<RoleDetails | 'create' | null>(null)
+    const [detail, setDetail] = useState<RoleDetails | null>(null)
+    const [confirm, setConfirm] = useState<ConfirmState>(null)
+    const [confirmLoading, setConfirmLoading] = useState(false)
+    const searchTimer = useRef<number | undefined>(undefined)
+
+    useEffect(() => () => window.clearTimeout(searchTimer.current), [])
+
+    const roles = useApiResource(
+      `roles:${search}:${statusFilter}:${typeFilter}:${page}:${pageSize}`,
+      (signal) =>
+        queryRoles(
+          {
+            q: search,
+            enabled:
+              statusFilter === 'all' ? undefined : statusFilter === 'enabled',
+            builtin:
+              typeFilter === 'all' ? undefined : typeFilter === 'builtin',
+            limit: pageSize,
+            offset: (page - 1) * pageSize,
+          },
+          signal,
+        ),
+    )
+
+    const items = useMemo(() => roles.data?.roles ?? [], [roles.data])
+    const total = roles.status === 'success' ? roles.data.total : 0
+
+    useEffect(() => {
+      if (!autoSelect || !onSelectRole || selectedRoleId) return
+      const first = items[0]
+      if (first) onSelectRole(first)
+    }, [autoSelect, items, onSelectRole, selectedRoleId])
+
+    const permissionCatalog =
+      roles.status === 'success' ? roles.data.permissions : []
+
+    function refresh() {
+      roles.reload()
+      onDataChanged?.()
+    }
+
+    function applySearch(value = searchDraft) {
+      const next = value.trim()
+      if (next === search) return
+      setSearch(next)
+      setPage(1)
+    }
+
+    function scheduleSearch(value: string) {
+      setSearchDraft(value)
+      window.clearTimeout(searchTimer.current)
+      searchTimer.current = window.setTimeout(() => applySearch(value), 350)
+    }
+
+    function selectStatus(value: StatusFilter) {
+      setStatusFilter(value)
+      setPage(1)
+    }
+
+    function selectType(value: TypeFilter) {
+      setTypeFilter(value)
+      setPage(1)
+    }
+
+    const columns: DataColumn<RoleDetails>[] = [
       {
-        id: 'detail',
-        label: '查看详情',
-        onSelect: () => setDetail(row),
+        id: 'role',
+        header: '角色',
+        width: '27%',
+        cell: (row) => (
+          <div className={styles.roleIdentity}>
+            <span
+              className={styles.roleIcon}
+              data-builtin={row.builtin}
+              aria-hidden="true"
+            >
+              {row.builtin ? <ShieldCheck size={16} /> : <Shield size={16} />}
+            </span>
+            <div className={styles.roleCopy}>
+              <strong>{roleLabel(row)}</strong>
+              <span>{row.name}</span>
+            </div>
+          </div>
+        ),
+      },
+      {
+        id: 'type',
+        header: '类型',
+        width: '92px',
+        cell: (row) => (
+          <StatusBadge tone={row.builtin ? 'info' : 'neutral'}>
+            {row.builtin ? '内置' : '自定义'}
+          </StatusBadge>
+        ),
+      },
+      {
+        id: 'members',
+        header: '关联用户',
+        width: '96px',
+        cell: (row) => (
+          <button
+            type="button"
+            className={styles.countButton}
+            onClick={() => setDetail(row)}
+          >
+            {row.user_count} 人
+          </button>
+        ),
+      },
+      {
+        id: 'permissions',
+        header: '权限项',
+        width: '88px',
+        cell: (row) => (
+          <button
+            type="button"
+            className={styles.countButton}
+            onClick={() => (row.builtin ? setDetail(row) : setEditor(row))}
+          >
+            {row.permission_count} 项
+          </button>
+        ),
+      },
+      {
+        id: 'status',
+        header: '状态',
+        width: '84px',
+        cell: (row) => (
+          <StatusBadge tone={row.enabled ? 'success' : 'neutral'}>
+            {row.enabled ? '启用' : '已停用'}
+          </StatusBadge>
+        ),
+      },
+      {
+        id: 'created',
+        header: '创建时间',
+        width: '116px',
+        cell: (row) => (
+          <span className={styles.muted}>{formatDate(row.created_at)}</span>
+        ),
+      },
+      {
+        id: 'actions',
+        header: '操作',
+        width: '48px',
+        cell: (row) => (
+          <RowActionMenu
+            label={`${roleLabel(row)} 操作`}
+            actions={roleActions(row)}
+          />
+        ),
       },
     ]
-    if (canUpdate && !row.builtin) {
-      actions.push(
-        {
-          id: 'edit',
-          label: '编辑角色',
-          onSelect: () => setEditor(row),
-        },
-        {
-          id: 'permissions',
-          label: '配置权限',
-          onSelect: () => setEditor(row),
-        },
-        {
-          id: 'status',
-          label: row.enabled ? '停用角色' : '启用角色',
-          tone: row.enabled ? 'danger' : 'default',
-          onSelect: () =>
-            setConfirm({ kind: row.enabled ? 'disable' : 'enable', role: row }),
-        },
-      )
-    }
-    if (canDelete && !row.builtin) {
-      actions.push({
-        id: 'delete',
-        label: '删除角色',
-        tone: 'danger',
-        onSelect: () => setConfirm({ kind: 'delete', role: row }),
-      })
-    }
-    return actions
-  }
 
-  async function handleConfirm() {
-    if (!confirm || confirmLoading) return
-    setConfirmLoading(true)
-    try {
-      if (confirm.kind === 'delete') {
-        await deleteRole(confirm.role.id)
-        toast({
-          tone: 'success',
-          title: '角色已删除',
-          description: roleLabel(confirm.role),
-        })
-      } else {
-        await setRoleStatus(confirm.role.id, confirm.kind === 'enable')
-        toast({
-          tone: 'success',
-          title: confirm.kind === 'enable' ? '角色已启用' : '角色已停用',
-          description: roleLabel(confirm.role),
+    function roleActions(row: RoleDetails): RowAction[] {
+      const actions: RowAction[] = [
+        {
+          id: 'detail',
+          label: '查看详情',
+          onSelect: () => (onSelectRole ? onSelectRole(row) : setDetail(row)),
+        },
+      ]
+      if (canUpdate && !row.builtin) {
+        actions.push(
+          {
+            id: 'edit',
+            label: '编辑角色',
+            onSelect: () => setEditor(row),
+          },
+          {
+            id: 'permissions',
+            label: '配置权限',
+            onSelect: () => setEditor(row),
+          },
+          {
+            id: 'status',
+            label: row.enabled ? '停用角色' : '启用角色',
+            tone: row.enabled ? 'danger' : 'default',
+            onSelect: () =>
+              setConfirm({
+                kind: row.enabled ? 'disable' : 'enable',
+                role: row,
+              }),
+          },
+        )
+      }
+      if (canDelete && !row.builtin) {
+        actions.push({
+          id: 'delete',
+          label: '删除角色',
+          tone: 'danger',
+          onSelect: () => setConfirm({ kind: 'delete', role: row }),
         })
       }
-      setConfirm(null)
-      roles.reload()
-    } catch (caught) {
-      toast({
-        tone: 'danger',
-        title: '操作失败',
-        description: isApiError(caught) ? caught.message : '请稍后重试。',
-      })
-    } finally {
-      setConfirmLoading(false)
+      return actions
     }
-  }
 
-  return (
-    <ManagementPage
-      title="角色管理"
-      description="管理角色及其权限授权，统一控制用户可访问的功能。"
-      actions={
-        canCreate ? (
-          <Button leadingIcon={Plus} onClick={() => setEditor('create')}>
-            新建角色
-          </Button>
-        ) : null
+    async function handleConfirm() {
+      if (!confirm || confirmLoading) return
+      setConfirmLoading(true)
+      try {
+        if (confirm.kind === 'delete') {
+          await deleteRole(confirm.role.id)
+          toast({
+            tone: 'success',
+            title: '角色已删除',
+            description: roleLabel(confirm.role),
+          })
+        } else {
+          await setRoleStatus(confirm.role.id, confirm.kind === 'enable')
+          toast({
+            tone: 'success',
+            title: confirm.kind === 'enable' ? '角色已启用' : '角色已停用',
+            description: roleLabel(confirm.role),
+          })
+        }
+        setConfirm(null)
+        refresh()
+      } catch (caught) {
+        toast({
+          tone: 'danger',
+          title: '操作失败',
+          description: isApiError(caught) ? caught.message : '请稍后重试。',
+        })
+      } finally {
+        setConfirmLoading(false)
       }
-      metrics={
-        <MetricOverview>
-          <MetricCard
-            variant="primary"
-            label="角色总数"
-            value={stats?.total ?? '—'}
-            hint="全部已登记角色"
-            icon={Users}
-            loading={roles.status === 'loading'}
-          />
-          <MetricCard
-            variant="success"
-            label="启用角色"
-            value={stats?.enabled ?? '—'}
-            hint="可参与有效授权"
-            icon={ShieldCheck}
-            loading={roles.status === 'loading'}
-          />
-          <MetricCard
-            variant="intelligence"
-            label="内置角色"
-            value={stats?.builtin ?? '—'}
-            hint="由系统维护"
-            icon={Shield}
-            loading={roles.status === 'loading'}
-          />
-        </MetricOverview>
-      }
-    >
-      <Surface className={styles.listSurface}>
-        <PageSection title="角色列表">
-          <DataToolbar>
-            <SearchInput
-              label="搜索角色"
-              value={searchDraft}
-              onChange={scheduleSearch}
-              onSubmit={() => applySearch()}
-              placeholder="角色名称、标识或编号"
-            />
-            <SegmentedFilter
-              label="状态"
-              value={statusFilter}
-              onChange={selectStatus}
-              options={[
-                { value: 'all', label: '全部' },
-                { value: 'enabled', label: '启用' },
-                { value: 'disabled', label: '已停用' },
-              ]}
-            />
-            <select
-              className={styles.select}
-              aria-label="角色类型"
-              value={typeFilter}
-              onChange={(event) => selectType(event.target.value as TypeFilter)}
+    }
+
+    useImperativeHandle(
+      ref,
+      () => ({
+        editRole: (target) => setEditor(target),
+        toggleRoleStatus: (target) =>
+          setConfirm({
+            kind: target.enabled ? 'disable' : 'enable',
+            role: target,
+          }),
+        removeRole: (target) => setConfirm({ kind: 'delete', role: target }),
+      }),
+      [],
+    )
+
+    return (
+      <>
+        <Surface variant="open" className={styles.listSurface}>
+          <PageSection title="角色列表">
+            <DataToolbar
+              actions={
+                canCreate ? (
+                  <Button
+                    leadingIcon={Plus}
+                    onClick={() => setEditor('create')}
+                  >
+                    新建角色
+                  </Button>
+                ) : undefined
+              }
             >
-              <option value="all">全部类型</option>
-              <option value="builtin">内置角色</option>
-              <option value="custom">自定义角色</option>
-            </select>
-            <Button
-              variant="ghost"
-              size="sm"
-              leadingIcon={RefreshCw}
-              onClick={refresh}
-            >
-              刷新
-            </Button>
-          </DataToolbar>
-
-          {roles.status === 'error' ? (
-            isApiError(roles.error) && roles.error.status === 403 ? (
-              <EmptyState
-                size="compact"
-                icon={ShieldX}
-                title="无权限查看角色"
-                description="当前账号缺少 role:read 权限。"
+              <SearchInput
+                label="搜索角色"
+                value={searchDraft}
+                onChange={scheduleSearch}
+                onSubmit={() => applySearch()}
+                placeholder="角色名称、标识或编号"
               />
-            ) : (
-              <ErrorState
-                title="角色列表加载失败"
-                description={roles.error.message}
-                onRetry={roles.reload}
+              <SegmentedFilter
+                label="状态"
+                value={statusFilter}
+                onChange={selectStatus}
+                options={[
+                  { value: 'all', label: '全部' },
+                  { value: 'enabled', label: '启用' },
+                  { value: 'disabled', label: '已停用' },
+                ]}
               />
-            )
-          ) : (
-            <>
-              <DataTable
-                columns={columns}
-                rows={items}
-                rowKey={(row) => row.id}
-                caption="角色列表"
-                loading={roles.status === 'loading'}
-                emptyTitle="没有匹配的角色"
-                emptyDescription="调整搜索条件或创建第一个角色。"
-              />
-              <Pagination
-                page={page}
-                pageSize={pageSize}
-                total={total}
-                onPageChange={(next) => setPage(next)}
-                onPageSizeChange={(next) => {
-                  setPageSize(next)
-                  setPage(1)
-                }}
-              />
-            </>
-          )}
-        </PageSection>
-      </Surface>
-
-      {editor ? (
-        <RoleEditor
-          key={editor === 'create' ? 'create' : editor.id}
-          role={editor === 'create' ? undefined : editor}
-          availablePermissions={permissionCatalog}
-          protectedPermissions={
-            roles.status === 'success' ? roles.data.protected_permissions : []
-          }
-          canReadPermissions={hasPermission(user, 'permission:read')}
-          onClose={() => setEditor(null)}
-          onSaved={() => {
-            setEditor(null)
-            roles.reload()
-            toast({ tone: 'success', title: '角色已保存' })
-          }}
-        />
-      ) : null}
-
-      {detail ? (
-        <RoleDetailDrawer
-          role={detail}
-          canReadUsers={canReadUsers}
-          onClose={() => setDetail(null)}
-          onEdit={
-            canUpdate && !detail.builtin
-              ? () => {
-                  setDetail(null)
-                  setEditor(detail)
+              <select
+                className={styles.select}
+                aria-label="角色类型"
+                value={typeFilter}
+                onChange={(event) =>
+                  selectType(event.target.value as TypeFilter)
                 }
-              : undefined
-          }
-        />
-      ) : null}
+              >
+                <option value="all">全部类型</option>
+                <option value="builtin">内置角色</option>
+                <option value="custom">自定义角色</option>
+              </select>
+              <Button
+                variant="ghost"
+                size="sm"
+                leadingIcon={RefreshCw}
+                onClick={refresh}
+              >
+                刷新
+              </Button>
+            </DataToolbar>
 
-      <ConfirmDialog
-        open={Boolean(confirm)}
-        title={
-          confirm?.kind === 'delete'
-            ? '删除角色'
-            : confirm?.kind === 'enable'
-              ? '启用角色'
-              : '停用角色'
-        }
-        description={
-          confirm
-            ? confirm.kind === 'delete'
-              ? `删除“${roleLabel(confirm.role)}”将移除其权限授权；有关联用户时服务端会拒绝。`
-              : confirm.kind === 'enable'
-                ? `启用“${roleLabel(confirm.role)}”后，已有绑定将重新参与授权。`
-                : `停用“${roleLabel(confirm.role)}”后，关联用户将不再通过该角色获得权限，绑定关系保留。`
-            : ''
-        }
-        confirmLabel={confirm?.kind === 'delete' ? '删除' : '确认'}
-        tone="danger"
-        loading={confirmLoading}
-        onClose={() => {
-          if (!confirmLoading) setConfirm(null)
-        }}
-        onConfirm={handleConfirm}
-      />
-    </ManagementPage>
-  )
-}
+            {roles.status === 'error' ? (
+              isApiError(roles.error) && roles.error.status === 403 ? (
+                <EmptyState
+                  size="compact"
+                  icon={ShieldX}
+                  title="无权限查看角色"
+                  description="当前账号缺少 role:read 权限。"
+                />
+              ) : (
+                <ErrorState
+                  title="角色列表加载失败"
+                  description={roles.error.message}
+                  onRetry={roles.reload}
+                />
+              )
+            ) : (
+              <>
+                <DataTable
+                  columns={columns}
+                  rows={items}
+                  rowKey={(row) => row.id}
+                  caption="角色列表"
+                  selectedKey={selectedRoleId}
+                  onRowSelect={onSelectRole}
+                  loading={roles.status === 'loading'}
+                  emptyTitle="没有匹配的角色"
+                  emptyDescription="调整搜索条件或创建第一个角色。"
+                />
+                <Pagination
+                  page={page}
+                  pageSize={pageSize}
+                  total={total}
+                  onPageChange={(next) => setPage(next)}
+                  onPageSizeChange={(next) => {
+                    setPageSize(next)
+                    setPage(1)
+                  }}
+                />
+              </>
+            )}
+          </PageSection>
+        </Surface>
+
+        {editor ? (
+          <RoleEditor
+            key={editor === 'create' ? 'create' : editor.id}
+            role={editor === 'create' ? undefined : editor}
+            availablePermissions={permissionCatalog}
+            protectedPermissions={
+              roles.status === 'success' ? roles.data.protected_permissions : []
+            }
+            canReadPermissions={hasPermission(user, 'permission:read')}
+            onClose={() => setEditor(null)}
+            onSaved={(saved) => {
+              setEditor(null)
+              refresh()
+              onSelectRole?.(saved)
+              toast({ tone: 'success', title: '角色已保存' })
+            }}
+          />
+        ) : null}
+
+        {detail ? (
+          <RoleDetailDrawer
+            role={detail}
+            canReadUsers={canReadUsers}
+            onClose={() => setDetail(null)}
+            onEdit={
+              canUpdate && !detail.builtin
+                ? () => {
+                    setDetail(null)
+                    setEditor(detail)
+                  }
+                : undefined
+            }
+          />
+        ) : null}
+
+        <ConfirmDialog
+          open={Boolean(confirm)}
+          title={
+            confirm?.kind === 'delete'
+              ? '删除角色'
+              : confirm?.kind === 'enable'
+                ? '启用角色'
+                : '停用角色'
+          }
+          description={
+            confirm
+              ? confirm.kind === 'delete'
+                ? `删除“${roleLabel(confirm.role)}”将移除其权限授权；有关联用户时服务端会拒绝。`
+                : confirm.kind === 'enable'
+                  ? `启用“${roleLabel(confirm.role)}”后，已有绑定将重新参与授权。`
+                  : `停用“${roleLabel(confirm.role)}”后，关联用户将不再通过该角色获得权限，绑定关系保留。`
+              : ''
+          }
+          confirmLabel={confirm?.kind === 'delete' ? '删除' : '确认'}
+          tone="danger"
+          loading={confirmLoading}
+          onClose={() => {
+            if (!confirmLoading) setConfirm(null)
+          }}
+          onConfirm={handleConfirm}
+        />
+      </>
+    )
+  },
+)
 
 function RoleEditor({
   role,
@@ -513,7 +578,7 @@ function RoleEditor({
   protectedPermissions: RoleCatalog['protected_permissions']
   canReadPermissions: boolean
   onClose: () => void
-  onSaved: () => void
+  onSaved: (role: RoleDetails) => void
 }) {
   const { toast } = useToast()
   const [name, setName] = useState(role?.name ?? '')
@@ -564,9 +629,10 @@ function RoleEditor({
         description: description.trim() || null,
         permissions: selected,
       }
-      if (role) await updateRole(role.id, input)
-      else await createRole(input)
-      onSaved()
+      const saved = role
+        ? await updateRole(role.id, input)
+        : await createRole(input)
+      onSaved(saved)
     } catch (caught) {
       const message = isApiError(caught)
         ? caught.status === 409
@@ -738,6 +804,203 @@ function PermissionGroup({
   )
 }
 
+export function RoleDetailPanel({
+  role,
+  canReadUsers,
+  permissions,
+  onConfigure,
+}: {
+  role: RoleDetails
+  canReadUsers: boolean
+  permissions?: PermissionDetails[]
+  onConfigure?: () => void
+}) {
+  const users = useApiResource(
+    `role-users:${role.id}`,
+    (signal) => getRoleUsers(role.id, signal),
+    canReadUsers,
+  )
+  const granted = new Set(role.permissions)
+  const distribution = (permissions ?? [])
+    .reduce<string[]>((modules, permission) => {
+      if (!modules.includes(permission.module)) modules.push(permission.module)
+      return modules
+    }, [])
+    .map((module) => {
+      const modulePermissions = (permissions ?? []).filter(
+        (permission) => permission.module === module,
+      )
+      return {
+        module,
+        total: modulePermissions.length,
+        granted: modulePermissions.filter((permission) =>
+          granted.has(permission.code),
+        ).length,
+      }
+    })
+    .filter((item) => item.granted > 0)
+
+  function moduleTone(module: string) {
+    if (module === '用户与权限') return 'intelligence'
+    if (module === '系统设置') return 'information'
+    if (module === '审计') return 'warning'
+    if (module === '任务') return 'success'
+    return 'neutral'
+  }
+
+  return (
+    <>
+      <div className={inspectorStyles.identity}>
+        <span
+          className={inspectorStyles.avatar}
+          data-tone={role.builtin ? 'intelligence' : 'information'}
+          aria-hidden="true"
+        >
+          {role.builtin ? (
+            <ShieldCheck size={24} aria-hidden="true" />
+          ) : (
+            <Shield size={24} aria-hidden="true" />
+          )}
+        </span>
+        <div className={inspectorStyles.identityCopy}>
+          <h2 className={inspectorStyles.title}>{roleLabel(role)}</h2>
+          <span className={inspectorStyles.code}>{role.name}</span>
+        </div>
+      </div>
+
+      <div className={inspectorStyles.lines}>
+        <div className={inspectorStyles.line}>
+          <span className={inspectorStyles.lineLabel}>标识</span>
+          <span className={inspectorStyles.lineValue}>{role.name}</span>
+        </div>
+        <div className={inspectorStyles.line}>
+          <span className={inspectorStyles.lineLabel}>类型</span>
+          <span className={inspectorStyles.lineValue}>
+            <StatusBadge tone={role.builtin ? 'intelligence' : 'neutral'}>
+              {role.builtin ? '内置' : '自定义'}
+            </StatusBadge>
+          </span>
+        </div>
+        <div className={inspectorStyles.line}>
+          <span className={inspectorStyles.lineLabel}>状态</span>
+          <span className={inspectorStyles.lineValue}>
+            <StatusBadge tone={role.enabled ? 'success' : 'neutral'}>
+              {role.enabled ? '启用' : '已停用'}
+            </StatusBadge>
+          </span>
+        </div>
+        <div className={inspectorStyles.line}>
+          <span className={inspectorStyles.lineLabel}>业务编号</span>
+          <span className={inspectorStyles.lineValue}>
+            {role.business_number}
+          </span>
+        </div>
+      </div>
+
+      {role.description ? (
+        <p className={inspectorStyles.description}>{role.description}</p>
+      ) : null}
+
+      <section className={inspectorStyles.section}>
+        <div className={inspectorStyles.sectionHead}>
+          <h3 className={inspectorStyles.sectionTitle}>关联用户</h3>
+          <StatusBadge tone="info">{role.user_count} 个</StatusBadge>
+        </div>
+        {!canReadUsers ? (
+          <p className={inspectorStyles.emptyRelation}>
+            当前账号缺少 user:read，无法查看用户明细。
+          </p>
+        ) : users.status === 'loading' ? (
+          <Skeleton lines={3} />
+        ) : users.status === 'error' ? (
+          <p className={inspectorStyles.emptyRelation}>用户明细加载失败。</p>
+        ) : (users.data ?? []).length === 0 ? (
+          <p className={inspectorStyles.emptyRelation}>尚未分配该角色。</p>
+        ) : (
+          <div className={inspectorStyles.relations}>
+            {(users.data ?? []).map((member: RoleMember) => (
+              <Link
+                key={member.id}
+                className={inspectorStyles.relation}
+                to={`/app/settings/users?q=${encodeURIComponent(member.username)}&focus=1`}
+              >
+                <span className={inspectorStyles.relationMain}>
+                  <span
+                    className={inspectorStyles.relationIcon}
+                    data-tone="information"
+                  >
+                    <Users size={14} aria-hidden="true" />
+                  </span>
+                  <span className={inspectorStyles.relationCopy}>
+                    <span className={inspectorStyles.relationLabel}>
+                      {member.display_name || member.username}
+                    </span>
+                    <span className={inspectorStyles.relationMeta}>
+                      {member.business_number}
+                    </span>
+                  </span>
+                </span>
+                <ArrowUpRight
+                  size={14}
+                  className={inspectorStyles.relationArrow}
+                  aria-hidden="true"
+                />
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className={inspectorStyles.section}>
+        <div className={inspectorStyles.sectionHead}>
+          <h3 className={inspectorStyles.sectionTitle}>已授予权限</h3>
+          <strong className={inspectorStyles.grantCount}>
+            {role.permissions.length}
+          </strong>
+        </div>
+        {role.permissions.length === 0 ? (
+          <p className={inspectorStyles.emptyRelation}>暂未授予权限。</p>
+        ) : distribution.length > 0 ? (
+          distribution.map((item) => (
+            <div
+              key={item.module}
+              className={inspectorStyles.moduleRow}
+              data-tone={moduleTone(item.module)}
+            >
+              <span>{item.module}</span>
+              <span className={inspectorStyles.moduleValue}>
+                <span className={inspectorStyles.bar}>
+                  <span
+                    style={{
+                      width: `${(item.granted / item.total) * 100}%`,
+                      background: 'var(--tone)',
+                    }}
+                  />
+                </span>
+                <span className={inspectorStyles.moduleCount}>
+                  {item.granted}
+                </span>
+              </span>
+            </div>
+          ))
+        ) : (
+          <div className={inspectorStyles.relations}>
+            {role.permissions.map((permission) => (
+              <span key={permission} className={inspectorStyles.code}>
+                {permission}
+              </span>
+            ))}
+          </div>
+        )}
+        {onConfigure ? (
+          <Button variant="secondary" size="sm" onClick={onConfigure}>
+            配置权限
+          </Button>
+        ) : null}
+      </section>
+    </>
+  )
+}
 function RoleDetailDrawer({
   role,
   canReadUsers,
@@ -749,11 +1012,6 @@ function RoleDetailDrawer({
   onClose: () => void
   onEdit?: () => void
 }) {
-  const users = useApiResource(
-    `role-users:${role.id}`,
-    (signal) => getRoleUsers(role.id, signal),
-    canReadUsers,
-  )
   return (
     <Drawer
       open
@@ -772,76 +1030,7 @@ function RoleDetailDrawer({
         ) : undefined
       }
     >
-      <div className={styles.detail}>
-        <dl>
-          <div>
-            <dt>角色标识</dt>
-            <dd className={styles.mono}>{role.name}</dd>
-          </div>
-          <div>
-            <dt>业务编号</dt>
-            <dd className={styles.mono}>{role.business_number}</dd>
-          </div>
-          <div>
-            <dt>类型</dt>
-            <dd>{role.builtin ? '内置角色' : '自定义角色'}</dd>
-          </div>
-          <div>
-            <dt>状态</dt>
-            <dd>
-              <StatusBadge tone={role.enabled ? 'success' : 'neutral'}>
-                {role.enabled ? '启用' : '已停用'}
-              </StatusBadge>
-            </dd>
-          </div>
-          <div>
-            <dt>描述</dt>
-            <dd>{role.description || '未设置'}</dd>
-          </div>
-          <div>
-            <dt>权限项</dt>
-            <dd>{role.permission_count} 项</dd>
-          </div>
-        </dl>
-        <section>
-          <h3>权限授权</h3>
-          <div className={styles.permissionTags}>
-            {role.permissions.length === 0
-              ? '未授权'
-              : role.permissions.map((permission) => (
-                  <code key={permission} className={styles.mono}>
-                    {permission}
-                  </code>
-                ))}
-          </div>
-        </section>
-        <section>
-          <h3>关联用户（{role.user_count}）</h3>
-          {!canReadUsers ? (
-            <p className={styles.muted}>
-              当前账号缺少 user:read，无法查看用户明细。
-            </p>
-          ) : users.status === 'loading' ? (
-            <Skeleton lines={3} />
-          ) : users.status === 'error' ? (
-            <p className={styles.muted}>用户明细加载失败。</p>
-          ) : (users.data ?? []).length === 0 ? (
-            <p className={styles.muted}>尚未分配该角色。</p>
-          ) : (
-            <ul className={styles.memberList}>
-              {(users.data ?? []).map((member: RoleMember) => (
-                <li key={member.id}>
-                  <span>{member.display_name || member.username}</span>
-                  <span className={styles.mono}>{member.business_number}</span>
-                  <StatusBadge tone={member.enabled ? 'success' : 'neutral'}>
-                    {member.enabled ? '启用' : '已停用'}
-                  </StatusBadge>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
+      <RoleDetailPanel role={role} canReadUsers={canReadUsers} />
     </Drawer>
   )
 }

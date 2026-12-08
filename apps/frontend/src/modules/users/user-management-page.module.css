@@ -214,3 +214,12 @@
     padding: var(--vx-space-4);
   }
 }
+
+.relationLink {
+  color: var(--vx-color-link);
+}
+
+.relationLink:hover {
+  color: var(--vx-color-link-hover);
+  text-decoration: underline;
+}

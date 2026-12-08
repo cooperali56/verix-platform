@@ -1,14 +1,22 @@
 import {
   AlertCircle,
+  ArrowUpRight,
   KeyRound,
   RefreshCw,
+  Shield,
   ShieldX,
-  UserCheck,
   UserPlus,
-  Users,
-  UserX,
 } from 'lucide-react'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react'
+import { Link } from 'react-router-dom'
 
 import {
   Avatar,
@@ -19,9 +27,6 @@ import {
   Drawer,
   EmptyState,
   ErrorState,
-  ManagementPage,
-  MetricCard,
-  MetricOverview,
   RoleBadgeList,
   SegmentedFilter,
   FormField,
@@ -40,8 +45,8 @@ import {
 } from '@/design-system'
 import { hasPermission, useAuth } from '@/modules/auth'
 import { isApiError } from '@/shared/api'
+import { readSessionState, writeSessionState } from '@/shared/lib/session-state'
 import { useApiResource } from '@/shared/hooks/use-api-resource'
-import { useDocumentTitle } from '@/shared/lib/use-document-title'
 
 import {
   createOneTimeCredential,
@@ -60,6 +65,8 @@ import {
   type RoleCatalog,
   type UserDetails,
 } from './api'
+import inspectorStyles from '@/modules/access/access-inspector.module.css'
+
 import styles from './user-management-page.module.css'
 
 type StatusFilter = 'all' | 'enabled' | 'disabled'
@@ -83,9 +90,41 @@ type ConfirmState = {
 } | null
 
 const PAGE_SIZE = 20
+const USERS_STATE_KEY = 'verix-access-users-state'
+const DEFAULT_USERS_STATE = {
+  search: '',
+  status: 'all' as StatusFilter,
+  page: 1,
+  pageSize: PAGE_SIZE,
+}
 
-export function UserManagementPage() {
-  useDocumentTitle('用户管理 · VERIX')
+export type UserManagementPageProps = {
+  onSelectUser?: (user: UserDetails) => void
+  selectedUserId?: string
+  initialSearch?: string
+  autoSelect?: boolean
+  onDataChanged?: () => void
+}
+
+export type UserManagementHandle = {
+  editUser: (target: UserDetails) => void
+  assignRoles: (target: UserDetails) => void
+  toggleStatus: (target: UserDetails) => void
+}
+
+export const UserManagementPage = forwardRef<
+  UserManagementHandle,
+  UserManagementPageProps
+>(function UserManagementPage(
+  {
+    onSelectUser,
+    selectedUserId,
+    initialSearch = '',
+    autoSelect = false,
+    onDataChanged,
+  }: UserManagementPageProps = {},
+  ref,
+) {
   const { state } = useAuth()
   const { toast } = useToast()
   const user = state.status === 'authenticated' ? state.user : null
@@ -95,12 +134,36 @@ export function UserManagementPage() {
   const canStatus = hasPermission(user, 'user:status')
   const canReset = hasPermission(user, 'user:reset-password')
   const canReadRoles = hasPermission(user, 'role:read')
+  const stateKey = `${USERS_STATE_KEY}:${user?.id ?? 'anonymous'}`
 
-  const [searchDraft, setSearchDraft] = useState('')
-  const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(PAGE_SIZE)
+  const [initialState] = useState(() =>
+    readSessionState(stateKey, DEFAULT_USERS_STATE),
+  )
+  const hasInitialSearch = initialSearch.length > 0
+  const [searchDraft, setSearchDraft] = useState(
+    hasInitialSearch ? initialSearch : initialState.search,
+  )
+  const [search, setSearch] = useState(
+    hasInitialSearch ? initialSearch : initialState.search,
+  )
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>(
+    hasInitialSearch ? 'all' : initialState.status,
+  )
+  const [page, setPage] = useState(
+    hasInitialSearch ? 1 : Math.max(1, initialState.page),
+  )
+  const [pageSize, setPageSize] = useState(
+    initialState.pageSize > 0 ? initialState.pageSize : PAGE_SIZE,
+  )
+
+  useEffect(() => {
+    writeSessionState(stateKey, {
+      search,
+      status: statusFilter,
+      page,
+      pageSize,
+    })
+  }, [stateKey, search, statusFilter, page, pageSize])
   const [drawer, setDrawer] = useState<DrawerState>(null)
   const [confirm, setConfirm] = useState<ConfirmState>(null)
   const [confirmLoading, setConfirmLoading] = useState(false)
@@ -124,15 +187,20 @@ export function UserManagementPage() {
   )
   const roles = useApiResource('identity-roles', listRoles, canReadRoles)
 
-  const items = users.status === 'success' ? users.data.items : []
+  const items = useMemo(() => users.data?.items ?? [], [users.data])
   const total = users.status === 'success' ? users.data.total : 0
-  const enabledCount = items.filter((item) => item.enabled).length
-  const disabledCount = items.length - enabledCount
+
+  useEffect(() => {
+    if (!autoSelect || !onSelectUser || selectedUserId) return
+    const first = items[0]
+    if (first) onSelectUser(first)
+  }, [autoSelect, items, onSelectUser, selectedUserId])
   const roleOptions = roles.status === 'success' ? roles.data.roles : []
 
   function refresh() {
     users.reload()
     roles.reload()
+    onDataChanged?.()
   }
 
   function applySearch(value = searchDraft) {
@@ -167,12 +235,6 @@ export function UserManagementPage() {
           </div>
         </div>
       ),
-    },
-    {
-      id: 'number',
-      header: '编号',
-      cell: (row) => <code className={styles.mono}>{row.business_number}</code>,
-      width: '110px',
     },
     {
       id: 'roles',
@@ -227,7 +289,10 @@ export function UserManagementPage() {
       {
         id: 'detail',
         label: '查看详情',
-        onSelect: () => setDrawer({ kind: 'detail', user: row }),
+        onSelect: () =>
+          onSelectUser
+            ? onSelectUser(row)
+            : setDrawer({ kind: 'detail', user: row }),
       },
     ]
     if (canUpdate) {
@@ -293,7 +358,7 @@ export function UserManagementPage() {
       } else {
         await setUserStatus(confirm.user.id, confirm.kind === 'enable')
         setConfirm(null)
-        users.reload()
+        refresh()
         toast({
           tone: 'success',
           title: confirm.kind === 'enable' ? '账号已启用' : '账号已停用',
@@ -313,52 +378,36 @@ export function UserManagementPage() {
     }
   }
 
+  useImperativeHandle(
+    ref,
+    () => ({
+      editUser: (target) => setDrawer({ kind: 'edit', user: target }),
+      assignRoles: (target) => setDrawer({ kind: 'roles', user: target }),
+      toggleStatus: (target) =>
+        setConfirm({
+          kind: target.enabled ? 'disable' : 'enable',
+          user: target,
+        }),
+    }),
+    [],
+  )
+
   return (
-    <ManagementPage
-      title="用户账号"
-      description="管理账号资料、角色与访问状态。"
-      actions={
-        canCreate ? (
-          <Button
-            leadingIcon={UserPlus}
-            onClick={() => setDrawer({ kind: 'create' })}
-          >
-            新建用户
-          </Button>
-        ) : null
-      }
-      metrics={
-        <MetricOverview>
-          <MetricCard
-            variant="primary"
-            label="筛选结果"
-            value={total}
-            hint="当前搜索与筛选总量"
-            icon={Users}
-            loading={users.status === 'loading'}
-          />
-          <MetricCard
-            variant="success"
-            label="本页启用"
-            value={enabledCount}
-            hint="当前页账号"
-            icon={UserCheck}
-            loading={users.status === 'loading'}
-          />
-          <MetricCard
-            variant="warning"
-            label="本页停用"
-            value={disabledCount}
-            hint="当前页账号"
-            icon={UserX}
-            loading={users.status === 'loading'}
-          />
-        </MetricOverview>
-      }
-    >
-      <Surface className={styles.listSurface}>
+    <>
+      <Surface variant="open" className={styles.listSurface}>
         <PageSection title="账号列表">
-          <DataToolbar>
+          <DataToolbar
+            actions={
+              canCreate ? (
+                <Button
+                  leadingIcon={UserPlus}
+                  onClick={() => setDrawer({ kind: 'create' })}
+                >
+                  新建用户
+                </Button>
+              ) : undefined
+            }
+          >
             <SearchInput
               label="搜索用户"
               value={searchDraft}
@@ -411,6 +460,8 @@ export function UserManagementPage() {
                 rows={items}
                 rowKey={(row) => row.id}
                 caption="用户列表"
+                selectedKey={selectedUserId}
+                onRowSelect={onSelectUser}
                 loading={users.status === 'loading'}
                 emptyTitle="没有匹配的用户"
                 emptyDescription="调整搜索或筛选条件后重试。"
@@ -520,9 +571,9 @@ export function UserManagementPage() {
           if (!confirmLoading) setConfirm(null)
         }}
       />
-    </ManagementPage>
+    </>
   )
-}
+})
 
 function UserFormDrawer({
   mode,
@@ -774,14 +825,12 @@ function RoleAssignmentDrawer({
   )
 }
 
-function UserDetailDrawer({
+export function UserDetailPanel({
   userId,
   roles,
-  onClose,
 }: {
   userId: string
   roles: RoleCatalog['roles']
-  onClose: () => void
 }) {
   const detail = useApiResource(`user-detail:${userId}`, (signal) =>
     getUser(userId, signal),
@@ -791,7 +840,7 @@ function UserDetailDrawer({
   )
 
   return (
-    <Drawer open onClose={onClose} title="用户详情" size="md">
+    <>
       {detail.status === 'loading' ? (
         <Skeleton lines={5} />
       ) : detail.status === 'error' ? (
@@ -802,53 +851,115 @@ function UserDetailDrawer({
         />
       ) : detail.status === 'success' ? (
         <div className={styles.detail}>
-          <dl>
-            <div>
-              <dt>账号</dt>
-              <dd>{detail.data.username}</dd>
+          <div className={inspectorStyles.identity}>
+            <span
+              className={inspectorStyles.avatar}
+              data-tone="information"
+              aria-hidden="true"
+            >
+              {detail.data.username.slice(0, 1).toUpperCase()}
+            </span>
+            <div className={inspectorStyles.identityCopy}>
+              <h2 className={inspectorStyles.title}>{detail.data.username}</h2>
+              <span className={inspectorStyles.code}>
+                {detail.data.business_number}
+              </span>
             </div>
-            <div>
-              <dt>显示名称</dt>
-              <dd>{detail.data.display_name || '未设置'}</dd>
+          </div>
+
+          <div className={inspectorStyles.lines}>
+            <div className={inspectorStyles.line}>
+              <span className={inspectorStyles.lineLabel}>显示名称</span>
+              <span className={inspectorStyles.lineValue}>
+                {detail.data.display_name || '未设置'}
+              </span>
             </div>
-            <div>
-              <dt>业务编号</dt>
-              <dd className={styles.mono}>{detail.data.business_number}</dd>
-            </div>
-            <div>
-              <dt>状态</dt>
-              <dd>
+            <div className={inspectorStyles.line}>
+              <span className={inspectorStyles.lineLabel}>状态</span>
+              <span className={inspectorStyles.lineValue}>
                 <StatusBadge tone={detail.data.enabled ? 'success' : 'neutral'}>
                   {detail.data.enabled ? '启用' : '已停用'}
                 </StatusBadge>
-              </dd>
+              </span>
             </div>
-            <div>
-              <dt>角色</dt>
-              <dd>
-                {detail.data.roles.length === 0
-                  ? '未分配'
-                  : detail.data.roles
-                      .map((id) => roleName(id, roles))
-                      .join('、')}
-              </dd>
+            <div className={inspectorStyles.line}>
+              <span className={inspectorStyles.lineLabel}>业务编号</span>
+              <span className={inspectorStyles.lineValue}>
+                {detail.data.business_number}
+              </span>
             </div>
-            <div>
-              <dt>创建时间</dt>
-              <dd>{formatDate(detail.data.created_at)}</dd>
+            <div className={inspectorStyles.line}>
+              <span className={inspectorStyles.lineLabel}>创建时间</span>
+              <span className={inspectorStyles.lineValue}>
+                {formatDate(detail.data.created_at)}
+              </span>
             </div>
-          </dl>
+          </div>
 
-          <section className={styles.loginSection}>
-            <h3>最近登录</h3>
+          <section className={inspectorStyles.section}>
+            <div className={inspectorStyles.sectionHead}>
+              <h3 className={inspectorStyles.sectionTitle}>关联角色</h3>
+              <StatusBadge tone="intelligence">
+                {detail.data.roles.length} 个
+              </StatusBadge>
+            </div>
+            {detail.data.roles.length === 0 ? (
+              <p className={inspectorStyles.emptyRelation}>未分配角色</p>
+            ) : (
+              <div className={inspectorStyles.relations}>
+                {detail.data.roles.map((id) => {
+                  const role = roles.find((item) => item.id === id)
+                  const label = role ? roleLabel(role) : roleName(id, roles)
+                  return (
+                    <Link
+                      key={id}
+                      className={inspectorStyles.relation}
+                      to={`/app/settings/roles?q=${encodeURIComponent(label)}&focus=1`}
+                    >
+                      <span className={inspectorStyles.relationMain}>
+                        <span
+                          className={inspectorStyles.relationIcon}
+                          data-tone={
+                            role?.builtin ? 'intelligence' : 'information'
+                          }
+                        >
+                          <Shield size={14} aria-hidden="true" />
+                        </span>
+                        <span className={inspectorStyles.relationCopy}>
+                          <span className={inspectorStyles.relationLabel}>
+                            {label}
+                          </span>
+                          <span className={inspectorStyles.relationMeta}>
+                            {role?.name ?? id}
+                          </span>
+                        </span>
+                      </span>
+                      <ArrowUpRight
+                        size={14}
+                        className={inspectorStyles.relationArrow}
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  )
+                })}
+              </div>
+            )}
+          </section>
+
+          <section className={inspectorStyles.section}>
+            <div className={inspectorStyles.sectionHead}>
+              <h3 className={inspectorStyles.sectionTitle}>最近登录</h3>
+            </div>
             {logins.status === 'loading' ? (
               <Skeleton lines={2} />
             ) : logins.status === 'error' ? (
-              <p className={styles.muted}>登录记录暂不可用。</p>
+              <p className={inspectorStyles.emptyRelation}>
+                登录记录暂不可用。
+              </p>
             ) : logins.status === 'success' && logins.data.length === 0 ? (
-              <p className={styles.muted}>暂无登录记录。</p>
+              <p className={inspectorStyles.emptyRelation}>暂无登录记录。</p>
             ) : logins.status === 'success' ? (
-              <ul className={styles.loginList}>
+              <ul className={inspectorStyles.loginList}>
                 {logins.data.slice(0, 5).map((record: LoginDetails, index) => (
                   <li key={`${record.occurred_at}-${index}`}>
                     <span>{record.success ? '成功' : '失败'}</span>
@@ -860,6 +971,22 @@ function UserDetailDrawer({
           </section>
         </div>
       ) : null}
+    </>
+  )
+}
+
+function UserDetailDrawer({
+  userId,
+  roles,
+  onClose,
+}: {
+  userId: string
+  roles: RoleCatalog['roles']
+  onClose: () => void
+}) {
+  return (
+    <Drawer open onClose={onClose} title="用户详情" size="md">
+      <UserDetailPanel userId={userId} roles={roles} />
     </Drawer>
   )
 }
