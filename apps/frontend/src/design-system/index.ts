@@ -1,12 +1,22 @@
 export { Alert, type AlertProps, type AlertTone } from './components/alert'
 export { Avatar, type AvatarProps, type AvatarSize } from './components/avatar'
 export {
+  BrandMark,
+  type BrandMarkProps,
+  type BrandMarkSize,
+} from './components/brand-mark'
+export {
   Button,
   type ButtonProps,
   type ButtonSize,
   type ButtonVariant,
 } from './components/button'
 export { Checkbox, type CheckboxProps } from './components/checkbox'
+export {
+  CommandPalette,
+  type CommandPaletteItem,
+  type CommandPaletteProps,
+} from './components/command-palette'
 export {
   ConfirmDialog,
   type ConfirmDialogProps,
@@ -114,7 +124,11 @@ export {
   ThemeProvider,
   applyTheme,
   isTheme,
+  isThemePreference,
   readStoredTheme,
+  readThemePreference,
+  resolveTheme,
   useTheme,
   type Theme,
+  type ThemePreference,
 } from './theme'

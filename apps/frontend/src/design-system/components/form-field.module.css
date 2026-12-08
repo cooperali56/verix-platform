@@ -19,3 +19,8 @@
 .error {
   color: var(--vx-color-status-failure);
 }
+
+.extra {
+  font-size: var(--vx-text-caption);
+  line-height: var(--vx-leading-normal);
+}

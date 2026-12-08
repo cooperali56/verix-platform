@@ -19,6 +19,7 @@ export type FormFieldProps = {
   label: string
   hint?: string
   error?: string
+  extra?: ReactNode
   required?: boolean
   children: ReactElement<FieldControlProps>
   className?: string
@@ -29,13 +30,16 @@ export function FormField({
   label,
   hint,
   error,
+  extra,
   required,
   children,
   className,
 }: FormFieldProps) {
   const hintId = hint ? `${id}-hint` : undefined
   const errorId = error ? `${id}-error` : undefined
-  const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined
+  const extraId = extra ? `${id}-extra` : undefined
+  const describedBy =
+    [hintId, errorId, extraId].filter(Boolean).join(' ') || undefined
 
   const control = isValidElement(children)
     ? cloneElement(children, {
@@ -60,6 +64,11 @@ export function FormField({
         <p id={errorId} className={styles.error} role="alert">
           {error}
         </p>
+      ) : null}
+      {extra ? (
+        <div id={extraId} className={styles.extra}>
+          {extra}
+        </div>
       ) : null}
     </div>
   )

@@ -193,3 +193,21 @@
   outline: 2px solid var(--vx-color-focus-ring);
   outline-offset: 2px;
 }
+
+.selectableRow {
+  cursor: pointer;
+}
+
+.selectableRow:hover {
+  background: var(--vx-color-bg-hover);
+}
+
+.selectableRow[data-selected] {
+  background: var(--vx-color-action-surface);
+  box-shadow: inset 3px 0 var(--vx-color-accent-default);
+}
+
+.selectableRow:focus-visible {
+  outline: var(--vx-focus-ring-width) solid var(--vx-color-focus-ring);
+  outline-offset: -2px;
+}

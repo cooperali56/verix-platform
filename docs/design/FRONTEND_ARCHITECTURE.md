@@ -44,14 +44,14 @@ apps/frontend/src/
 | `/design` | 开发预览 | 仅 DEV |
 | `*` | NotFound | 公开 |
 
-角色管理、权限管理均使用独立路由与 ModuleTabs；权限目录由后端注册并只读，角色授权由角色管理写入同一套 RBAC 表。
+角色管理、权限管理均使用独立路由，并由 AccessWorkspacePage 统一组合；ModuleTabs 当前仅保留在测试/登记中，生产路由未使用。权限目录由后端注册并只读，角色授权由角色管理写入同一套 RBAC 表。
 
 ## 认证与权限
 
 - Access Token 仅内存；刷新依赖同源 HttpOnly Cookie + CSRF。
 - `RequireAuth` 做路由登录保护；`RequirePermission` 做页面权限守卫；后端始终最终授权。
-- 导航统一来自 `layouts/app-shell/navigation.ts` 的 Navigation Registry：Global Navigation 只渲染一级模块；ModuleTabs 只渲染当前模块的页面。均只登记已实现路由并过滤权限。
-- `ModuleLayout` 包裹模块页面并渲染 `ModuleTabs`；全局只允许一个模块高亮，模块内只允许一个页面高亮；面包屑由真实路由推导。
+- 导航统一来自 `layouts/app-shell/navigation.ts` 的 Navigation Registry：Global Navigation 只渲染一级模块；页面级分类由各工作区自行渲染（如 Access/System Console），ModuleTabs 当前非生产路径。均只登记已实现路由并过滤权限。
+- `ModuleLayout`/`ModuleTabs` 已登记但当前生产未使用；全局只允许一个模块高亮，模块内页面高亮由页面自己维护；面包屑由真实路由推导。
 - 用户管理使用 `ManagementPage` 模式：业务标题 + MetricOverview + DataToolbar + DataTable + Pagination；模块入口为“用户与权限”，页面内不再渲染模块页头。
 - 角色管理使用 `role:create/update/delete`；权限目录使用 `permission:read`；用户角色分配继续使用 `user:assign`。
 - 权限目录允许按模块/保护级别筛选并反查关联角色，不允许在页面创建任意权限码。

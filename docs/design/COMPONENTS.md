@@ -50,7 +50,7 @@
 - 反馈组合内部复用 Alert、Empty、Skeleton。表格分页、筛选、远端排序与批量行为由 feature 拥有。审计和任务页提供已有工具栏与分页示例。
 - 页面标题与内容容器使用 `.page`、`.page-title`、`.page-description`、`.page-section`、`.page-card`。更多结构见[页面模式](PAGE-PATTERNS.md)。
 - 表单用原生约束和现有业务校验，使用 `label` 关联字段，错误用 `aria-invalid` 和 `aria-describedby` 关联文本。参考角色编辑和账号字段。
-- 操作通知使用根级 Sonner Toaster 与 `toast.success(t(...))` 等方法。可恢复错误和字段错误保留在相关区域内。危险操作复用 Dialog 组合，功能模块负责动作权限、影响说明、等待状态及取消和确认。
+- 操作通知使用根级 `ToastProvider`/`useToast`（自建组件，未引入 Sonner）。可恢复错误和字段错误保留在相关区域内。危险操作复用 `ConfirmDialog` 组合，功能模块负责动作权限、影响说明、等待状态及取消和确认。
 - `components/ui` 层承载无业务依赖的原语与通用组合，角色分配、任务详情等业务组件属于其 feature。新增共享组件先核对已有组合和真实调用场景。
 - 用 `pnpm --filter @verix/frontend storybook` 在本机预览，配合组件展示页核对应用上下文。运行 `make test-storybook` 检查列表模式的交互与无障碍。新增公共组件同时提供本目录入口、参数示例及测试。
 

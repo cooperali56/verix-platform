@@ -1,0 +1,28 @@
+.mark {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  font-size: var(--vx-text-content);
+  font-weight: var(--vx-weight-semibold);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--vx-color-accent-foreground);
+  background: var(--vx-color-accent-default);
+  border-radius: var(--vx-radius-sm);
+}
+
+.mark[data-size='sm'] {
+  width: 28px;
+  height: 28px;
+  font-size: var(--vx-text-small);
+}
+
+.mark[data-size='lg'] {
+  width: 42px;
+  height: 42px;
+  font-size: var(--vx-text-section);
+  border-radius: var(--vx-radius-md);
+}

@@ -22,6 +22,8 @@ export type DataTableProps<T> = {
   emptyTitle?: string
   emptyDescription?: string
   emptyAction?: ReactNode
+  selectedKey?: string
+  onRowSelect?: (row: T) => void
   className?: string
 }
 
@@ -34,6 +36,8 @@ export function DataTable<T>({
   emptyTitle = '暂无数据',
   emptyDescription,
   emptyAction,
+  selectedKey,
+  onRowSelect,
   className,
 }: DataTableProps<T>) {
   return (
@@ -84,19 +88,39 @@ export function DataTable<T>({
               </td>
             </tr>
           ) : (
-            rows.map((row) => (
-              <tr key={rowKey(row)}>
-                {columns.map((column) => (
-                  <td
-                    key={column.id}
-                    data-align={column.align}
-                    className={column.className}
-                  >
-                    {column.cell(row)}
-                  </td>
-                ))}
-              </tr>
-            ))
+            rows.map((row) => {
+              const key = rowKey(row)
+              const selected = selectedKey === key
+              return (
+                <tr
+                  key={key}
+                  data-selected={selected || undefined}
+                  aria-current={selected ? 'true' : undefined}
+                  tabIndex={onRowSelect ? 0 : undefined}
+                  onClick={onRowSelect ? () => onRowSelect(row) : undefined}
+                  onKeyDown={
+                    onRowSelect
+                      ? (event) => {
+                          if (event.key !== 'Enter' && event.key !== ' ') return
+                          event.preventDefault()
+                          onRowSelect(row)
+                        }
+                      : undefined
+                  }
+                  className={onRowSelect ? styles.selectableRow : undefined}
+                >
+                  {columns.map((column) => (
+                    <td
+                      key={column.id}
+                      data-align={column.align}
+                      className={column.className}
+                    >
+                      {column.cell(row)}
+                    </td>
+                  ))}
+                </tr>
+              )
+            })
           )}
         </tbody>
       </table>

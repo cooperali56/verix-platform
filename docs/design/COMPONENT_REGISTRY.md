@@ -2,7 +2,7 @@
 
 状态：Phase 05–06 Platform Settings 更新；以 [frontend-v2-components.json](frontend-v2-components.json) 为机器可读唯一清单，`pnpm --filter @verix/frontend components:check` 校验源码覆盖、导出与测试路径。
 
-当前：**37 components / 4 layouts**（Phase 06 角色/权限管理；Phase 05.1.2 增加 Avatar 与管理页精修）。
+当前：**39 components / 5 layouts**（Phase 07.0 核对；ModuleTabs/ModuleLayout 当前仅测试使用）。
 
 ## Components
 
@@ -54,7 +54,7 @@
 |---|---|---|
 | `layout.app-shell` | AppShell | 侧栏、顶栏、面包屑、用户菜单、上下文面板 |
 | `layout.auth` | AuthLayout | 登录/恢复页 Editorial 品牌布局 |
-| `layout.module-layout` | ModuleLayout | 模块页布局与页面出口 |
-| `layout.module-tabs` | ModuleTabs | 模块内 Page Navigation |
+| `layout.module-layout` | ModuleLayout | 模块页布局与页面出口（当前仅测试使用） |
+| `layout.module-tabs` | ModuleTabs | 模块内 Page Navigation（当前仅测试使用） |
 
-Phase 05.1.1 已登记模块导航与管理页组件；后续新增继续同步 JSON、测试、文档。
+Phase 05.1.1 已登记模块导航与管理页组件；Phase 07.0 核对发现 ModuleTabs/ModuleLayout 当前仅测试使用、ManagementPage 等当前无生产页面使用，登记保留、待 07.3/07.4 决策。
