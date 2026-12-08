@@ -1,4 +1,4 @@
-import { RefreshCw } from 'lucide-react'
+import { RefreshCw, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 
 import {
@@ -46,6 +46,7 @@ export function SchedulePage() {
   const canEdit = hasPermission(user, 'task:schedule')
   const items = useApiResource('platform-schedules', schedules)
   const [editing, setEditing] = useState<ScheduleSummary | null>(null)
+  const [selected, setSelected] = useState<ScheduleSummary | null>(null)
   const [confirm, setConfirm] = useState<ConfirmState>(null)
   const [loading, setLoading] = useState(false)
 
@@ -53,11 +54,12 @@ export function SchedulePage() {
     if (!confirm || loading) return
     setLoading(true)
     try {
-      await updateSchedule(confirm.kind, {
+      const updated = await updateSchedule(confirm.kind, {
         enabled: confirm.next,
         interval_seconds: confirm.interval,
         version: confirm.version,
       })
+      setSelected(updated)
       toast({ tone: 'success', title: '调度状态已更新' })
       setConfirm(null)
       items.reload()
@@ -118,7 +120,7 @@ export function SchedulePage() {
 
   function actions(row: ScheduleSummary): RowAction[] {
     const result: RowAction[] = [
-      { id: 'detail', label: '查看调度', onSelect: () => setEditing(row) },
+      { id: 'detail', label: '查看调度', onSelect: () => setSelected(row) },
     ]
     if (canEdit) {
       result.push(
@@ -141,51 +143,86 @@ export function SchedulePage() {
   }
 
   return (
-    <div className={styles.stack}>
-      <Surface className={styles.panel}>
-        <PageSection
-          title="调度管理"
-          description="只管理后端已注册的平台维护调度；间隔与版本由服务端校验。"
-        >
-          <DataToolbar
-            actions={
-              <Button
-                variant="ghost"
-                size="sm"
-                leadingIcon={RefreshCw}
-                onClick={() => items.reload()}
+    <>
+      <div className={styles.dataLayout}>
+        <Surface className={styles.panel}>
+          <PageSection title="已注册调度">
+            <DataToolbar
+              actions={
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  leadingIcon={RefreshCw}
+                  onClick={() => items.reload()}
+                >
+                  刷新
+                </Button>
+              }
+            />
+            {items.status === 'error' ? (
+              isApiError(items.error) && items.error.status === 403 ? (
+                <EmptyState
+                  size="compact"
+                  title="无权限查看调度"
+                  description="当前账号缺少 task:read 权限。"
+                />
+              ) : (
+                <ErrorState
+                  title="调度列表加载失败"
+                  description={items.error.message}
+                  onRetry={items.reload}
+                />
+              )
+            ) : (
+              <DataTable
+                columns={columns}
+                rows={items.status === 'success' ? items.data : []}
+                rowKey={(row) => row.kind}
+                selectedKey={selected?.kind}
+                onRowSelect={setSelected}
+                caption="平台调度列表"
+                loading={items.status === 'loading'}
+                emptyTitle="暂无平台调度"
+                emptyDescription="当前没有已注册的维护调度。"
+              />
+            )}
+          </PageSection>
+        </Surface>
+        <aside className={styles.inspectorPanel} aria-label="调度详情">
+          <div className={styles.inspectorHead}>
+            <h2>调度详情</h2>
+            {selected ? (
+              <button
+                type="button"
+                className={styles.inspectorClose}
+                onClick={() => setSelected(null)}
+                aria-label="关闭详情"
               >
-                刷新
-              </Button>
-            }
-          />
-          {items.status === 'error' ? (
-            isApiError(items.error) && items.error.status === 403 ? (
-              <EmptyState
-                size="compact"
-                title="无权限查看调度"
-                description="当前账号缺少 task:read 权限。"
+                <X size={16} aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
+          <div className={styles.inspectorBody}>
+            {selected ? (
+              <ScheduleDetailPanel
+                item={selected}
+                canEdit={canEdit}
+                onEdit={() => setEditing(selected)}
+                onToggle={() =>
+                  setConfirm({
+                    kind: selected.kind,
+                    next: !selected.enabled,
+                    interval: selected.interval_seconds,
+                    version: selected.version,
+                  })
+                }
               />
             ) : (
-              <ErrorState
-                title="调度列表加载失败"
-                description={items.error.message}
-                onRetry={items.reload}
-              />
-            )
-          ) : (
-            <DataTable
-              columns={columns}
-              rows={items.status === 'success' ? items.data : []}
-              rowKey={(row) => row.kind}
-              caption="平台调度列表"
-              loading={items.status === 'loading'}
-              emptyTitle="暂无平台调度"
-              emptyDescription="当前没有已注册的维护调度。"
-            />
-          )}
-        </PageSection>
-      </Surface>
+              <p className={styles.inspectorEmpty}>选择一条调度查看详情。</p>
+            )}
+          </div>
+        </aside>
+      </div>
       {editing ? (
         <ScheduleEditor
           item={editing}
@@ -213,6 +250,67 @@ export function SchedulePage() {
         }}
         onConfirm={toggle}
       />
+    </>
+  )
+}
+
+function ScheduleDetailPanel({
+  item,
+  canEdit,
+  onEdit,
+  onToggle,
+}: {
+  item: ScheduleSummary
+  canEdit: boolean
+  onEdit: () => void
+  onToggle: () => void
+}) {
+  return (
+    <div className={styles.detail}>
+      <dl>
+        <div>
+          <dt>任务</dt>
+          <dd>{taskLabel(item.kind)}</dd>
+        </div>
+        <div>
+          <dt>调度标识</dt>
+          <dd className={styles.mono}>{item.kind}</dd>
+        </div>
+        <div>
+          <dt>状态</dt>
+          <dd>
+            <StatusBadge tone={item.enabled ? 'success' : 'neutral'}>
+              {item.enabled ? '启用' : '已停用'}
+            </StatusBadge>
+          </dd>
+        </div>
+        <div>
+          <dt>间隔</dt>
+          <dd>{formatInterval(item.interval_seconds)}</dd>
+        </div>
+        <div>
+          <dt>下次运行</dt>
+          <dd>{formatTime(item.next_run_at)}</dd>
+        </div>
+        <div>
+          <dt>配置版本</dt>
+          <dd>{item.version}</dd>
+        </div>
+      </dl>
+      {canEdit ? (
+        <div className={styles.actions}>
+          <Button variant="secondary" size="sm" onClick={onEdit}>
+            编辑间隔
+          </Button>
+          <Button
+            variant={item.enabled ? 'danger' : 'primary'}
+            size="sm"
+            onClick={onToggle}
+          >
+            {item.enabled ? '停用调度' : '启用调度'}
+          </Button>
+        </div>
+      ) : null}
     </div>
   )
 }

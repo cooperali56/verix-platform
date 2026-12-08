@@ -1,16 +1,14 @@
-import { Download, Eye } from 'lucide-react'
+import { Download, X } from 'lucide-react'
 import { useState } from 'react'
 
 import {
   Button,
   DataTable,
   DataToolbar,
-  Drawer,
   EmptyState,
   ErrorState,
   PageSection,
   Pagination,
-  Skeleton,
   StatusBadge,
   Surface,
   useToast,
@@ -31,7 +29,7 @@ import {
 } from './api'
 import styles from './platform-settings.module.css'
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 5
 const CATEGORY_LABELS: Record<AuditCategory, string> = {
   operation: '操作',
   login: '登录',
@@ -113,42 +111,28 @@ export function AuditPage() {
 
   const columns: DataColumn<EventDetails>[] = [
     {
-      id: 'time',
-      header: '时间',
-      width: '132px',
+      id: 'action',
+      header: '操作 / 编号',
+      width: '32%',
       cell: (event) => (
-        <span className={styles.mono}>{formatTime(event.occurred_at)}</span>
+        <div className={styles.auditIdentity}>
+          <strong>{event.action}</strong>
+          <span className={styles.mono}>{event.id.slice(0, 8)}</span>
+        </div>
       ),
     },
     {
-      id: 'action',
-      header: '动作',
-      width: '22%',
-      cell: (event) => <span className={styles.mono}>{event.action}</span>,
-    },
-    {
-      id: 'module',
-      header: '模块',
-      width: '110px',
-      cell: (event) => event.module,
-    },
-    {
-      id: 'category',
-      header: '分类',
-      width: '86px',
+      id: 'actor',
+      header: '用户',
+      width: '20%',
       cell: (event) => (
-        <StatusBadge
-          tone={event.category === 'security' ? 'intelligence' : 'neutral'}
-          withDot={false}
-        >
-          {CATEGORY_LABELS[event.category]}
-        </StatusBadge>
+        <span className={styles.mono}>{event.actor_id ?? '系统'}</span>
       ),
     },
     {
       id: 'outcome',
       header: '结果',
-      width: '86px',
+      width: '90px',
       cell: (event) => (
         <StatusBadge tone={OUTCOME_TONES[event.outcome]}>
           {OUTCOME_LABELS[event.outcome]}
@@ -156,37 +140,36 @@ export function AuditPage() {
       ),
     },
     {
-      id: 'actor',
-      header: '操作者',
-      width: '18%',
+      id: 'time',
+      header: '时间',
+      width: '150px',
       cell: (event) => (
-        <span className={styles.mono}>{event.actor_id ?? '系统'}</span>
+        <span className={styles.mono}>{formatTime(event.occurred_at)}</span>
       ),
     },
     {
       id: 'detail',
-      header: '操作',
+      header: '',
       width: '70px',
       cell: (event) => (
-        <Button
-          variant="ghost"
-          size="sm"
-          leadingIcon={Eye}
-          onClick={() => setDetail(event)}
+        <button
+          type="button"
+          className={styles.linkButton}
+          onClick={(click) => {
+            click.stopPropagation()
+            setDetail(event)
+          }}
         >
           详情
-        </Button>
+        </button>
       ),
     },
   ]
 
   return (
-    <div className={styles.stack}>
+    <div className={styles.dataLayout}>
       <Surface className={styles.panel}>
-        <PageSection
-          title="审计日志"
-          description="查询平台操作、登录与安全事件；只读数据，敏感字段由后端控制。"
-        >
+        <PageSection title="审计记录">
           <DataToolbar
             actions={
               canExport ? (
@@ -197,73 +180,91 @@ export function AuditPage() {
                   onClick={download}
                   loading={exporting}
                 >
-                  导出 NDJSON
+                  导出
                 </Button>
               ) : undefined
             }
           >
-            <select
-              className={styles.select}
-              aria-label="审计分类"
-              value={category}
-              onChange={(event) =>
-                updateFilter(() =>
-                  setCategory(event.target.value as AuditCategory | ''),
-                )
-              }
+            <div className={styles.combinedFilter}>
+              <input
+                className={styles.filterInput}
+                aria-label="搜索审计动作"
+                placeholder="搜索动作"
+                value={action}
+                onChange={(event) =>
+                  updateFilter(() => setAction(event.target.value))
+                }
+              />
+              <select
+                className={styles.filterSelect}
+                aria-label="审计结果"
+                value={outcome}
+                onChange={(event) =>
+                  updateFilter(() =>
+                    setOutcome(event.target.value as AuditOutcome | ''),
+                  )
+                }
+              >
+                <option value="">全部结果</option>
+                {Object.entries(OUTCOME_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setCategory('')
+                setOutcome('')
+                setModule('')
+                setAction('')
+                setPage(1)
+              }}
             >
-              <option value="">全部分类</option>
-              {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-            <select
-              className={styles.select}
-              aria-label="审计结果"
-              value={outcome}
-              onChange={(event) =>
-                updateFilter(() =>
-                  setOutcome(event.target.value as AuditOutcome | ''),
-                )
-              }
-            >
-              <option value="">全部结果</option>
-              {Object.entries(OUTCOME_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-            <select
-              className={styles.select}
-              aria-label="审计模块"
-              value={module}
-              onChange={(event) =>
-                updateFilter(() => setModule(event.target.value))
-              }
-            >
-              <option value="">全部模块</option>
-              {modules.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-            <input
-              className={styles.select}
-              aria-label="审计动作"
-              placeholder="按动作筛选"
-              value={action}
-              onChange={(event) =>
-                updateFilter(() => setAction(event.target.value))
-              }
-            />
-            <Button variant="ghost" size="sm" onClick={() => events.reload()}>
-              刷新
+              重置
             </Button>
+            <details className={styles.advancedFilters}>
+              <summary>更多筛选</summary>
+              <div className={styles.advancedBody}>
+                <select
+                  className={styles.select}
+                  aria-label="审计分类"
+                  value={category}
+                  onChange={(event) =>
+                    updateFilter(() =>
+                      setCategory(event.target.value as AuditCategory | ''),
+                    )
+                  }
+                >
+                  <option value="">全部分类</option>
+                  {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  className={styles.select}
+                  aria-label="审计模块"
+                  value={module}
+                  onChange={(event) =>
+                    updateFilter(() => setModule(event.target.value))
+                  }
+                >
+                  <option value="">全部模块</option>
+                  {modules.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </details>
           </DataToolbar>
+          <div className={styles.listSummary}>{total} 条记录</div>
 
           {events.status === 'error' ? (
             isApiError(events.error) && events.error.status === 403 ? (
@@ -285,6 +286,8 @@ export function AuditPage() {
                 columns={columns}
                 rows={rows}
                 rowKey={(event) => event.id}
+                selectedKey={detail?.id}
+                onRowSelect={setDetail}
                 caption="审计事件列表"
                 loading={events.status === 'loading'}
                 emptyTitle="没有匹配的审计事件"
@@ -304,86 +307,86 @@ export function AuditPage() {
           )}
         </PageSection>
       </Surface>
-      {detail ? (
-        <AuditDetail event={detail} onClose={() => setDetail(null)} />
-      ) : null}
+      <aside className={styles.inspectorPanel} aria-label="审计事件详情">
+        <div className={styles.inspectorHead}>
+          <h2>详情</h2>
+          {detail ? (
+            <button
+              type="button"
+              className={styles.inspectorClose}
+              onClick={() => setDetail(null)}
+              aria-label="关闭详情"
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+        <div className={styles.inspectorBody}>
+          {detail ? (
+            <AuditDetailPanel event={detail} />
+          ) : (
+            <p className={styles.inspectorEmpty}>选择一条审计记录查看详情。</p>
+          )}
+        </div>
+      </aside>
     </div>
   )
 }
 
-function AuditDetail({
-  event,
-  onClose,
-}: {
-  event: EventDetails
-  onClose: () => void
-}) {
+function AuditDetailPanel({ event }: { event: EventDetails }) {
   return (
-    <Drawer
-      open
-      onClose={onClose}
-      title="审计事件详情"
-      description={event.action}
-      size="lg"
-    >
-      {event ? (
-        <div className={styles.detail}>
-          <dl>
-            <div>
-              <dt>事件 ID</dt>
-              <dd className={styles.mono}>{event.id}</dd>
-            </div>
-            <div>
-              <dt>时间</dt>
-              <dd>{formatTime(event.occurred_at)}</dd>
-            </div>
-            <div>
-              <dt>分类 / 结果</dt>
-              <dd>
-                {CATEGORY_LABELS[event.category]} /{' '}
-                {OUTCOME_LABELS[event.outcome]}
-              </dd>
-            </div>
-            <div>
-              <dt>模块</dt>
-              <dd>{event.module}</dd>
-            </div>
-            <div>
-              <dt>操作者</dt>
-              <dd className={styles.mono}>{event.actor_id ?? '系统'}</dd>
-            </div>
-            <div>
-              <dt>资源</dt>
-              <dd>
-                {event.resource} / {event.resource_id ?? '—'}
-              </dd>
-            </div>
-            <div>
-              <dt>请求 ID</dt>
-              <dd className={styles.mono}>{event.request_id}</dd>
-            </div>
-            <div>
-              <dt>状态码</dt>
-              <dd>{event.status_code ?? '—'}</dd>
-            </div>
-          </dl>
-          <div>
-            <h3>变更前</h3>
-            <pre className={styles.auditJson}>
-              {JSON.stringify(event.before, null, 2)}
-            </pre>
-          </div>
-          <div>
-            <h3>变更后</h3>
-            <pre className={styles.auditJson}>
-              {JSON.stringify(event.after, null, 2)}
-            </pre>
-          </div>
+    <div className={styles.detail}>
+      <dl>
+        <div>
+          <dt>事件 ID</dt>
+          <dd className={styles.mono}>{event.id}</dd>
         </div>
-      ) : (
-        <Skeleton lines={6} />
-      )}
-    </Drawer>
+        <div>
+          <dt>时间</dt>
+          <dd>{formatTime(event.occurred_at)}</dd>
+        </div>
+        <div>
+          <dt>分类 / 结果</dt>
+          <dd>
+            {CATEGORY_LABELS[event.category]} / {OUTCOME_LABELS[event.outcome]}
+          </dd>
+        </div>
+        <div>
+          <dt>模块</dt>
+          <dd>{event.module}</dd>
+        </div>
+        <div>
+          <dt>操作者</dt>
+          <dd className={styles.mono}>{event.actor_id ?? '系统'}</dd>
+        </div>
+        <div>
+          <dt>资源</dt>
+          <dd>
+            {event.resource} / {event.resource_id ?? '—'}
+          </dd>
+        </div>
+        <div>
+          <dt>请求 ID</dt>
+          <dd className={styles.mono}>{event.request_id}</dd>
+        </div>
+        <div>
+          <dt>状态码</dt>
+          <dd>{event.status_code ?? '—'}</dd>
+        </div>
+      </dl>
+      <div>
+        <h3>变更前</h3>
+        <pre className={styles.auditJson}>
+          {JSON.stringify(event.before, null, 2)}
+        </pre>
+      </div>
+      <div>
+        <h3>变更后</h3>
+        <pre className={styles.auditJson}>
+          {JSON.stringify(event.after, null, 2)}
+        </pre>
+      </div>
+    </div>
   )
 }
 

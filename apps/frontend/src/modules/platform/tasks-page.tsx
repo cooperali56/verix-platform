@@ -1,4 +1,4 @@
-import { RefreshCw, RotateCcw, XCircle } from 'lucide-react'
+import { RefreshCw, RotateCcw, X, XCircle } from 'lucide-react'
 import { useState } from 'react'
 
 import {
@@ -6,7 +6,6 @@ import {
   ConfirmDialog,
   DataTable,
   DataToolbar,
-  Drawer,
   EmptyState,
   ErrorState,
   PageSection,
@@ -201,91 +200,114 @@ export function TasksPage() {
   ]
 
   return (
-    <div className={styles.stack}>
-      <Surface className={styles.panel}>
-        <PageSection
-          title="后台任务"
-          description="平台维护与健康检查任务；不包含项目或测试业务任务。"
-        >
-          <DataToolbar
-            actions={
-              <Button
-                variant="ghost"
-                size="sm"
-                leadingIcon={RefreshCw}
-                onClick={() => tasks.reload()}
-              >
-                刷新
-              </Button>
-            }
-          >
-            <select
-              className={styles.select}
-              aria-label="任务状态"
-              value={status}
-              onChange={(event) => {
-                setStatus(event.target.value as TaskStatus | '')
-                setPage(1)
-              }}
+    <>
+      <div className={styles.dataLayout}>
+        <Surface className={styles.panel}>
+          <PageSection title="维护任务">
+            <DataToolbar
+              actions={
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  leadingIcon={RefreshCw}
+                  onClick={() => tasks.reload()}
+                >
+                  刷新
+                </Button>
+              }
             >
-              <option value="">全部状态</option>
-              {Object.entries(TASK_STATUS_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </DataToolbar>
-          {tasks.status === 'error' ? (
-            isApiError(tasks.error) && tasks.error.status === 403 ? (
-              <EmptyState
-                size="compact"
-                title="无权限查看任务"
-                description="当前账号缺少 task:read 权限。"
-              />
-            ) : (
-              <ErrorState
-                title="任务列表加载失败"
-                description={tasks.error.message}
-                onRetry={tasks.reload}
-              />
-            )
-          ) : (
-            <>
-              <DataTable
-                columns={columns}
-                rows={rows}
-                rowKey={(row) => row.id}
-                caption="平台后台任务列表"
-                loading={tasks.status === 'loading'}
-                emptyTitle="暂无平台任务"
-                emptyDescription="当前没有可展示的维护任务。"
-              />
-              <Pagination
-                page={page}
-                pageSize={pageSize}
-                total={total}
-                onPageChange={setPage}
-                onPageSizeChange={(next) => {
-                  setPageSize(next)
+              <select
+                className={`${styles.select} ${styles.selectCompact}`}
+                aria-label="任务状态"
+                value={status}
+                onChange={(event) => {
+                  setStatus(event.target.value as TaskStatus | '')
                   setPage(1)
                 }}
+              >
+                <option value="">全部状态</option>
+                {Object.entries(TASK_STATUS_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </DataToolbar>
+            {tasks.status === 'error' ? (
+              isApiError(tasks.error) && tasks.error.status === 403 ? (
+                <EmptyState
+                  size="compact"
+                  title="无权限查看任务"
+                  description="当前账号缺少 task:read 权限。"
+                />
+              ) : (
+                <ErrorState
+                  title="任务列表加载失败"
+                  description={tasks.error.message}
+                  onRetry={tasks.reload}
+                />
+              )
+            ) : (
+              <>
+                <DataTable
+                  columns={columns}
+                  rows={rows}
+                  rowKey={(row) => row.id}
+                  selectedKey={detail?.id}
+                  onRowSelect={setDetail}
+                  caption="平台后台任务列表"
+                  loading={tasks.status === 'loading'}
+                  emptyTitle="暂无平台任务"
+                  emptyDescription="当前没有可展示的维护任务。"
+                />
+                <Pagination
+                  page={page}
+                  pageSize={pageSize}
+                  total={total}
+                  onPageChange={setPage}
+                  onPageSizeChange={(next) => {
+                    setPageSize(next)
+                    setPage(1)
+                  }}
+                />
+              </>
+            )}
+          </PageSection>
+        </Surface>
+        <aside className={styles.inspectorPanel} aria-label="任务详情">
+          <div className={styles.inspectorHead}>
+            <h2>任务详情</h2>
+            {detail ? (
+              <button
+                type="button"
+                className={styles.inspectorClose}
+                onClick={() => setDetail(null)}
+                aria-label="关闭详情"
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
+          <div className={styles.inspectorBody}>
+            {detail ? (
+              <TaskDetailPanel
+                id={detail.id}
+                canCancel={canCancel}
+                canRetry={canRetry}
+                onAction={(action) =>
+                  setConfirm({
+                    id: detail.id,
+                    action,
+                    label: taskLabel(detail.kind),
+                  })
+                }
               />
-            </>
-          )}
-        </PageSection>
-      </Surface>
-      {detail ? (
-        <TaskDetail
-          id={detail.id}
-          onClose={() => setDetail(null)}
-          canCancel={canCancel}
-          canRetry={canRetry}
-          onAction={(action) =>
-            setConfirm({ id: detail.id, action, label: taskLabel(detail.kind) })
-          }
-        />
-      ) : null}
+            ) : (
+              <p className={styles.inspectorEmpty}>选择一条任务查看详情。</p>
+            )}
+          </div>
+        </aside>
+      </div>
       <ConfirmDialog
         open={Boolean(confirm)}
         title={confirm?.action === 'cancel' ? '取消平台任务' : '重试平台任务'}
@@ -302,19 +324,17 @@ export function TasksPage() {
         }}
         onConfirm={handleConfirm}
       />
-    </div>
+    </>
   )
 }
 
-function TaskDetail({
+function TaskDetailPanel({
   id,
-  onClose,
   canCancel,
   canRetry,
   onAction,
 }: {
   id: string
-  onClose: () => void
   canCancel: boolean
   canRetry: boolean
   onAction: (action: 'cancel' | 'retry') => void
@@ -322,119 +342,100 @@ function TaskDetail({
   const task = useApiResource(`platform-task:${id}`, (signal) =>
     taskDetails(id, signal),
   )
-  if (task.status === 'loading')
-    return (
-      <Drawer open onClose={onClose} title="任务详情">
-        <Skeleton lines={6} />
-      </Drawer>
-    )
+  if (task.status === 'loading') return <Skeleton lines={6} />
   if (task.status === 'error')
     return (
-      <Drawer open onClose={onClose} title="任务详情">
-        <ErrorState
-          title="任务详情加载失败"
-          description={task.error.message}
-          onRetry={task.reload}
-        />
-      </Drawer>
+      <ErrorState
+        title="任务详情加载失败"
+        description={task.error.message}
+        onRetry={task.reload}
+      />
     )
   const data: TaskDetails | undefined = task.data
   if (!data)
     return (
-      <Drawer open onClose={onClose} title="任务详情">
-        <ErrorState title="任务详情不可用" description="服务未返回任务详情。" />
-      </Drawer>
+      <ErrorState title="任务详情不可用" description="服务未返回任务详情。" />
     )
   return (
-    <Drawer
-      open
-      onClose={onClose}
-      title="任务详情"
-      description={taskLabel(data.kind)}
-      size="md"
-      footer={
-        ACTIVE.has(data.status) && canCancel ? (
-          <Button
-            variant="danger"
-            leadingIcon={XCircle}
-            onClick={() => onAction('cancel')}
-          >
-            取消任务
-          </Button>
-        ) : RETRYABLE.has(data.status) && canRetry ? (
-          <Button leadingIcon={RotateCcw} onClick={() => onAction('retry')}>
-            重试任务
-          </Button>
-        ) : undefined
-      }
-    >
-      <div className={styles.detail}>
-        <dl>
-          <div>
-            <dt>任务</dt>
-            <dd>{taskLabel(data.kind)}</dd>
-          </div>
-          <div>
-            <dt>编号</dt>
-            <dd className={styles.mono}>{data.business_number}</dd>
-          </div>
-          <div>
-            <dt>状态</dt>
-            <dd>
-              <StatusBadge tone={TONES[data.status]}>
-                {TASK_STATUS_LABELS[data.status]}
-              </StatusBadge>
-            </dd>
-          </div>
-          <div>
-            <dt>进度</dt>
-            <dd>{data.progress}%</dd>
-          </div>
-          <div>
-            <dt>创建</dt>
-            <dd>{formatTime(data.created_at)}</dd>
-          </div>
-          <div>
-            <dt>更新</dt>
-            <dd>{formatTime(data.updated_at)}</dd>
-          </div>
-          <div>
-            <dt>错误码</dt>
-            <dd className={styles.mono}>{data.error_code ?? '—'}</dd>
-          </div>
-          <div>
-            <dt>结果</dt>
-            <dd>
-              <pre className={styles.auditJson}>
-                {JSON.stringify(data.result, null, 2)}
-              </pre>
-            </dd>
-          </div>
-        </dl>
+    <div className={styles.detail}>
+      <dl>
         <div>
-          <h3>尝试记录</h3>
-          {data.attempts.length === 0 ? (
-            <p className={styles.muted}>暂无尝试记录</p>
-          ) : (
-            <div className={styles.stack}>
-              {data.attempts.map((attempt) => (
-                <div className={styles.scheduleRow} key={attempt.number}>
-                  <div>
-                    <strong>第 {attempt.number} 次</strong>
-                    <span className={styles.muted}>
-                      {formatTime(attempt.started_at)}
-                    </span>
-                  </div>
-                  <StatusBadge tone={TONES[attempt.status]}>
-                    {TASK_STATUS_LABELS[attempt.status]}
-                  </StatusBadge>
-                </div>
-              ))}
-            </div>
-          )}
+          <dt>任务</dt>
+          <dd>{taskLabel(data.kind)}</dd>
         </div>
+        <div>
+          <dt>编号</dt>
+          <dd className={styles.mono}>{data.business_number}</dd>
+        </div>
+        <div>
+          <dt>状态</dt>
+          <dd>
+            <StatusBadge tone={TONES[data.status]}>
+              {TASK_STATUS_LABELS[data.status]}
+            </StatusBadge>
+          </dd>
+        </div>
+        <div>
+          <dt>进度</dt>
+          <dd>{data.progress}%</dd>
+        </div>
+        <div>
+          <dt>创建</dt>
+          <dd>{formatTime(data.created_at)}</dd>
+        </div>
+        <div>
+          <dt>更新</dt>
+          <dd>{formatTime(data.updated_at)}</dd>
+        </div>
+        <div>
+          <dt>错误码</dt>
+          <dd className={styles.mono}>{data.error_code ?? '—'}</dd>
+        </div>
+        <div>
+          <dt>结果</dt>
+          <dd>
+            <pre className={styles.auditJson}>
+              {JSON.stringify(data.result, null, 2)}
+            </pre>
+          </dd>
+        </div>
+      </dl>
+      <div>
+        <h3>尝试记录</h3>
+        {data.attempts.length === 0 ? (
+          <p className={styles.muted}>暂无尝试记录</p>
+        ) : (
+          <div className={styles.stack}>
+            {data.attempts.map((attempt) => (
+              <div className={styles.scheduleRow} key={attempt.number}>
+                <div>
+                  <strong>第 {attempt.number} 次</strong>
+                  <span className={styles.muted}>
+                    {formatTime(attempt.started_at)}
+                  </span>
+                </div>
+                <StatusBadge tone={TONES[attempt.status]}>
+                  {TASK_STATUS_LABELS[attempt.status]}
+                </StatusBadge>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
-    </Drawer>
+      {ACTIVE.has(data.status) && canCancel ? (
+        <Button
+          variant="danger"
+          leadingIcon={XCircle}
+          onClick={() => onAction('cancel')}
+        >
+          取消任务
+        </Button>
+      ) : RETRYABLE.has(data.status) && canRetry ? (
+        <Button leadingIcon={RotateCcw} onClick={() => onAction('retry')}>
+          重试任务
+        </Button>
+      ) : null}
+    </div>
   )
 }
 
