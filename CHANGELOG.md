@@ -3,6 +3,15 @@
 - P06-FE-03 扩展前端资产为可操作展厅，增加组件图库、布局与场景、图表、交互和深链接。[验收记录](docs/progress/p06-fe-03/playground.md)
 
 ## [Unreleased]
+- 2026-12-08：PHASE-07.0.1-R 基线固化审查；工作树/敏感/视觉差异/删除验证完成；Linux 视觉 BLOCKED；未提交/未 push。
+- 2026-12-08：PHASE-07.0.1 工程基线治理；工作树分类/提交计划、测试基线、技术文档纠正完成；Linux 视觉 BLOCKED。未提交、未改业务代码。
+- 2026-12-08：PHASE-07.0 只读 Platform Foundation Audit，输出六份盘点报告；未改业务代码、未新增依赖。
+- 2026-12-08：ORBIT-SYSTEM-01 统一系统设置为 System Console：单入口/默认运行状态、七类真实平台能力、监控 Bento、配置差异与 409 保护、审计/任务/调度 Inspector、CtrlK；侧栏入口更名系统设置。24 PASS / 1 N/A（无历史指标）/ 1 NOT RUN（人工验收）。[报告](docs/progress/orbit-system-01.md)
+- 2026-12-08：ORBIT-DEEPBLCK-01 全局深色主题切换为 Deep Black Surface 0–4（#10110F/#151613/#1D1F1B/#262823/#30332C）、侧栏 #35271F、边框/文字重校；功能色和浅色主题不变，33 张深色页面前后截图、43 张视觉与 112 组对比度通过。[报告](docs/progress/orbit-deepblack-01.md)
+- 2026-12-08：ORBIT-PERSONAL-01 将个人设置重建为 Personal Studio：单 h1/局部导航/身份卡/sticky 未保存栏、真实资料与 15–1024 密码、深/浅/跟随系统主题预览、会话/登录记录、只读模块权限；ThemeProvider 增加 system/preview，CommandPalette 支持隐藏英文 kicker，页面级离开保护与 CtrlS/CtrlK。更新个人设置视觉基线并复验 43 张全量视觉。[报告](docs/progress/orbit-personal-01.md)
+- 2026-12-08：ORBIT-ACCESS-01 将用户/角色/权限统一为 `AccessWorkspacePage`：真实三摘要、统一分段、列表+右侧 Inspector、关联自动定位、按用户恢复查询/分页/选中/滚动，保留全部用户/角色/权限写操作与后端保护；DataTable 增加行选择，权限模块侧栏改为工具栏筛选。23 PASS / 1 N/A（按用户有效权限无后端聚合），更新 15 张访问视觉基线并复验 43 张全量视觉。[实施与验收](docs/progress/orbit-access-01.md)
+- 2026-12-08：ORBIT-HOME-01 重建首页为 ORBIT Bento Workspace：深色任务活动焦点区（真实任务 7/14 天趋势与完成子集）、全局侧栏对齐 216/68 深焦糖底与青柠选中态、精简首页说明文字、健康摘要、审计/任务动态、授权快捷入口、命令面板、按账号最近访问与 profile 去重；平台全事件趋势因无聚合 API 不实现。新增 CommandPalette 与导航叶子能力，更新 9 张首页基线并因侧栏变更复验 43 张全量视觉基线。[实施与验收](docs/progress/orbit-home-01.md)
+- 2026-12-08：ORBIT-LOGIN-01 重建登录页为 ORBIT Experience System 3.0：58/42 编辑式双区、验证轨道四阶段、真实认证状态与错误映射、Caps Lock/帮助/减少动效/320px 响应式；新增认证语义 Token 与 BrandMark，更新 4 张登录视觉基线。L08 经维护者本次选择跳过，待后续补验。[实施报告](docs/progress/orbit-login-01.md)
 - 2026-12-07：Phase 05–06 新增个人设置与平台设置中心、settings capability matrix；真实接入资料/密码/会话、系统配置/安全阈值/审计/任务/调度/健康/版本，补充能力边界与验收。[能力矩阵](docs/progress/settings-capability-matrix.md)
 - 2026-12-07：Phase 02.1 Visual Enhancement：Color System V2.2、五级 Surface、语义统计卡与权限目录冷暖对比；补充前后视觉对比与回归。[实施报告](docs/progress/fe2-02.1.md)
 - 2026-12-07：FE2-06 新增角色管理、权限管理与用户角色联动；角色状态/权限授权/关联用户、权限目录反查、停用角色撤权、`permission:read` 迁移、审计与真实接口闭环。[实施报告](docs/progress/fe2-06.md)

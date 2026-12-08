@@ -1,6 +1,6 @@
 # PROJECT_STATUS
 
-更新日期 2026-12-07。Phase 04 本地开发基线验收完成。P05-01 功能及人工视觉验收通过。P05-02 视觉与操作体验已获人工确认。P05-03 人工视觉验收通过。P05-04 人工视觉验收通过。P05-05 人工视觉验收通过。P05-06 人工功能及视觉验收通过。
+更新日期 2026-12-08。Phase 04 本地开发基线验收完成。P05-01 功能及人工视觉验收通过。P05-02 视觉与操作体验已获人工确认。P05-03 人工视觉验收通过。P05-04 人工视觉验收通过。P05-05 人工视觉验收通过。P05-06 人工功能及视觉验收通过。
 
 已完成（仅设计确认）：后端/前端核心技术方向、UI 主题、数据库与中间件、异步任务、工程架构、AI 治理。
 
@@ -145,3 +145,22 @@ FE2-06 完成角色管理、权限管理与用户角色联动：新增真实角�
 Phase 02.1 Visual Enhancement 完成全局视觉系统升级：Color System V2.2 引入深岩暖灰/矿物陶灰/焦糖/青柠/冰川蓝 45/25/16/8/6 构成，补齐 Action/Information/Success/Warning/Danger/Intelligence 完整语义 Tokens；新增五级 Surface、语义 MetricCard 7 种变体，用户/角色/权限卡片不再同底色；权限目录独立分类 Surface、模块语义标签、受保护琥珀标签、信息蓝详情动作，表头/行悬浮/选中态强化；登录、首页、用户、角色、权限深浅主题同步。原有业务、导航、权限、接口未改。待人工验收。 [实施报告](docs/progress/fe2-02.1.md)
 
 Phase 05–06 Platform Settings 完成个人设置与系统设置：个人设置从账号菜单进入，接入真实资料、密码、会话/登录记录、主题与有效权限；系统设置使用左侧平台设置分类，接入真实系统配置、登录安全阈值、审计查询/详情/导出、平台任务、调度、健康/任务服务状态、版本与公开默认信息。新增能力矩阵、阻塞清单、未保存离开保护、深浅主题/响应式/axe 与真实集成回归。既有用户/角色/权限保持。待人工验收。 [能力矩阵](docs/progress/settings-capability-matrix.md)
+
+ORBIT-LOGIN-01 按 ORBIT Experience System 3.0 重建登录页：编辑式 58/42 双区、原创 SVG 验证轨道与四阶段概念、身份验证面板、真实主题/减少动效、Caps Lock、帮助弹层与完整错误/加载/响应式状态；保留真实认证、会话、CSRF、内部重定向与错误映射，不修改后端和其他页面。新增认证语义 Token 与 BrandMark；98 组对比度、87 项单测、三浏览器 48 项登录 E2E、Chromium 全量 53 项、4 张视觉基线及生产构建通过。dev 库无账号，维护者本次选择跳过 L08，真实成功链路待补验；进入人工视觉与交互验收。 [实施报告](docs/progress/orbit-login-01.md)
+
+ORBIT-HOME-01 按 ORBIT 3.0 Home Workspace 重建首页：65:35 Bento（工作概览/运行状态/快捷访问/最近动态）、真实项目与处理中任务计数、`system:read` 健康摘要、`audit:read` 审计动态与任务动态回退、授权入口命令面板（Ctrl/⌘K）、按账号隔离的最近访问与共享 profile 去重。平台全事件趋势因无聚合 API 移除，首屏采用有明确口径的真实任务趋势；未改后端与其他页面。112 组对比度、97 项单测、首页 16 项 Chromium E2E、Firefox/WebKit 32 项、全量 Chromium 60 项、9 张视觉基线及生产构建通过；H24 待人工确认，真实账号联调待补验。 [实施与验收](docs/progress/orbit-home-01.md)
+
+
+ORBIT-ACCESS-01 按 ORBIT 3.0 Page 03 将用户/角色/权限合并为统一工作区：`/app/settings/{users,roles,permissions}` 共用 `AccessWorkspacePage`，一页一标题、三张真实摘要（用户 limit=1 全量 total、角色 stats、权限完整目录）、统一分段、列表+右侧 Inspector；原有新建/编辑/启停/删除/角色分配/权限配置/重置密码与后端保护全部保留。增加 DataTable 行选择、Ctrl/⌘K 聚焦搜索、关联 `q+focus` 自动选中、按用户分键的 sessionStorage 查询/分页/选中/滚动恢复；用户有效权限因后端无聚合接口保持 N/A，不用角色并集推断。23 PASS / 1 N/A；单元 97、全量 Chromium 60、访问三浏览器 39、视觉 43、构建与对比度通过；待人工验收。 [实施与验收](docs/progress/orbit-access-01.md)
+
+ORBIT-PERSONAL-01 按 ORBIT 3.0 Page 04 重建个人设置为 Personal Studio：单 h1、210px 局部导航、身份概览、资料表单、sticky 未保存操作栏、密码真实规则与确认、深/浅/跟随系统实时预览、会话/登录记录、按模块分组的只读有效权限，并保留账号菜单入口。新增 ThemeProvider system/preview 能力与 CommandPalette 可选 kicker；页面级 useBlocker 自定义放弃对话框，Ctrl/⌘S、Ctrl/⌘K。真实边界：无邮箱/头像/密度/时区/设备名，不展示假入口。23 PASS / 1 N/A；单元 97、全量 Chromium 64、设置三浏览器 20、视觉 43、LCP 56–68ms/CLS 0；真实账号与多设备待补验。 [实施与验收](docs/progress/orbit-personal-01.md)
+
+ORBIT-DEEPBLCK-01 完成 Deep Black 全局深色主题：Surface 0–4 调整为 #10110F/#151613/#1D1F1B/#262823/#30332C，侧栏 #35271F，边框 subtle/default/strong #2B2E27/#34382F/#454A3F，文字 #F0F1EB/#B5BAAF/#92988C；功能色与浅色主题不变。覆盖登录、首页、用户与权限、个人设置、系统设置、全局壳、表格/表单/弹窗/抽屉/Toast/骨架及交互态；33 张深色页面前后截图平均亮度 46.5→30.4，深色像素 60.5%–93.3%。43 张视觉、112 组对比度、全量 Chromium 64 通过。控件边界为避免 3:1 失败使用 #6E7566。待人工验收。 [实施与验收](docs/progress/orbit-deepblack-01.md)
+
+ORBIT-SYSTEM-01 将系统设置统一为 System Console：`/app/platform` 默认运行状态，七个真实平台分类共用局部导航/页头/权限守卫；运行状态 Bento（健康、依赖、任务服务、最近审计、快捷入口）、配置主表单+右侧状态/差异确认/409 草稿保护、审计/任务/调度列表+Drawer Inspector、系统信息只读。侧栏「平台设置」更名「系统设置」，用户与权限保持独立。24 PASS / 1 N/A（无历史指标趋势）/ 1 NOT RUN（人工验收）；单元 97、全量 Chromium 69、设置三浏览器 30、视觉 43、LCP 56–60ms/CLS 0。真实账号/多服务联调待补。 [实施与验收](docs/progress/orbit-system-01.md)
+
+PHASE-07.0 完成只读平台基础盘点并建立 `docs/progress/phase-07/` 六份报告。实际基座：React 19/Vite/TS/CSS Modules/React Router/Fetch；39 公共组件+5 布局；44 OpenAPI paths/56 operations/24 权限；97 单元、33 后端、69 Chromium、30 设置跨浏览器、43 视觉通过。主要缺口：Linux 视觉基线缺失、配置默认值未消费、config:update 与 super_admin 不一致、弹层焦点陷阱、155 处非 Token 字号、覆盖率 43.72%/57%、Task submit/SSE/Projects 未闭环。未修改业务代码，等待 07.1 授权。 [Foundation](docs/progress/phase-07/VERIX_Platform_Foundation_Audit.md)
+
+PHASE-07.0.1 完成工程基线治理：168 个文件/145 条工作树变更全部归类，提交计划待授权；测试基线绑定分支/HEAD/源码/测试 SHA；前端 97 单元、Chromium 69+3 skip、设置跨浏览器 30、darwin 视觉 43、后端 33、覆盖率 43.72%/57%；技术栈与组件文档已按实际修正。Linux 视觉 BLOCKED（无法获得 Ubuntu 24.04 x86_64 + Playwright 浏览器等效环境），未复制 macOS、未改业务代码。 [报告](docs/progress/phase-07/VERIX_Phase0701_Engineering_Baseline.md)
+
+PHASE-07.0.1-R 完成基线固化审查：169 文件/145 条全分类，待提交集合 Gitleaks 0；42 张 macOS 基线差异图与清单已生成，人工确认待完成；platform-layout 删除已证明无引用、由 SystemConsoleLayout 替代；本地 commit/push 未执行；Linux 视觉仍 BLOCKED。当前不建议进入 07.0.2。 [Finalization](docs/progress/phase-07/VERIX_Phase0701_Finalization_Report.md)

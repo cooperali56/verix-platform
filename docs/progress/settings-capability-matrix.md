@@ -16,7 +16,7 @@
 | personal | 会话列表 | `identity/accounts_api.py:180` | `GET /api/v1/identity/profile/sessions` | R | 当前用户 | 无 | 个人设置 → 登录会话 | READY | P05-07 |
 | personal | 撤销其他会话/指定会话 | `identity/accounts_api.py:186`、`:190` | `DELETE /profile/sessions`、`DELETE /profile/sessions/{id}` | W | 当前用户；不允许撤销当前会话 | 无 | 个人设置 → 登录会话 | READY | P05-07 |
 | personal | 登录记录 | `identity/accounts_api.py:196` | `GET /api/v1/identity/profile/logins` | R | 当前用户 | 无 | 个人设置 → 登录会话 | READY | P05-09 |
-| personal | 主题偏好 | `design-system/theme.tsx`、`THEME_STORAGE_KEY` | 浏览器 localStorage；非服务端接口 | R/W | 当前浏览器 | ThemeToggle | 个人设置 → 界面偏好 | EXISTING | P05-06 |
+| personal | 主题偏好（dark/light/system） | `design-system/theme.tsx`、`THEME_STORAGE_KEY` | 浏览器 localStorage；system 监听 `prefers-color-scheme` | R/W | 当前浏览器 | ThemeToggle / 个人设置 → 界面偏好 | EXISTING | P05-06 / ORBIT-PERSONAL-01 |
 | personal | 邮箱/头像/简介 | 无对应字段/接口 | — | — | — | — | 不展示 | BLOCKED | P05-09 |
 | personal | 通知偏好 / 个人 API Token | 无接口 | — | — | — | — | 不展示 | BLOCKED | P05-09 |
 | personal | 语言/时区/密度个人偏好 | 仅有系统默认值，无个人接口 | — | — | — | — | 不展示 | BLOCKED | P05-06 |

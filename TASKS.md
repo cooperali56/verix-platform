@@ -51,7 +51,16 @@
 - [x] FE2-05.1.1 全局导航与用户管理视觉精修（人工确认通过；Global/Module/Page Navigation、ModuleTabs、ManagementPage、RoleBadgeList，见 [实施报告](docs/progress/fe2-05.1.1.md)）
 - [x] FE2-05.1.2 Management UI Polish（人工确认通过；ModuleLayout、用户账号、Feature 指标、搜索防抖、头像/角色/表格、焦点修正，见 [实施报告](docs/progress/fe2-05.1.2.md)）
 - [ ] FE2-06 角色管理 / 权限管理 / 用户角色联动（已实施：角色 CRUD/状态/授权、权限目录与反查、用户多角色绑定、停用角色撤权、审计与真实接口；待人工验收，见 [实施报告](docs/progress/fe2-06.md)）
+- [ ] ORBIT-LOGIN-01 Login Experience 3.0（已实施：ORBIT 双区布局、验证轨道四阶段、真实认证状态、Caps Lock/帮助/动效/响应式；单元 87 项、登录 E2E 48 项、Chromium 全量 53 项、4 张视觉基线通过；L08 经维护者本次选择跳过，真实成功链路待补验；待人工视觉与交互验收，见 [报告](docs/progress/orbit-login-01.md)）
+- [ ] ORBIT-HOME-01 Home Workspace 2.0（已实施：Bento 首页、深色任务趋势、全局侧栏对齐 216/68、精简页头文案、真实项目/任务/健康/审计动态、授权入口、命令面板、按账号最近访问；单元 97 项、首页 E2E 16 项、三浏览器首页 32 项、Chromium 全量 60 项、9 张首页基线/43 张全量视觉通过；H24 待人工确认；真实账号联调待补验，见 [报告](docs/progress/orbit-home-01.md)）
 
+- [ ] ORBIT-ACCESS-01 用户与权限统一工作区（已实施：一壳三视图、真实摘要、列表+Inspector、关联定位与来源上下文恢复、原用户/角色/权限能力保留；23 PASS / 1 N/A，A13 按用户有效权限无后端聚合；单元 97、全量 Chromium 60、访问三浏览器 39、视觉 43 通过；待人工验收，见 [报告](docs/progress/orbit-access-01.md)）
+- [ ] ORBIT-PERSONAL-01 Personal Studio 个人设置（已实施：单 h1、210px 局部导航、真实资料/密码/会话/主题/权限、主题三模式预览、离开保护、CtrlS/CtrlK；23 PASS / 1 N/A，A10 密度/时区无个人契约；单元 97、全量 Chromium 64、设置三浏览器 20、视觉 43 通过；真实账号/多设备待补验，见 [报告](docs/progress/orbit-personal-01.md)）
+- [ ] ORBIT-DEEPBLCK-01 Deep Black 全局深色主题（已实施：Surface 0–4 切换 #10110F/#151613/#1D1F1B/#262823/#30332C、侧栏 #35271F、边框/文字重校、功能色保持；33 张深色前后截图、43 张视觉、112 组对比度、全量 Chromium 64 通过；浅色不变；待人工验收，见 [报告](docs/progress/orbit-deepblack-01.md)）
+- [ ] ORBIT-SYSTEM-01 System Console 系统设置中心（已实施：统一 `/app/platform` 七视图、监控 Bento/配置差异/数据 Inspector、真实健康/配置/审计/任务/调度/信息、权限守卫与 CtrlK；24 PASS / 1 N/A（无历史指标）/ 1 NOT RUN（人工验收）；单元 97、全量 Chromium 69、设置三浏览器 30、视觉 43 通过；真实账号/多服务待补验，见 [报告](docs/progress/orbit-system-01.md)）
+- [ ] PHASE-07.0 Platform Foundation Audit（只读盘点；6 份报告：Foundation / Component / Interaction / State / Backend / Backlog；结论 26 READY + 13 IMPROVE 公共组件、39/5 登记、69 Chromium/97 单元/43 视觉通过；Linux 视觉、配置默认值、焦点陷阱、覆盖率、未闭环后端列为 07.1–07.6 输入；未改业务代码）
+- [ ] PHASE-07.0.1 Engineering Baseline（完成 A/C/D：168 文件全分类、提交计划未执行、测试基线 97/33/69/30/43；B Linux 视觉 BLOCKED：无 Ubuntu 24.04 x86_64/浏览器；未改业务代码，见 docs/progress/phase-07/VERIX_Phase0701_Engineering_Baseline.md）
+- [ ] PHASE-07.0.1-R Engineering Baseline Finalization（工作树 169 文件复核、待提交 Gitleaks 0、42 张 macOS 基线 before/after/diff 已生成待人工确认、platform-layout 删除已证明可替代；Linux 视觉仍 BLOCKED；本地未提交/未 push，等待授权，见 docs/progress/phase-07/VERIX_Phase0701_Finalization_Report.md）
 本表跟踪实际批次交付与授权。阶段整体验收见[验收标准](docs/progress/11-ACCEPTANCE-CRITERIA.md)。完成批次时附实际证据，并在记录中保留未完成项与阻塞。
 
 - [ ] P055-07A 单套常驻开发环境与最终收尾（环境切换与专项补验完成，待人工最终验收，见 [报告](docs/progress/p055-07a.md)）
