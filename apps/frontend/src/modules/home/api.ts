@@ -6,6 +6,10 @@ export type Project = components['schemas']['Project']
 export type TaskSummary = components['schemas']['TaskSummary']
 export type TaskPage = components['schemas']['Page_TaskSummary_']
 export type TaskStatus = TaskSummary['status']
+export type Readiness = components['schemas']['Readiness']
+export type AuditEvent = components['schemas']['EventDetails']
+export type AuditPage = components['schemas']['Page_EventDetails_']
+export type AuditCategory = components['schemas']['Category']
 
 export const ACTIVE_TASK_STATUSES: ReadonlySet<TaskStatus> = new Set([
   'queued',
@@ -46,6 +50,24 @@ export function listProjects(signal: AbortSignal): Promise<Project[]> {
 
 export function listTasks(signal: AbortSignal): Promise<TaskPage> {
   return apiClient.request<TaskPage>('/tasks?limit=100', { signal })
+}
+
+export function systemHealth(signal: AbortSignal): Promise<Readiness> {
+  return apiClient.request<Readiness>('/system/health', { signal })
+}
+
+export function latestAuditEvents(
+  category: AuditCategory | undefined,
+  limit: number,
+  signal: AbortSignal,
+): Promise<AuditPage> {
+  const params = new URLSearchParams()
+  if (category) params.set('category', category)
+  params.set('limit', String(limit))
+  params.set('offset', '0')
+  return apiClient.request<AuditPage>(`/audit/events?${params.toString()}`, {
+    signal,
+  })
 }
 
 export function taskKindLabel(kind: string): string {

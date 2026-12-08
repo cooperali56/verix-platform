@@ -22,19 +22,6 @@
   gap: var(--vx-space-3);
 }
 
-.brandMark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  font-size: var(--vx-text-content);
-  font-weight: var(--vx-weight-semibold);
-  color: var(--vx-color-accent-foreground);
-  background: var(--vx-color-accent-default);
-  border-radius: var(--vx-radius-sm);
-}
-
 .wordmark {
   font-size: var(--vx-text-content);
   font-weight: var(--vx-weight-semibold);

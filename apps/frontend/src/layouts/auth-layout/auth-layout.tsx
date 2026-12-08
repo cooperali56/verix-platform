@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { ThemeToggle } from '@/design-system'
+import { BrandMark, ThemeToggle } from '@/design-system'
 
 import styles from './auth-layout.module.css'
 
@@ -13,9 +13,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
     <div className={styles.layout}>
       <aside className={styles.brandPanel} aria-label="VERIX 品牌介绍">
         <div className={styles.brandTop}>
-          <span className={styles.brandMark} aria-hidden="true">
-            V
-          </span>
+          <BrandMark />
           <span className={styles.wordmark}>VERIX</span>
         </div>
 

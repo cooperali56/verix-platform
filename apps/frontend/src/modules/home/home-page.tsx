@@ -1,456 +1,197 @@
-import {
-  Activity,
-  AlertCircle,
-  CheckCircle2,
-  Clock3,
-  FolderKanban,
-  History,
-  Info,
-  RefreshCw,
-  ShieldX,
-} from 'lucide-react'
-import type { ReactNode } from 'react'
-import { Link as RouterLink } from 'react-router-dom'
+import { RefreshCw, Search } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 import {
   Button,
-  EmptyState,
-  Icon,
-  MetricCard,
-  PageSection,
-  Skeleton,
-  StatusBadge,
-  Surface,
-  Timeline,
-  TimelineItem,
-  WorkspaceHero,
+  CommandPalette,
+  type CommandPaletteItem,
 } from '@/design-system'
-import { buildNavigation } from '@/layouts/app-shell/navigation'
 import { useRecentVisits } from '@/layouts/app-shell/recent-visits'
+import { getSharedProfile } from '@/modules/account/api'
 import { hasPermission, useAuth } from '@/modules/auth'
-import { isApiError } from '@/shared/api'
-import {
-  useApiResource,
-  type ApiResource,
-} from '@/shared/hooks/use-api-resource'
+import { useApiResource } from '@/shared/hooks/use-api-resource'
 import { useDocumentTitle } from '@/shared/lib/use-document-title'
 
+import { ActivityCard } from './activity-card'
 import {
   ACTIVE_TASK_STATUSES,
-  TASK_STATUS_LABELS,
-  TASK_STATUS_TONES,
-  formatDateTime,
   listProjects,
   listTasks,
-  taskKindLabel,
-  type Project,
-  type TaskPage,
-  type TaskSummary,
+  systemHealth,
 } from './api'
+import { buildHomeLinks } from './home-links'
+import { HealthCard } from './health-card'
 import styles from './home-page.module.css'
+import { OverviewCard } from './overview-card'
+import { QuickAccess } from './quick-access'
 
 export function HomePage() {
-  useDocumentTitle('质量工程工作台 · VERIX')
+  useDocumentTitle('工作空间 · VERIX')
   const { state } = useAuth()
+  const navigate = useNavigate()
   const user = state.status === 'authenticated' ? state.user : null
+  const [commandOpen, setCommandOpen] = useState(false)
+  const [auditRefresh, setAuditRefresh] = useState(0)
+
   const canReadProjects = hasPermission(user, 'project:read')
   const canReadTasks = hasPermission(user, 'task:read')
+  const canReadHealth = hasPermission(user, 'system:read')
+  const canReadAudit = hasPermission(user, 'audit:read')
+
+  const profile = useApiResource(
+    'home-profile',
+    () => getSharedProfile(user?.id ?? ''),
+    Boolean(user),
+  )
   const projects = useApiResource(
     'home-projects',
     listProjects,
     canReadProjects,
   )
   const tasks = useApiResource('home-tasks', listTasks, canReadTasks)
-  const recentVisits = useRecentVisits('/app')
+  const health = useApiResource('home-health', systemHealth, canReadHealth)
+
+  const links = useMemo(() => (user ? buildHomeLinks(user) : []), [user])
+  const allowedPaths = useMemo(() => links.map((link) => link.to), [links])
+  const recent = useRecentVisits('/app', user?.id, allowedPaths)
+
+  const activeTaskCount =
+    tasks.data && user
+      ? tasks.data.items.filter(
+          (task) =>
+            task.actor_id === user.id && ACTIVE_TASK_STATUSES.has(task.status),
+        ).length
+      : undefined
+
+  const refreshing =
+    (profile.status === 'loading' && Boolean(profile.data)) ||
+    (canReadProjects &&
+      projects.status === 'loading' &&
+      Boolean(projects.data)) ||
+    (canReadTasks && tasks.status === 'loading' && Boolean(tasks.data)) ||
+    (canReadHealth && health.status === 'loading' && Boolean(health.data))
+
+  const commandItems = useMemo<CommandPaletteItem[]>(
+    () =>
+      links.map((link) => ({
+        id: link.id,
+        label: link.label,
+        description: `${link.moduleLabel} · ${link.description}`,
+        to: link.to,
+        icon: link.displayIcon,
+        keywords: link.keywords,
+      })),
+    [links],
+  )
+
+  const closeCommand = useCallback(() => setCommandOpen(false), [])
+  const selectCommand = useCallback(
+    (item: CommandPaletteItem) => {
+      navigate(item.to)
+    },
+    [navigate],
+  )
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.isComposing) return
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setCommandOpen((current) => !current)
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   if (!user) return null
 
-  const refreshing =
-    (projects.status === 'loading' && projects.data !== undefined) ||
-    (tasks.status === 'loading' && tasks.data !== undefined)
-
-  const userTasks =
-    tasks.status === 'success'
-      ? tasks.data.items.filter((task) => task.actor_id === user.id)
-      : []
-  const activeTasks = userTasks
-    .filter((task) => ACTIVE_TASK_STATUSES.has(task.status))
-    .sort(
-      (left, right) =>
-        new Date(right.updated_at).getTime() -
-        new Date(left.updated_at).getTime(),
-    )
-  const workRecords = userTasks.filter(
-    (task) => !ACTIVE_TASK_STATUSES.has(task.status),
-  )
-  const activityTasks = [...userTasks]
-    .sort(
-      (left, right) =>
-        new Date(right.updated_at).getTime() -
-        new Date(left.updated_at).getTime(),
-    )
-    .slice(0, 4)
-
-  const visibleTargets = new Set(
-    buildNavigation(user, { dev: false }).flatMap((group) =>
-      group.items.map((item) => item.to),
-    ),
-  )
-  const visibleRecentVisits = recentVisits.filter((visit) =>
-    visibleTargets.has(visit.to),
-  )
-
-  const taskMetric = taskMetricFor(
-    tasks,
-    canReadTasks,
-    activeTasks.length,
-    '处理中任务',
-    '当前没有处理中的任务。',
-    '由你提交且仍在处理中。',
-  )
-  const recordMetric = taskMetricFor(
-    tasks,
-    canReadTasks,
-    workRecords.length,
-    '工作记录',
-    '暂无工作记录',
-    '已完成或结束的任务。',
-  )
+  const displayName =
+    profile.data?.display_name || profile.data?.username || user.username
 
   function refreshAll() {
-    projects.reload()
-    tasks.reload()
+    profile.reload()
+    if (canReadProjects) projects.reload()
+    if (canReadTasks) tasks.reload()
+    if (canReadHealth) health.reload()
+    if (canReadAudit) setAuditRefresh((current) => current + 1)
   }
 
   return (
     <div className={styles.home}>
-      <WorkspaceHero
-        eyebrow="VERIX · 质量工程工作空间"
-        title={<>你好，{user.username}</>}
-        description="让质量工程更精准，更高效。今天从这里继续你的工作。"
-        actions={
+      <header className={styles.headline}>
+        <div className={styles.headlineCopy}>
+          <h1>
+            欢迎回来，{displayName}
+            <span className={styles.titleDot}>.</span>
+          </h1>
+        </div>
+        <div className={styles.headlineActions}>
+          <Button
+            variant="secondary"
+            leadingIcon={Search}
+            onClick={() => setCommandOpen(true)}
+            aria-keyshortcuts="Control+K Meta+K"
+          >
+            搜索或跳转
+            <kbd className={styles.kbd}>Ctrl / ⌘ K</kbd>
+          </Button>
           <Button
             variant="ghost"
-            size="sm"
             leadingIcon={RefreshCw}
             loading={refreshing}
             onClick={refreshAll}
           >
-            刷新
+            刷新概览
           </Button>
-        }
-      />
-
-      <div className={styles.overviewGrid}>
-        <ProjectFeature state={projects} canRead={canReadProjects} />
-        <MetricCard
-          variant="information"
-          icon={Info}
-          label={taskMetric.label}
-          value={taskMetric.value}
-          hint={taskMetric.hint}
-          loading={taskMetric.loading}
-        />
-        <MetricCard
-          variant="success"
-          icon={Clock3}
-          label={recordMetric.label}
-          value={recordMetric.value}
-          hint={recordMetric.hint}
-          loading={recordMetric.loading}
-        />
-      </div>
+        </div>
+      </header>
 
       <div className={styles.bento}>
-        <div className={styles.primaryColumn}>
-          <Surface variant="standard" className={styles.workModule}>
-            <PageSection
-              id="work"
-              title="我的工作"
-              description="由你提交且仍在处理中的任务。"
-            >
-              <TaskPanel
-                state={tasks}
-                canRead={canReadTasks}
-                tasks={activeTasks}
-              />
-            </PageSection>
-          </Surface>
+        <OverviewCard
+          projects={projects}
+          tasks={tasks}
+          canReadProjects={canReadProjects}
+          canReadTasks={canReadTasks}
+          activeTaskCount={activeTaskCount}
+          accessibleEntryCount={links.length}
+          onRetry={() => {
+            if (canReadProjects) projects.reload()
+            if (canReadTasks) tasks.reload()
+          }}
+          className={canReadHealth ? undefined : styles.spanFull}
+        />
 
-          <Surface variant="subtle" className={styles.recentModule}>
-            <PageSection title="最近访问">
-              {visibleRecentVisits.length === 0 ? (
-                <EmptyState
-                  size="compact"
-                  icon={History}
-                  title="暂无最近访问"
-                />
-              ) : (
-                <ul className={styles.recentList}>
-                  {visibleRecentVisits.map((visit) => (
-                    <li key={visit.to}>
-                      <RouterLink to={visit.to} className={styles.recentLink}>
-                        <Icon icon={History} size="sm" />
-                        {visit.label}
-                      </RouterLink>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </PageSection>
-          </Surface>
+        {canReadHealth ? (
+          <HealthCard state={health} onRetry={health.reload} />
+        ) : null}
+
+        <div className={styles.sectionHead}>
+          <h2>开始工作</h2>
         </div>
 
-        <Surface variant="standard" className={styles.activityModule}>
-          <PageSection title="工作动态" description="最近任务状态更新。">
-            <ActivityTimeline
-              state={tasks}
-              canRead={canReadTasks}
-              tasks={activityTasks}
-            />
-          </PageSection>
-        </Surface>
-      </div>
-    </div>
-  )
-}
-
-function ProjectFeature({
-  state,
-  canRead,
-}: {
-  state: ApiResource<Project[]>
-  canRead: boolean
-}) {
-  const loading = canRead && state.status === 'loading'
-  const projects = canRead && state.status === 'success' ? state.data : []
-  const unavailable =
-    !canRead ||
-    state.status === 'error' ||
-    (!loading && state.status !== 'success') ||
-    projects.length === 0
-
-  let hint = '暂无可见项目。'
-  if (!canRead) hint = '当前账号无项目读取权限。'
-  else if (state.status === 'error') hint = '项目数据暂不可用。'
-  else if (loading) hint = '正在读取项目。'
-
-  return (
-    <Surface variant="feature" className={styles.projectModule}>
-      <div className={styles.featureHeader}>
-        <span className={styles.featureIcon} aria-hidden="true">
-          <Icon icon={FolderKanban} size="sm" />
-        </span>
-        <p className={styles.featureLabel}>可见项目</p>
-      </div>
-      <div className={styles.featureValue}>
-        {loading ? (
-          <Skeleton width={64} height={32} />
-        ) : canRead && state.status === 'success' ? (
-          state.data.length
-        ) : (
-          '—'
-        )}
-      </div>
-      {unavailable ? (
-        <p className={styles.featureHint}>{hint}</p>
-      ) : (
-        <ul className={styles.featureList}>
-          {projects.slice(0, 3).map((project) => (
-            <li key={project.id}>
-              <span>{project.name}</span>
-              <code>{project.business_number}</code>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Surface>
-  )
-}
-
-function taskMetricFor(
-  state: ApiResource<TaskPage>,
-  canRead: boolean,
-  count: number,
-  label: string,
-  emptyHint: string,
-  nonEmptyHint: string,
-): { value: ReactNode; hint: string; loading: boolean; label: string } {
-  if (!canRead) {
-    return {
-      value: '—',
-      hint: '当前账号无任务读取权限。',
-      loading: false,
-      label,
-    }
-  }
-  if (state.status === 'loading') {
-    return { value: '—', hint: '正在读取任务。', loading: true, label }
-  }
-  if (state.status === 'error') {
-    return { value: '—', hint: '任务数据暂不可用。', loading: false, label }
-  }
-  if (state.status !== 'success') {
-    return { value: 0, hint: emptyHint, loading: false, label }
-  }
-  return {
-    value: count,
-    hint: count === 0 ? emptyHint : nonEmptyHint,
-    loading: false,
-    label,
-  }
-}
-
-function TaskPanel({
-  state,
-  canRead,
-  tasks,
-}: {
-  state: ApiResource<TaskPage>
-  canRead: boolean
-  tasks: TaskSummary[]
-}) {
-  if (!canRead) {
-    return (
-      <EmptyState size="compact" icon={ShieldX} title="无权限查看工作列表" />
-    )
-  }
-
-  if (state.status === 'loading' && !state.data) {
-    return (
-      <div className={styles.skeletonStack}>
-        <Skeleton lines={3} />
-      </div>
-    )
-  }
-
-  if (state.status === 'error') {
-    if (isApiError(state.error) && state.error.status === 403) {
-      return (
-        <EmptyState size="compact" icon={ShieldX} title="无权限查看工作列表" />
-      )
-    }
-    return (
-      <EmptyState
-        size="compact"
-        icon={AlertCircle}
-        title="工作列表暂不可用"
-        action={
-          <Button variant="ghost" size="sm" onClick={state.reload}>
-            重试
-          </Button>
-        }
-      />
-    )
-  }
-
-  if (tasks.length === 0) {
-    return (
-      <EmptyState size="compact" icon={CheckCircle2} title="暂无处理中的工作" />
-    )
-  }
-
-  return (
-    <div className={styles.taskContent}>
-      <ul className={styles.taskList}>
-        {tasks.map((task) => (
-          <li key={task.id} className={styles.taskItem}>
-            <div className={styles.taskHeading}>
-              <div className={styles.taskTitle}>
-                <strong>{taskKindLabel(task.kind)}</strong>
-                <code>{task.business_number}</code>
-              </div>
-              <StatusBadge tone={TASK_STATUS_TONES[task.status] ?? 'neutral'}>
-                {TASK_STATUS_LABELS[task.status] ?? task.status}
-              </StatusBadge>
-            </div>
-            <div className={styles.taskMeta}>
-              <div
-                className={styles.progressTrack}
-                role="progressbar"
-                aria-label={`${taskKindLabel(task.kind)}进度`}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={task.progress}
-              >
-                <span
-                  className={styles.progressValue}
-                  style={{ width: `${task.progress}%` }}
-                />
-              </div>
-              <span>{task.progress}%</span>
-              <span>更新于 {formatDateTime(task.updated_at)}</span>
-            </div>
-          </li>
-        ))}
-      </ul>
-      {state.status === 'success' &&
-      state.data.total > state.data.items.length ? (
-        <p className={styles.muted}>
-          仅统计最近 {state.data.items.length} 条任务。
-        </p>
-      ) : null}
-    </div>
-  )
-}
-
-function ActivityTimeline({
-  state,
-  canRead,
-  tasks,
-}: {
-  state: ApiResource<TaskPage>
-  canRead: boolean
-  tasks: TaskSummary[]
-}) {
-  if (!canRead) {
-    return (
-      <EmptyState size="compact" icon={ShieldX} title="无权限查看工作动态" />
-    )
-  }
-
-  if (state.status === 'loading' && !state.data) {
-    return <Skeleton lines={3} />
-  }
-
-  if (state.status === 'error') {
-    return (
-      <EmptyState
-        size="compact"
-        icon={AlertCircle}
-        title="工作动态暂不可用"
-        action={
-          <Button variant="ghost" size="sm" onClick={state.reload}>
-            重试
-          </Button>
-        }
-      />
-    )
-  }
-
-  if (tasks.length === 0) {
-    return <EmptyState size="compact" icon={Activity} title="暂无工作动态" />
-  }
-
-  return (
-    <Timeline>
-      {tasks.map((task) => (
-        <TimelineItem
-          key={task.id}
-          title={
-            <>
-              {taskKindLabel(task.kind)} <code>{task.business_number}</code>
-            </>
-          }
-          tone={TASK_STATUS_TONES[task.status] ?? 'neutral'}
-          meta={
-            <>
-              {TASK_STATUS_LABELS[task.status] ?? task.status} ·{' '}
-              {formatDateTime(task.updated_at)}
-            </>
-          }
+        <QuickAccess
+          links={links}
+          recent={recent}
+          onOpenCommand={() => setCommandOpen(true)}
         />
-      ))}
-    </Timeline>
+
+        <ActivityCard
+          canReadAudit={canReadAudit}
+          canReadTasks={canReadTasks}
+          tasks={tasks}
+          userId={user.id}
+          refreshSignal={auditRefresh}
+        />
+      </div>
+
+      <CommandPalette
+        open={commandOpen}
+        items={commandItems}
+        onSelect={selectCommand}
+        onClose={closeCommand}
+      />
+    </div>
   )
 }
