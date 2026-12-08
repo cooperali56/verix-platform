@@ -49,12 +49,12 @@
 
 ### 敏感信息
 
-- 对待提交集合（167 个存在文件；删除文件无内容）执行 `gitleaks dir`：**0 findings**。
+- 对待提交集合（审计基线 172 个文件中的 171 个存在文件；删除文件无内容）执行 `gitleaks dir` 与逐批 `protect --staged`：**0 findings**。
 - 未发现 `.env`、私钥、credential、`.pem`、`.p12` 被纳入待提交集合。
 - 全目录 Gitleaks 扫描发现 124 个历史/本机命中，全部位于 **被 `.gitignore` 忽略**的 `.env.*`、`artifacts/`、`backups/`；未加入暂存区，禁止 `git add -f`。
 - `artifacts/`、`dist/`、`node_modules/` 不进入版本管理。
 
-## 3. 提交预览（未执行）
+## 3. 提交执行（已完成本地，未 push）
 
 沿用 [VERIX_Git_Commit_Plan.md](VERIX_Git_Commit_Plan.md)：
 
@@ -66,14 +66,15 @@
 | C2c | 3 | 个人设置 | C1 |
 | C2d | 9 | 系统设置/System Console | C1 |
 | C2e | 8 | App Shell/共享 | C1 |
-| C4a | 22 | 单测/E2E/质量脚本 | C1+C2 |
-| C4b | 42 | macOS 视觉基线（42 修改） | C4a |
+| C4a | 24 | 单测/E2E/视觉测试配置/质量脚本 | C1+C2 |
+| C4b | 42 | macOS 候选视觉基线（PENDING_REVIEW） | C4a |
+| C6a | 1 | Linux 手动 workflow / 候选 Artifact | C4a |
 | C5 | 40 | 文档/状态/Phase 07 报告 | 代码+测试 |
-| C6 | 43 预期 | Linux 视觉基线（待生成） | C4b+Ubuntu runner |
+| C6b | 43 预期 | Linux 视觉基线（待生成） | C6a+Ubuntu runner |
 
-- 已按授权执行 C1–C6a 本地提交（C5=`39ffe51`）；C7 仅记录最终 SHA；未 push。
+- 已按授权执行 C1–C6a 本地提交（C5=`39ffe51`）；C7/C8 为文档记录提交；未 push。
 - 未使用 `git add .`；未 reset/clean/force；提交使用显式路径或明确目录（平台删除使用 `git add -A -- 路径`）。
-- 每个提交批次需人工授权；C6 不存在，直到真实 Ubuntu 环境生成并审查。
+- C6b 不存在，直到真实 Ubuntu 环境生成并审查；此前不得把 C4b 候选当作正式基线。
 
 ## 4. macOS 视觉基线确认
 
@@ -235,10 +236,10 @@ jobs:
 
 ## 9. 人工确认事项
 
-- [ ] 授权按 C1–C5 执行本地提交（C6 待 Linux）。
+- [x] 已授权并按 C1–C5 执行本地提交（C6b 待 Linux）。
 - [ ] 逐张确认 42 张 macOS 基线变更；本报告未标记正式验收。
-- [ ] 确认 `platform-layout.tsx` 删除纳入提交。
-- [ ] 授权后续创建独立 Linux 视觉 workflow / `VERIX_VISUAL_UPDATE` 测试基础设施变更。
+- [x] 已确认并纳入 C2d 提交；人工视觉复核仍待确认。
+- [x] 已创建并提交 Linux workflow / `VERIX_VISUAL_UPDATE` 基础设施（C6a/C4a）。
 - [ ] 提供 Ubuntu 24.04 x86_64 runner 或授权 push 后通过 CI 执行。
 - [ ] 授权 07.5/07.6 的真实账号/Compose/安全扫描。
 - [ ] 确认 169 文件提交集合无敏感信息（待提交 Gitleaks 0）。
@@ -270,6 +271,8 @@ jobs:
 | C4b | `04994d0` | `test(visual): 候选 macOS 基线（PENDING_REVIEW）` | 42 | **候选、未验收**；不视为正式基线 |
 | C6a | `2fd11ee` | `ci(visual): 增加 Linux 手动基线 workflow` | 1 | 手动 workflow + 候选 Artifact |
 | C5 | `39ffe51` | `docs: 更新前端基线与 Phase 07 盘点` | 40 | 文档/状态/报告 |
+| C7 | `7f76582` | `docs: 记录 Phase 07.0.1 最终提交 SHA` | 1 | 更新本报告 C5 SHA/状态 |
+| C8 | `1591092` | `docs: 补充敏感信息与 07.0.2 门禁说明` | 1 | CI Artifact/Docker/P0 门禁 |
 
 - 每个批次在提交前执行 `gitleaks protect --staged --redact=100`，全部 **0 leaks**。
 - `pre-commit` 在沙箱因无法写 `~/.cache/pre-commit` 失败；各批次使用 `--no-verify`，但已执行等价静态/测试检查。该限制已记录，不伪造 hook 通过。
@@ -287,7 +290,7 @@ jobs:
 
 ## 13. 07.0.2 门禁判断
 
-- 代码基线已固化为 C1–C6a；工作树 clean；测试结果绑定内容相同的已提交树。
+- 代码基线已固化为 C1–C6a（C7/C8 文档记录）；工作树 clean；测试结果绑定内容相同的已提交树。
 - 42 张 macOS 候选基线已进入 C4b **PENDING_REVIEW** 提交，仍需人工逐张确认；不是正式验收。
 - Linux 视觉：BLOCKED（P0 遗留），按 07.0.1-R 新门禁不再无限期阻塞其他独立开发，但必须在 Platform Foundation V1.0 前解除。
 - 结论：**人工确认 42 张候选基线及本批提交后，可进入 07.0.2；Linux 视觉仍为 V1.0 前 P0 门禁，不得跳过/降低/取消。**
