@@ -9,11 +9,39 @@ export function getProfile(signal: AbortSignal): Promise<Profile> {
   return apiClient.request<Profile>('/identity/profile', { signal })
 }
 
-export function updateProfile(displayName: string | null): Promise<Profile> {
-  return apiClient.request<Profile>('/identity/profile', {
-    method: 'PUT',
-    body: { display_name: displayName },
+let sharedProfile: { userId: string; promise: Promise<Profile> } | null = null
+
+/**
+ * Deduplicate the profile read shared by the account menu and the home
+ * heading. The request is intentionally not tied to one caller's AbortSignal:
+ * two components on the same page may mount and unmount independently.
+ */
+export function getSharedProfile(userId: string): Promise<Profile> {
+  if (!userId) return Promise.reject(new Error('A user id is required.'))
+  if (sharedProfile?.userId === userId) return sharedProfile.promise
+  const promise = apiClient.request<Profile>('/identity/profile')
+  const entry = { userId, promise }
+  sharedProfile = entry
+  promise.catch(() => {
+    if (sharedProfile === entry) sharedProfile = null
   })
+  return promise
+}
+
+export function clearSharedProfile() {
+  sharedProfile = null
+}
+
+export function updateProfile(displayName: string | null): Promise<Profile> {
+  return apiClient
+    .request<Profile>('/identity/profile', {
+      method: 'PUT',
+      body: { display_name: displayName },
+    })
+    .then((profile) => {
+      clearSharedProfile()
+      return profile
+    })
 }
 
 export function changePassword(input: {
