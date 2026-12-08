@@ -13,7 +13,7 @@
 | macOS 视觉基线 | 43 张有效；42 修改、1 未变更、0 新增；43 通过；**人工视觉确认待完成** |
 | platform-layout.tsx 删除 | 已证明无引用，由 SystemConsoleLayout 替代 |
 | Linux 视觉基线 | **BLOCKED**；未伪造、未复制 macOS |
-| 本地提交 | **已执行 C1–C6a；C5 文档待本报告更新后提交** |
+| 本地提交 | **已执行 C1–C5 + C6a**；C5=`39ffe51`；最终工作树 clean |
 | 远程推送 | **未执行**（无授权） |
 | 进入 Phase 07.0.2 | 代码/测试基线已完成；需人工确认 42 张候选基线；Linux 视觉仍为 P0 遗留门禁 |
 
@@ -71,7 +71,7 @@
 | C5 | 40 | 文档/状态/Phase 07 报告 | 代码+测试 |
 | C6 | 43 预期 | Linux 视觉基线（待生成） | C4b+Ubuntu runner |
 
-- 已按授权执行 C1–C6a 本地提交；C5 文档待更新本报告后提交；未 push。
+- 已按授权执行 C1–C6a 本地提交（C5=`39ffe51`）；C7 仅记录最终 SHA；未 push。
 - 未使用 `git add .`；未 reset/clean/force；提交使用显式路径或明确目录（平台删除使用 `git add -A -- 路径`）。
 - 每个提交批次需人工授权；C6 不存在，直到真实 Ubuntu 环境生成并审查。
 
@@ -210,8 +210,8 @@ jobs:
 
 ## 7. 工程基线固化
 
-- 审计起始 HEAD：`777091379d65eda5d7b86d88f57d015ad008655d`；实际本地提交见第 11 节。
-- C1–C6a 已提交；C5 文档提交后工作树应 clean（忽略的 artifacts/备份除外）。
+- 审计起始 HEAD：`777091379d65eda5d7b86d88f57d015ad008655d`；C5 后 HEAD=`39ffe51`；C7 记录提交见最终交付。
+- C1–C5 + C6a 已提交；C5 提交后工作树 clean（忽略的 artifacts/备份除外）。C7 只更新本报告记录。
 - 锁文件：`pnpm-lock.yaml`、`uv.lock` 未改。
 - 测试结果绑定代码/测试 SHA（见第 2 节）；完整测试结果见 [Test Baseline](VERIX_Test_Baseline_Report.md)。
 - 测试结果（当前工作树）：
@@ -269,7 +269,7 @@ jobs:
 | C4a | `8950b99` | `test(e2e): 补齐页面回归与无障碍检查` | 24 | 单测/E2E/视觉测试配置/脚本 |
 | C4b | `04994d0` | `test(visual): 候选 macOS 基线（PENDING_REVIEW）` | 42 | **候选、未验收**；不视为正式基线 |
 | C6a | `2fd11ee` | `ci(visual): 增加 Linux 手动基线 workflow` | 1 | 手动 workflow + 候选 Artifact |
-| C5 | 待提交（本报告提交时生成） | `docs: 更新前端基线与 Phase 07 盘点` | 40 | 文档/状态/报告 |
+| C5 | `39ffe51` | `docs: 更新前端基线与 Phase 07 盘点` | 40 | 文档/状态/报告 |
 
 - 每个批次在提交前执行 `gitleaks protect --staged --redact=100`，全部 **0 leaks**。
 - `pre-commit` 在沙箱因无法写 `~/.cache/pre-commit` 失败；各批次使用 `--no-verify`，但已执行等价静态/测试检查。该限制已记录，不伪造 hook 通过。
