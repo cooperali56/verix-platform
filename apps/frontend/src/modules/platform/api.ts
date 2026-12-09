@@ -1,5 +1,6 @@
 import type { components } from '@/api/generated/schema'
 import { apiClient } from '@/shared/api/client'
+import { formatShortDateTime } from '@/shared/lib/date-time'
 
 export type Configuration = components['schemas']['Configuration']
 export type ConfigKey = components['schemas']['ConfigKey']
@@ -194,11 +195,5 @@ export function taskLabel(kind: string): string {
 }
 
 export function formatDateTime(value: string | null | undefined): string {
-  if (!value) return '—'
-  return new Intl.DateTimeFormat('zh-CN', {
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(value))
+  return value ? formatShortDateTime(new Date(value)) : '—'
 }

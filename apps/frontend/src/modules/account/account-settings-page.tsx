@@ -46,6 +46,7 @@ import {
 import { useAuth } from '@/modules/auth'
 import { isApiError } from '@/shared/api'
 import { useApiResource } from '@/shared/hooks/use-api-resource'
+import { formatShortTimestamp } from '@/shared/lib/date-time'
 import { useDocumentTitle } from '@/shared/lib/use-document-title'
 import { useShortcut } from '@/shared/lib/use-shortcut'
 
@@ -279,31 +280,29 @@ function ProfileSection({
   return (
     <ProfileForm
       key={`${profile.data.username}:${profile.data.display_name ?? ''}`}
-      profile={profile.data}
+      initialProfile={profile.data}
       user={user}
-      onChanged={() => profile.reload()}
       onOpenSection={onOpenSection}
     />
   )
 }
 
 function ProfileForm({
-  profile,
+  initialProfile,
   user,
-  onChanged,
   onOpenSection,
 }: {
-  profile: Profile
+  initialProfile: Profile
   user: {
     id: string
     username: string
     is_admin: boolean
     permissions: string[]
   }
-  onChanged: () => void
   onOpenSection: (section: Section) => void
 }) {
   const { toast } = useToast()
+  const [profile, setProfile] = useState(initialProfile)
   const [displayName, setDisplayName] = useState(profile.display_name ?? '')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -337,9 +336,9 @@ function ProfileForm({
       window.dispatchEvent(
         new CustomEvent('verix:profile-updated', { detail: saved }),
       )
+      setProfile(saved)
       setDisplayName(saved.display_name ?? '')
       toast({ tone: 'success', title: '个人资料已保存' })
-      onChanged()
     } catch (caught) {
       setError(isApiError(caught) ? caught.message : '个人资料保存失败。')
     } finally {
@@ -907,8 +906,8 @@ function SessionsSection() {
                     <strong>{session.current ? '当前会话' : '其他会话'}</strong>
                     <span className={styles.sessionMeta}>
                       {session.id.slice(0, 8)} ·{' '}
-                      {formatDate(session.created_at)} 创建 ·{' '}
-                      {formatDate(session.expires_at)} 过期
+                      {formatShortTimestamp(session.created_at)} 创建 ·{' '}
+                      {formatShortTimestamp(session.expires_at)} 过期
                     </span>
                   </div>
                   {session.current ? (
@@ -956,7 +955,7 @@ function SessionsSection() {
             <ul className={styles.loginList}>
               {(logins.data ?? []).slice(0, 10).map((item, index) => (
                 <li key={`${item.occurred_at}-${index}`}>
-                  <span>{formatDate(item.occurred_at)}</span>
+                  <span>{formatShortTimestamp(item.occurred_at)}</span>
                   <StatusBadge tone={item.success ? 'success' : 'failure'}>
                     {item.success ? '成功' : '失败'}
                   </StatusBadge>
@@ -1148,15 +1147,4 @@ function AccessSection() {
       />
     </div>
   )
-}
-
-function formatDate(value: string): string {
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return value
-  return new Intl.DateTimeFormat('zh-CN', {
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date)
 }

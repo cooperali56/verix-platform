@@ -11,7 +11,7 @@ test.describe('real home data', () => {
     'Requires a seeded VERIX integration stack (VERIX_E2E_URL + credentials).',
   )
 
-  test('shows a real project created through the API and keeps the shell usable', async ({
+  test('counts a real project created through the API and keeps the shell usable', async ({
     page,
     request,
     baseURL,
@@ -30,8 +30,12 @@ test.describe('real home data', () => {
     })
     expect(login.ok()).toBe(true)
     const token = (await login.json()) as { access_token: string }
+    const headers = { Authorization: `Bearer ${token.access_token}` }
+    const existing = await request.get('/api/v1/projects', { headers })
+    expect(existing.ok()).toBe(true)
+    const projects = (await existing.json()) as unknown[]
     const created = await request.post('/api/v1/projects', {
-      headers: { Authorization: `Bearer ${token.access_token}` },
+      headers,
       data: { name: projectName },
     })
     expect(created.ok()).toBe(true)
@@ -51,7 +55,13 @@ test.describe('real home data', () => {
     await expect(
       page.getByRole('heading', { name: /欢迎回来，/ }),
     ).toBeVisible()
-    await expect(page.getByText(projectName)).toBeVisible()
+    await expect(
+      page
+        .getByRole('list', { name: '当前工作范围' })
+        .getByRole('listitem')
+        .filter({ hasText: '可见项目' })
+        .locator('strong'),
+    ).toHaveText(String(projects.length + 1))
 
     await page.getByRole('button', { name: '账号菜单' }).click()
     await page.getByRole('menuitem', { name: '退出登录' }).click()

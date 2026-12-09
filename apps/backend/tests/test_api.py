@@ -1,15 +1,21 @@
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from unittest.mock import AsyncMock, MagicMock
 from uuid import UUID
 
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from pydantic import ValidationError
 from pytest import MonkeyPatch, mark, raises
+from redis.asyncio import Redis
+from redis.exceptions import RedisError
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from verix import main
 from verix.core.config import Settings
+from verix.infrastructure.broker import Broker, BrokerUnavailable
 from verix.infrastructure.resources import Resources
+from verix.modules.identity.permissions import Permission
 from verix.shared.pagination import Page, PageQuery
 
 
@@ -110,6 +116,50 @@ async def test_readiness_declares_each_dependency(
         assert (await client.get("/health/live")).status_code == 200
         assert (await client.get("/api/v1/system/health")).status_code == 401
         assert (await client.get("/api/v1/system/events")).status_code == 401
+
+
+@mark.asyncio
+@mark.parametrize(
+    ("broker_ok", "redis_ok"), [(True, True), (False, True), (True, False), (False, False)]
+)
+async def test_task_status_only_probes_broker_and_heartbeats(
+    config: Settings, monkeypatch: MonkeyPatch, broker_ok: bool, redis_ok: bool
+) -> None:
+    require = AsyncMock()
+    queue_counts = MagicMock()
+    queue_counts.tuples.return_value.all.return_value = [("maintenance", 2)]
+    count_tasks = AsyncMock(return_value=queue_counts)
+    connect = MagicMock(side_effect=AssertionError("Unexpected PostgreSQL health probe"))
+    ping = AsyncMock(side_effect=AssertionError("Unexpected Redis PING"))
+    broker = AsyncMock(side_effect=None if broker_ok else BrokerUnavailable)
+    heartbeat = AsyncMock(return_value=[b"1", None], side_effect=None if redis_ok else RedisError)
+    monkeypatch.setattr(main.Rbac, "require", require)
+    monkeypatch.setattr(AsyncSession, "execute", count_tasks)
+    monkeypatch.setattr(AsyncEngine, "connect", connect)
+    monkeypatch.setattr(Broker, "check", broker)
+    monkeypatch.setattr(Redis, "ping", ping)
+    monkeypatch.setattr(Redis, "mget", heartbeat)
+
+    async with client_for(main.create_app(config)) as client:
+        response = await client.get(
+            "/api/v1/tasks/status", headers={"Authorization": "Bearer test-only"}
+        )
+
+    assert response.status_code == 200
+    assert response.headers["Cache-Control"] == "no-store"
+    assert response.json() == {
+        "worker": redis_ok,
+        "beat": False,
+        "broker": broker_ok,
+        "redis": redis_ok,
+        "queues": [{"name": "health", "pending": 0}, {"name": "maintenance", "pending": 2}],
+    }
+    require.assert_awaited_once_with("test-only", Permission.TASK_READ)
+    count_tasks.assert_awaited_once()
+    broker.assert_awaited_once()
+    heartbeat.assert_awaited_once_with("verix:tasks:worker", "verix:tasks:beat")
+    connect.assert_not_called()
+    ping.assert_not_called()
 
 
 @mark.asyncio

@@ -22,6 +22,7 @@ import {
 import { isApiError } from '@/shared/api'
 import type { ApiResource } from '@/shared/hooks/use-api-resource'
 import { useApiResource } from '@/shared/hooks/use-api-resource'
+import { formatShortTimestamp } from '@/shared/lib/date-time'
 
 import {
   AUDIT_CATEGORY_LABELS,
@@ -33,7 +34,6 @@ import {
 import {
   TASK_STATUS_LABELS,
   TASK_STATUS_TONES,
-  formatDateTime,
   latestAuditEvents,
   taskKindLabel,
   type AuditCategory,
@@ -243,7 +243,7 @@ export function ActivityCard({
                               className={styles.activityTime}
                               dateTime={event.occurred_at}
                             >
-                              {formatDateTime(event.occurred_at)}
+                              {formatShortTimestamp(event.occurred_at)}
                             </time>
                           </span>
                         </div>
@@ -301,7 +301,7 @@ export function ActivityCard({
                             className={styles.activityTime}
                             dateTime={task.updated_at}
                           >
-                            {formatDateTime(task.updated_at)}
+                            {formatShortTimestamp(task.updated_at)}
                           </time>
                         </span>
                       </div>

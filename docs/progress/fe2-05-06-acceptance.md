@@ -27,7 +27,7 @@
 |---|---|---|---|
 | P05-01 | 用户菜单进入、刷新、返回 | **PASS** | `settings.spec` 账号菜单 → `/app/account`；无全局个人设置入口 |
 | P05-02 | 当前用户资料读取 | **PASS** | `GET /identity/profile`；只显示当前账号 |
-| P05-03 | 支持字段修改/取消/错误 | **PASS** | E2E 保存资料；真实 `users-real` 资料写入；取消恢复输入 |
+| P05-03 | 支持字段修改/取消/错误 | **PASS** | E2E 保存资料，`verix:profile-updated` 同步账号菜单；真实 `users-real` 资料写入；取消恢复输入 |
 | P05-04 | 登录名/角色/状态保护 | **PASS** | 登录名只读；接口只发送 `display_name`；服务端契约 |
 | P05-05 | 密码修改及错误密码 | **PASS** | UI E2E；`accounts-probe.py` 真实当前密码错误、修改及失效策略 |
 | P05-06 | 界面偏好 | **PASS** | 主题写入 `verix-theme`，E2E 切换/刷新；未展示无契约字段 |
@@ -84,6 +84,7 @@
 - PASS：**32**；FAIL：**0**；BLOCKED：**0**（阻塞项未建页面，矩阵单列）；NOT RUN：**0**；N/A：**2**（P05-09、P06-09）。
 - **Phase 05 结论：达到验收门槛，待人工验收。**
 - **Phase 06 结论：达到验收门槛，待人工验收。**
-- 截图路径：[个人资料](assets/fe2-05-06/settings-personal-1440-dark.png)、[账户安全](assets/fe2-05-06/settings-security-dark.png)、[界面偏好](assets/fe2-05-06/settings-preferences-dark.png)、[系统参数](assets/fe2-05-06/settings-system-1440-dark.png)、[审计](assets/fe2-05-06/settings-audit-dark.png)、[任务](assets/fe2-05-06/settings-tasks-dark.png)、[调度](assets/fe2-05-06/settings-schedule-dark.png)、[健康](assets/fe2-05-06/settings-health-dark.png)、[系统信息](assets/fe2-05-06/settings-about-dark.png)。
+- 个人设置截图：[个人资料深色](assets/fe2-05-06/settings-personal-1440-dark.png)、[个人资料浅色](assets/fe2-05-06/settings-personal-1440-light.png)、[账户安全](assets/fe2-05-06/settings-security-dark.png)、[界面偏好](assets/fe2-05-06/settings-preferences-dark.png)、[登录会话](assets/fe2-05-06/settings-sessions-dark.png)、[我的权限](assets/fe2-05-06/settings-access-dark.png)。
+- 系统设置截图：[系统参数深色](assets/fe2-05-06/settings-system-1440-dark.png)、[系统参数浅色](assets/fe2-05-06/settings-system-1440-light.png)、[审计](assets/fe2-05-06/settings-audit-dark.png)、[任务](assets/fe2-05-06/settings-tasks-dark.png)、[调度](assets/fe2-05-06/settings-schedule-dark.png)、[健康](assets/fe2-05-06/settings-health-dark.png)、[系统信息](assets/fe2-05-06/settings-about-dark.png)。
 - 未实现后端能力：邮件/头像/简介、通知偏好、个人 Token、个人语言/时区/密度、存储/内部运维 UI。
 - 未进入：项目管理、测试资产/执行、AI 能力中心。

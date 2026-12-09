@@ -3,6 +3,8 @@
 日期：2026-12-08
 结论：**未通过 V1.0 最终验收**。本报告记录真实完成度，不将自动化通过等同于人工验收，不将外部阻塞写成完成。
 
+相关记录见 [配置契约报告](VERIX_Phase0702_Foundation_Contract.md)、[配置契约矩阵](VERIX_Configuration_Contract_Matrix.md)和 [V1.0 验收清单](VERIX_Platform_Foundation_Acceptance.md)。后续进度见 [PROJECT_STATUS](../../../PROJECT_STATUS.md)。
+
 ## 1. 阶段状态
 
 | 阶段 | 状态 | 已完成 | 未完成/阻塞 |
@@ -23,7 +25,7 @@
 - 任务提交、取消、重试、调度更新、审计查询/详情/导出、健康/依赖/任务服务。
 - 公共交互：焦点陷阱、菜单键盘、Breadcrumb、快捷键、Tooltip、StatusPage、离线状态。
 - 路由级拆包：主 JS 488.22 kB / gzip 150.15 kB；主 CSS 128.01 kB / gzip 19.46 kB。
-- 组件资产：41 components / 5 layouts；资产登记与视觉例外登记。
+- 组件资产：41 个组件与 5 个布局，源码和测试见[组件清单](../../design/FRONTEND-V2-COMPONENTS.md)，组件成熟度见开发环境的 Design Lab。例外见[视觉例外登记](VERIX_Visual_Exception_Registry.md)。
 
 ## 3. 测试与证据
 

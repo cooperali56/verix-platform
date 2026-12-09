@@ -23,6 +23,7 @@ import {
 import { hasPermission, useAuth } from '@/modules/auth'
 import { isApiError } from '@/shared/api'
 import { useApiResource } from '@/shared/hooks/use-api-resource'
+import { formatShortDateTime } from '@/shared/lib/date-time'
 
 import {
   TASK_STATUS_LABELS,
@@ -558,10 +559,5 @@ function TaskDetailPanel({
 }
 
 function formatTime(value: string): string {
-  return new Intl.DateTimeFormat('zh-CN', {
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(value))
+  return formatShortDateTime(new Date(value))
 }

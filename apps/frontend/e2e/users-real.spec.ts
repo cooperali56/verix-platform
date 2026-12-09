@@ -54,7 +54,9 @@ test.describe('real user management', () => {
     await expect(page.getByText('角色已保存')).toBeVisible()
     await page.getByRole('textbox', { name: '搜索角色' }).fill(roleCode)
     await page.getByRole('button', { name: '搜索', exact: true }).click()
-    await expect(page.getByText('UI 角色验收')).toBeVisible()
+    await expect(
+      page.getByRole('cell', { name: new RegExp(roleCode) }),
+    ).toBeVisible()
     await page.getByRole('button', { name: 'UI 角色验收 操作' }).click()
     await page.getByRole('menuitem', { name: '删除角色' }).click()
     await page.getByRole('button', { name: '删除', exact: true }).click()
@@ -68,7 +70,7 @@ test.describe('real user management', () => {
     await page.getByRole('button', { name: '搜索', exact: true }).click()
     await expect(page.getByText('查看系统状态')).toBeVisible()
     await page.getByRole('button', { name: '详情' }).first().click()
-    await expect(page.getByRole('dialog', { name: '权限详情' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '权限详情' })).toBeVisible()
 
     await page.goto('/app/account')
     await expect(page.getByRole('heading', { name: '个人设置' })).toBeVisible()
@@ -82,10 +84,17 @@ test.describe('real user management', () => {
     const originalName = await platformName.inputValue()
     await platformName.fill(`${originalName} QA`)
     await page.getByRole('button', { name: '保存修改' }).click()
+    await page.getByRole('button', { name: '确认保存' }).click()
     await expect(page.getByText('系统配置已保存')).toBeVisible()
     await platformName.fill(originalName)
     await page.getByRole('button', { name: '保存修改' }).click()
-    await expect(page.getByText('系统配置已保存')).toBeVisible()
+    const restored = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === '/api/v1/system/configuration' &&
+        response.request().method() === 'PUT',
+    )
+    await page.getByRole('button', { name: '确认保存' }).click()
+    expect((await restored).ok()).toBe(true)
 
     await page.goto('/app/platform/audit')
     await expect(page.getByRole('heading', { name: '审计记录' })).toBeVisible()

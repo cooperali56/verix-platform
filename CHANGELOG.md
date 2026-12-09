@@ -3,6 +3,12 @@
 - P06-FE-03 扩展前端资产为可操作展厅，增加组件图库、布局与场景、图表、交互和深链接。[验收记录](docs/progress/p06-fe-03/playground.md)
 
 ## [Unreleased]
+
+## [v0.1.0] - 2026-12-09
+
+- 首个 VERIX 基础平台源码基线。包含认证与会话、用户与权限、工作台、个人与平台设置、审计和异步任务。整合入口性能优化与文档清理。 [验收与未完成项](docs/progress/verix-optimization.md)
+
+- 2026-12-09 · VERIX-OPT-01 优化登录与首页的冷启动，复用日期格式化器，并行检查任务服务依赖，合并重复文档及验收入口。 [实施与验证](docs/progress/verix-optimization.md)
 - 2026-12-08：PHASE-07.0.2 配置契约治理；PlatformConfigProvider、主题/密度/平台名消费、权限门禁、FocusTrap/菜单/快捷键/离线提示、task submit；未提交。
 - 2026-12-08：PHASE-07.0.1-R 基线固化审查；工作树/敏感/视觉差异/删除验证完成；Linux 视觉 BLOCKED；未提交/未 push。
 - 2026-12-08：PHASE-07.0.1 工程基线治理；工作树分类/提交计划、测试基线、技术文档纠正完成；Linux 视觉 BLOCKED。未提交、未改业务代码。

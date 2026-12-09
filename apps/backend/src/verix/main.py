@@ -1,3 +1,4 @@
+from asyncio import gather
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from importlib.metadata import version
@@ -16,7 +17,7 @@ from verix.core.audit_context import current_context
 from verix.core.config import Settings
 from verix.core.errors import ErrorResponse, handle_http_error, handle_validation_error, request_id
 from verix.core.middleware import RequestContextMiddleware
-from verix.infrastructure.health import check_dependencies
+from verix.infrastructure.health import check_broker, check_dependencies
 from verix.infrastructure.resources import Resources, open_resources
 from verix.module_manifest import ModuleManifest, resolve_modules
 from verix.modules.audit.api import audit_router
@@ -187,12 +188,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     async def task_service_health(request: Request) -> tuple[bool, bool, bool, bool]:
         resources = cast(Resources, request.app.state.resources)
-        broker_ok = (await readiness(request)).dependencies.rabbitmq
-        try:
-            worker, beat = await resources.redis.mget("verix:tasks:worker", "verix:tasks:beat")
-            return bool(worker), bool(beat), broker_ok, True
-        except RedisError:
-            return False, False, broker_ok, False
+
+        async def heartbeats() -> tuple[bool, bool, bool]:
+            try:
+                worker, beat = await resources.redis.mget("verix:tasks:worker", "verix:tasks:beat")
+            except RedisError:
+                return False, False, False
+            return bool(worker), bool(beat), True
+
+        broker_ok, (worker_ok, beat_ok, redis_ok) = await gather(
+            check_broker(resources.broker, config.dependency_timeout), heartbeats()
+        )
+        return worker_ok, beat_ok, broker_ok, redis_ok
 
     async def audit_response(scope: Scope, status: int) -> None:
         if status < 400 or (current_context().handled and status < 500):

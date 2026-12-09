@@ -21,7 +21,6 @@ const grant = {
   user: { id: 'admin-user', username: 'operator', is_admin: true, permissions },
 }
 
-const profile = { username: 'operator', display_name: 'Operator' }
 const now = '2026-12-07T10:00:00Z'
 const config = {
   version: 2,
@@ -101,6 +100,10 @@ const task = {
 }
 
 async function mockSettings(page: Page) {
+  const profile = {
+    username: 'operator',
+    display_name: 'Operator' as string | null,
+  }
   await page.route('**/api/v1/identity/refresh', (route) =>
     route.fulfill({
       status: 200,
@@ -144,22 +147,12 @@ async function mockSettings(page: Page) {
   )
   await page.route('**/api/v1/identity/profile', async (route) => {
     if (route.request().method() === 'PUT') {
-      const body = route.request().postDataJSON()
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          username: 'operator',
-          display_name: body.display_name,
-        }),
-      })
-      return
+      const body = route.request().postDataJSON() as {
+        display_name: string | null
+      }
+      profile.display_name = body.display_name
     }
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(profile),
-    })
+    await route.fulfill({ json: profile })
   })
   await page.route('**/api/v1/system/configuration', async (route) => {
     if (route.request().method() === 'PUT') {
@@ -336,6 +329,10 @@ test.describe('platform settings', () => {
     await page.getByLabel(/^显示名称/).fill('Operator Updated')
     await page.getByRole('button', { name: '保存修改' }).click()
     await expect(page.getByText('个人资料已保存')).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'Operator Updated' }),
+    ).toBeVisible()
+    await expect(page.getByRole('button', { name: '保存修改' })).toBeDisabled()
     await page.getByRole('button', { name: '账户安全', exact: true }).click()
     await page.getByLabel(/^当前密码/).fill('current-password')
     await page.getByLabel(/^新密码/).fill('new-password-12345')

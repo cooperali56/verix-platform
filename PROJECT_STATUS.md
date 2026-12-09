@@ -166,3 +166,5 @@ PHASE-07.0.1 完成工程基线治理：168 个文件/145 条工作树变更全�
 PHASE-07.0.1-R 完成基线固化审查：169 文件/145 条全分类，待提交集合 Gitleaks 0；42 张 macOS 基线差异图与清单已生成，人工确认待完成；platform-layout 删除已证明无引用、由 SystemConsoleLayout 替代；本地 commit/push 未执行；Linux 视觉仍 BLOCKED。当前不建议进入 07.0.2。 [Finalization](docs/progress/phase-07/VERIX_Phase0701_Finalization_Report.md)
 
 PHASE-07.0.2 完成基础配置契约治理：新增 PlatformConfigProvider，接通 default_theme/default_density/platform_name；default_locale 仅 zh-CN（en-US 禁用/回退，PARTIAL）；前端 config:update 与 super_admin 语义统一；新增 FocusTrap/菜单键盘/Breadcrumb/快捷键/离线提示及 task submit。当前 107 单元、71 Chromium/3 skip、136 全量跨浏览器/12 skip、43 视觉、后端 33/57%；工作树未提交。Linux 视觉仍 BLOCKED。 [契约矩阵](docs/progress/phase-07/VERIX_Configuration_Contract_Matrix.md) [报告](docs/progress/phase-07/VERIX_Phase0702_Foundation_Contract.md)
+
+VERIX-OPT-01 完成入口拆包、日期格式化复用、任务状态探针并行化及文档清理。维护者于 2026-12-09 接受当前结果并授权固化为 `v0.1.0` 基础平台源码基线。安全门禁、原生 Linux AMD64 和首个业务模块准入仍按验收标准跟踪。 [性能与工程验证](docs/progress/verix-optimization.md)

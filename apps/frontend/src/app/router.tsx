@@ -9,9 +9,7 @@ import {
 import { Spinner } from '@/design-system'
 import { AppShell } from '@/layouts/app-shell/app-shell'
 import { RequireAuth, RequirePermission } from '@/modules/auth'
-import { AccessSettingsRedirect } from '@/modules/access/access-workspace-page'
 import { HomePage } from '@/modules/home/home-page'
-import { AccountRecoveryPage } from '@/pages/account-recovery/account-recovery-page'
 import { LoginPage } from '@/pages/login-page/login-page'
 import { NotFoundPage } from '@/pages/not-found-page/not-found-page'
 
@@ -28,6 +26,16 @@ function RouteLoading() {
 const AccessWorkspacePage = lazy(() =>
   import('@/modules/access/access-workspace-page').then((module) => ({
     default: module.AccessWorkspacePage,
+  })),
+)
+const AccessSettingsRedirect = lazy(() =>
+  import('@/modules/access/access-workspace-page').then((module) => ({
+    default: module.AccessSettingsRedirect,
+  })),
+)
+const AccountRecoveryPage = lazy(() =>
+  import('@/pages/account-recovery/account-recovery-page').then((module) => ({
+    default: module.AccountRecoveryPage,
   })),
 )
 const AccountSettingsPage = lazy(() =>
@@ -92,11 +100,7 @@ function designPlaygroundRoutes(): RouteObject[] {
   return [
     {
       path: '/design',
-      element: (
-        <Suspense fallback={<RouteLoading />}>
-          <DesignPlaygroundPage />
-        </Suspense>
-      ) as ReactNode,
+      element: page(<DesignPlaygroundPage />),
       errorElement: <RouteErrorBoundary />,
     },
   ]
@@ -114,7 +118,7 @@ export const routes: RouteObject[] = [
   },
   {
     path: '/recover',
-    element: <AccountRecoveryPage />,
+    element: page(<AccountRecoveryPage />),
     errorElement: <RouteErrorBoundary />,
   },
   {
@@ -193,7 +197,7 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'settings',
-        element: <AccessSettingsRedirect />,
+        element: page(<AccessSettingsRedirect />),
         errorElement: <RouteErrorBoundary />,
       },
       {

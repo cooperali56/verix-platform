@@ -200,6 +200,25 @@ async function mockRbac(page: Page) {
 }
 
 test.describe('role and permission management', () => {
+  test('redirects the settings index to the first authorized view', async ({
+    page,
+  }) => {
+    await mockRbac(page)
+    await page.route('**/api/v1/identity/refresh', (route) =>
+      route.fulfill({
+        json: {
+          ...grant,
+          user: { ...grant.user, is_admin: false, permissions: ['role:read'] },
+        },
+      }),
+    )
+
+    await page.goto('/app/settings')
+
+    await expect(page).toHaveURL(/\/app\/settings\/roles$/)
+    await expect(page.getByText('测试工程师')).toBeVisible()
+  })
+
   test('shows role tabs, list, detail and status action', async ({ page }) => {
     await mockRbac(page)
     await page.goto('/app/settings/roles')

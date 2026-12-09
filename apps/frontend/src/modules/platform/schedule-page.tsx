@@ -25,6 +25,7 @@ import { useApiResource } from '@/shared/hooks/use-api-resource'
 import { useUnsavedChanges } from '@/shared/lib/use-unsaved-changes'
 
 import {
+  formatDateTime,
   schedules,
   taskLabel,
   updateSchedule,
@@ -102,7 +103,7 @@ export function SchedulePage() {
       header: '下次运行',
       width: '150px',
       cell: (row) => (
-        <span className={styles.mono}>{formatTime(row.next_run_at)}</span>
+        <span className={styles.mono}>{formatDateTime(row.next_run_at)}</span>
       ),
     },
     {
@@ -290,7 +291,7 @@ function ScheduleDetailPanel({
         </div>
         <div>
           <dt>下次运行</dt>
-          <dd>{formatTime(item.next_run_at)}</dd>
+          <dd>{formatDateTime(item.next_run_at)}</dd>
         </div>
         <div>
           <dt>配置版本</dt>
@@ -396,7 +397,7 @@ function ScheduleEditor({
           </div>
           <div>
             <dt>下次运行</dt>
-            <dd>{formatTime(item.next_run_at)}</dd>
+            <dd>{formatDateTime(item.next_run_at)}</dd>
           </div>
         </dl>
         <FormField
@@ -430,13 +431,4 @@ function formatInterval(seconds: number): string {
   if (seconds % 3600 === 0) return `${seconds / 3600} 小时`
   if (seconds % 60 === 0) return `${seconds / 60} 分钟`
   return `${seconds} 秒`
-}
-function formatTime(value: string | null): string {
-  if (!value) return '—'
-  return new Intl.DateTimeFormat('zh-CN', {
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(value))
 }

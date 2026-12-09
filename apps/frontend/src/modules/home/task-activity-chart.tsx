@@ -7,6 +7,10 @@ import type { TaskSummary } from './api'
 import styles from './home-page.module.css'
 
 const DAY = 86_400_000
+const monthDay = new Intl.DateTimeFormat('zh-CN', {
+  month: '2-digit',
+  day: '2-digit',
+})
 
 type Bucket = {
   key: string
@@ -35,10 +39,7 @@ function buildBuckets(tasks: TaskSummary[], days: Range): Bucket[] {
     const date = new Date(today.getTime() - index * DAY)
     const bucket: Bucket = {
       key: dayKey(date),
-      label: new Intl.DateTimeFormat('zh-CN', {
-        month: '2-digit',
-        day: '2-digit',
-      }).format(date),
+      label: monthDay.format(date),
       total: 0,
       completed: 0,
     }
