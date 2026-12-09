@@ -853,6 +853,49 @@
         "apps/frontend/tests/data-components.test.tsx"
       ],
       "usage": "用户列表统一字母头像，圆形、主文字色、弱边界。"
+    },
+    {
+      "id": "feedback.tooltip",
+      "name": "Tooltip",
+      "exportName": "Tooltip",
+      "sourcePath": "apps/frontend/src/design-system/components/tooltip.tsx",
+      "status": "implemented",
+      "variants": [
+        "top",
+        "bottom"
+      ],
+      "states": [
+        "hidden",
+        "visible",
+        "focus"
+      ],
+      "tests": [
+        "apps/frontend/tests/tooltip.test.tsx"
+      ],
+      "usage": "轻量文本提示；侧栏折叠按钮等图标操作的 hover/focus 补充，不进入布局占位。",
+      "kind": "feedback"
+    },
+    {
+      "id": "feedback.status-page",
+      "name": "StatusPage",
+      "exportName": "StatusPage",
+      "kind": "feedback",
+      "sourcePath": "apps/frontend/src/design-system/components/status-page.tsx",
+      "status": "implemented",
+      "variants": [
+        "403",
+        "404",
+        "500",
+        "offline"
+      ],
+      "states": [
+        "default",
+        "with-action"
+      ],
+      "tests": [
+        "apps/frontend/tests/status-page.test.tsx"
+      ],
+      "usage": "全局状态页：403/404/500/offline 的统一语义、图标与恢复操作。"
     }
   ],
   "layouts": [

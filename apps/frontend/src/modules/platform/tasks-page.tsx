@@ -6,7 +6,9 @@ import {
   ConfirmDialog,
   DataTable,
   DataToolbar,
+  Drawer,
   EmptyState,
+  FormField,
   ErrorState,
   PageSection,
   Pagination,
@@ -26,9 +28,11 @@ import {
   TASK_STATUS_LABELS,
   cancelTask,
   retryTask,
+  taskCatalog,
   taskDetails,
   taskLabel,
   taskList,
+  submitTask,
   type TaskDetails,
   type TaskStatus,
   type TaskSummary,
@@ -71,12 +75,15 @@ export function TasksPage() {
   const user = state.status === 'authenticated' ? state.user : null
   const canCancel = hasPermission(user, 'task:cancel')
   const canRetry = hasPermission(user, 'task:retry')
+  const canSubmit = hasPermission(user, 'task:submit')
   const [status, setStatus] = useState<TaskStatus | ''>('')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(PAGE_SIZE)
   const [detail, setDetail] = useState<TaskSummary | null>(null)
   const [confirm, setConfirm] = useState<ConfirmState>(null)
   const [loading, setLoading] = useState(false)
+  const [submitOpen, setSubmitOpen] = useState(false)
+  const catalog = useApiResource('task-catalog', taskCatalog, canSubmit)
 
   const tasks = useApiResource(
     `platform-tasks:${status}:${page}:${pageSize}`,
@@ -206,14 +213,25 @@ export function TasksPage() {
           <PageSection title="维护任务">
             <DataToolbar
               actions={
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  leadingIcon={RefreshCw}
-                  onClick={() => tasks.reload()}
-                >
-                  刷新
-                </Button>
+                <>
+                  {canSubmit ? (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setSubmitOpen(true)}
+                    >
+                      提交任务
+                    </Button>
+                  ) : null}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    leadingIcon={RefreshCw}
+                    onClick={() => tasks.reload()}
+                  >
+                    刷新
+                  </Button>
+                </>
               }
             >
               <select
@@ -308,6 +326,53 @@ export function TasksPage() {
           </div>
         </aside>
       </div>
+      {submitOpen ? (
+        <Drawer
+          open
+          onClose={() => setSubmitOpen(false)}
+          title="提交平台任务"
+          description="任务将由后端队列执行并写入审计。"
+          footer={
+            <>
+              <Button
+                variant="secondary"
+                onClick={() => setSubmitOpen(false)}
+                disabled={loading}
+              >
+                取消
+              </Button>
+              <Button type="submit" form="submit-task-form" loading={loading}>
+                提交任务
+              </Button>
+            </>
+          }
+        >
+          <SubmitTaskForm
+            catalog={catalog}
+            loading={loading}
+            onSubmit={async (kind) => {
+              if (loading) return
+              setLoading(true)
+              try {
+                await submitTask(kind)
+                setSubmitOpen(false)
+                tasks.reload()
+                toast({ tone: 'success', title: '任务已提交' })
+              } catch (caught) {
+                toast({
+                  tone: 'danger',
+                  title: '任务提交失败',
+                  description: isApiError(caught)
+                    ? caught.message
+                    : '请稍后重试。',
+                })
+              } finally {
+                setLoading(false)
+              }
+            }}
+          />
+        </Drawer>
+      ) : null}
       <ConfirmDialog
         open={Boolean(confirm)}
         title={confirm?.action === 'cancel' ? '取消平台任务' : '重试平台任务'}
@@ -325,6 +390,59 @@ export function TasksPage() {
         onConfirm={handleConfirm}
       />
     </>
+  )
+}
+
+function SubmitTaskForm({
+  catalog,
+  loading,
+  onSubmit,
+}: {
+  catalog: ReturnType<typeof useApiResource<import('./api').TaskType[]>>
+  loading: boolean
+  onSubmit: (kind: string) => void
+}) {
+  const [kind, setKind] = useState('')
+  const items = catalog.status === 'success' ? catalog.data : []
+  const selected = kind || items[0]?.kind || ''
+  return (
+    <form
+      id="submit-task-form"
+      className={styles.form}
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (selected && !loading) onSubmit(selected)
+      }}
+    >
+      {catalog.status === 'loading' ? <Skeleton lines={3} /> : null}
+      {catalog.status === 'error' ? (
+        <ErrorState
+          title="任务目录加载失败"
+          description={catalog.error.message}
+          onRetry={catalog.reload}
+        />
+      ) : null}
+      {catalog.status === 'success' && items.length === 0 ? (
+        <p className={styles.muted}>当前没有可提交的平台任务。</p>
+      ) : null}
+      {items.length > 0 ? (
+        <FormField id="submit-task-kind" label="平台任务">
+          <select
+            id="submit-task-kind"
+            className={styles.select}
+            value={selected}
+            onChange={(event) => setKind(event.target.value)}
+            disabled={loading}
+          >
+            {items.map((item) => (
+              <option key={item.kind} value={item.kind}>
+                {taskLabel(item.kind)}
+              </option>
+            ))}
+          </select>
+        </FormField>
+      ) : null}
+    </form>
   )
 }
 

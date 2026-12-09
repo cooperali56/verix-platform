@@ -14,6 +14,7 @@ import {
 } from '@/design-system'
 import { hasPermission, useAuth } from '@/modules/auth'
 import { isApiError } from '@/shared/api'
+import { usePlatformConfig } from '@/shared/config/platform-config'
 import { useApiResource } from '@/shared/hooks/use-api-resource'
 import { useUnsavedChanges } from '@/shared/lib/use-unsaved-changes'
 
@@ -40,7 +41,7 @@ const LOCALE_LABELS: Record<string, string> = {
 }
 
 const DENSITY_LABELS: Record<string, string> = {
-  auto: '跟随设备',
+  auto: '自动（标准）',
   compact: '紧凑',
   standard: '标准',
   comfortable: '舒适',
@@ -114,8 +115,10 @@ function ConfigForm({
 }) {
   const { state } = useAuth()
   const { toast } = useToast()
+  const platformConfig = usePlatformConfig()
   const user = state.status === 'authenticated' ? state.user : null
-  const canUpdate = hasPermission(user, 'config:update')
+  const canUpdate =
+    hasPermission(user, 'config:update') && Boolean(user?.is_admin)
   const canReadAudit = hasPermission(user, 'audit:read')
   const [draft, setDraft] = useState<Record<string, string | number>>(() => {
     const initial: Record<string, string | number> = {}
@@ -155,6 +158,7 @@ function ConfigForm({
       await updateConfiguration(version, changed, confirmSecurity)
       setConfirm(false)
       onSaved()
+      platformConfig.reload()
       toast({ tone: 'success', title: '系统配置已保存' })
     } catch (caught) {
       const message = isApiError(caught)
@@ -247,7 +251,11 @@ function ConfigForm({
                 <Alert
                   tone="info"
                   title="只读配置"
-                  description="当前账号可以查看配置，但没有 config:update 权限。"
+                  description={
+                    hasPermission(user, 'config:update')
+                      ? '配置写入仅限超级管理员；当前账号可以查看但不能保存。'
+                      : '当前账号可以查看配置，但没有 config:update 权限。'
+                  }
                 />
               ) : null}
               {error ? (
@@ -376,7 +384,15 @@ function ConfigField({
   }
   if (definition.kind === 'choice') {
     return (
-      <FormField id={`config-${name}`} label={label}>
+      <FormField
+        id={`config-${name}`}
+        label={label}
+        hint={
+          name === 'default_locale'
+            ? '当前仅提供简体中文界面；English 资源未接入。'
+            : undefined
+        }
+      >
         <select
           id={`config-${name}`}
           className={styles.select}
@@ -385,7 +401,11 @@ function ConfigField({
           onChange={(event) => onChange(event.target.value)}
         >
           {definition.choices.map((choice) => (
-            <option key={choice} value={choice}>
+            <option
+              key={choice}
+              value={choice}
+              disabled={name === 'default_locale' && choice === 'en-US'}
+            >
               {choiceLabel(name, choice)}
             </option>
           ))}
@@ -426,7 +446,10 @@ function ConfigField({
 }
 
 function choiceLabel(name: string, value: string): string {
-  if (name === 'default_locale') return LOCALE_LABELS[value] ?? value
+  if (name === 'default_locale') {
+    if (value === 'en-US') return 'English（界面未接入）'
+    return LOCALE_LABELS[value] ?? value
+  }
   if (name === 'default_density') return DENSITY_LABELS[value] ?? value
   if (name === 'default_theme') {
     return value === 'dark' ? '深色' : value === 'light' ? '浅色' : '跟随系统'

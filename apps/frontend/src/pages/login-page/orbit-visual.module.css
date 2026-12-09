@@ -100,13 +100,13 @@
 
 .nodeIndex {
   font-family: var(--vx-font-mono);
-  font-size: 10px;
+  font-size: var(--vx-text-nano);
   letter-spacing: 0.08em;
 }
 
 .nodeLabel {
   font-family: var(--vx-font-sans);
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   fill: var(--vx-color-auth-hero-ink);
 }
 

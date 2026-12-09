@@ -227,7 +227,11 @@
   --vx-text-content: 16px;
   --vx-text-body: 14px;
   --vx-text-small: 13px;
+  --vx-text-nano: 10px;
+  --vx-text-micro: 11px;
   --vx-text-caption: 12px;
+  --vx-text-subtitle: 17px;
+  --vx-text-heading: 18px;
   --vx-text-auth-display: clamp(38px, 4.1vw, 64px);
   --vx-leading-tight: 1.3;
   --vx-leading-normal: 1.65;
@@ -265,6 +269,7 @@
   --vx-sidebar-collapsed: 68px;
   --vx-nav-row: 42px;
   --vx-table-row: 56px;
+  --vx-table-head: 42px;
   --vx-ai-panel: 400px;
 
   --vx-focus-ring-width: 2px;
@@ -279,8 +284,59 @@
   --vx-ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --vx-ease-emphasized: cubic-bezier(0.2, 0.8, 0.2, 1);
 
+  /* Visualization tokens: map semantic colors, never invent chart-only hues. */
+  --vx-chart-line-primary: var(--vx-color-action-default);
+  --vx-chart-line-secondary: var(--vx-color-information-default);
+  --vx-chart-area-start: color-mix(
+    in srgb,
+    var(--vx-chart-line-primary) 20%,
+    transparent
+  );
+  --vx-chart-area-end: color-mix(
+    in srgb,
+    var(--vx-chart-line-primary) 0%,
+    transparent
+  );
+  --vx-chart-grid: var(--vx-color-border-weak);
+  --vx-chart-axis: var(--vx-color-text-muted);
+  --vx-chart-health-good: var(--vx-color-success-default);
+  --vx-chart-health-bad: var(--vx-color-danger-default);
+
+  /* Theme preview thumbnails are literal snapshots, not live theme colors. */
+  --vx-theme-preview-dark-bg: #10110f;
+  --vx-theme-preview-dark-border: #454a3f;
+  --vx-theme-preview-light-bg: #f0eee8;
+  --vx-theme-preview-sidebar: #35271f;
+  --vx-theme-preview-accent: #cff65c;
+  --vx-theme-preview-muted: #92988c;
+  --vx-theme-preview-dark-surface: #262823;
+  --vx-theme-preview-dark-surface-strong: #30332c;
+  --vx-theme-preview-light-surface: #d1d9c4;
+  --vx-theme-preview-light-surface-strong: #dedbd2;
+
   --vx-z-overlay: 900;
   --vx-z-toast: 1000;
+}
+
+:root[data-density='compact'] {
+  --vx-control-sm: 28px;
+  --vx-control-md: 36px;
+  --vx-control-lg: 42px;
+  --vx-control-xl: 46px;
+  --vx-nav-row: 38px;
+  --vx-table-row: 48px;
+  --vx-table-head: 38px;
+  --vx-page-gutter: 24px;
+}
+
+:root[data-density='comfortable'] {
+  --vx-control-md: 44px;
+  --vx-control-lg: 52px;
+  --vx-control-xl: 56px;
+  --vx-nav-row: 46px;
+  --vx-table-row: 64px;
+  --vx-table-head: 46px;
+  --vx-page-gutter: 36px;
 }
 
 :root[data-theme='light'] {

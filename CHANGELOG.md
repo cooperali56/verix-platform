@@ -3,6 +3,7 @@
 - P06-FE-03 扩展前端资产为可操作展厅，增加组件图库、布局与场景、图表、交互和深链接。[验收记录](docs/progress/p06-fe-03/playground.md)
 
 ## [Unreleased]
+- 2026-12-08：PHASE-07.0.2 配置契约治理；PlatformConfigProvider、主题/密度/平台名消费、权限门禁、FocusTrap/菜单/快捷键/离线提示、task submit；未提交。
 - 2026-12-08：PHASE-07.0.1-R 基线固化审查；工作树/敏感/视觉差异/删除验证完成；Linux 视觉 BLOCKED；未提交/未 push。
 - 2026-12-08：PHASE-07.0.1 工程基线治理；工作树分类/提交计划、测试基线、技术文档纠正完成；Linux 视觉 BLOCKED。未提交、未改业务代码。
 - 2026-12-08：PHASE-07.0 只读 Platform Foundation Audit，输出六份盘点报告；未改业务代码、未新增依赖。

@@ -2,7 +2,7 @@
 
 状态：Phase 05–06 Platform Settings 更新；以 [frontend-v2-components.json](frontend-v2-components.json) 为机器可读唯一清单，`pnpm --filter @verix/frontend components:check` 校验源码覆盖、导出与测试路径。
 
-当前：**39 components / 5 layouts**（Phase 07.0 核对；ModuleTabs/ModuleLayout 当前仅测试使用）。
+当前：**41 components / 5 layouts**（Phase 07.0 核对；ModuleTabs/ModuleLayout 当前仅测试使用）。
 
 ## Components
 

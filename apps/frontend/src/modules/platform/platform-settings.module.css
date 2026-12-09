@@ -38,7 +38,7 @@
   min-height: 44px;
   padding: 8px 11px;
   overflow: hidden;
-  font-size: 14px;
+  font-size: var(--vx-text-body);
   font-weight: var(--vx-weight-medium);
   color: var(--vx-color-text-secondary);
   text-decoration: none;
@@ -184,7 +184,7 @@
 
 .mono {
   font-family: var(--vx-font-mono);
-  font-size: 11px;
+  font-size: var(--vx-text-micro);
   color: var(--vx-color-text-secondary);
   overflow-wrap: anywhere;
 }
@@ -281,7 +281,7 @@
   padding: var(--vx-space-3);
   overflow: auto;
   font-family: var(--vx-font-mono);
-  font-size: 11px;
+  font-size: var(--vx-text-micro);
   color: var(--vx-color-text-secondary);
   white-space: pre-wrap;
   background: var(--vx-color-surface-subtle);
@@ -339,7 +339,7 @@
   }
 
   .heading h1 {
-    font-size: 26px;
+    font-size: var(--vx-text-page);
   }
 
   .layout {
@@ -407,12 +407,12 @@
 }
 
 .healthStatus strong {
-  font-size: 18px;
+  font-size: var(--vx-text-heading);
   font-weight: var(--vx-weight-semibold);
 }
 
 .healthStatus span:not(.healthSymbol) {
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   color: var(--vx-color-text-secondary);
 }
 
@@ -435,7 +435,7 @@
 .panelMeta {
   display: block;
   margin-top: 2px;
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   color: var(--vx-color-text-secondary);
 }
 
@@ -462,7 +462,7 @@
 }
 
 .queueRow {
-  font-size: 13px;
+  font-size: var(--vx-text-small);
 }
 
 .eventList {
@@ -489,16 +489,16 @@
 
 .eventRow strong {
   overflow-wrap: anywhere;
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   font-weight: var(--vx-weight-medium);
 }
 
 .eventRow .muted {
-  font-size: 12px;
+  font-size: var(--vx-text-caption);
 }
 
 .inlineLink {
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   color: var(--vx-color-link);
 }
 
@@ -519,7 +519,7 @@
   align-items: center;
   min-height: 40px;
   padding: 8px 10px;
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   color: var(--vx-color-text-primary);
   text-decoration: none;
   background: var(--vx-color-surface-subtle);
@@ -595,14 +595,14 @@
 }
 
 .sideCard dt {
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   color: var(--vx-color-text-secondary);
 }
 
 .sideCard dd {
   margin: 0;
   font-family: var(--vx-font-mono);
-  font-size: 12px;
+  font-size: var(--vx-text-caption);
   text-align: right;
 }
 
@@ -618,7 +618,7 @@
 
 .diffBox h3 {
   margin: 0 0 2px;
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   font-weight: var(--vx-weight-semibold);
 }
 
@@ -627,7 +627,7 @@
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
-  font-size: 12px;
+  font-size: var(--vx-text-caption);
 }
 
 .diffRow > span:first-child {
@@ -645,7 +645,7 @@
 }
 
 .inlineLink {
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   color: var(--vx-color-link);
 }
 
@@ -691,7 +691,7 @@
   gap: 8px;
   align-items: center;
   padding: 11px 14px 13px;
-  font-size: 14px;
+  font-size: var(--vx-text-body);
   font-weight: var(--vx-weight-medium);
   color: var(--vx-color-text-secondary);
   text-decoration: none;
@@ -757,7 +757,7 @@
 }
 
 .metric > span {
-  font-size: 12px;
+  font-size: var(--vx-text-caption);
   color: var(--vx-color-text-secondary);
 }
 
@@ -772,7 +772,7 @@
 
 .metricNumber small {
   margin-left: 4px;
-  font-size: 12px;
+  font-size: var(--vx-text-caption);
   font-weight: var(--vx-weight-regular);
   color: var(--vx-color-text-secondary);
 }
@@ -794,12 +794,12 @@
 }
 
 .healthSummary strong {
-  font-size: 17px;
+  font-size: var(--vx-text-subtitle);
   font-weight: var(--vx-weight-semibold);
 }
 
 .healthSummary div span {
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   color: var(--vx-color-text-secondary);
 }
 
@@ -826,7 +826,7 @@
   flex-wrap: wrap;
   gap: 14px;
   align-items: center;
-  font-size: 12px;
+  font-size: var(--vx-text-caption);
   color: var(--vx-color-text-secondary);
 }
 
@@ -882,7 +882,7 @@
 
 .healthHeadline {
   display: block;
-  font-size: 17px;
+  font-size: var(--vx-text-subtitle);
   font-weight: var(--vx-weight-semibold);
   color: var(--vx-color-warning-default);
 }
@@ -894,7 +894,7 @@
 .healthTop + .muted {
   display: block;
   margin-top: 3px;
-  font-size: 13px;
+  font-size: var(--vx-text-small);
 }
 
 .serviceList {
@@ -940,7 +940,7 @@
   gap: 9px;
   align-items: center;
   min-height: 39px;
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   color: var(--vx-color-text-primary);
   text-decoration: none;
   border-top: 1px solid var(--vx-color-border-hairline);
@@ -1031,7 +1031,7 @@
 .inspectorEmpty {
   margin: 0;
   padding: 60px 12px;
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   color: var(--vx-color-text-secondary);
   text-align: center;
 }
@@ -1126,7 +1126,7 @@
 
 .auditIdentity strong {
   overflow-wrap: anywhere;
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   font-weight: var(--vx-weight-medium);
 }
 
@@ -1136,7 +1136,7 @@
 
 .advancedFilters summary {
   padding: 8px 4px;
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   color: var(--vx-color-text-secondary);
   cursor: pointer;
   list-style: none;
@@ -1164,13 +1164,13 @@
 
 .listSummary {
   margin: -4px 0 var(--vx-space-3);
-  font-size: 12px;
+  font-size: var(--vx-text-caption);
   color: var(--vx-color-text-secondary);
 }
 
 .linkButton {
   padding: 0;
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   color: var(--vx-color-link);
   background: transparent;
   border: 0;

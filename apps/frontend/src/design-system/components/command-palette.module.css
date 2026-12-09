@@ -99,7 +99,7 @@
   flex: 0 0 auto;
   padding: 2px var(--vx-space-2);
   font-family: var(--vx-font-mono);
-  font-size: 10px;
+  font-size: var(--vx-text-nano);
   color: var(--vx-color-text-secondary);
   border: 1px solid var(--vx-color-border-subtle);
   border-radius: var(--vx-radius-sm);
@@ -169,7 +169,7 @@
   max-width: 38%;
   overflow: hidden;
   font-family: var(--vx-font-mono);
-  font-size: 10px;
+  font-size: var(--vx-text-nano);
   color: var(--vx-color-text-secondary);
   text-overflow: ellipsis;
   white-space: nowrap;

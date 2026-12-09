@@ -10,14 +10,35 @@
       ;(function () {
         try {
           var stored = localStorage.getItem('verix-theme')
+          var platform = null
+          try {
+            platform = JSON.parse(
+              localStorage.getItem('verix-platform-defaults:v1') || 'null',
+            )
+          } catch (_) {}
+          var platformTheme =
+            platform &&
+            (platform.default_theme === 'light' ||
+              platform.default_theme === 'dark' ||
+              platform.default_theme === 'system')
+              ? platform.default_theme
+              : 'dark'
+          if (
+            platformTheme === 'system' &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: light)').matches
+          ) {
+            platformTheme = 'light'
+          }
           var theme =
             stored === 'light' || stored === 'dark'
               ? stored
-              : stored === 'system' &&
-                  window.matchMedia &&
+              : stored === 'system'
+                ? window.matchMedia &&
                   window.matchMedia('(prefers-color-scheme: light)').matches
-                ? 'light'
-                : 'dark'
+                  ? 'light'
+                  : 'dark'
+                : platformTheme
           document.documentElement.dataset.theme = theme
           document.documentElement.style.colorScheme = theme
         } catch (_) {

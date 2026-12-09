@@ -164,3 +164,5 @@ PHASE-07.0 完成只读平台基础盘点并建立 `docs/progress/phase-07/` 六
 PHASE-07.0.1 完成工程基线治理：168 个文件/145 条工作树变更全部归类，提交计划待授权；测试基线绑定分支/HEAD/源码/测试 SHA；前端 97 单元、Chromium 69+3 skip、设置跨浏览器 30、darwin 视觉 43、后端 33、覆盖率 43.72%/57%；技术栈与组件文档已按实际修正。Linux 视觉 BLOCKED（无法获得 Ubuntu 24.04 x86_64 + Playwright 浏览器等效环境），未复制 macOS、未改业务代码。 [报告](docs/progress/phase-07/VERIX_Phase0701_Engineering_Baseline.md)
 
 PHASE-07.0.1-R 完成基线固化审查：169 文件/145 条全分类，待提交集合 Gitleaks 0；42 张 macOS 基线差异图与清单已生成，人工确认待完成；platform-layout 删除已证明无引用、由 SystemConsoleLayout 替代；本地 commit/push 未执行；Linux 视觉仍 BLOCKED。当前不建议进入 07.0.2。 [Finalization](docs/progress/phase-07/VERIX_Phase0701_Finalization_Report.md)
+
+PHASE-07.0.2 完成基础配置契约治理：新增 PlatformConfigProvider，接通 default_theme/default_density/platform_name；default_locale 仅 zh-CN（en-US 禁用/回退，PARTIAL）；前端 config:update 与 super_admin 语义统一；新增 FocusTrap/菜单键盘/Breadcrumb/快捷键/离线提示及 task submit。当前 107 单元、71 Chromium/3 skip、136 全量跨浏览器/12 skip、43 视觉、后端 33/57%；工作树未提交。Linux 视觉仍 BLOCKED。 [契约矩阵](docs/progress/phase-07/VERIX_Configuration_Contract_Matrix.md) [报告](docs/progress/phase-07/VERIX_Phase0702_Foundation_Contract.md)

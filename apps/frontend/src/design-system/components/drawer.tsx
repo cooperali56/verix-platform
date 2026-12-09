@@ -2,6 +2,7 @@ import { X } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
+import { useFocusTrap } from './focus-trap'
 import { Icon } from './icon'
 import styles from './drawer.module.css'
 
@@ -31,6 +32,7 @@ export function Drawer({
   const panelRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
+  useFocusTrap(panelRef, open)
 
   useEffect(() => {
     if (!open) return

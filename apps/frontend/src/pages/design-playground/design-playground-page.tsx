@@ -6,7 +6,7 @@ import {
   ShieldCheck,
   Trash2,
 } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 import {
   Alert,
@@ -27,6 +27,8 @@ import {
   type StatusTone,
 } from '@/design-system'
 import { useDocumentTitle } from '@/shared/lib/use-document-title'
+
+import { designAssets } from './asset-registry'
 
 import styles from './design-playground-page.module.css'
 
@@ -92,6 +94,21 @@ const statusBadges: Array<{ tone: StatusTone; label: string }> = [
 export function DesignPlaygroundPage() {
   useDocumentTitle('Design System Playground · VERIX')
   const { toast } = useToast()
+  const [density, setDensity] = useState('standard')
+  const [buttonVariant, setButtonVariant] = useState<
+    'primary' | 'secondary' | 'ghost' | 'danger'
+  >('primary')
+  const [buttonSize, setButtonSize] = useState<'sm' | 'md' | 'xl'>('md')
+  const [buttonLoading, setButtonLoading] = useState(false)
+
+  useEffect(() => {
+    const previous = document.documentElement.dataset.density
+    document.documentElement.dataset.density = density
+    return () => {
+      if (previous) document.documentElement.dataset.density = previous
+      else delete document.documentElement.dataset.density
+    }
+  }, [density])
 
   return (
     <div className={styles.page}>
@@ -107,6 +124,16 @@ export function DesignPlaygroundPage() {
         </div>
         <div className={styles.topbarActions}>
           <StatusBadge tone="running">开发专用</StatusBadge>
+          <select
+            className={styles.densitySelect}
+            aria-label="预览密度"
+            value={density}
+            onChange={(event) => setDensity(event.target.value)}
+          >
+            <option value="standard">标准密度</option>
+            <option value="compact">紧凑密度</option>
+            <option value="comfortable">舒适密度</option>
+          </select>
           <ThemeToggle />
           <Link href="/" variant="standalone">
             返回基座
@@ -117,11 +144,13 @@ export function DesignPlaygroundPage() {
       <div className={styles.layout}>
         <nav className={styles.toc} aria-label="预览目录">
           <p className={styles.tocTitle}>目录</p>
+          <a href="#assets">资产登记</a>
           <a href="#colors">色彩</a>
           <a href="#typography">文字层级</a>
           <a href="#spacing">间距与尺寸</a>
           <a href="#metrics">统计卡片</a>
           <a href="#controls">表单控件</a>
+          <a href="#component-lab">组件实验室</a>
           <a href="#feedback">状态与反馈</a>
           <a href="#states">空状态与异常</a>
         </nav>
@@ -153,6 +182,51 @@ export function DesignPlaygroundPage() {
               </span>
             </div>
           </header>
+
+          <Section
+            id="assets"
+            title="资产登记"
+            description="直接来自组件注册表的 41 个公共组件；成熟度用于 Design Lab 审查，不改变生产权限。"
+          >
+            <div className={styles.assetSummary}>
+              <strong>{designAssets.length}</strong> 个组件 ·{' '}
+              {
+                designAssets.filter((item) => item.maturity === 'Accepted')
+                  .length
+              }{' '}
+              Accepted ·{' '}
+              {
+                designAssets.filter((item) => item.maturity === 'Proposed')
+                  .length
+              }{' '}
+              Proposed
+            </div>
+            <div className={styles.assetGrid}>
+              {designAssets.map((item) => (
+                <div
+                  className={styles.assetCard}
+                  key={`${item.kind}-${item.name}`}
+                >
+                  <div>
+                    <strong>{item.name}</strong>
+                    <span className={styles.note}>{item.kind}</span>
+                  </div>
+                  <StatusBadge
+                    tone={
+                      item.maturity === 'Accepted'
+                        ? 'success'
+                        : item.maturity === 'Deprecated'
+                          ? 'warning'
+                          : 'neutral'
+                    }
+                  >
+                    {item.maturity}
+                  </StatusBadge>
+                  <code>{item.path}</code>
+                </div>
+              ))}
+            </div>
+          </Section>
 
           <Section
             id="colors"
@@ -419,6 +493,59 @@ export function DesignPlaygroundPage() {
                 label="接受使用条款"
                 error="需要确认后才能继续。"
               />
+            </div>
+          </Section>
+
+          <Section
+            id="component-lab"
+            title="组件实验室"
+            description="直接调整真实公共组件的 Props；状态切换仅影响当前预览。"
+          >
+            <div className={styles.demoGrid}>
+              <label className={styles.note}>
+                变体
+                <select
+                  className={styles.densitySelect}
+                  value={buttonVariant}
+                  onChange={(event) =>
+                    setButtonVariant(
+                      event.target.value as
+                        'primary' | 'secondary' | 'ghost' | 'danger',
+                    )
+                  }
+                >
+                  <option value="primary">Primary</option>
+                  <option value="secondary">Secondary</option>
+                  <option value="ghost">Ghost</option>
+                  <option value="danger">Danger</option>
+                </select>
+              </label>
+              <label className={styles.note}>
+                尺寸
+                <select
+                  className={styles.densitySelect}
+                  value={buttonSize}
+                  onChange={(event) =>
+                    setButtonSize(event.target.value as 'sm' | 'md' | 'xl')
+                  }
+                >
+                  <option value="sm">sm</option>
+                  <option value="md">md</option>
+                  <option value="xl">xl</option>
+                </select>
+              </label>
+              <Checkbox
+                label="加载态"
+                checked={buttonLoading}
+                onChange={(event) => setButtonLoading(event.target.checked)}
+              />
+              <Button
+                variant={buttonVariant}
+                size={buttonSize}
+                loading={buttonLoading}
+              >
+                预览操作
+              </Button>
             </div>
           </Section>
 

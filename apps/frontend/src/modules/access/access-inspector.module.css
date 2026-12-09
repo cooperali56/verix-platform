@@ -28,7 +28,7 @@
 .avatar[data-size='sm'] {
   width: 27px;
   height: 27px;
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   border-radius: 7px;
 }
 
@@ -51,7 +51,7 @@
 .code {
   overflow-wrap: anywhere;
   font-family: var(--vx-font-mono);
-  font-size: 12px;
+  font-size: var(--vx-text-caption);
   color: var(--vx-color-text-secondary);
 }
 
@@ -70,14 +70,14 @@
 
 .lineLabel {
   flex: 0 0 auto;
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   color: var(--vx-color-text-secondary);
 }
 
 .lineValue {
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   color: var(--vx-color-text-primary);
   text-align: right;
 }
@@ -99,12 +99,12 @@
 
 .sectionTitle {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--vx-text-body);
   font-weight: var(--vx-weight-semibold);
 }
 
 .sectionMeta {
-  font-size: 12px;
+  font-size: var(--vx-text-caption);
   color: var(--vx-color-text-secondary);
   font-variant-numeric: tabular-nums;
 }
@@ -171,7 +171,7 @@
 
 .relationLabel {
   overflow: hidden;
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   color: var(--vx-color-text-primary);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -180,7 +180,7 @@
 .relationMeta {
   overflow: hidden;
   font-family: var(--vx-font-mono);
-  font-size: 11px;
+  font-size: var(--vx-text-micro);
   color: var(--vx-color-text-secondary);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -193,7 +193,7 @@
 
 .emptyRelation {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   color: var(--vx-color-text-secondary);
 }
 
@@ -202,7 +202,7 @@
   gap: var(--vx-space-3);
   align-items: center;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: var(--vx-text-small);
 }
 
 .moduleValue {
@@ -229,14 +229,14 @@
 .moduleCount {
   min-width: 18px;
   font-family: var(--vx-font-mono);
-  font-size: 11px;
+  font-size: var(--vx-text-micro);
   color: var(--vx-color-text-primary);
   text-align: right;
 }
 
 .description {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   line-height: 1.55;
   color: var(--vx-color-text-secondary);
 }
@@ -247,7 +247,7 @@
   align-items: flex-start;
   padding: 10px 12px;
   margin: 0;
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   line-height: 1.5;
   color: var(--vx-color-status-warning);
   background: var(--vx-color-status-warning-bg);
@@ -268,7 +268,7 @@
   display: flex;
   gap: var(--vx-space-3);
   justify-content: space-between;
-  font-size: 12px;
+  font-size: var(--vx-text-caption);
   color: var(--vx-color-text-secondary);
 }
 

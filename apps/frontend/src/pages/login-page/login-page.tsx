@@ -28,6 +28,7 @@ import {
 import { useAuth } from '@/modules/auth'
 import { safeAuthRedirect } from '@/modules/auth/redirect'
 import { isApiError } from '@/shared/api/errors'
+import { usePlatformConfig } from '@/shared/config/platform-config'
 import { useDocumentTitle } from '@/shared/lib/use-document-title'
 
 import { HelpDialog } from './help-dialog'
@@ -50,6 +51,7 @@ type FormError = {
 }
 
 export function LoginPage() {
+  const { platformName } = usePlatformConfig()
   useDocumentTitle('登录 VERIX')
   const { state, login, retry } = useAuth()
   const location = useLocation()
@@ -233,7 +235,9 @@ export function LoginPage() {
               <>
                 <p className={styles.identity}>IDENTITY / 访问身份</p>
                 <h2 className={styles.title}>欢迎回来。</h2>
-                <p className={styles.sub}>使用你的 VERIX 账户登录工作空间。</p>
+                <p className={styles.sub}>
+                  使用你的 {platformName} 账户登录工作空间。
+                </p>
 
                 <div className={styles.alerts}>
                   {expired ? (

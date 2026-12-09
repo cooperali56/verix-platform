@@ -9,22 +9,8 @@ import {
 import { Spinner } from '@/design-system'
 import { AppShell } from '@/layouts/app-shell/app-shell'
 import { RequireAuth, RequirePermission } from '@/modules/auth'
-import {
-  AccessSettingsRedirect,
-  AccessWorkspacePage,
-} from '@/modules/access/access-workspace-page'
+import { AccessSettingsRedirect } from '@/modules/access/access-workspace-page'
 import { HomePage } from '@/modules/home/home-page'
-import { AccountSettingsPage } from '@/modules/account/account-settings-page'
-import { AboutPage } from '@/modules/platform/about-page'
-import { AuditPage } from '@/modules/platform/audit-page'
-import {
-  GeneralConfigSection,
-  SecurityConfigSection,
-} from '@/modules/platform/config-section'
-import { HealthPage } from '@/modules/platform/health-page'
-import { SystemConsoleLayout } from '@/modules/platform/system-console-layout'
-import { SchedulePage } from '@/modules/platform/schedule-page'
-import { TasksPage } from '@/modules/platform/tasks-page'
 import { AccountRecoveryPage } from '@/pages/account-recovery/account-recovery-page'
 import { LoginPage } from '@/pages/login-page/login-page'
 import { NotFoundPage } from '@/pages/not-found-page/not-found-page'
@@ -37,6 +23,61 @@ function RouteLoading() {
       <Spinner size="md" showLabel label="正在加载页面" />
     </div>
   )
+}
+
+const AccessWorkspacePage = lazy(() =>
+  import('@/modules/access/access-workspace-page').then((module) => ({
+    default: module.AccessWorkspacePage,
+  })),
+)
+const AccountSettingsPage = lazy(() =>
+  import('@/modules/account/account-settings-page').then((module) => ({
+    default: module.AccountSettingsPage,
+  })),
+)
+const SystemConsoleLayout = lazy(() =>
+  import('@/modules/platform/system-console-layout').then((module) => ({
+    default: module.SystemConsoleLayout,
+  })),
+)
+const HealthPage = lazy(() =>
+  import('@/modules/platform/health-page').then((module) => ({
+    default: module.HealthPage,
+  })),
+)
+const GeneralConfigSection = lazy(() =>
+  import('@/modules/platform/config-section').then((module) => ({
+    default: module.GeneralConfigSection,
+  })),
+)
+const SecurityConfigSection = lazy(() =>
+  import('@/modules/platform/config-section').then((module) => ({
+    default: module.SecurityConfigSection,
+  })),
+)
+const AuditPage = lazy(() =>
+  import('@/modules/platform/audit-page').then((module) => ({
+    default: module.AuditPage,
+  })),
+)
+const TasksPage = lazy(() =>
+  import('@/modules/platform/tasks-page').then((module) => ({
+    default: module.TasksPage,
+  })),
+)
+const SchedulePage = lazy(() =>
+  import('@/modules/platform/schedule-page').then((module) => ({
+    default: module.SchedulePage,
+  })),
+)
+const AboutPage = lazy(() =>
+  import('@/modules/platform/about-page').then((module) => ({
+    default: module.AboutPage,
+  })),
+)
+
+function page(node: ReactNode) {
+  return <Suspense fallback={<RouteLoading />}>{node}</Suspense>
 }
 
 function designPlaygroundRoutes(): RouteObject[] {
@@ -86,17 +127,17 @@ export const routes: RouteObject[] = [
     errorElement: <RouteErrorBoundary />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: 'account', element: <AccountSettingsPage /> },
+      { path: 'account', element: page(<AccountSettingsPage />) },
       {
         path: 'platform',
-        element: <SystemConsoleLayout />,
+        element: page(<SystemConsoleLayout />),
         children: [
           { index: true, element: <Navigate to="health" replace /> },
           {
             path: 'general',
             element: (
               <RequirePermission permission="config:read">
-                <GeneralConfigSection />
+                {page(<GeneralConfigSection />)}
               </RequirePermission>
             ),
           },
@@ -104,7 +145,7 @@ export const routes: RouteObject[] = [
             path: 'security',
             element: (
               <RequirePermission permission="config:read">
-                <SecurityConfigSection />
+                {page(<SecurityConfigSection />)}
               </RequirePermission>
             ),
           },
@@ -112,7 +153,7 @@ export const routes: RouteObject[] = [
             path: 'audit',
             element: (
               <RequirePermission permission="audit:read">
-                <AuditPage />
+                {page(<AuditPage />)}
               </RequirePermission>
             ),
           },
@@ -120,7 +161,7 @@ export const routes: RouteObject[] = [
             path: 'tasks',
             element: (
               <RequirePermission permission="task:read">
-                <TasksPage />
+                {page(<TasksPage />)}
               </RequirePermission>
             ),
           },
@@ -128,7 +169,7 @@ export const routes: RouteObject[] = [
             path: 'schedule',
             element: (
               <RequirePermission permission="task:read">
-                <SchedulePage />
+                {page(<SchedulePage />)}
               </RequirePermission>
             ),
           },
@@ -136,7 +177,7 @@ export const routes: RouteObject[] = [
             path: 'health',
             element: (
               <RequirePermission permission="system:read">
-                <HealthPage />
+                {page(<HealthPage />)}
               </RequirePermission>
             ),
           },
@@ -144,7 +185,7 @@ export const routes: RouteObject[] = [
             path: 'about',
             element: (
               <RequirePermission permission="system:read">
-                <AboutPage />
+                {page(<AboutPage />)}
               </RequirePermission>
             ),
           },
@@ -159,7 +200,7 @@ export const routes: RouteObject[] = [
         path: 'settings/users',
         element: (
           <RequirePermission permission="user:read">
-            <AccessWorkspacePage key="access-users" view="users" />
+            {page(<AccessWorkspacePage key="access-users" view="users" />)}
           </RequirePermission>
         ),
         errorElement: <RouteErrorBoundary />,
@@ -168,7 +209,7 @@ export const routes: RouteObject[] = [
         path: 'settings/roles',
         element: (
           <RequirePermission permission="role:read">
-            <AccessWorkspacePage key="access-roles" view="roles" />
+            {page(<AccessWorkspacePage key="access-roles" view="roles" />)}
           </RequirePermission>
         ),
         errorElement: <RouteErrorBoundary />,
@@ -177,7 +218,12 @@ export const routes: RouteObject[] = [
         path: 'settings/permissions',
         element: (
           <RequirePermission permission="permission:read">
-            <AccessWorkspacePage key="access-permissions" view="permissions" />
+            {page(
+              <AccessWorkspacePage
+                key="access-permissions"
+                view="permissions"
+              />,
+            )}
           </RequirePermission>
         ),
         errorElement: <RouteErrorBoundary />,

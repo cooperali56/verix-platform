@@ -1,0 +1,37 @@
+.root {
+  position: relative;
+  display: inline-flex;
+}
+
+.tip {
+  position: absolute;
+  left: 50%;
+  z-index: 80;
+  width: max-content;
+  max-width: 220px;
+  padding: 5px 8px;
+  font-size: var(--vx-text-caption);
+  line-height: var(--vx-leading-tight);
+  color: var(--vx-color-text-primary);
+  pointer-events: none;
+  background: var(--vx-color-surface-elevated);
+  border: 1px solid var(--vx-color-border-weak);
+  border-radius: var(--vx-radius-sm);
+  box-shadow: var(--vx-shadow-md);
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity var(--vx-motion-fast) var(--vx-ease-standard),
+    transform var(--vx-motion-fast) var(--vx-ease-standard);
+}
+
+.tip[data-side='top'] {
+  bottom: calc(100% + 6px);
+  transform: translate(-50%, -4px);
+}
+
+.root:hover .tip,
+.root:focus-within .tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}

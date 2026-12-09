@@ -52,7 +52,7 @@
   margin-left: var(--vx-space-1);
   padding: 1px 6px;
   font-family: var(--vx-font-mono);
-  font-size: 10px;
+  font-size: var(--vx-text-nano);
   color: var(--vx-color-text-secondary);
   border: 1px solid var(--vx-color-border-subtle);
   border-radius: var(--vx-radius-sm);
@@ -72,7 +72,7 @@
 
 .sectionHead h2 {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--vx-text-subtitle);
   font-weight: var(--vx-weight-semibold);
   line-height: var(--vx-leading-tight);
 }
@@ -175,7 +175,7 @@
 .panelKicker {
   margin: 0 0 5px;
   font-family: var(--vx-font-mono);
-  font-size: 10px;
+  font-size: var(--vx-text-nano);
   line-height: 1.4;
   letter-spacing: var(--vx-letter-wide);
   color: var(--vx-color-text-secondary);
@@ -206,7 +206,7 @@
 
 .refreshing {
   font-family: var(--vx-font-mono);
-  font-size: 10px;
+  font-size: var(--vx-text-nano);
   letter-spacing: 0.06em;
   color: var(--vx-color-text-secondary);
 }
@@ -255,7 +255,7 @@
 
 .trendHint {
   margin: 0;
-  font-size: 11px;
+  font-size: var(--vx-text-micro);
   color: var(--vx-color-home-hero-muted);
 }
 
@@ -269,7 +269,7 @@
 }
 
 .trendAside strong {
-  font-size: 18px;
+  font-size: var(--vx-text-heading);
   font-weight: var(--vx-weight-semibold);
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -277,7 +277,7 @@
 }
 
 .trendAside span {
-  font-size: 11px;
+  font-size: var(--vx-text-micro);
   color: var(--vx-color-home-hero-muted);
 }
 
@@ -289,7 +289,7 @@
 .rangeButton {
   min-height: 28px;
   padding: 3px var(--vx-space-2);
-  font-size: 11px;
+  font-size: var(--vx-text-micro);
   color: var(--vx-color-home-hero-muted);
   background: transparent;
   border: 1px solid transparent;
@@ -325,7 +325,7 @@
   align-items: center;
   gap: var(--vx-space-2);
   margin: 0;
-  font-size: 11px;
+  font-size: var(--vx-text-micro);
   color: var(--vx-color-warning-default);
 }
 
@@ -344,20 +344,20 @@
 
 .chartGrid {
   fill: none;
-  stroke: var(--vx-color-home-hero-line);
+  stroke: var(--vx-chart-grid);
   stroke-opacity: 0.35;
   stroke-dasharray: 3 5;
 }
 
 .chartAxisLabel {
   font-family: var(--vx-font-mono);
-  font-size: 10px;
-  fill: var(--vx-color-home-hero-muted);
+  font-size: var(--vx-text-nano);
+  fill: var(--vx-chart-axis);
 }
 
 .chartTotalLine {
   fill: none;
-  stroke: var(--vx-color-accent-default);
+  stroke: var(--vx-chart-line-primary);
   stroke-width: 2.3;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -365,27 +365,27 @@
 
 .chartCompletedLine {
   fill: none;
-  stroke: var(--vx-color-information-default);
+  stroke: var(--vx-chart-line-secondary);
   stroke-width: 1.7;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
 
 .chartTotalDot {
-  fill: var(--vx-color-accent-default);
+  fill: var(--vx-chart-line-primary);
 }
 
 .chartCompletedDot {
-  fill: var(--vx-color-information-default);
+  fill: var(--vx-chart-line-secondary);
 }
 
 .areaStart {
-  stop-color: var(--vx-color-accent-default);
+  stop-color: var(--vx-chart-line-primary);
   stop-opacity: 0.2;
 }
 
 .areaEnd {
-  stop-color: var(--vx-color-accent-default);
+  stop-color: var(--vx-chart-line-primary);
   stop-opacity: 0;
 }
 
@@ -396,7 +396,7 @@
   z-index: 2;
   padding: 5px 9px;
   font-family: var(--vx-font-mono);
-  font-size: 10px;
+  font-size: var(--vx-text-nano);
   color: var(--vx-color-text-primary);
   pointer-events: none;
   background: var(--vx-color-surface-elevated);
@@ -433,7 +433,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--vx-space-3);
-  font-size: 11px;
+  font-size: var(--vx-text-micro);
   color: var(--vx-color-home-hero-muted);
 }
 
@@ -464,7 +464,7 @@
 }
 
 .dataDetails summary {
-  font-size: 11px;
+  font-size: var(--vx-text-micro);
   color: var(--vx-color-information-default);
   cursor: pointer;
 }
@@ -478,7 +478,7 @@
   width: 100%;
   margin-top: var(--vx-space-2);
   border-collapse: collapse;
-  font-size: 10px;
+  font-size: var(--vx-text-nano);
   color: var(--vx-color-home-hero-ink);
 }
 
@@ -503,7 +503,7 @@
 
 .trendNote {
   margin: 0;
-  font-size: 10px;
+  font-size: var(--vx-text-nano);
   line-height: 1.6;
   color: var(--vx-color-home-hero-muted);
 }
@@ -523,7 +523,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 10px;
+  font-size: var(--vx-text-nano);
   color: var(--vx-color-home-hero-muted);
 }
 
@@ -564,7 +564,7 @@
 }
 
 .fallbackSecondary span {
-  font-size: 11px;
+  font-size: var(--vx-text-micro);
   color: var(--vx-color-home-hero-muted);
 }
 
@@ -618,7 +618,7 @@
 
 .ringText {
   font-family: var(--vx-font-sans);
-  font-size: 16px;
+  font-size: var(--vx-text-content);
   font-weight: var(--vx-weight-semibold);
   fill: var(--vx-color-text-primary);
   font-variant-numeric: tabular-nums;
@@ -680,7 +680,7 @@
   align-items: center;
   gap: var(--vx-space-2);
   margin: 0;
-  font-size: 11px;
+  font-size: var(--vx-text-micro);
   color: var(--vx-color-warning-emphasis);
 }
 
@@ -769,7 +769,7 @@
 
 .quickCopy small {
   overflow: hidden;
-  font-size: 11px;
+  font-size: var(--vx-text-micro);
   color: var(--vx-color-text-secondary);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -788,7 +788,7 @@
   gap: var(--vx-space-2);
   margin-top: var(--vx-space-3);
   padding-top: var(--vx-space-2);
-  font-size: 11px;
+  font-size: var(--vx-text-micro);
   color: var(--vx-color-text-secondary);
   border-top: 1px solid var(--vx-color-border-hairline);
 }
@@ -807,7 +807,7 @@
 
 .recentLink {
   padding: 2px 8px;
-  font-size: 11px;
+  font-size: var(--vx-text-micro);
   color: var(--vx-color-text-secondary);
   border: 1px solid var(--vx-color-border-subtle);
   border-radius: var(--vx-radius-sm);
@@ -829,7 +829,7 @@
 .recentEmpty kbd {
   padding: 1px 5px;
   font-family: var(--vx-font-mono);
-  font-size: 10px;
+  font-size: var(--vx-text-nano);
   border: 1px solid var(--vx-color-border-subtle);
   border-radius: var(--vx-radius-sm);
 }
@@ -923,7 +923,7 @@
 
 .activityCopy span {
   overflow: hidden;
-  font-size: 10px;
+  font-size: var(--vx-text-nano);
   line-height: 1.5;
   color: var(--vx-color-text-secondary);
   text-overflow: ellipsis;
@@ -932,7 +932,7 @@
 
 .activityTime {
   font-family: var(--vx-font-mono);
-  font-size: 10px;
+  font-size: var(--vx-text-nano);
   color: var(--vx-color-text-secondary);
   white-space: nowrap;
 }

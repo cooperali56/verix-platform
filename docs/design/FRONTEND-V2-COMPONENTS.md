@@ -31,6 +31,8 @@
 | `feedback.spinner` | `Spinner` | [spinner.tsx](../../apps/frontend/src/design-system/components/spinner.tsx) | sm/md/lg、有标签、减少动效 | [feedback.test.tsx](../../apps/frontend/tests/feedback.test.tsx) |
 | `feedback.alert` | `Alert` | [alert.tsx](../../apps/frontend/src/design-system/components/alert.tsx) | info/success/warning/danger、action | [feedback.test.tsx](../../apps/frontend/tests/feedback.test.tsx) |
 | `feedback.status-badge` | `StatusBadge` | [status-badge.tsx](../../apps/frontend/src/design-system/components/status-badge.tsx) | success/failure/warning/running/neutral | [feedback.test.tsx](../../apps/frontend/tests/feedback.test.tsx) |
+| `feedback.status-page` | `StatusPage` | [status-page.tsx](../../apps/frontend/src/design-system/components/status-page.tsx) | 403/404/500/offline、语义标题与恢复操作 | [status-page.test.tsx](../../apps/frontend/tests/status-page.test.tsx) |
+| `feedback.tooltip` | `Tooltip` | [tooltip.tsx](../../apps/frontend/src/design-system/components/tooltip.tsx) | top/bottom、hover/focus、role=tooltip | [tooltip.test.tsx](../../apps/frontend/tests/tooltip.test.tsx) |
 | `feedback.toast` | `ToastProvider` / `useToast` | [toast.tsx](../../apps/frontend/src/design-system/components/toast.tsx) | info/success/warning/danger、自动/手动关闭 | [feedback.test.tsx](../../apps/frontend/tests/feedback.test.tsx) |
 | `feedback.skeleton` | `Skeleton` | [skeleton.tsx](../../apps/frontend/src/design-system/components/skeleton.tsx) | text/circle/rect、多行、减少动效 | [feedback.test.tsx](../../apps/frontend/tests/feedback.test.tsx) |
 | `feedback.empty-state` | `EmptyState` | [empty-state.tsx](../../apps/frontend/src/design-system/components/empty-state.tsx) | 默认、带操作 | [feedback.test.tsx](../../apps/frontend/tests/feedback.test.tsx) |

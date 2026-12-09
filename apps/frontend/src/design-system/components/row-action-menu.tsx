@@ -1,7 +1,9 @@
 import { MoreHorizontal } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
+import { useFocusTrap } from './focus-trap'
 import { Icon } from './icon'
+import { useMenuKeyboard } from './menu-keyboard'
 import styles from './row-action-menu.module.css'
 
 export type RowAction = {
@@ -24,6 +26,9 @@ export function RowActionMenu({
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(menuRef, open)
+  useMenuKeyboard(menuRef, open)
 
   useEffect(() => {
     if (!open) return
@@ -65,7 +70,12 @@ export function RowActionMenu({
         <Icon icon={MoreHorizontal} size="sm" />
       </button>
       {open ? (
-        <div className={styles.menu} role="menu" aria-label={label}>
+        <div
+          ref={menuRef}
+          className={styles.menu}
+          role="menu"
+          aria-label={label}
+        >
           {actions.map((action) => (
             <button
               key={action.id}

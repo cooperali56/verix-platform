@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 
 import { useAuth } from '@/modules/auth'
+import { useOnlineStatus } from '@/shared/lib/use-online-status'
 
 import { buildNavigation, findNavigationLocation } from './navigation'
 import { recordRecentVisit } from './recent-visits'
@@ -39,6 +40,7 @@ export function AppShell({ contextPanel }: AppShellProps) {
   const user = state.status === 'authenticated' ? state.user : null
   const groups = buildNavigation(user, { dev: import.meta.env.DEV })
   const current = findNavigationLocation(location.pathname, user)
+  const online = useOnlineStatus()
 
   const currentId = current?.page?.id ?? current?.module.id
   const currentLabel = current?.page?.label ?? current?.module.label
@@ -84,6 +86,11 @@ export function AppShell({ contextPanel }: AppShellProps) {
       ) : null}
 
       <div className={styles.main}>
+        {!online ? (
+          <div className={styles.offlineBanner} role="status">
+            网络已断开。恢复连接后继续操作；当前页面不会自动丢失未保存内容。
+          </div>
+        ) : null}
         <TopBar
           location={current}
           onOpenNavigation={() => setMobileOpen(true)}

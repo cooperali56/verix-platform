@@ -36,6 +36,7 @@ import {
   writeSessionState,
 } from '@/shared/lib/session-state'
 import { useDocumentTitle } from '@/shared/lib/use-document-title'
+import { useShortcut } from '@/shared/lib/use-shortcut'
 
 import styles from './access-workspace.module.css'
 
@@ -190,26 +191,14 @@ export function AccessWorkspacePage({ view }: { view: AccessView }) {
     }
   }, [scrollKey])
 
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.isComposing) return
-      if (
-        !(event.metaKey || event.ctrlKey) ||
-        event.key.toLowerCase() !== 'k'
-      ) {
-        return
-      }
-      const input = document.querySelector<HTMLInputElement>(
-        '#main [role="search"] input',
-      )
-      if (!input) return
-      event.preventDefault()
-      input.focus()
-      input.select()
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [view])
+  useShortcut('k', () => {
+    const input = document.querySelector<HTMLInputElement>(
+      '#main [role="search"] input',
+    )
+    if (!input) return
+    input.focus()
+    input.select()
+  })
 
   if (!active || !hasPermission(user, active.permission)) {
     const fallback = available[0]

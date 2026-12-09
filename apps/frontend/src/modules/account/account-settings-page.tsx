@@ -47,6 +47,7 @@ import { useAuth } from '@/modules/auth'
 import { isApiError } from '@/shared/api'
 import { useApiResource } from '@/shared/hooks/use-api-resource'
 import { useDocumentTitle } from '@/shared/lib/use-document-title'
+import { useShortcut } from '@/shared/lib/use-shortcut'
 
 import {
   changePassword,
@@ -317,20 +318,9 @@ function ProfileForm({
 
   useStudioDraft(dirty, discard)
 
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (
-        !(event.metaKey || event.ctrlKey) ||
-        event.key.toLowerCase() !== 's'
-      ) {
-        return
-      }
-      event.preventDefault()
-      if (dirty && !saving) formRef.current?.requestSubmit()
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [dirty, saving])
+  useShortcut('s', () => {
+    if (dirty && !saving) formRef.current?.requestSubmit()
+  })
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -519,20 +509,9 @@ function SecuritySection() {
 
   useStudioDraft(dirty, discard)
 
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (
-        !(event.metaKey || event.ctrlKey) ||
-        event.key.toLowerCase() !== 's'
-      ) {
-        return
-      }
-      event.preventDefault()
-      if (dirty && !saving && !confirming) formRef.current?.requestSubmit()
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [confirming, dirty, saving])
+  useShortcut('s', () => {
+    if (dirty && !saving && !confirming) formRef.current?.requestSubmit()
+  })
 
   function validate() {
     const nextErrors: typeof errors = {}
@@ -744,20 +723,9 @@ function PreferencesSection() {
 
   useStudioDraft(dirty, discard)
 
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (
-        !(event.metaKey || event.ctrlKey) ||
-        event.key.toLowerCase() !== 's'
-      ) {
-        return
-      }
-      event.preventDefault()
-      if (dirty) formRef.current?.requestSubmit()
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [dirty])
+  useShortcut('s', () => {
+    if (dirty) formRef.current?.requestSubmit()
+  })
 
   useEffect(() => () => clearPreview(), [clearPreview])
 
@@ -773,11 +741,17 @@ function PreferencesSection() {
     toast({
       tone: 'success',
       title: '界面偏好已保存',
-      description: draft === 'system' ? '已跟随系统外观。' : undefined,
+      description:
+        draft === 'system'
+          ? '已跟随系统外观。'
+          : draft === 'platform'
+            ? '已恢复跟随平台默认主题。'
+            : undefined,
     })
   }
 
   const options: Array<{ value: ThemePreference; label: string }> = [
+    { value: 'platform', label: '跟随平台' },
     { value: 'dark', label: '深色' },
     { value: 'light', label: '浅色' },
     { value: 'system', label: '跟随系统' },

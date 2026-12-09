@@ -1,5 +1,5 @@
 import { RefreshCw, Search } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import {
@@ -12,6 +12,7 @@ import { getSharedProfile } from '@/modules/account/api'
 import { hasPermission, useAuth } from '@/modules/auth'
 import { useApiResource } from '@/shared/hooks/use-api-resource'
 import { useDocumentTitle } from '@/shared/lib/use-document-title'
+import { useShortcut } from '@/shared/lib/use-shortcut'
 
 import { ActivityCard } from './activity-card'
 import {
@@ -93,17 +94,7 @@ export function HomePage() {
     [navigate],
   )
 
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.isComposing) return
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault()
-        setCommandOpen((current) => !current)
-      }
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [])
+  useShortcut('k', () => setCommandOpen((current) => !current))
 
   if (!user) return null
 

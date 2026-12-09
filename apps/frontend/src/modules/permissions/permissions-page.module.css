@@ -120,7 +120,7 @@
 
 .mono {
   font-family: var(--vx-font-mono);
-  font-size: 11px;
+  font-size: var(--vx-text-micro);
   color: var(--vx-color-text-secondary);
 }
 

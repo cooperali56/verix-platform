@@ -8,7 +8,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 
 import { CommandPalette } from '@/design-system'
@@ -18,6 +18,7 @@ import {
   findNavigationLocation,
 } from '@/layouts/app-shell/navigation'
 import { useDocumentTitle } from '@/shared/lib/use-document-title'
+import { useShortcut } from '@/shared/lib/use-shortcut'
 
 import styles from './platform-settings.module.css'
 
@@ -47,20 +48,7 @@ export function SystemConsoleLayout() {
   const current = findNavigationLocation(location.pathname, user)
   useDocumentTitle(`${current?.page?.label ?? '系统设置'} · VERIX`)
 
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (
-        !(event.metaKey || event.ctrlKey) ||
-        event.key.toLowerCase() !== 'k'
-      ) {
-        return
-      }
-      event.preventDefault()
-      setPaletteOpen(true)
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [])
+  useShortcut('k', () => setPaletteOpen(true))
 
   return (
     <div className={styles.page}>

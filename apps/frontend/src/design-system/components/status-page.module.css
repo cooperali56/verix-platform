@@ -1,0 +1,61 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 520px;
+  min-height: 55vh;
+  padding: var(--vx-space-7) var(--vx-page-gutter);
+  margin: 0 auto;
+  text-align: center;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--vx-space-3);
+  color: var(--vx-color-information-default);
+  background: var(--vx-color-information-surface);
+  border: 1px solid var(--vx-color-information-border);
+  border-radius: var(--vx-radius-lg);
+}
+
+.icon[data-code='403'] {
+  color: var(--vx-color-warning-default);
+  background: var(--vx-color-warning-surface);
+  border-color: var(--vx-color-warning-border);
+}
+
+.icon[data-code='500'],
+.icon[data-code='offline'] {
+  color: var(--vx-color-danger-default);
+  background: var(--vx-color-danger-surface);
+  border-color: var(--vx-color-danger-border);
+}
+
+.code {
+  margin: 0 0 var(--vx-space-1);
+  font-family: var(--vx-font-mono);
+  font-size: var(--vx-text-caption);
+  color: var(--vx-color-text-secondary);
+  letter-spacing: var(--vx-letter-wide);
+}
+
+.page h1 {
+  margin: 0;
+  font-size: var(--vx-text-page);
+  font-weight: var(--vx-weight-semibold);
+  letter-spacing: -0.03em;
+}
+
+.description {
+  margin: var(--vx-space-2) 0 0;
+  font-size: var(--vx-text-body);
+  color: var(--vx-color-text-secondary);
+}
+
+.action {
+  margin-top: var(--vx-space-4);
+}

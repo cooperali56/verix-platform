@@ -60,7 +60,7 @@ Deep Black × 深灰绿 Surface × 焦糖浓棕 × 电光青柠 × 冰川科技�
 
 ## 5. 公共组件基线
 
-当前 39 components / 5 layouts，机器清单见 [frontend-v2-components.json](frontend-v2-components.json)。其中 ModuleTabs/ModuleLayout 仅测试使用，PageHeader/WorkspaceHero/Timeline/FilterGroup/ManagementPage/MetricOverview 当前无生产页面使用；该差异由 Phase 07.0 盘点记录，待 07.3/07.4 决策，不在 07.0.1 删除。详表见 [FRONTEND-V2-COMPONENTS.md](FRONTEND-V2-COMPONENTS.md)。
+当前 41 components / 5 layouts，机器清单见 [frontend-v2-components.json](frontend-v2-components.json)。其中 ModuleTabs/ModuleLayout 仅测试使用，PageHeader/WorkspaceHero/Timeline/FilterGroup/ManagementPage/MetricOverview 当前无生产页面使用；该差异由 Phase 07.0 盘点记录，待 07.3/07.4 决策，不在 07.0.1 删除。详表见 [FRONTEND-V2-COMPONENTS.md](FRONTEND-V2-COMPONENTS.md)。
 
 设置页模式：个人设置从账号菜单进入并使用左侧局部分类；系统设置使用全局「系统设置」分组内的平台设置入口与左侧分类，不创建全局多级树。
 

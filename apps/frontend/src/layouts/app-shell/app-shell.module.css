@@ -95,7 +95,7 @@
 .brandWordmark {
   min-width: 0;
   overflow: hidden;
-  font-size: 17px;
+  font-size: var(--vx-text-subtitle);
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: 0.16em;
@@ -149,7 +149,7 @@
   padding: 0 10px var(--vx-space-2);
   margin: 0;
   font-family: var(--vx-font-mono);
-  font-size: 10px;
+  font-size: var(--vx-text-nano);
   font-weight: var(--vx-weight-regular);
   line-height: 1.4;
   letter-spacing: 0.12em;
@@ -235,7 +235,7 @@
 .navLabel {
   min-width: 0;
   overflow: hidden;
-  font-size: 13px;
+  font-size: var(--vx-text-small);
   font-weight: var(--vx-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -640,4 +640,13 @@
   .collapseButton {
     transition: none;
   }
+}
+
+.offlineBanner {
+  padding: 8px var(--vx-page-gutter);
+  font-size: var(--vx-text-small);
+  color: var(--vx-color-warning-default);
+  text-align: center;
+  background: var(--vx-color-warning-surface);
+  border-bottom: 1px solid var(--vx-color-warning-border);
 }

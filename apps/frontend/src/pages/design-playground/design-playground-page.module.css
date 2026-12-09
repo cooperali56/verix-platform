@@ -216,7 +216,7 @@
 .swatchMeta code {
   overflow-wrap: anywhere;
   font-family: var(--vx-font-mono);
-  font-size: 11px;
+  font-size: var(--vx-text-micro);
   color: var(--vx-color-text-secondary);
 }
 
@@ -284,7 +284,7 @@
 
 .typeSample code {
   font-family: var(--vx-font-mono);
-  font-size: 11px;
+  font-size: var(--vx-text-micro);
   color: var(--vx-color-text-secondary);
 }
 
@@ -355,7 +355,7 @@
 
 .spacingRow code {
   font-family: var(--vx-font-mono);
-  font-size: 11px;
+  font-size: var(--vx-text-micro);
   color: var(--vx-color-text-secondary);
 }
 
@@ -557,4 +557,56 @@
   .metricGrid {
     grid-template-columns: 1fr;
   }
+}
+
+.densitySelect {
+  min-height: var(--vx-control-sm);
+  padding: 0 var(--vx-space-2);
+  font-size: var(--vx-text-small);
+  color: var(--vx-color-text-primary);
+  background: var(--vx-color-bg-canvas);
+  border: 1px solid var(--vx-color-border-control);
+  border-radius: var(--vx-radius-sm);
+}
+
+.assetSummary {
+  margin-bottom: var(--vx-space-3);
+  font-size: var(--vx-text-small);
+  color: var(--vx-color-text-secondary);
+}
+
+.assetSummary strong {
+  color: var(--vx-color-text-primary);
+}
+
+.assetGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: var(--vx-space-2);
+}
+
+.assetCard {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  padding: var(--vx-space-3);
+  background: var(--vx-color-surface-subtle);
+  border: 1px solid var(--vx-color-border-hairline);
+  border-radius: var(--vx-radius-sm);
+}
+
+.assetCard > div {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.assetCard code {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-size: var(--vx-text-caption);
+  color: var(--vx-color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

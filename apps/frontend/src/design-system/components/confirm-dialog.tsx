@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
 
 import { Button } from './button'
+import { useFocusTrap } from './focus-trap'
 import styles from './confirm-dialog.module.css'
 
 export type ConfirmDialogProps = {
@@ -31,6 +32,8 @@ export function ConfirmDialog({
   const descriptionId = useId()
   const cancelRef = useRef<HTMLButtonElement>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(dialogRef, open)
 
   useEffect(() => {
     if (!open) return
@@ -59,6 +62,7 @@ export function ConfirmDialog({
       }}
     >
       <div
+        ref={dialogRef}
         className={styles.dialog}
         role="alertdialog"
         aria-modal="true"

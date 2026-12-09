@@ -35,6 +35,8 @@ export {
   type DataToolbarProps,
 } from './components/data-table'
 export { Drawer, type DrawerProps, type DrawerSize } from './components/drawer'
+export { useFocusTrap } from './components/focus-trap'
+export { useMenuKeyboard } from './components/menu-keyboard'
 export { FormField, type FormFieldProps } from './components/form-field'
 export { Icon, type IconProps, type IconSize } from './components/icon'
 export {
@@ -132,3 +134,7 @@ export {
   type Theme,
   type ThemePreference,
 } from './theme'
+
+export { Tooltip } from './components/tooltip'
+
+export { StatusPage, type StatusPageCode } from './components/status-page'

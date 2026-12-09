@@ -61,6 +61,7 @@
 - [ ] PHASE-07.0 Platform Foundation Audit（只读盘点；6 份报告：Foundation / Component / Interaction / State / Backend / Backlog；结论 26 READY + 13 IMPROVE 公共组件、39/5 登记、69 Chromium/97 单元/43 视觉通过；Linux 视觉、配置默认值、焦点陷阱、覆盖率、未闭环后端列为 07.1–07.6 输入；未改业务代码）
 - [ ] PHASE-07.0.1 Engineering Baseline（完成 A/C/D：168 文件全分类、提交计划未执行、测试基线 97/33/69/30/43；B Linux 视觉 BLOCKED：无 Ubuntu 24.04 x86_64/浏览器；未改业务代码，见 docs/progress/phase-07/VERIX_Phase0701_Engineering_Baseline.md）
 - [ ] PHASE-07.0.1-R Engineering Baseline Finalization（工作树 169 文件复核、待提交 Gitleaks 0、42 张 macOS 基线 before/after/diff 已生成待人工确认、platform-layout 删除已证明可替代；Linux 视觉仍 BLOCKED；本地未提交/未 push，等待授权，见 docs/progress/phase-07/VERIX_Phase0701_Finalization_Report.md）
+- [ ] PHASE-07.0.2 Foundation Contract（配置真实消费：theme/locale/density/platform_name、super_admin 前端门禁；107 单元、71 Chromium、34 设置跨浏览器、136 全量跨浏览器、43 视觉；locale PARTIAL；未提交）
 本表跟踪实际批次交付与授权。阶段整体验收见[验收标准](docs/progress/11-ACCEPTANCE-CRITERIA.md)。完成批次时附实际证据，并在记录中保留未完成项与阻塞。
 
 - [ ] P055-07A 单套常驻开发环境与最终收尾（环境切换与专项补验完成，待人工最终验收，见 [报告](docs/progress/p055-07a.md)）

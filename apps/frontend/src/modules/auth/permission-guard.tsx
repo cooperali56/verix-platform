@@ -1,7 +1,6 @@
-import { ShieldX } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { EmptyState, Spinner } from '@/design-system'
+import { Link, Spinner, StatusPage } from '@/design-system'
 
 import { useAuth } from './auth-provider'
 import { hasPermission } from './permissions'
@@ -32,10 +31,10 @@ export function RequirePermission({
   ) {
     return (
       <div className={styles.denied}>
-        <EmptyState
-          icon={ShieldX}
-          title="没有访问权限"
+        <StatusPage
+          code={403}
           description="当前账号缺少访问此页面所需的权限。请联系管理员调整角色。"
+          action={<Link href="/app">返回工作空间</Link>}
         />
       </div>
     )

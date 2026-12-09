@@ -10,7 +10,7 @@ import {
 } from 'react'
 
 export type Theme = 'dark' | 'light'
-export type ThemePreference = Theme | 'system'
+export type ThemePreference = Theme | 'system' | 'platform'
 
 export const THEME_STORAGE_KEY = 'verix-theme'
 export const DEFAULT_THEME: Theme = 'dark'
@@ -31,11 +31,15 @@ export function isTheme(value: unknown): value is Theme {
 }
 
 export function isThemePreference(value: unknown): value is ThemePreference {
-  return isTheme(value) || value === 'system'
+  return isTheme(value) || value === 'system' || value === 'platform'
 }
 
-export function resolveTheme(preference: ThemePreference): Theme {
-  if (preference !== 'system') return preference
+export function resolveTheme(
+  preference: ThemePreference,
+  platformTheme: Theme | 'system' = DEFAULT_THEME,
+): Theme {
+  const effective = preference === 'platform' ? platformTheme : preference
+  if (effective !== 'system') return effective
   if (typeof window === 'undefined' || !window.matchMedia) return DEFAULT_THEME
   return window.matchMedia('(prefers-color-scheme: light)').matches
     ? 'light'
@@ -49,11 +53,7 @@ export function readThemePreference(): ThemePreference {
   } catch {
     /* Storage can be unavailable in private or restricted contexts. */
   }
-  if (typeof document !== 'undefined') {
-    const applied = document.documentElement.dataset.theme
-    if (isTheme(applied)) return applied
-  }
-  return DEFAULT_THEME
+  return 'platform'
 }
 
 export function readStoredTheme(): Theme {
@@ -94,7 +94,13 @@ function persistTheme(theme: ThemePreference) {
   }
 }
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
+export function ThemeProvider({
+  children,
+  platformTheme = DEFAULT_THEME,
+}: {
+  children: ReactNode
+  platformTheme?: Theme | 'system'
+}) {
   const [preference, setPreferenceState] = useState<ThemePreference>(() =>
     readThemePreference(),
   )
@@ -103,7 +109,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   )
   const [preview, setPreview] = useState<ThemePreference | null>(null)
   const activePreference = preview ?? preference
-  const theme = activePreference === 'system' ? systemTheme : activePreference
+  const effectivePreference =
+    activePreference === 'platform' ? platformTheme : activePreference
+  const theme =
+    effectivePreference === 'system' ? systemTheme : effectivePreference
 
   const setTheme = useCallback((next: ThemePreference) => {
     setPreview(null)
@@ -125,13 +134,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [theme])
 
   useEffect(() => {
-    if (activePreference !== 'system' || !window.matchMedia) return
+    if (effectivePreference !== 'system' || !window.matchMedia) return
     const media = window.matchMedia('(prefers-color-scheme: light)')
     const update = () => setSystemTheme(media.matches ? 'light' : 'dark')
     update()
     media.addEventListener('change', update)
     return () => media.removeEventListener('change', update)
-  }, [activePreference])
+  }, [effectivePreference])
 
   useLayoutEffect(() => {
     applyTheme(theme)
@@ -147,7 +156,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       }
       setPreview(null)
       setPreferenceState(event.newValue)
-      if (event.newValue !== 'system') setSystemTheme(event.newValue)
+      if (isTheme(event.newValue)) setSystemTheme(event.newValue)
     }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)

@@ -6,22 +6,26 @@ import { UserMenu } from './sidebar'
 import styles from './app-shell.module.css'
 
 export function Breadcrumbs({ location }: { location?: NavigationLocation }) {
+  const groupLabel = location?.page
+    ? (navigationRegistry.groups.find(
+        (group) => group.id === location.module.group,
+      )?.label ?? location.module.label)
+    : location?.module.label
   return (
     <nav className={styles.breadcrumbs} aria-label="面包屑">
       <ol>
         {location ? (
           <>
-            <li>
-              {location.page
-                ? (navigationRegistry.groups.find(
-                    (group) => group.id === location.module.group,
-                  )?.label ?? location.module.label)
-                : location.module.label}
-            </li>
+            <li>{location.page ? groupLabel : location.module.label}</li>
             {location.page ? (
               <>
-                <li aria-hidden="true">/</li>
-                <li aria-current="page">{location.module.label}</li>
+                {groupLabel !== location.module.label ? (
+                  <>
+                    <li>{location.module.label}</li>
+                    <li aria-hidden="true">/</li>
+                  </>
+                ) : null}
+                <li aria-current="page">{location.page.label}</li>
               </>
             ) : null}
           </>

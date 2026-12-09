@@ -128,6 +128,13 @@ export function taskCatalog(signal: AbortSignal): Promise<TaskType[]> {
   return apiClient.request<TaskType[]>('/tasks/catalog', { signal })
 }
 
+export function submitTask(kind: string): Promise<TaskSummary> {
+  return apiClient.request<TaskSummary>('/tasks', {
+    method: 'POST',
+    body: { kind },
+  })
+}
+
 export function taskList(
   query: {
     status?: TaskStatus

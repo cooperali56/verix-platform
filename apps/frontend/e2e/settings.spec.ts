@@ -640,6 +640,54 @@ test.describe('platform settings', () => {
     ).toBeVisible()
   })
 
+  test('keeps config read-only for non-super-admin with config:update', async ({
+    page,
+  }) => {
+    await mockSettings(page)
+    await page.route('**/api/v1/identity/refresh', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          access_token: 'settings-token',
+          expires_in: 300,
+          user: {
+            id: 'operator-user',
+            username: 'operator',
+            is_admin: false,
+            permissions: ['system:read', 'config:read', 'config:update'],
+          },
+        }),
+      }),
+    )
+    await page.goto('/app/platform/general')
+    await expect(
+      page.getByText('配置写入仅限超级管理员；当前账号可以查看但不能保存。'),
+    ).toBeVisible()
+    await expect(page.getByRole('button', { name: '保存修改' })).toHaveCount(0)
+    await expect(page.getByLabel(/^平台名称/)).toBeDisabled()
+  })
+
+  test('submits a platform task and refreshes the list', async ({ page }) => {
+    await mockSettings(page)
+    await page.route('**/api/v1/tasks', (route) => {
+      if (route.request().method() === 'POST') {
+        return route.fulfill({
+          status: 202,
+          contentType: 'application/json',
+          body: JSON.stringify({ ...task, status: 'queued', progress: 0 }),
+        })
+      }
+      return route.continue()
+    })
+    await page.goto('/app/platform/tasks')
+    await page.getByRole('button', { name: '提交任务' }).click()
+    const drawer = page.getByRole('dialog', { name: '提交平台任务' })
+    await expect(drawer).toBeVisible()
+    await drawer.getByRole('button', { name: '提交任务' }).click()
+    await expect(page.getByText('任务已提交')).toBeVisible()
+  })
+
   test('passes accessibility scans for personal and platform settings', async ({
     page,
   }) => {

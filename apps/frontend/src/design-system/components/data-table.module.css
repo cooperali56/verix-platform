@@ -29,8 +29,8 @@
 }
 
 .table th {
-  height: 42px;
-  font-size: 12px;
+  height: var(--vx-table-head);
+  font-size: var(--vx-text-caption);
   font-weight: var(--vx-weight-semibold);
   letter-spacing: 0.03em;
   color: var(--vx-color-text-primary);
@@ -50,7 +50,7 @@
 }
 
 .table td {
-  height: 56px;
+  height: var(--vx-table-row);
   color: var(--vx-color-text-primary);
   vertical-align: middle;
 }

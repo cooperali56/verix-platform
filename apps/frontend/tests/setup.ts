@@ -9,5 +9,6 @@ afterEach(() => {
   window.localStorage.clear()
   window.sessionStorage.clear()
   document.documentElement.dataset.theme = 'dark'
+  delete document.documentElement.dataset.density
   document.documentElement.style.colorScheme = ''
 })

@@ -9,7 +9,13 @@ import {
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 
-import { BrandMark, Icon } from '@/design-system'
+import {
+  BrandMark,
+  Icon,
+  Tooltip,
+  useFocusTrap,
+  useMenuKeyboard,
+} from '@/design-system'
 import { useAuth } from '@/modules/auth'
 import { clearSharedProfile, getSharedProfile } from '@/modules/account/api'
 import { useApiResource } from '@/shared/hooks/use-api-resource'
@@ -32,8 +38,25 @@ export function Sidebar({
   onToggle,
   onClose,
 }: SidebarProps) {
+  const panelRef = useRef<HTMLElement>(null)
+  useFocusTrap(panelRef, mobileOpen)
+
+  useEffect(() => {
+    if (!mobileOpen) return
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        onClose()
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    panelRef.current?.querySelector<HTMLElement>('a[href]')?.focus()
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [mobileOpen, onClose])
+
   return (
     <aside
+      ref={panelRef}
       className={styles.sidebar}
       data-collapsed={collapsed || undefined}
       data-mobile-open={mobileOpen || undefined}
@@ -73,15 +96,17 @@ export function Sidebar({
       </nav>
 
       <div className={styles.sidebarFooter}>
-        <button
-          type="button"
-          className={styles.collapseButton}
-          onClick={onToggle}
-          aria-label={collapsed ? '展开侧边栏' : '折叠侧边栏'}
-          title={collapsed ? '展开侧边栏' : '折叠侧边栏'}
-        >
-          <Icon icon={collapsed ? ChevronRight : ChevronLeft} size="sm" />
-        </button>
+        <Tooltip label={collapsed ? '展开侧边栏' : '折叠侧边栏'}>
+          <button
+            type="button"
+            className={styles.collapseButton}
+            onClick={onToggle}
+            aria-label={collapsed ? '展开侧边栏' : '折叠侧边栏'}
+            title={collapsed ? '展开侧边栏' : '折叠侧边栏'}
+          >
+            <Icon icon={collapsed ? ChevronRight : ChevronLeft} size="sm" />
+          </button>
+        </Tooltip>
       </div>
     </aside>
   )
@@ -125,6 +150,8 @@ export function UserMenu() {
   const [signingOut, setSigningOut] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(menuRef, open)
+  useMenuKeyboard(menuRef, open)
   const user = state.status === 'authenticated' ? state.user : null
   const profile = useApiResource(
     'user-menu-profile',
