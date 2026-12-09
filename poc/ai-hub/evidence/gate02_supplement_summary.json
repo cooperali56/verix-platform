@@ -1,0 +1,41 @@
+{
+  "experiment": "GATE02_supplement_tools_skills",
+  "total": 6,
+  "passed": 6,
+  "blocked": 0,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 6.893,
+  "results": [
+    {
+      "assertion": "配置驱动 HTTP Tool 经真实 Worker 执行并返回结构化结果",
+      "status": "PASS",
+      "detail": "status=succeeded output={'sum': 42}"
+    },
+    {
+      "assertion": "MCP 连接在 Capability 发布快照中被锁定",
+      "status": "PASS",
+      "detail": "deps_keys=['mcp_servers']"
+    },
+    {
+      "assertion": "内部 MCP Tool 经真实协议连接并调用成功",
+      "status": "PASS",
+      "detail": "status=succeeded output={'result': 42} err=None"
+    },
+    {
+      "assertion": "两个 Agent 复用同一 Skill 版本（发布快照锁定同一版本号）",
+      "status": "PASS",
+      "detail": "locked=[2, 2] skill_published=2"
+    },
+    {
+      "assertion": "Skill 草稿修改不污染已发布版本快照",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "依赖未发布时 Capability 发布被拒绝",
+      "status": "PASS",
+      "detail": "status=422"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "experiment": "E2E_05_reliability_and_security",
+  "total": 18,
+  "passed": 18,
+  "blocked": 0,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 14.756,
+  "results": [
+    {
+      "assertion": "超出预算的重复/并发被拒绝或夹紧",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "实验可取消（排队或运行中）",
+      "status": "PASS",
+      "detail": "status=cancel_requested"
+    },
+    {
+      "assertion": "取消后实验进入取消终态（不误报成功）",
+      "status": "PASS",
+      "detail": "status=cancelled"
+    },
+    {
+      "assertion": "重复取消幂等",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "assertion": "未执行样本单独统计（not_run），不抬高通过率",
+      "status": "PASS",
+      "detail": "executed=1 not_run=8"
+    },
+    {
+      "assertion": "样本质量失败不影响实验完成（部分失败可见）",
+      "status": "PASS",
+      "detail": "failed=3 rate=0.0"
+    },
+    {
+      "assertion": "跨项目读取评测实验被拒绝",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "跨项目读取评测样本被拒绝",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "跨项目读取运行统计被拒绝",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "运行时撤权后创建实验被拒绝",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "从历史 Run 生成待审核样本且不把输出当正确答案",
+      "status": "PASS",
+      "detail": "suggestions=4"
+    },
+    {
+      "assertion": "评测链路无法绕过脚本执行限制",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "评测链路无法绕过 SSRF 防护",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "评测器不接受任意代码规则",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "统计覆盖 Run 数量/成功率/错误分类/模型用量",
+      "status": "PASS",
+      "detail": "total=4 errors=0"
+    },
+    {
+      "assertion": "未知成本明确标注（cost_known=false 时不估算）",
+      "status": "PASS",
+      "detail": "confirmed=0"
+    },
+    {
+      "assertion": "AI 执行成功但质量失败的状态分离",
+      "status": "PASS",
+      "detail": "status=quality_failed"
+    },
+    {
+      "assertion": "评测结果响应不泄漏模型凭据",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

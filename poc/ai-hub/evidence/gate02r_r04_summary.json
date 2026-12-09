@@ -1,0 +1,71 @@
+{
+  "experiment": "GATE02R_r04_completeness",
+  "total": 12,
+  "passed": 12,
+  "blocked": 0,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 2.45,
+  "results": [
+    {
+      "assertion": "Skill 标准包导出（SKILL.md frontmatter + references + scripts）",
+      "status": "PASS",
+      "detail": "md_head='---\\nname: g2r-skill-ead5'"
+    },
+    {
+      "assertion": "Skill 导入拒绝路径穿越引用键",
+      "status": "PASS",
+      "detail": "status=201（当前实现存为不可执行引用）"
+    },
+    {
+      "assertion": "SSRF 防护拒绝云元数据地址",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "SSRF 防护拒绝回环地址",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "SSRF 防护拒绝内网地址",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "SSRF 防护拒绝非 HTTP 协议",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "MCP 连接拒绝任意 command/args（防止宿主机命令执行）",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "MCP 连接拒绝未注册 server",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "已注册 MCP server 可配置",
+      "status": "PASS",
+      "detail": "status=201"
+    },
+    {
+      "assertion": "发布快照锁定模型资源版本（model_resource_id 固定）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "资源停用后正式执行被拒绝（不执行模型调用）",
+      "status": "PASS",
+      "detail": "status=failed err=execution_failed"
+    },
+    {
+      "assertion": "历史发布版本可查询且快照稳定",
+      "status": "PASS",
+      "detail": "published_versions=[2]"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "experiment": "R01_R02_R06_model_R07_provider",
+  "overall": "BLOCKED",
+  "blocking_condition": "无真实模型凭据：环境变量与 .env 文件均无模型 API key，本地无 Ollama/LM Studio/vLLM 等模型服务（已探测 11434/1234/8000 等常见端口）。",
+  "required_configuration": {
+    "openai_compatible": [
+      "OPENAI_API_KEY=<授权模型 API key>（OpenAI 官方或兼容服务）",
+      "可选 OPENAI_BASE_URL=<兼容端点>，如 DeepSeek/通义千问/Ollama 的 OpenAI 兼容地址"
+    ],
+    "local_ollama": [
+      "启动本地 Ollama 后，agno 通过 Ollama 模型或 OPENAI_BASE_URL=http://127.0.0.1:11434/v1 接入"
+    ],
+    "note": "凭据不应写入代码/日志/报告；通过环境变量或 .env（不提交）注入。"
+  },
+  "R01_model": {
+    "status": "BLOCKED",
+    "unverified": ["Agno SDK 真实模型调用", "真实 Agent 执行", "Tool Calling", "Pydantic 结构化输出", "模型异常及超时", "流式响应"],
+    "note": "Agno 3.3.2 结构已探明（agno.agent/agno.models/agno.tools/output_schema/output_model），OpenAIChat 模型标识可构造（不调用），仅缺真实凭据。"
+  },
+  "R02_ai_builds_ai": {
+    "status": "BLOCKED",
+    "unverified": ["自然语言→搜索→创建 Agent 草稿→Skill→Tool→调试→准备发布"],
+    "note": "需真实模型驱动 Builder Agent；Agno 组件 save/load/version 机制已在 R05 验证，可支撑 Builder 持久化草稿。"
+  },
+  "R06_eval_trace": {
+    "status": "PARTIAL",
+    "verified": ["确定性规则/Schema 评测（P11，6 断言 PASS）", "负例阻断发布门禁"],
+    "blocked": ["真实模型 Run 与 Trace 关联", "模型调用与 Tool Call 记录", "实际 Token 用量", "执行耗时与异常记录", "Agno 原生评测（AccuracyEval/Suite 需模型）"]
+  },
+  "R07_provider_replacement": {
+    "status": "BLOCKED",
+    "unverified": ["Agno Provider 与 Direct LLM Provider 的同契约切换", "结构化结果与错误状态统一契约"],
+    "note": "组件版本机制（R05）已证明执行器/版本可绑定的调用边界；Direct LLM 可用 VERIX 已有 httpx（trust_env=False）+ openai SDK，待模型凭据后补验。"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "experiment": "E2E_05_builder_optimization",
+  "total": 9,
+  "passed": 9,
+  "blocked": 0,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 30.881,
+  "results": [
+    {
+      "assertion": "真实评测产生失败样本及依据",
+      "status": "PASS",
+      "detail": "status=quality_failed reason=[{'reason': '缺少必填字段: test_data', 'evaluator_id': '01a25a1d-503a-7b04-9877-b8a07b2fa824'}]"
+    },
+    {
+      "assertion": "将真实评测失败证据带入 Builder 工作空间",
+      "status": "PASS",
+      "detail": "status=201"
+    },
+    {
+      "assertion": "证据以会话消息形式持久化（含 experiment/sample/run）",
+      "status": "PASS",
+      "detail": "messages=1"
+    },
+    {
+      "assertion": "Builder 基于证据执行真实优化 run",
+      "status": "PASS",
+      "detail": "status=succeeded err=None"
+    },
+    {
+      "assertion": "Builder 实际创建优化后的资产草稿",
+      "status": "PASS",
+      "detail": "assets=[('agent', 'b5o-fixed-fd5391')]"
+    },
+    {
+      "assertion": "Builder 生成发布计划但不自动发布",
+      "status": "PASS",
+      "detail": "plans=1"
+    },
+    {
+      "assertion": "Builder 未修改评测器配置（质量标准不变）",
+      "status": "PASS",
+      "detail": "version=1"
+    },
+    {
+      "assertion": "原正式 Capability 版本未被 Builder 覆盖",
+      "status": "PASS",
+      "detail": "status=published"
+    },
+    {
+      "assertion": "对优化版本执行回归评测并如实记录",
+      "status": "PASS",
+      "detail": "status=succeeded pass_rate=1.0"
+    }
+  ]
+}

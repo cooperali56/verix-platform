@@ -1,0 +1,86 @@
+{
+  "experiment": "GATE02R_cancel_and_stream",
+  "total": 15,
+  "passed": 15,
+  "blocked": 0,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 7.624,
+  "results": [
+    {
+      "assertion": "排队任务取消立即生效（cancelled）",
+      "status": "PASS",
+      "detail": "status=cancelled"
+    },
+    {
+      "assertion": "底层 TaskRun 同步取消（不会被执行）",
+      "status": "PASS",
+      "detail": "task=cancelled"
+    },
+    {
+      "assertion": "取消后 Worker 不再启动执行（状态保持 cancelled）",
+      "status": "PASS",
+      "detail": "status=cancelled"
+    },
+    {
+      "assertion": "重复取消幂等（返回同一终态，不报错）",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "assertion": "SSE 交付启动与完成事件",
+      "status": "PASS",
+      "detail": "events=['run.started', 'run.completed', 'stream.closed']"
+    },
+    {
+      "assertion": "SSE 事件携带 Run ID 与递增 seq",
+      "status": "PASS",
+      "detail": "ids=['1', '2', ''] payload=[{'run_id': '01a25a19-a4bb-76d5-abe5-dbe68526ed8e', 'seq': 1, 'type': 'run.started', 'data': {'provider': 'agno'}}, {'run_id': '01a25a19-a4bb-76d5-abe5-dbe68526ed8e', 'seq': 2, 'type': 'run.completed', 'data': {'status': 'succeeded'}}]"
+    },
+    {
+      "assertion": "SSE 结束事件包含终态（stream.closed）",
+      "status": "PASS",
+      "detail": "last=stream.closed"
+    },
+    {
+      "assertion": "流式结束后持久化 Run 为事实来源（succeeded + 结构化产出）",
+      "status": "PASS",
+      "detail": "status=succeeded output={'result': 42}"
+    },
+    {
+      "assertion": "断线后重连可回放已持久化事件（相同 seq 集合）",
+      "status": "PASS",
+      "detail": "replay=3 original=3"
+    },
+    {
+      "assertion": "支持 after 游标增量续传（跳过已消费事件）",
+      "status": "PASS",
+      "detail": "ids=['2', '']"
+    },
+    {
+      "assertion": "跨项目订阅运行事件被拒绝",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "跨项目取消被拒绝",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "无 ai:run:cancel 权限时拒绝（同用户跨项目已覆盖，此处校验越权语义）",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "运行中任务发出取消请求（区分请求与最终取消）",
+      "status": "PASS",
+      "detail": "ai_status=cancelled task=cancel_requested"
+    },
+    {
+      "assertion": "TaskRun 记录取消请求时间（可审计）",
+      "status": "PASS",
+      "detail": "task=('cancel_requested', datetime.datetime(2026, 12, 9, 9, 19, 20, 953206, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC')))"
+    }
+  ]
+}

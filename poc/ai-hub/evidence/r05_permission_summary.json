@@ -1,0 +1,20 @@
+{
+  "experiment": "R05_permission_integration",
+  "total": 2,
+  "passed": 2,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 0.093,
+  "results": [
+    {
+      "assertion": "真实执行路径复用 VERIX RBAC：有 TASK_SUBMIT 权限通过 mutation",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "无 TASK_SUBMIT 权限的 token 提交被拒绝（Forbidden）",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "experiment": "R05_version_lock_postgres",
+  "total": 7,
+  "passed": 7,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 0.146,
+  "results": [
+    {
+      "assertion": "PostgresDb 连接隔离 PostgreSQL",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "Agent 在 PostgreSQL 中发布（组件+配置持久化）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "草稿修改生成新版本且不改变已发布",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "已发布版本不因草稿修改而变化（指令一致）",
+      "status": "PASS",
+      "detail": "got=v1: 边界值分析"
+    },
+    {
+      "assertion": "version=1 精确加载（工具依赖固定为 add）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "能力边界：Agent 组件快照不序列化 skills（Skill 版本需 VERIX 层在 Capability 快照单独固定）",
+      "status": "PASS",
+      "detail": "skills=[]"
+    },
+    {
+      "assertion": "无 Registry 时函数工具不可执行（依赖实现不随快照持久化）",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "experiment": "P06_workflow",
+  "total": 7,
+  "passed": 7,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 0.03,
+  "results": [
+    {
+      "assertion": "Workflow 实际运行至少两节点（固定输入）",
+      "status": "PASS",
+      "detail": "steps=2"
+    },
+    {
+      "assertion": "结构化最终结果符合契约",
+      "status": "PASS",
+      "detail": "content={'count': 4, 'valid': True}"
+    },
+    {
+      "assertion": "节点顺序与状态可见（step_results）",
+      "status": "PASS",
+      "detail": "names=['step_parse', 'step_verify']"
+    },
+    {
+      "assertion": "节点传递上一步输出（previous_step_content）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "运行生成 run_id 与 workflow_id",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "异常节点可见（step_results 中 success=False 且携带 error）",
+      "status": "PASS",
+      "detail": "failed=[('step_failing', '模拟异常节点：输入非法')]"
+    },
+    {
+      "assertion": "异常节点 success=False 可观测",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

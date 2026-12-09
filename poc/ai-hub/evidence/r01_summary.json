@@ -1,0 +1,45 @@
+{
+  "experiment": "R01_real_model",
+  "total": 7,
+  "passed": 7,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 4.415,
+  "results": [
+    {
+      "assertion": "模型配置加载（凭据不落日志）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "真实模型调用返回可解析响应",
+      "status": "PASS",
+      "detail": "边界值分析是一种黑盒测试方法，通过选取输入或输出范围的边界值及其邻近值设计测试用"
+    },
+    {
+      "assertion": "真实 Agent 执行遵循指令产出结构化文本",
+      "status": "PASS",
+      "detail": "等价类划分、边界值分析、判定表法"
+    },
+    {
+      "assertion": "Tool Calling：Agent 调用函数工具得出正确结果",
+      "status": "PASS",
+      "detail": "content='64'"
+    },
+    {
+      "assertion": "Pydantic 结构化输出（output_schema + structured_outputs）",
+      "status": "PASS",
+      "detail": "out=TestCase(title='验证使用正确账号和密码登录后跳转首页', steps=['打开登录页面', '在账号输入框中输入已注册且有效的账号', '在密码输入框中输入与该账号匹配的正确密码', '点击“登录”按钮', '观察页"
+    },
+    {
+      "assertion": "模型异常可观测处理（RunOutput 记录错误，不崩溃）",
+      "status": "PASS",
+      "detail": "err=None"
+    },
+    {
+      "assertion": "流式响应产出增量内容",
+      "status": "PASS",
+      "detail": "chunks=6"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "experiment": "GATE02_FINAL_security",
+  "total": 16,
+  "passed": 16,
+  "blocked": 0,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 11.222,
+  "results": [
+    {
+      "assertion": "allow_private_network 需独立权限（普通角色被拒绝）",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "持有 ai:network:private 时可配置内网地址（受控授权）",
+      "status": "PASS",
+      "detail": "status=201"
+    },
+    {
+      "assertion": "SSRF 拒绝云元数据",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "SSRF 拒绝回环",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "SSRF 拒绝内网 RFC1918",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "SSRF 拒绝IPv6 回环",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "SSRF 拒绝云厂商元数据域名",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "SSRF 拒绝非 HTTP 协议",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "不跟随 HTTP 重定向（302 视为失败，不访问目标地址）",
+      "status": "PASS",
+      "detail": "status=failed err=Redirect response '302 Found' for url 'h"
+    },
+    {
+      "assertion": "资产配置无法注入任意 MCP 命令（仍走受控注册表）",
+      "status": "PASS",
+      "detail": "status=201（command 字段仅作工具名）"
+    },
+    {
+      "assertion": "未注册 MCP Server 的资产无法发布（快照解析失败）",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "MCP 资源拒绝任意 command/args",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "排队任务取消后不再产生模型调用与产出",
+      "status": "PASS",
+      "detail": "status=cancelled output=None"
+    },
+    {
+      "assertion": "取消不产生 Token 消耗（未执行模型）",
+      "status": "PASS",
+      "detail": "usage=None"
+    },
+    {
+      "assertion": "API 响应不泄漏模型凭据",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "跨项目 Run 查询被拒绝",
+      "status": "PASS",
+      "detail": "status=403"
+    }
+  ]
+}

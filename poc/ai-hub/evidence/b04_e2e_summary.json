@@ -1,0 +1,116 @@
+{
+  "experiment": "E2E_04_scene_execution_reliability",
+  "total": 21,
+  "passed": 21,
+  "blocked": 0,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 8.726,
+  "results": [
+    {
+      "assertion": "Scene 目录可查询（含契约版本与风险等级）",
+      "status": "PASS",
+      "detail": "count=3"
+    },
+    {
+      "assertion": "按契约兼容性筛选已发布 Capability",
+      "status": "PASS",
+      "detail": "compatible=2"
+    },
+    {
+      "assertion": "不兼容 Capability 被排除（执行类型/契约不匹配）",
+      "status": "PASS",
+      "detail": "compatible=2"
+    },
+    {
+      "assertion": "不兼容契约拒绝绑定（422）",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "绑定正式 Capability 版本（记录 revision）",
+      "status": "PASS",
+      "detail": "binding=01a25a1c v=1"
+    },
+    {
+      "assertion": "Scene 执行返回真实 Run 与候选结果",
+      "status": "PASS",
+      "detail": "status=202"
+    },
+    {
+      "assertion": "Run 使用绑定的正式版本且执行成功",
+      "status": "PASS",
+      "detail": "status=succeeded v=1"
+    },
+    {
+      "assertion": "候选结果经过 Scene 契约校验并结构化映射",
+      "status": "PASS",
+      "detail": "items=1 status=pending"
+    },
+    {
+      "assertion": "绑定更新到另一兼容 Capability",
+      "status": "PASS",
+      "detail": "revision=2"
+    },
+    {
+      "assertion": "切换绑定后业务调用不变，新 Run 使用新 Capability",
+      "status": "PASS",
+      "detail": "cap=01a25a1c"
+    },
+    {
+      "assertion": "历史 Run 仍绑定原 Capability（不受绑定变更影响）",
+      "status": "PASS",
+      "detail": "cap=01a25a1c"
+    },
+    {
+      "assertion": "测试夹具适配器完成采用并返回真实业务对象 ID（TEST）",
+      "status": "PASS",
+      "detail": "status=200 refs=1"
+    },
+    {
+      "assertion": "夹具业务表实际落库（真实写入，非模型文本）",
+      "status": "PASS",
+      "detail": "row=('登录功能-使用正确账号密码登录后跳转首页',)"
+    },
+    {
+      "assertion": "重复采用幂等（不重复创建业务数据）",
+      "status": "PASS",
+      "detail": "count=1"
+    },
+    {
+      "assertion": "BIZ-01 Scene 契约严格（不匹配的 Capability 不能绑定）",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "适配器就绪度可查询且区分测试夹具",
+      "status": "PASS",
+      "detail": "savers=['test.integration.echo']"
+    },
+    {
+      "assertion": "重复提交幂等（同一候选、不重复执行）",
+      "status": "PASS",
+      "detail": "first=01a25a1c"
+    },
+    {
+      "assertion": "SSE 断线重连可回放且不重复执行",
+      "status": "PASS",
+      "detail": "events=2"
+    },
+    {
+      "assertion": "已终态 Run 取消幂等（不破坏状态）",
+      "status": "PASS",
+      "detail": "status=succeeded"
+    },
+    {
+      "assertion": "业务反馈可提交（含 verdict/adoption/reason）",
+      "status": "PASS",
+      "detail": "status=201"
+    },
+    {
+      "assertion": "按业务对象可反查 Run / Scene / Capability 版本 / 采用结果",
+      "status": "PASS",
+      "detail": "traces=1 feedback=1"
+    }
+  ]
+}

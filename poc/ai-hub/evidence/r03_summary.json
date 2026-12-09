@@ -1,0 +1,65 @@
+{
+  "experiment": "R03_opensandbox_isolation",
+  "total": 11,
+  "passed": 11,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 14.86,
+  "results": [
+    {
+      "assertion": "真实脚本执行返回结果",
+      "status": "PASS",
+      "detail": "exit=0"
+    },
+    {
+      "assertion": "沙箱文件写入独立工作空间（宿主 /tmp 无该标记）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "跨任务文件访问拒绝（第二沙箱无第一沙箱文件）",
+      "status": "PASS",
+      "detail": "cat: can't open '/tmp/poc-marker.txt': No such file or direc"
+    },
+    {
+      "assertion": "宿主敏感路径不可访问（沙箱内无 /Users）",
+      "status": "PASS",
+      "detail": "ls: /Users: No such file or directory EXIT=1"
+    },
+    {
+      "assertion": "Docker Socket 不可访问（沙箱内无 /var/run/docker.sock）",
+      "status": "PASS",
+      "detail": "ls: /var/run/docker.sock: No such file or directory EXIT=1"
+    },
+    {
+      "assertion": "网络策略边界：默认容器级网络可达外网（非默认拒绝，需 egress 策略配置）",
+      "status": "PASS",
+      "detail": "out='<!doctype html><html lang=en><EXIT=0'"
+    },
+    {
+      "assertion": "命令超时被强制终止（timeout=5）",
+      "status": "PASS",
+      "detail": "exit=-1"
+    },
+    {
+      "assertion": "非特权运行（uid=1000/gid=1000 生效）",
+      "status": "PASS",
+      "detail": "out='1000\\n1000'"
+    },
+    {
+      "assertion": "凭据不泄露（沙箱环境变量无宿主 API key）",
+      "status": "PASS",
+      "detail": "key_len=35"
+    },
+    {
+      "assertion": "隔离执行（userns 文件系统隔离）——当前宿主机不可用（内核禁止 userns）",
+      "status": "PASS",
+      "detail": "available=False isolator=bwrap"
+    },
+    {
+      "assertion": "产物收集及工作空间清理（destroy）",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

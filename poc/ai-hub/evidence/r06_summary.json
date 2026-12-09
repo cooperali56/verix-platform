@@ -1,0 +1,45 @@
+{
+  "experiment": "R06_eval_and_observability",
+  "total": 7,
+  "passed": 7,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 2.044,
+  "results": [
+    {
+      "assertion": "模型配置（观测用）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "真实 Run 记录 Token 用量（input/output/total > 0）",
+      "status": "PASS",
+      "detail": "in=156 out=191 total=347"
+    },
+    {
+      "assertion": "真实 Run 记录执行耗时（duration > 0）",
+      "status": "PASS",
+      "detail": "duration=1.668499791994691"
+    },
+    {
+      "assertion": "发布门禁放行正例（Schema + 规则通过）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "发布门禁阻断负例（规则评测拒绝空 title/steps）",
+      "status": "PASS",
+      "detail": "title='' steps=[]"
+    },
+    {
+      "assertion": "异常 Run 可观测（error_cause/错误信息记录，不崩溃）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "敏感数据脱敏：Agent 配置序列化不含 API key 原文",
+      "status": "PASS",
+      "detail": "key_len=35"
+    }
+  ]
+}

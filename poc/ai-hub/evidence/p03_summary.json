@@ -1,0 +1,75 @@
+{
+  "experiment": "P03_skill_reuse",
+  "total": 13,
+  "passed": 13,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 0.012,
+  "results": [
+    {
+      "assertion": "单目录加载发现 1 个技能",
+      "status": "PASS",
+      "detail": "got=1"
+    },
+    {
+      "assertion": "SKILL.md frontmatter name 正确解析",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "SKILL.md description 解析",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "SKILL.md 正文作为 instructions 加载",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "metadata.version 解析为 1.0.0",
+      "status": "PASS",
+      "detail": "metadata={'version': '1.0.0'}"
+    },
+    {
+      "assertion": "references/scripts 文件被发现",
+      "status": "PASS",
+      "detail": "refs=['boundary-cheatsheet.md'] scripts=['gen_boundary.py']"
+    },
+    {
+      "assertion": "allowed-tools frontmatter 解析",
+      "status": "PASS",
+      "detail": "['boundary_table']"
+    },
+    {
+      "assertion": "目录级加载发现全部技能",
+      "status": "PASS",
+      "detail": "count=2 names=['boundary-analysis', 'equivalence-partitioning']"
+    },
+    {
+      "assertion": "同名技能不同版本可区分（metadata.version + 正文）",
+      "status": "PASS",
+      "detail": "v1=1.0.0 v2=2.0.0"
+    },
+    {
+      "assertion": "两个 Agent 引用同一 Skill 对象（同 name/version）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "Skill 引用文件可读取且内容匹配",
+      "status": "PASS",
+      "detail": "# 边界值速查  | 边界 | 有效 | 无效 | |---|---|---| "
+    },
+    {
+      "assertion": "references 均为 basename（无 ../ 路径穿越向量）",
+      "status": "PASS",
+      "detail": "refs=['boundary-cheatsheet.md']"
+    },
+    {
+      "assertion": "演示：越界相对路径不属于 skill 目录（授权读取边界由 VERIX 层强制）",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "experiment": "R02_ai_builds_ai",
+  "total": 4,
+  "passed": 4,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 6.747,
+  "results": [
+    {
+      "assertion": "Builder 搜索并复用已有资产（命中 boundary-analysis skill）",
+      "status": "PASS",
+      "detail": "我先搜索现有的 boundary 相关资产。搜索到已有 Skill：`boundary-analysis`（v1.0.0，边界值分析）。现在立即创建 Agent 草稿。已完成，两步均按要求实际执行：  **1. 资产搜索结果** - 命中 "
+    },
+    {
+      "assertion": "草稿实际持久化到数据库（可加载，instructions 含边界值）",
+      "status": "PASS",
+      "detail": "instructions='你是一个「测试用例设计」Agent，专注于使用边界值分析法（Boundary Value Analysis）为给定功能或'"
+    },
+    {
+      "assertion": "Builder 仅创建草稿，未发布（published_only 不可见）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "Builder 无发布工具（工具集仅搜索+创建草稿）",
+      "status": "PASS",
+      "detail": "tools={'create_agent_draft', 'search_assets'}"
+    }
+  ]
+}

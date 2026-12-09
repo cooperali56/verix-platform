@@ -1,0 +1,55 @@
+{
+  "experiment": "P04_dynamic_tool_and_mcp",
+  "total": 9,
+  "passed": 9,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 2.361,
+  "results": [
+    {
+      "assertion": "函数工具自动生成参数 Schema（Pydantic）",
+      "status": "PASS",
+      "detail": "schema={'type': 'object', 'properties': {'a': {'type': 'integer'}, 'b': {'type': 'integer'}}, 'required': ['a', 'b']}"
+    },
+    {
+      "assertion": "函数工具结构化返回（entrypoint 直接调用）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "无效输入被拒绝（类型不匹配抛出）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "HTTP Tool 真实调用返回结构化结果",
+      "status": "PASS",
+      "detail": "{'result': 9}"
+    },
+    {
+      "assertion": "HTTP Tool GET 路径真实协议",
+      "status": "PASS",
+      "detail": "{'status': 'ok'}"
+    },
+    {
+      "assertion": "HTTP Tool 无效输入在客户端被 Schema 校验拒绝",
+      "status": "PASS",
+      "detail": "Pydantic ValidationError"
+    },
+    {
+      "assertion": "MCP stdio 连接并发现工具",
+      "status": "PASS",
+      "detail": "names={'echo', 'add'}"
+    },
+    {
+      "assertion": "MCP 工具携带参数 Schema",
+      "status": "PASS",
+      "detail": "params={'properties': {'a': {'type': 'integer'}, 'b': {'type': 'integer'}}, 'required': ['a', 'b'], 'type': 'object', 'additionalProperties': False}"
+    },
+    {
+      "assertion": "MCP 工具真实调用返回结果（content/结构化结果）",
+      "status": "PASS",
+      "detail": "content='15' structured={'result': 15}"
+    }
+  ]
+}

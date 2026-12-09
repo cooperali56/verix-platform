@@ -1,0 +1,45 @@
+{
+  "experiment": "R04_async_full_chain",
+  "total": 7,
+  "passed": 7,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 7.117,
+  "results": [
+    {
+      "assertion": "任务提交（queued 持久化）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "完整链路：提交→Beat 队列分发→Worker 执行→succeeded 持久化",
+      "status": "PASS",
+      "detail": "status=succeeded"
+    },
+    {
+      "assertion": "执行结果含真实依赖健康状态（postgres/redis/rabbitmq）",
+      "status": "PASS",
+      "detail": "result={'redis': True, 'postgres': True, 'rabbitmq': True}"
+    },
+    {
+      "assertion": "幂等：重复 idempotency_key 被唯一约束拒绝",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "取消：queued 任务标记 cancelled 并持久化",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "Worker 中断恢复：stale 任务被 _recover 重新排队并重试（attempt_count 增加）",
+      "status": "PASS",
+      "detail": "attempt_count=2 status=succeeded"
+    },
+    {
+      "assertion": "恢复后任务最终 succeeded（完整链路闭环）",
+      "status": "PASS",
+      "detail": "status=succeeded"
+    }
+  ]
+}

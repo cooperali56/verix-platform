@@ -1,0 +1,32 @@
+{
+  "experiment": "P10_opensandbox",
+  "overall": "BLOCKED",
+  "note": "OpenSandbox server 部署与 SDK 连接已验证；沙箱实际隔离验证因 Docker 镜像拉取网络阻塞（TLS handshake timeout 到 registry mirror）未完成。",
+  "deployment": {
+    "server": "opensandbox-server 1.3.0 (FastAPI control plane)",
+    "runtime": "docker",
+    "execd_image": "opensandbox/execd:v1.1.0",
+    "egress_image": "opensandbox/egress:v1.1.7",
+    "listen": "127.0.0.1:8082",
+    "health": "PASS ({\"status\":\"healthy\"})",
+    "security_config": {
+      "drop_capabilities": ["AUDIT_WRITE", "MKNOD", "NET_ADMIN", "NET_RAW", "SYS_ADMIN", "SYS_MODULE", "SYS_PTRACE", "SYS_TIME", "SYS_TTY_CONFIG"],
+      "no_new_privileges": true,
+      "pids_limit": 4096,
+      "publish_host": "127.0.0.1",
+      "secure_runtime": "NOT CONFIGURED (仅 Docker 默认隔离，未启用 gVisor/Firecracker 等 microVM)"
+    },
+    "evidence": "evidence/opensandbox-server.log"
+  },
+  "sdk": {
+    "package": "opensandbox 1.3.0",
+    "license": "Apache-2.0",
+    "connection": "ConnectionConfig(domain=localhost:8082)",
+    "capabilities_observed": ["Sandbox.create", "commands.run", "files.write_files", "get_info", "destroy", "network_policy", "credential_vault", "resource_limits", "isolated_execution"]
+  },
+  "blocked": {
+    "reason": "docker pull 失败：registry mirror (image-mirror.r2.daocloud.vip) TLS handshake timeout，Docker daemon 未走宿主代理",
+    "required_to_unblock": "恢复 Docker 镜像拉取网络（配置 Docker daemon 代理或可达的 registry mirror）后，拉取 opensandbox/execd、opensandbox/egress 及沙箱基础镜像，即可复跑 experiments/p10_opensandbox.py",
+    "evidence": "docker pull alpine:3.20 报 TLS handshake timeout"
+  }
+}

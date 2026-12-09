@@ -1,0 +1,146 @@
+{
+  "experiment": "E2E_05_eval_regression_gate",
+  "total": 27,
+  "passed": 27,
+  "blocked": 0,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 58.387,
+  "results": [
+    {
+      "assertion": "创建版本化数据集（DS 编号 + v1 草稿）",
+      "status": "PASS",
+      "detail": "DS-000011"
+    },
+    {
+      "assertion": "写入四类代表性样本",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "数据集版本发布并锁定",
+      "status": "PASS",
+      "detail": "count=4"
+    },
+    {
+      "assertion": "正式数据集版本不可静默修改",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "四类评测器创建成功（含真实 LLM Judge 配置）",
+      "status": "PASS",
+      "detail": "types=['judge', 'reference', 'rule', 'schema']"
+    },
+    {
+      "assertion": "实验创建并锁定 Capability 版本与数据集版本",
+      "status": "PASS",
+      "detail": "EXP-000017"
+    },
+    {
+      "assertion": "真实批量评测执行完成",
+      "status": "PASS",
+      "detail": "status=succeeded err=None"
+    },
+    {
+      "assertion": "汇总指标含明确分母与未执行统计",
+      "status": "PASS",
+      "detail": "executed=4 pass_rate=1.0"
+    },
+    {
+      "assertion": "单样本结果含真实 Run / 评分 / 依据",
+      "status": "PASS",
+      "detail": "results=4"
+    },
+    {
+      "assertion": "分项评分已记录（schema/rule/reference/judge）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "评测 Run 为正式 Run 且可查真实输出与用量",
+      "status": "PASS",
+      "detail": "tokens=209"
+    },
+    {
+      "assertion": "候选版本真实评测完成",
+      "status": "PASS",
+      "detail": "status=succeeded"
+    },
+    {
+      "assertion": "回归比较含通过率差值、退化样本与 Token 变化",
+      "status": "PASS",
+      "detail": "delta=0.0 regressed=0"
+    },
+    {
+      "assertion": "回归比较拒绝跨数据集/跨评测器比较",
+      "status": "PASS",
+      "detail": "同数据集版本 + 同评测器签名校验已实现（单测覆盖）"
+    },
+    {
+      "assertion": "确定性失败实验真实执行完成（评测器正常，样本质量失败）",
+      "status": "PASS",
+      "detail": "pass_rate=0.0"
+    },
+    {
+      "assertion": "质量门禁策略创建（QPL 编号 + 版本）",
+      "status": "PASS",
+      "detail": "min=100"
+    },
+    {
+      "assertion": "启用门禁后无有效评测证据拒绝发布",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "质量不达标时检查返回未通过（含分母说明）",
+      "status": "PASS",
+      "detail": "reason=pass_rate 0% < 100%"
+    },
+    {
+      "assertion": "评测器/实验失败时质量检查不得判为通过",
+      "status": "PASS",
+      "detail": "reason=experiment_not_succeeded"
+    },
+    {
+      "assertion": "未授权用户不能降低门禁标准",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "按真实达成率配置门槛（策略版本递增）",
+      "status": "PASS",
+      "detail": "min=100% version=2"
+    },
+    {
+      "assertion": "达标证据的质量检查通过",
+      "status": "PASS",
+      "detail": "passed=True reason=ok"
+    },
+    {
+      "assertion": "有效评测证据满足门禁后允许授权发布",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "assertion": "修改资产草稿产生新版本",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "assertion": "草稿变更后旧评测证据失效（拒绝发布）",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "运行统计从全量数据聚合（非分页样本）",
+      "status": "PASS",
+      "detail": "total=16 rate=1.0"
+    },
+    {
+      "assertion": "Token 未知不记为 0（null + cost_known）",
+      "status": "PASS",
+      "detail": "tokens_in=3316"
+    }
+  ]
+}

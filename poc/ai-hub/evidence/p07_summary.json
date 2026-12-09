@@ -1,0 +1,65 @@
+{
+  "experiment": "P07_async_reliable_execution",
+  "total": 11,
+  "passed": 11,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 0.108,
+  "results": [
+    {
+      "assertion": "任务提交后状态为 queued",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "任务持久化到 PostgreSQL（有 id）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "幂等：重复 idempotency_key 被数据库唯一约束拒绝",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "claim 将任务置为 running 并记录 attempt",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "running 状态已持久化",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "受控副作用执行一次且结果计数为 1",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "任务完成状态 succeeded 持久化",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "结果持久化（counter=1）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "Worker 中断恢复：stale lease 任务被重新排队（worker_lost → retry）",
+      "status": "PASS",
+      "detail": "status=queued err=worker_lost"
+    },
+    {
+      "assertion": "取消：queued 任务可标记 cancelled 并持久化",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "超时：任务被标记 timed_out 且错误码持久化",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

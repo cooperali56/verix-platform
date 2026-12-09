@@ -1,0 +1,45 @@
+{
+  "experiment": "P09_permissions_and_credentials",
+  "total": 7,
+  "passed": 7,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 0.088,
+  "results": [
+    {
+      "assertion": "RBAC：持有权限的 token 通过 require",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "RBAC：未授权权限被拒绝（Forbidden）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "伪造/无效 token 被拒绝（Unauthenticated）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "项目隔离：A 仅可见自己的项目",
+      "status": "PASS",
+      "detail": "visible=['poc. A 的项目']"
+    },
+    {
+      "assertion": "跨项目访问被拒绝（ProjectMissing）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "撤权即时生效（角色停用后原 token 失效）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "凭据安全：access token 无密钥原文（仅 sub/sid 声明）",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

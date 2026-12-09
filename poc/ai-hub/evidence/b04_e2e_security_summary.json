@@ -1,0 +1,91 @@
+{
+  "experiment": "E2E_04_integration_security_and_business_block",
+  "total": 16,
+  "passed": 16,
+  "blocked": 0,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 5.365,
+  "results": [
+    {
+      "assertion": "跨项目读取绑定被拒绝",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "跨项目执行场景被拒绝",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "撤权后场景执行立即被拒绝（403）",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "撤权后绑定操作被拒绝（403）",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "未绑定场景执行被拒绝",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "未注册 Scene 被拒绝",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "绑定 Capability 停用后新执行被拒绝（不静默切换）",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "已生成候选结果在资源变更后仍可查询（事实保留）",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "assertion": "重复采用返回同一业务对象（幂等）",
+      "status": "PASS",
+      "detail": "refs=1"
+    },
+    {
+      "assertion": "已拒绝候选不能被采用",
+      "status": "PASS",
+      "detail": "status=rejected"
+    },
+    {
+      "assertion": "BIZ-01 无生产业务保存适配器（不接受伪造保存）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "BIZ-02 无生产业务执行/保存适配器（不得由模型模拟响应）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "BIZ-01 采用路径明确 BLOCKED（业务模块未就绪）",
+      "status": "PASS",
+      "detail": "reason=业务模块未就绪：testcase 的业务保存适配器未注册"
+    },
+    {
+      "assertion": "脚本执行仍被拒绝（集成层无法绕过）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "SSRF 防护仍有效（集成层无法绕过）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "MCP 任意命令仍被拒绝",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "experiment": "R08_dependency_security",
+  "overall": "PASS",
+  "vulnerability_scan": {
+    "tool": "pip-audit 2.10.0 (OSV database)",
+    "command": ".venv/bin/pip-audit --path poc/ai-hub/.venv/lib/python3.12/site-packages",
+    "result": "No known vulnerabilities found",
+    "scope": "126 packages (agno 3.3.2 + 全部传递依赖)",
+    "note": "pip-audit -r requirements 模式因 opentelemetry-semantic-conventions 版本冲突无法解析依赖树，改用 --path 直接扫描已安装 dist-info 元数据"
+  },
+  "licenses": {
+    "agno": "Apache-2.0 (Copyright 2025-2026 Agno Inc.)",
+    "opensandbox": "Apache-2.0",
+    "opensandbox-server": "Apache-2.0",
+    "fastmcp": "Apache-2.0",
+    "mcp": "MIT",
+    "openai": "Apache-2.0"
+  },
+  "extra_analysis": {
+    "agno[os]": "生产环境【不需要】——AgentOS 独立服务依赖 fastapi/uvicorn/python-multipart/jsonschema/websockets/PyJWT/opentelemetry-sdk，与 VERIX 已有 FastAPI/Uvicorn/PyJWT 完全重复。采用 SDK 嵌入不部署 AgentOS 时应剔除。",
+    "agno[openai]": "需要（openai>=1.106，真实模型调用）",
+    "agno[mcp]": "需要（mcp>=2.1, fastmcp>=4.0，内部 MCP Client）",
+    "agno[postgres]": "需要（psycopg[binary]，可与 VERIX 已有 psycopg 3.3.9 协调版本）",
+    "agnoctl": "随 agno 传入，PoC 未使用，正式可剔除"
+  },
+  "unresolved_risks": [
+    "pip-audit 依赖 OSV 数据库覆盖，非 OSV 收录的私有漏洞无法发现",
+    "未跑 Gitleaks 对 PoC 代码扫描（PoC 为隔离实验，不含凭据）",
+    "opentelemetry 版本冲突（0.66b3 vs 0.67b1）为 agno[os] 与 opensandbox 传递依赖冲突，正式采用时需通过剔除 agno[os] 解决"
+  ]
+}

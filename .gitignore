@@ -3,6 +3,12 @@
 .env.*
 !.env.example
 
+# Local tool caches (workspace-scoped)
+.pnpm-home/
+.pre-commit-home/
+.tmp/
+.uv-cache/
+
 # Python
 .venv/
 __pycache__/

@@ -1,0 +1,40 @@
+{
+  "experiment": "P11_eval_and_gate",
+  "total": 6,
+  "passed": 6,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 0.0,
+  "results": [
+    {
+      "assertion": "正例通过 Schema 校验（Pydantic 构造成功）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "正例通过规则评测",
+      "status": "PASS",
+      "detail": "errs=[]"
+    },
+    {
+      "assertion": "负例失败：Schema 校验拒绝缺字段输出",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "负例失败：规则评测拒绝非法枚举值",
+      "status": "PASS",
+      "detail": "errs=['非法优先级: P9']"
+    },
+    {
+      "assertion": "发布门禁放行正例",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "发布门禁阻断负例",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

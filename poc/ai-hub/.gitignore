@@ -1,0 +1,10 @@
+.venv/
+.pip-cache/
+__pycache__/
+*.pyc
+*.db
+*.sqlite
+*.sqlite3
+opensandbox.db
+.env
+.env.*

@@ -1,0 +1,96 @@
+{
+  "experiment": "E2E_02_03_04_multiturn_assets_debug",
+  "total": 17,
+  "passed": 17,
+  "blocked": 0,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 82.127,
+  "results": [
+    {
+      "assertion": "第一轮 Builder Run 成功",
+      "status": "PASS",
+      "detail": "status=succeeded"
+    },
+    {
+      "assertion": "第一轮：用户发布得到正式版本",
+      "status": "PASS",
+      "detail": "version=1"
+    },
+    {
+      "assertion": "多轮会话同一工作空间执行成功",
+      "status": "PASS",
+      "detail": "status=succeeded"
+    },
+    {
+      "assertion": "重新打开工作空间可恢复会话与资产关联",
+      "status": "PASS",
+      "detail": "messages=4 assets=1"
+    },
+    {
+      "assertion": "多轮修改产生新的草稿版本（未污染正式版本）",
+      "status": "PASS",
+      "detail": "versions=[(3, 'draft'), (2, 'published'), (1, 'draft')]"
+    },
+    {
+      "assertion": "草稿变更后旧发布计划失效（不做过期计划执行）",
+      "status": "PASS",
+      "detail": "plans=[('stale', 'ae90b2d7')]"
+    },
+    {
+      "assertion": "多类资产构建 Run 成功",
+      "status": "PASS",
+      "detail": "status=succeeded"
+    },
+    {
+      "assertion": "六类资产均经 Builder 真实创建",
+      "status": "PASS",
+      "detail": "types=['agent', 'knowledge_base', 'prompt', 'skill', 'tool', 'workflow']"
+    },
+    {
+      "assertion": "Skill / Prompt / Workflow / KnowledgeBase 均可读取真实配置",
+      "status": "PASS",
+      "detail": "skill=1 prompt=1 wf=1 kb=1"
+    },
+    {
+      "assertion": "调试 Run 成功执行并记录真实结果（允许业务失败）",
+      "status": "PASS",
+      "detail": "status=succeeded err=None"
+    },
+    {
+      "assertion": "调试产生独立 Debug Run 记录并关联 Builder Run",
+      "status": "PASS",
+      "detail": "debug_run_ids=['01a25a1b-f72f-7503-912b-dabdd3f330fd']"
+    },
+    {
+      "assertion": "Debug Run 可通过正式 Run 接口查询真实状态",
+      "status": "PASS",
+      "detail": "status=succeeded"
+    },
+    {
+      "assertion": "自动修正次数受限（debug_runs <= 3）",
+      "status": "PASS",
+      "detail": "debug_runs=1"
+    },
+    {
+      "assertion": "SSE 重连可回放同一事件序列（不重复执行）",
+      "status": "PASS",
+      "detail": "events=6"
+    },
+    {
+      "assertion": "重连后资产集合未重复创建",
+      "status": "PASS",
+      "detail": "before=6 after=6"
+    },
+    {
+      "assertion": "归档工作空间成功",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "assertion": "归档工作空间不删除正式资产",
+      "status": "PASS",
+      "detail": "status=200"
+    }
+  ]
+}

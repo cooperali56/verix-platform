@@ -1,0 +1,35 @@
+{
+  "experiment": "R07_provider_replacement",
+  "total": 5,
+  "passed": 5,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 4.092,
+  "results": [
+    {
+      "assertion": "Agno Provider 返回结构化结果符合契约",
+      "status": "PASS",
+      "detail": "title='输入正确的账号和密码后成功登录并跳转至首页' steps=6"
+    },
+    {
+      "assertion": "Direct LLM Provider 返回结构化结果符合同一契约",
+      "status": "PASS",
+      "detail": "title='用户登录：输入正确账号密码后跳转首页' steps=4"
+    },
+    {
+      "assertion": "两个 Provider 输出同一 Pydantic 契约（TestCase）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "业务调用入口统一（execute_capability 按 provider 名切换，无框架类型泄漏）",
+      "status": "PASS",
+      "detail": "providers=agno/direct"
+    },
+    {
+      "assertion": "Provider 错误以统一异常传播（不泄漏框架类型）",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "experiment": "CLOSEOUT_human_review_and_gate_binding",
+  "total": 15,
+  "passed": 15,
+  "blocked": 0,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 9.847,
+  "results": [
+    {
+      "assertion": "Human 评测器产生待人工评价状态（不判失败）",
+      "status": "PASS",
+      "detail": "pending=2/2"
+    },
+    {
+      "assertion": "无 ai:eval:review 权限不能提交人工评价",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "人工评价提交成功并落库（reviewed_by/reason）",
+      "status": "PASS",
+      "detail": "status=passed"
+    },
+    {
+      "assertion": "非 pending_human 状态不能重复评价",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "人工不通过转换为 quality_failed",
+      "status": "PASS",
+      "detail": "status=quality_failed"
+    },
+    {
+      "assertion": "人工评价后实验汇总被重新聚合（口径一致）",
+      "status": "PASS",
+      "detail": "executed=2 rate=0.5 reviewed=2"
+    },
+    {
+      "assertion": "可配置 0% 门槛用于验证覆盖度校验",
+      "status": "PASS",
+      "detail": "min=0"
+    },
+    {
+      "assertion": "存在未执行样本时门禁拒绝（incomplete_coverage）",
+      "status": "PASS",
+      "detail": "reason=incomplete_coverage:not_run=1"
+    },
+    {
+      "assertion": "质量检查记录模型配置指纹",
+      "status": "PASS",
+      "detail": "passed=True"
+    },
+    {
+      "assertion": "使用未评测的模型配置发布被拒绝（证据不匹配）",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "模型配置匹配时允许发布",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "assertion": "普通/Debug/Business/Evaluation Run 共用 ai_runs 状态机",
+      "status": "PASS",
+      "detail": "statuses=['succeeded']"
+    },
+    {
+      "assertion": "Builder Run 状态枚举与 Run 语义一致（独立表但同名状态）",
+      "status": "PASS",
+      "detail": "builder=[]"
+    },
+    {
+      "assertion": "统计同时覆盖普通 Run 与 Builder Run",
+      "status": "PASS",
+      "detail": "runs=2 builder=0"
+    },
+    {
+      "assertion": "正式运行未注册任何测试夹具适配器",
+      "status": "PASS",
+      "detail": "savers=[]"
+    }
+  ]
+}

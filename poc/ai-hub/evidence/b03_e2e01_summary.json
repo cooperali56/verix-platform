@@ -1,0 +1,81 @@
+{
+  "experiment": "E2E_01_ai_creates_ai",
+  "total": 14,
+  "passed": 14,
+  "blocked": 0,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 34.802,
+  "results": [
+    {
+      "assertion": "创建工作空间（WSP 业务编号）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "提交构建请求返回 202 并创建真实 Builder Run",
+      "status": "PASS",
+      "detail": "run=ABR-000028"
+    },
+    {
+      "assertion": "真实模型 Builder Run 执行完成",
+      "status": "PASS",
+      "detail": "status=succeeded err=None None"
+    },
+    {
+      "assertion": "Builder 实际创建 Agent 草稿并纳入工作空间",
+      "status": "PASS",
+      "detail": "assets=[('agent', 'b3-case-agent-970621')]"
+    },
+    {
+      "assertion": "Builder 未重复创建 Skill（复用已有资产）",
+      "status": "PASS",
+      "detail": "types={'agent'}"
+    },
+    {
+      "assertion": "Builder 生成真实发布计划",
+      "status": "PASS",
+      "detail": "plans=[('ready', '897eea7d')]"
+    },
+    {
+      "assertion": "Builder 创建的 Agent 引用了已发布 Skill",
+      "status": "PASS",
+      "detail": "skills=[{'asset_id': '01a25a1a-57dd-72ec-ac20-6dda3efaf9ea'}]"
+    },
+    {
+      "assertion": "Builder 未自动正式发布 Capability（仍为草稿）",
+      "status": "PASS",
+      "detail": "status=draft"
+    },
+    {
+      "assertion": "用户按发布计划先发布资产版本",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "assertion": "用户通过授权接口发布 Capability（锁定资产版本与模型）",
+      "status": "PASS",
+      "detail": "status=200 asset_version=2"
+    },
+    {
+      "assertion": "使用正式版本真实执行并返回符合 Schema 的测试用例",
+      "status": "PASS",
+      "detail": "status=succeeded keys=['expected', 'steps', 'title']"
+    },
+    {
+      "assertion": "Builder SSE 交付生命周期与资产操作事件",
+      "status": "PASS",
+      "detail": "events=['run.created', 'run.started', 'asset.created', 'plan.ready', 'run.completed', 'stream.closed']"
+    },
+    {
+      "assertion": "会话消息持久化（user + assistant）",
+      "status": "PASS",
+      "detail": "roles=['user', 'assistant']"
+    },
+    {
+      "assertion": "工作空间详情可恢复资产与计划",
+      "status": "PASS",
+      "detail": "assets=1 plans=1 messages=2"
+    }
+  ]
+}

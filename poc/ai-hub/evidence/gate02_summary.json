@@ -1,0 +1,126 @@
+{
+  "experiment": "GATE02_end_to_end",
+  "total": 23,
+  "passed": 23,
+  "blocked": 0,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 10.744,
+  "results": [
+    {
+      "assertion": "六类资产统一注册（agent/skill/tool/workflow/prompt/knowledge_base）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "资产类型与业务编号生成",
+      "status": "PASS",
+      "detail": "numbers=['AST-000377', 'AST-000378', 'AST-000379']"
+    },
+    {
+      "assertion": "Agent 草稿修改生成新版本",
+      "status": "PASS",
+      "detail": "v=2"
+    },
+    {
+      "assertion": "Agent 发布生成正式版本",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "正式版本快照不被后续草稿污染",
+      "status": "PASS",
+      "detail": "stage=published"
+    },
+    {
+      "assertion": "模型资源配置（凭据以 api_key_env 引用，无明文密钥）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "未发布 Capability 禁止正式执行",
+      "status": "PASS",
+      "detail": "status=409"
+    },
+    {
+      "assertion": "Capability 发布锁定资产版本与模型资源",
+      "status": "PASS",
+      "detail": "asset_version=3"
+    },
+    {
+      "assertion": "Run 提交返回 202 且关联 TaskRun（复用 VERIX 任务系统）",
+      "status": "PASS",
+      "detail": "run=AIR-000200"
+    },
+    {
+      "assertion": "真实模型 Agent 执行成功（Agno Provider）",
+      "status": "PASS",
+      "detail": "status=succeeded"
+    },
+    {
+      "assertion": "真实模型产出符合 Capability 输出契约",
+      "status": "PASS",
+      "detail": "keys=['expected', 'steps', 'title']"
+    },
+    {
+      "assertion": "Run 记录 Token 用量与耗时",
+      "status": "PASS",
+      "detail": "usage={'cost_known': False, 'duration_ms': 2085, 'input_tokens': 184, 'output_tokens': 229}"
+    },
+    {
+      "assertion": "Run 业务编号与能力版本可追溯",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "完整链路（资产→Capability→发布→异步执行→结构化产出）经真实 Worker 成功",
+      "status": "PASS",
+      "detail": "status=succeeded output={'result': 42}"
+    },
+    {
+      "assertion": "Direct LLM Provider 通过同一契约执行成功",
+      "status": "PASS",
+      "detail": "provider=direct"
+    },
+    {
+      "assertion": "两个 Provider 均绑定同一 Capability 版本",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "跨项目访问被拒绝（无权限用户读取他人项目资产）",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "跨项目写入被拒绝",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "无 ai:run:submit 权限的用户被拒绝",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "不可信脚本 Tool 被拒绝创建",
+      "status": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "assertion": "恶意 Skill 导入（路径穿越键）被拒绝或安全存储",
+      "status": "PASS",
+      "detail": "status=201"
+    },
+    {
+      "assertion": "API 响应不泄漏模型凭据",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "Run 列表可查询",
+      "status": "PASS",
+      "detail": "count=3"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "experiment": "E2E_05_builder_security",
+  "total": 12,
+  "passed": 12,
+  "blocked": 0,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 2.003,
+  "results": [
+    {
+      "assertion": "无 ai:builder:use 权限的用户无法访问 Builder",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "跨项目访问工作空间被拒绝",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "跨项目提交构建请求被拒绝",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "Builder Run 可取消（排队或运行中）",
+      "status": "PASS",
+      "detail": "status=cancelled"
+    },
+    {
+      "assertion": "取消后 Builder Run 进入取消终态或明确完成",
+      "status": "PASS",
+      "detail": "status=cancelled"
+    },
+    {
+      "assertion": "重复取消幂等（不报错，状态稳定）",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "assertion": "Builder 相关响应不泄漏模型凭据",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "assertion": "并发编辑冲突被检测（版本不匹配拒绝覆盖）",
+      "status": "PASS",
+      "detail": "result={\"error\": \"version_conflict\", \"expected\": 1, \"actual\": 2, \"hint\": \"重新读取资产后再修改\"}"
+    },
+    {
+      "assertion": "权限撤销后 Builder 访问被拒绝（实时生效）",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "assertion": "Builder 工具集不含正式发布操作（publish/cancel 等不在工具面）",
+      "status": "PASS",
+      "detail": "publish_like=[]"
+    },
+    {
+      "assertion": "Builder 工具均为受控集合内函数",
+      "status": "PASS",
+      "detail": "missing=[]"
+    },
+    {
+      "assertion": "脚本类 Tool 仍被拒绝（Builder 也无法绕过）",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

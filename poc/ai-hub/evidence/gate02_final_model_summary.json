@@ -1,0 +1,61 @@
+{
+  "experiment": "GATE02_FINAL_model_features",
+  "total": 10,
+  "passed": 10,
+  "blocked": 0,
+  "failed": 0,
+  "overall": "PASS",
+  "elapsed_seconds": 28.783,
+  "results": [
+    {
+      "assertion": "引用 Skill 的 Agent 真实执行并返回结构化用例",
+      "status": "PASS",
+      "detail": "status=succeeded keys=['expected', 'steps', 'title']"
+    },
+    {
+      "assertion": "Skill 版本进入发布快照（依赖锁定）",
+      "status": "PASS",
+      "detail": "cap=final-skill-agent-3944ed"
+    },
+    {
+      "assertion": "Skill 依赖在快照中被固定（skills 列表含版本号）",
+      "status": "PASS",
+      "detail": "skills=[{'asset_id': '01a25a19-b78c-7b60-a531-309d8478acc2', 'name': 'final-skill-3944ed', 'version': 2}]"
+    },
+    {
+      "assertion": "真实模型 Tool Calling（调用受控原生工具得出正确结果）",
+      "status": "PASS",
+      "detail": "status=succeeded output={'result': 42}"
+    },
+    {
+      "assertion": "基础 Workflow 真实执行（两节点，含模型调用）",
+      "status": "PASS",
+      "detail": "status=succeeded output={'result': \"{'title': '验证用户使用正确的用户名和密码可成功登录'}\"}"
+    },
+    {
+      "assertion": "Workflow 运行事件可观测（started/completed）",
+      "status": "PASS",
+      "detail": "events=['run.started', 'run.completed', 'stream.closed']"
+    },
+    {
+      "assertion": "Agno Provider 真实 model.delta 增量输出",
+      "status": "PASS",
+      "detail": "chunks=3 sample='边界值分析'"
+    },
+    {
+      "assertion": "SSE 交付完整生命周期且与持久化结果一致",
+      "status": "PASS",
+      "detail": "events=['run.started', 'run.completed', 'stream.closed'] final=succeeded"
+    },
+    {
+      "assertion": "持久化 Run 输出符合 Capability 契约（流式文本不作为最终结果）",
+      "status": "PASS",
+      "detail": "keys=['expected', 'steps', 'title']"
+    },
+    {
+      "assertion": "Direct Provider 真实执行并记录 Token 用量",
+      "status": "PASS",
+      "detail": "status=succeeded usage={'cost_known': False, 'duration_ms': 3543, 'input_tokens': 152, 'output_tokens': 706}"
+    }
+  ]
+}
