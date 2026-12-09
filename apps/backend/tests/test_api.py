@@ -84,6 +84,23 @@ async def test_live_and_openapi_do_not_require_connections(config: Settings) -> 
             "/api/v1/tasks/{task_id}",
             "/api/v1/tasks/{task_id}/cancel",
             "/api/v1/tasks/{task_id}/retry",
+            # AI Hub 资产/能力/资源/Run 契约（Batch 02）
+            "/api/v1/ai/assets",
+            "/api/v1/ai/assets/import-skill",
+            "/api/v1/ai/assets/{asset_id}",
+            "/api/v1/ai/assets/{asset_id}/draft",
+            "/api/v1/ai/assets/{asset_id}/publish",
+            "/api/v1/ai/assets/{asset_id}/versions",
+            "/api/v1/ai/capabilities",
+            "/api/v1/ai/capabilities/{capability_id}",
+            "/api/v1/ai/capabilities/{capability_id}/publish",
+            "/api/v1/ai/resources",
+            "/api/v1/ai/resources/{resource_id}",
+            "/api/v1/ai/runs",
+            "/api/v1/ai/runs/{run_id}",
+            "/api/v1/ai/runs/{run_id}/cancel",
+            "/api/v1/ai/runs/{run_id}/events",
+            "/api/v1/ai/assets/{asset_id}/export",
         }
         events = schema["paths"]["/api/v1/system/events"]["get"]["responses"]["200"]["content"]
         assert "text/event-stream" in events

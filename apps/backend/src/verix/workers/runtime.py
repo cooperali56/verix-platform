@@ -17,6 +17,10 @@ from verix.modules.audit.public import TASK_FINISH, transaction_event
 from verix.modules.tasks.models import TaskAttempt, TaskRun, TaskSchedule, TaskStatus
 from verix.modules.tasks.registry import TASKS
 
+from .ai_tasks import register_ai_tasks
+
+register_ai_tasks()
+
 log = structlog.stdlib.get_logger(__name__)
 ACTIVE = (TaskStatus.RUNNING, TaskStatus.CANCEL_REQUESTED)
 PENDING = (TaskStatus.QUEUED, *ACTIVE)

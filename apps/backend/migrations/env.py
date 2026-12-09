@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from verix.core.config import DatabaseSettings
 from verix.infrastructure.database import database_url
+from verix.modules.ai_hub import models as ai_hub_models
 from verix.modules.audit import models as audit_models
 from verix.modules.identity import models as identity_models
 from verix.modules.projects import models as project_models
@@ -19,6 +20,9 @@ assert identity_models.User.metadata is Base.metadata
 assert project_models.ProjectRecord.metadata is Base.metadata
 assert system_models.ConfigState.metadata is Base.metadata
 assert task_models.TaskRun.metadata is Base.metadata
+assert ai_hub_models.AiAsset.metadata is Base.metadata
+assert ai_hub_models.AiRun.metadata is Base.metadata
+assert ai_hub_models.AiRunEvent.metadata is Base.metadata
 
 
 def run_migrations(connection: Connection) -> None:

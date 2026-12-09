@@ -27,6 +27,16 @@ class Permission(StrEnum):
     PROJECT_READ = "project:read"
     PROJECT_CREATE = "project:create"
     USER_RESET = "user:reset-password"
+    AI_ASSET_READ = "ai:asset:read"
+    AI_ASSET_WRITE = "ai:asset:write"
+    AI_CAPABILITY_READ = "ai:capability:read"
+    AI_CAPABILITY_PUBLISH = "ai:capability:publish"
+    AI_RESOURCE_READ = "ai:resource:read"
+    AI_RESOURCE_WRITE = "ai:resource:write"
+    AI_RUN_READ = "ai:run:read"
+    AI_RUN_SUBMIT = "ai:run:submit"
+    AI_RUN_CANCEL = "ai:run:cancel"
+    AI_NETWORK_PRIVATE = "ai:network:private"
 
 
 SUPER_ADMIN = "super-admin"
@@ -115,6 +125,40 @@ PERMISSION_DEFINITIONS: tuple[PermissionDefinition, ...] = (
     PermissionDefinition(Permission.TASK_SCHEDULE, "管理调度", "任务", "启用或停用任务调度", True),
     PermissionDefinition(Permission.PROJECT_READ, "查看项目", "项目", "读取项目列表与详情", False),
     PermissionDefinition(Permission.PROJECT_CREATE, "新建项目", "项目", "创建项目", False),
+    PermissionDefinition(
+        Permission.AI_ASSET_READ, "查看 AI 资产", "AI Hub", "读取 AI 资产与版本", False
+    ),
+    PermissionDefinition(
+        Permission.AI_ASSET_WRITE, "管理 AI 资产", "AI Hub", "创建、修改及发布 AI 资产", False
+    ),
+    PermissionDefinition(
+        Permission.AI_CAPABILITY_READ, "查看 AI 能力", "AI Hub", "读取 AI Capability", False
+    ),
+    PermissionDefinition(
+        Permission.AI_CAPABILITY_PUBLISH, "发布 AI 能力", "AI Hub", "发布 AI Capability", False
+    ),
+    PermissionDefinition(
+        Permission.AI_RESOURCE_READ, "查看 AI 资源", "AI Hub", "读取模型及连接资源", False
+    ),
+    PermissionDefinition(
+        Permission.AI_RESOURCE_WRITE, "管理 AI 资源", "AI Hub", "创建及修改 AI 资源", False
+    ),
+    PermissionDefinition(
+        Permission.AI_RUN_READ, "查看 AI Run", "AI Hub", "读取 AI Run 及结果", False
+    ),
+    PermissionDefinition(
+        Permission.AI_RUN_SUBMIT, "提交 AI Run", "AI Hub", "提交 AI 执行任务", False
+    ),
+    PermissionDefinition(
+        Permission.AI_RUN_CANCEL, "取消 AI Run", "AI Hub", "取消 AI 执行任务", False
+    ),
+    PermissionDefinition(
+        Permission.AI_NETWORK_PRIVATE,
+        "访问内网资源",
+        "AI Hub",
+        "允许 AI 资源访问内网/回环地址（SSRF 白名单）",
+        True,
+    ),
 )
 
 PERMISSION_BY_CODE = {definition.code: definition for definition in PERMISSION_DEFINITIONS}

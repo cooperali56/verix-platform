@@ -3,6 +3,7 @@ name = "verix"
 version = "0.1.0"
 requires-python = ">=3.12.16,<3.13"
 dependencies = [
+    "agno[openai,mcp]==3.3.2",
     "aio-pika==10.2.3",
     "alembic==1.20.1",
     "anyio==4.16.0",
@@ -147,6 +148,20 @@ name = "Event dispatcher is independent of business and transport"
 type = "forbidden"
 source_modules = ["verix.shared.events"]
 forbidden_modules = ["verix.modules", "verix.infrastructure", "verix.workers", "fastapi", "celery"]
+
+[[tool.importlinter.contracts]]
+name = "AI Hub implementation is private"
+type = "protected"
+protected_modules = [
+    "verix.modules.ai_hub.api",
+    "verix.modules.ai_hub.application",
+    "verix.modules.ai_hub.models",
+    "verix.modules.ai_hub.providers",
+    "verix.modules.ai_hub.runtime",
+    "verix.modules.ai_hub.registry",
+    "verix.modules.ai_hub.domain",
+]
+allowed_importers = ["verix.modules.ai_hub", "verix.main", "verix.workers"]
 
 [[tool.importlinter.contracts]]
 name = "Project implementation is private"
