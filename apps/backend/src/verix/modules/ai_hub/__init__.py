@@ -1,15 +1,22 @@
-"""AI Hub 模块：资产、Capability、资源与 Runtime 执行。"""
+"""AI Hub 模块：资产、Capability、资源、Runtime、Builder 与业务集成。"""
 
 from . import (
     api,
     application,
+    builder,
+    builder_api,
+    builder_tools,
     contracts,
     domain,
+    integration,
+    mcp_registry,
     models,
     native_tools,
     providers,
     registry,
     runtime,
+    scene_catalog,
+    scenes,
 )
 from .mcp_registry import load_from_environment
 from .native_tools import register_native_tools
@@ -21,12 +28,18 @@ load_from_environment()
 __all__ = [
     "api",
     "application",
+    "builder",
+    "builder_api",
+    "builder_tools",
     "contracts",
     "domain",
-    "models",
+    "integration",
     "mcp_registry",
+    "models",
     "native_tools",
     "providers",
     "registry",
     "runtime",
+    "scene_catalog",
+    "scenes",
 ]

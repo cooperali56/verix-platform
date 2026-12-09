@@ -37,6 +37,19 @@ class Permission(StrEnum):
     AI_RUN_SUBMIT = "ai:run:submit"
     AI_RUN_CANCEL = "ai:run:cancel"
     AI_NETWORK_PRIVATE = "ai:network:private"
+    AI_BUILDER_USE = "ai:builder:use"
+    AI_SCENE_READ = "ai:scene:read"
+    AI_SCENE_BIND = "ai:scene:bind"
+    AI_SCENE_EXECUTE = "ai:scene:execute"
+    AI_CANDIDATE_READ = "ai:candidate:read"
+    AI_CANDIDATE_ADOPT = "ai:candidate:adopt"
+    AI_FEEDBACK_WRITE = "ai:feedback:write"
+    AI_EVAL_READ = "ai:eval:read"
+    AI_EVAL_WRITE = "ai:eval:write"
+    AI_EVAL_RUN = "ai:eval:run"
+    AI_EVAL_REVIEW = "ai:eval:review"
+    AI_QUALITY_READ = "ai:quality:read"
+    AI_QUALITY_MANAGE = "ai:quality:manage"
 
 
 SUPER_ADMIN = "super-admin"
@@ -151,6 +164,49 @@ PERMISSION_DEFINITIONS: tuple[PermissionDefinition, ...] = (
     ),
     PermissionDefinition(
         Permission.AI_RUN_CANCEL, "取消 AI Run", "AI Hub", "取消 AI 执行任务", False
+    ),
+    PermissionDefinition(
+        Permission.AI_SCENE_READ, "查看 AI 场景", "AI Hub", "读取业务 AI 场景与绑定", False
+    ),
+    PermissionDefinition(
+        Permission.AI_SCENE_BIND, "配置 AI 绑定", "AI Hub", "绑定场景与正式 Capability", True
+    ),
+    PermissionDefinition(
+        Permission.AI_SCENE_EXECUTE, "执行 AI 场景", "AI Hub", "通过场景执行 AI 能力", False
+    ),
+    PermissionDefinition(
+        Permission.AI_CANDIDATE_READ, "查看 AI 候选", "AI Hub", "读取业务候选结果与溯源", False
+    ),
+    PermissionDefinition(
+        Permission.AI_CANDIDATE_ADOPT, "采用 AI 候选", "AI Hub", "采用或拒绝候选结果", True
+    ),
+    PermissionDefinition(
+        Permission.AI_EVAL_READ, "查看评测", "AI Hub", "读取数据集、评测器与评测结果", False
+    ),
+    PermissionDefinition(
+        Permission.AI_EVAL_WRITE, "管理评测资产", "AI Hub", "创建数据集、版本与评测器", False
+    ),
+    PermissionDefinition(
+        Permission.AI_EVAL_RUN, "运行评测实验", "AI Hub", "创建、取消与查询评测实验", False
+    ),
+    PermissionDefinition(
+        Permission.AI_EVAL_REVIEW, "人工评价", "AI Hub", "对评测结果提交人工通过/不通过", False
+    ),
+    PermissionDefinition(
+        Permission.AI_QUALITY_READ, "查看质量门禁", "AI Hub", "读取质量策略与检查结果", False
+    ),
+    PermissionDefinition(
+        Permission.AI_QUALITY_MANAGE, "管理质量门禁", "AI Hub", "配置质量策略与阈值", True
+    ),
+    PermissionDefinition(
+        Permission.AI_FEEDBACK_WRITE, "提交 AI 反馈", "AI Hub", "提交业务侧 AI 结果反馈", False
+    ),
+    PermissionDefinition(
+        Permission.AI_BUILDER_USE,
+        "使用 AI Builder",
+        "AI Hub",
+        "使用系统 AI Builder 构建与调试 AI 资产",
+        True,
     ),
     PermissionDefinition(
         Permission.AI_NETWORK_PRIVATE,

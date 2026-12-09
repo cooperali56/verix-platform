@@ -38,17 +38,54 @@ def get_provider(name: str):
     return provider
 
 
+# 关键事件不受数量上限约束：资产创建/修改、校验、调试关联、发布计划与终态
+CRITICAL_EVENT_TYPES = frozenset(
+    {
+        "run.started",
+        "run.completed",
+        "run.failed",
+        "run.cancelled",
+        "run.cancel_requested",
+        "asset.created",
+        "asset.updated",
+        "asset.cloned",
+        "validation.completed",
+        "debug.linked",
+        "plan.ready",
+    }
+)
+EVENT_RETENTION_LIMIT = 500
+
+
 async def append_event(
-    db: AsyncSession, run_id: UUID, event_type: str, data: dict[str, Any]
+    db: AsyncSession,
+    run_id: UUID,
+    event_type: str,
+    data: dict[str, Any],
+    *,
+    builder_run_id: UUID | None = None,
 ) -> None:
-    """持久化 Run 事件（生命周期/工具级）；模型增量 Token 不在此持久化。"""
+    """持久化 Run 事件（生命周期/工具/资产操作）；模型增量不在此持久化。
+
+    关键事件超过保留上限仍会入库，避免长任务静默丢失资产操作状态。
+    """
     from sqlalchemy import func
 
-    current = await db.scalar(select(func.max(AiRunEvent.seq)).where(AiRunEvent.run_id == run_id))
+    column = AiRunEvent.builder_run_id if builder_run_id is not None else AiRunEvent.run_id
+    identity = builder_run_id if builder_run_id is not None else run_id
+    current = await db.scalar(select(func.max(AiRunEvent.seq)).where(column == identity))
     seq = (current or 0) + 1
-    if seq > 500:
+    if seq > EVENT_RETENTION_LIMIT and event_type not in CRITICAL_EVENT_TYPES:
         return
-    db.add(AiRunEvent(run_id=run_id, seq=seq, type=event_type, data=data))
+    db.add(
+        AiRunEvent(
+            run_id=run_id if builder_run_id is None else None,
+            builder_run_id=builder_run_id,
+            seq=seq,
+            type=event_type,
+            data=data,
+        )
+    )
     await db.flush()
 
 

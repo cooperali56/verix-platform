@@ -321,7 +321,8 @@ async def test_ai_submit_rejects_unknown_provider(
 
 def test_ai_permission_catalog_covers_module_permissions() -> None:
     ai_permissions = {code for code in Permission if str(code).startswith("ai:")}
-    assert len(ai_permissions) == 10
+    assert len(ai_permissions) == 23
     assert Permission.AI_NETWORK_PRIVATE in ai_permissions
+    assert Permission.AI_BUILDER_USE in ai_permissions
     assert Permission.AI_RUN_SUBMIT in ai_permissions
     assert cast(Any, Permission.AI_ASSET_WRITE) == "ai:asset:write"

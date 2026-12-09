@@ -52,11 +52,20 @@ def _parse_json(text: str) -> dict[str, Any]:
     return {"result": value}
 
 
+def _tokens(metrics: Any, field: str) -> int | None:
+    """未知用量返回 None，绝不把"未知"记成 0（避免被解释为费用为零）。"""
+    if metrics is None:
+        return None
+    value = getattr(metrics, field, None)
+    return int(value) if isinstance(value, int) else None
+
+
 def _usage(metrics: Any, started: float) -> dict[str, Any]:
     return {
-        "input_tokens": int(getattr(metrics, "input_tokens", None) or 0),
-        "output_tokens": int(getattr(metrics, "output_tokens", None) or 0),
+        "input_tokens": _tokens(metrics, "input_tokens"),
+        "output_tokens": _tokens(metrics, "output_tokens"),
         "duration_ms": int((time.monotonic() - started) * 1000),
+        "cost_known": False,
     }
 
 
@@ -123,10 +132,12 @@ class DirectProvider:
                 error_message=str(exc)[:2000],
             )
         output = _parse_json(response.choices[0].message.content or "{}")
+        usage_obj = getattr(response, "usage", None)
         usage = {
-            "input_tokens": getattr(response.usage, "prompt_tokens", None) or 0,
-            "output_tokens": getattr(response.usage, "completion_tokens", None) or 0,
+            "input_tokens": _tokens(usage_obj, "prompt_tokens"),
+            "output_tokens": _tokens(usage_obj, "completion_tokens"),
             "duration_ms": int((time.monotonic() - started) * 1000),
+            "cost_known": False,
         }
         return ExecutionResult(output=output, usage=usage)
 

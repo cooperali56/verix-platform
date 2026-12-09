@@ -406,7 +406,7 @@ class CapabilityService:
             published = await assets.published_version(db, asset_id)
             asset_version = published.version
             asset_config = published.config_snapshot
-            dependencies = await self._resolve_dependencies(db, project_id, asset_config)
+            dependencies = await self.resolve_dependencies(db, project_id, asset_config)
 
         # 校验模型资源
         if model_resource_id is not None:
@@ -560,7 +560,7 @@ class CapabilityService:
         )
         return (current or 0) + 1
 
-    async def _resolve_dependencies(
+    async def resolve_dependencies(
         self, db: AsyncSession, project_id: UUID, config: dict[str, Any]
     ) -> dict[str, list[dict[str, Any]]]:
         """锁定资产 config 中引用的 Skill/Tool/Prompt 等依赖的已发布版本。"""

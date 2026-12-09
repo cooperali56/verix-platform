@@ -6,12 +6,13 @@ from importlib.metadata import version
 from typing import Any, cast
 from uuid import UUID, uuid4
 
+import sqlalchemy as sa
 import structlog
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.sse import ServerSentEvent
 from redis.exceptions import RedisError
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from starlette.exceptions import HTTPException
 from starlette.types import Scope
@@ -23,6 +24,7 @@ from verix.core.middleware import RequestContextMiddleware
 from verix.infrastructure.health import check_broker, check_dependencies
 from verix.infrastructure.resources import Resources, open_resources
 from verix.module_manifest import ModuleManifest, resolve_modules
+from verix.modules.ai_hub import scenes as ai_scenes
 from verix.modules.ai_hub.api import RunSubmit as AiRunSubmit
 from verix.modules.ai_hub.api import ai_router
 from verix.modules.ai_hub.application import (
@@ -37,8 +39,15 @@ from verix.modules.ai_hub.application import (
 from verix.modules.ai_hub.application import (
     RunService as AiRunService,
 )
+from verix.modules.ai_hub.builder_api import BuildRequest as BuilderBuildRequest
+from verix.modules.ai_hub.builder_api import WorkspaceCreate as BuilderWorkspaceCreate
+from verix.modules.ai_hub.builder_api import WorkspaceUpdate as BuilderWorkspaceUpdate
+from verix.modules.ai_hub.builder_api import builder_router
 from verix.modules.ai_hub.contracts import (
     CapabilityMissing as AiCapabilityMissing,
+)
+from verix.modules.ai_hub.contracts import (
+    InvalidConfiguration as AiHubInvalidConfiguration,
 )
 from verix.modules.ai_hub.contracts import (
     NotPublished as AiNotPublished,
@@ -46,8 +55,57 @@ from verix.modules.ai_hub.contracts import (
 from verix.modules.ai_hub.contracts import (
     Run as AiRun,
 )
+from verix.modules.ai_hub.evaluation_api import (
+    DatasetCreate as EvalDatasetCreate,
+)
+from verix.modules.ai_hub.evaluation_api import (
+    DatasetVersionCreate as EvalDatasetVersionCreate,
+)
+from verix.modules.ai_hub.evaluation_api import (
+    EvaluatorCreate as EvalEvaluatorCreate,
+)
+from verix.modules.ai_hub.evaluation_api import (
+    ExperimentCreate as EvalExperimentCreate,
+)
+from verix.modules.ai_hub.evaluation_api import (
+    PolicyUpsert as EvalPolicyUpsert,
+)
+from verix.modules.ai_hub.evaluation_api import (
+    QualityCheckRequest as EvalQualityCheckRequest,
+)
+from verix.modules.ai_hub.evaluation_api import (
+    SamplesCreate as EvalSamplesCreate,
+)
+from verix.modules.ai_hub.evaluation_api import evaluation_router
+from verix.modules.ai_hub.integration_api import (
+    AdoptionRequest as IntegrationAdoptionRequest,
+)
+from verix.modules.ai_hub.integration_api import (
+    BindingCreate as IntegrationBindingCreate,
+)
+from verix.modules.ai_hub.integration_api import (
+    FeedbackRequest as IntegrationFeedbackRequest,
+)
+from verix.modules.ai_hub.integration_api import (
+    RejectionRequest as IntegrationRejectionRequest,
+)
+from verix.modules.ai_hub.integration_api import (
+    SceneExecute as IntegrationSceneExecute,
+)
+from verix.modules.ai_hub.integration_api import (
+    integration_router,
+)
+from verix.modules.ai_hub.models import (
+    AiBuilderMessage,
+    AiBuilderRun,
+    AiBuilderWorkspace,
+    AiEvalSample,
+    AiRunEvent,
+    BuilderRunStatus,
+    BuilderWorkspaceStatus,
+    RunStatus,
+)
 from verix.modules.ai_hub.models import AiRun as AiRunModel
-from verix.modules.ai_hub.models import AiRunEvent, RunStatus
 from verix.modules.ai_hub.providers import PROVIDERS
 from verix.modules.ai_hub.runtime import append_event
 from verix.modules.audit.api import audit_router
@@ -515,6 +573,1273 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 yield ServerSentEvent(comment="keep-alive")
             await sleep(1)
 
+    # ── AI Builder callbacks ──────────────────────────────────────
+
+    async def _require_builder_access(request: Request, token: str) -> Any:
+        return await get_rbac(request).require(token, Permission.AI_BUILDER_USE)
+
+    async def _load_workspace(
+        request: Request, token: str, project_id: UUID, workspace_id: UUID
+    ) -> tuple[Any, dict[str, Any]]:
+        """校验权限、项目归属与工作空间归属，返回 (actor, workspace DTO)。"""
+        actor = await _require_builder_access(request, token)
+        async with audit_sessions(request)() as db:
+            if not actor.access.super_admin:
+                owned = await db.scalar(
+                    select(ProjectRecord.id).where(
+                        ProjectRecord.id == project_id, ProjectRecord.owner_id == actor.id
+                    )
+                )
+                if owned is None:
+                    raise Forbidden
+            else:
+                exists = await db.scalar(
+                    select(ProjectRecord.id).where(ProjectRecord.id == project_id)
+                )
+                if exists is None:
+                    raise HTTPException(404)
+            row = await db.get(AiBuilderWorkspace, workspace_id)
+            if row is None or row.project_id != project_id:
+                raise HTTPException(404)
+        return actor, _workspace_dto(row)
+
+    def _workspace_dto(row: AiBuilderWorkspace) -> dict[str, Any]:
+        return {
+            "workspace_id": str(row.id),
+            "business_number": row.business_number,
+            "project_id": str(row.project_id),
+            "owner_id": str(row.owner_id),
+            "name": row.name,
+            "description": row.description,
+            "status": row.status,
+            "created_at": row.created_at.isoformat(),
+            "updated_at": row.updated_at.isoformat(),
+            "archived_at": row.archived_at.isoformat() if row.archived_at else None,
+        }
+
+    async def require_workspace_dto(
+        request: Request, token: str, project_id: UUID, workspace_id: UUID
+    ) -> dict[str, Any]:
+        _actor, dto = await _load_workspace(request, token, project_id, workspace_id)
+        return dto
+
+    async def create_builder_workspace(
+        request: Request, token: str, data: BuilderWorkspaceCreate
+    ) -> dict[str, Any]:
+        actor = await _require_builder_access(request, token)
+        async with audit_sessions(request).begin() as db:
+            if not actor.access.super_admin:
+                owned = await db.scalar(
+                    select(ProjectRecord.id).where(
+                        ProjectRecord.id == data.project_id,
+                        ProjectRecord.owner_id == actor.id,
+                    )
+                )
+                if owned is None:
+                    raise Forbidden
+            row = AiBuilderWorkspace(
+                project_id=data.project_id,
+                owner_id=actor.id,
+                name=data.name,
+                description=data.description,
+            )
+            db.add(row)
+            await db.flush()
+            await db.refresh(row)
+            return _workspace_dto(row)
+
+    async def list_builder_workspaces(
+        request: Request, token: str, project_id: UUID
+    ) -> list[dict[str, Any]]:
+        actor = await _require_builder_access(request, token)
+        async with audit_sessions(request)() as db:
+            if not actor.access.super_admin:
+                owned = await db.scalar(
+                    select(ProjectRecord.id).where(
+                        ProjectRecord.id == project_id, ProjectRecord.owner_id == actor.id
+                    )
+                )
+                if owned is None:
+                    raise Forbidden
+            rows = await db.scalars(
+                select(AiBuilderWorkspace)
+                .where(
+                    AiBuilderWorkspace.project_id == project_id,
+                    AiBuilderWorkspace.owner_id == actor.id,
+                )
+                .order_by(AiBuilderWorkspace.updated_at.desc())
+                .limit(100)
+            )
+            return [_workspace_dto(row) for row in rows]
+
+    async def update_builder_workspace(
+        request: Request,
+        token: str,
+        project_id: UUID,
+        workspace_id: UUID,
+        data: BuilderWorkspaceUpdate,
+    ) -> dict[str, Any]:
+        await _load_workspace(request, token, project_id, workspace_id)
+        async with audit_sessions(request).begin() as db:
+            row = await db.get(AiBuilderWorkspace, workspace_id, with_for_update=True)
+            if row is None:
+                raise HTTPException(404)
+            if data.name is not None:
+                row.name = data.name
+            if data.description is not None:
+                row.description = data.description
+            if data.archived and row.status != BuilderWorkspaceStatus.ARCHIVED:
+                row.status = BuilderWorkspaceStatus.ARCHIVED
+                row.archived_at = datetime.now(UTC)
+            await db.flush()
+            await db.refresh(row)
+            return _workspace_dto(row)
+
+    async def submit_builder_build(
+        request: Request,
+        token: str,
+        project_id: UUID,
+        workspace_id: UUID,
+        data: BuilderBuildRequest,
+    ) -> dict[str, Any]:
+        actor = await _require_builder_access(request, token)
+        await _load_workspace(request, token, project_id, workspace_id)
+        if data.message:
+            async with audit_sessions(request).begin() as db:
+                db.add(
+                    AiBuilderMessage(
+                        workspace_id=workspace_id,
+                        role="user",
+                        content=data.message,
+                        builder_run_id=None,
+                        metadata_={},
+                    )
+                )
+        async with audit_sessions(request).begin() as db:
+            workspace = await db.get(AiBuilderWorkspace, workspace_id, with_for_update=True)
+            if workspace is None or workspace.status != BuilderWorkspaceStatus.ACTIVE:
+                raise HTTPException(409)
+            task = CeleryTaskRun(kind="ai.builder", queue="maintenance", actor_id=actor.id)
+            db.add(task)
+            await db.flush()
+            run = AiBuilderRun(
+                workspace_id=workspace_id,
+                project_id=project_id,
+                actor_id=actor.id,
+                status=BuilderRunStatus.QUEUED,
+                request=data.message,
+                task_run_id=task.id,
+            )
+            db.add(run)
+            await db.flush()
+            await db.refresh(run)
+            run_id, run_number = run.id, run.business_number
+            await append_event(
+                db,
+                workspace_id,
+                "run.created",
+                {"builder_run_id": str(run_id), "kind": "builder"},
+                builder_run_id=run_id,
+            )
+        return {
+            "run_id": str(run_id),
+            "business_number": run_number,
+            "workspace_id": str(workspace_id),
+            "status": BuilderRunStatus.QUEUED.value,
+            "task_run_id": str(task.id),
+        }
+
+    async def require_builder_run(
+        request: Request, token: str, project_id: UUID, run_id: UUID
+    ) -> dict[str, Any]:
+        actor = await _require_builder_access(request, token)
+        async with audit_sessions(request)() as db:
+            if not actor.access.super_admin:
+                owned = await db.scalar(
+                    select(ProjectRecord.id).where(
+                        ProjectRecord.id == project_id, ProjectRecord.owner_id == actor.id
+                    )
+                )
+                if owned is None:
+                    raise Forbidden
+            row = await db.get(AiBuilderRun, run_id)
+            if row is None or row.project_id != project_id:
+                raise HTTPException(404)
+        return {"run_id": str(row.id)}
+
+    async def cancel_builder_run(
+        request: Request, token: str, project_id: UUID, run_id: UUID
+    ) -> dict[str, Any]:
+        actor = await _require_builder_access(request, token)
+        async with audit_sessions(request).begin() as db:
+            if not actor.access.super_admin:
+                owned = await db.scalar(
+                    select(ProjectRecord.id).where(
+                        ProjectRecord.id == project_id, ProjectRecord.owner_id == actor.id
+                    )
+                )
+                if owned is None:
+                    raise Forbidden
+            row = await db.get(AiBuilderRun, run_id, with_for_update=True)
+            if row is None or row.project_id != project_id:
+                raise HTTPException(404)
+            terminal = (
+                BuilderRunStatus.SUCCEEDED,
+                BuilderRunStatus.FAILED,
+                BuilderRunStatus.CANCELLED,
+                BuilderRunStatus.TIMED_OUT,
+            )
+            if row.status in terminal:
+                return _builder_run_dto(row)
+            previous = row.status
+            row.status = (
+                BuilderRunStatus.CANCELLED
+                if previous == BuilderRunStatus.QUEUED
+                else BuilderRunStatus.CANCEL_REQUESTED
+            )
+            if row.task_run_id is not None:
+                task = await db.get(CeleryTaskRun, row.task_run_id, with_for_update=True)
+                if task is not None and task.status in ("queued", "running"):
+                    task.status = (
+                        TaskStatus.CANCELLED if task.status == "queued" else "cancel_requested"
+                    )
+                    task.cancel_requested_at = datetime.now(UTC)
+                    task.updated_at = datetime.now(UTC)
+            await append_event(
+                db,
+                row.workspace_id,
+                (
+                    "run.cancelled"
+                    if row.status == BuilderRunStatus.CANCELLED
+                    else "run.cancel_requested"
+                ),
+                {"previous": str(previous), "by": str(actor.id)},
+                builder_run_id=run_id,
+            )
+            await db.flush()
+            await db.refresh(row)
+            return _builder_run_dto(row)
+
+    def _builder_run_dto(row: AiBuilderRun) -> dict[str, Any]:
+        return {
+            "run_id": str(row.id),
+            "business_number": row.business_number,
+            "workspace_id": str(row.workspace_id),
+            "status": row.status,
+            "summary": row.summary,
+            "output": row.output,
+            "error_code": row.error_code,
+            "error_message": row.error_message,
+            "usage": row.usage,
+            "debug_run_ids": row.debug_run_ids or [],
+            "task_run_id": str(row.task_run_id) if row.task_run_id else None,
+            "trace_id": row.trace_id,
+            "created_at": row.created_at.isoformat(),
+            "updated_at": row.updated_at.isoformat(),
+        }
+
+    async def build_builder_event_stream(
+        request: Request, project_id: UUID, run_id: UUID, after: int
+    ) -> AsyncIterator[ServerSentEvent]:
+        sessions = audit_sessions(request)
+        async with sessions() as db:
+            run = await db.get(AiBuilderRun, run_id)
+            if run is None or run.project_id != project_id:
+                raise HTTPException(404)
+        last, idle = after, 0
+        while True:
+            async with sessions() as db:
+                rows = await db.scalars(
+                    select(AiRunEvent)
+                    .where(AiRunEvent.builder_run_id == run_id, AiRunEvent.seq > last)
+                    .order_by(AiRunEvent.seq)
+                    .limit(100)
+                )
+                batch = list(rows)
+                current = await db.get(AiBuilderRun, run_id)
+                status_value = current.status if current is not None else None
+            terminal = status_value in (
+                BuilderRunStatus.SUCCEEDED,
+                BuilderRunStatus.FAILED,
+                BuilderRunStatus.CANCELLED,
+                BuilderRunStatus.TIMED_OUT,
+            )
+            if batch:
+                idle = 0
+                for event in batch:
+                    last = event.seq
+                    yield ServerSentEvent(
+                        event=event.type,
+                        id=str(event.seq),
+                        data={
+                            "run_id": str(run_id),
+                            "seq": event.seq,
+                            "type": event.type,
+                            "data": event.data or {},
+                        },
+                    )
+                continue
+            if terminal:
+                yield ServerSentEvent(
+                    event="stream.closed",
+                    data={"run_id": str(run_id), "status": str(status_value)},
+                )
+                return
+            idle += 1
+            if idle % 15 == 0:
+                yield ServerSentEvent(comment="keep-alive")
+            await sleep(1)
+
+    # ── AI Integration callbacks ──────────────────────────────────
+
+    async def require_integration(request: Request, token: str, permission: str) -> Any:
+        return await get_rbac(request).require(token, Permission(permission))
+
+    def _scene_dto(scene: Any) -> dict[str, Any]:
+        return {
+            "scene_key": scene.key,
+            "module": scene.module,
+            "name": scene.name,
+            "description": scene.description,
+            "contract_version": scene.contract_version,
+            "input_schema": scene.input_schema,
+            "output_schema": scene.output_schema,
+            "mode": scene.mode.value,
+            "execution_type": scene.execution_type,
+            "context_requirements": list(scene.context_requirements),
+            "permissions": list(scene.permissions),
+            "risk": scene.risk.value,
+            "adoption": scene.adoption.value,
+            "business_object_type": scene.business_object_type,
+            "notes": scene.notes,
+        }
+
+    def list_integration_scenes() -> list[dict[str, Any]]:
+        return [_scene_dto(scene) for scene in ai_scenes.all_scenes()]
+
+    async def _assert_project(
+        request: Request, actor: Any, project_id: UUID, db: Any = None
+    ) -> None:
+        async with audit_sessions(request)() as own_db:
+            statement = select(ProjectRecord.id).where(ProjectRecord.id == project_id)
+            if not actor.access.super_admin:
+                statement = statement.where(ProjectRecord.owner_id == actor.id)
+            if await own_db.scalar(statement) is None:
+                raise Forbidden
+
+    async def assert_integration_project(request: Request, actor: Any, project_id: UUID) -> None:
+        await _assert_project(request, actor, project_id)
+
+    async def list_scene_capabilities(
+        request: Request, token: str, project_id: UUID, scene_key: str
+    ) -> list[dict[str, Any]]:
+        from verix.modules.ai_hub.integration import BindingService
+
+        actor = await require_integration(request, token, "ai:scene:read")
+        await _assert_project(request, actor, project_id)
+        async with audit_sessions(request)() as db:
+            return await BindingService(audit_sessions(request)).list_compatible(
+                db, project_id, scene_key
+            )
+
+    async def bind_scene(
+        request: Request, token: str, data: IntegrationBindingCreate
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.integration import BindingService
+
+        actor = await require_integration(request, token, "ai:scene:bind")
+        await _assert_project(request, actor, data.project_id)
+        try:
+            async with audit_sessions(request).begin() as db:
+                binding = await BindingService(audit_sessions(request)).bind(
+                    db,
+                    data.project_id,
+                    data.scene_key,
+                    data.capability_id,
+                    actor.id,
+                    data.capability_version,
+                )
+        except AiHubInvalidConfiguration as exc:
+            raise HTTPException(422, detail=str(exc)) from None
+        return {
+            "binding_id": str(binding.id),
+            "project_id": str(binding.project_id),
+            "scene_key": binding.scene_key,
+            "scene_version": binding.scene_version,
+            "capability_id": str(binding.capability_id),
+            "capability_version": binding.capability_version,
+            "status": binding.status,
+            "revision": binding.revision,
+            "updated_at": binding.updated_at.isoformat(),
+        }
+
+    async def get_scene_binding(
+        request: Request, token: str, project_id: UUID, scene_key: str
+    ) -> dict[str, Any] | None:
+        from verix.modules.ai_hub.integration import BindingService
+
+        actor = await require_integration(request, token, "ai:scene:read")
+        await _assert_project(request, actor, project_id)
+        async with audit_sessions(request)() as db:
+            binding = await BindingService(audit_sessions(request)).current(
+                db, project_id, scene_key
+            )
+        if binding is None:
+            return None
+        return {
+            "binding_id": str(binding.id),
+            "project_id": str(binding.project_id),
+            "scene_key": binding.scene_key,
+            "scene_version": binding.scene_version,
+            "capability_id": str(binding.capability_id),
+            "capability_version": binding.capability_version,
+            "status": binding.status,
+            "revision": binding.revision,
+            "updated_at": binding.updated_at.isoformat(),
+        }
+
+    async def execute_scene(
+        request: Request, token: str, data: IntegrationSceneExecute
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.integration import execute_scene as run_scene
+
+        actor = await require_integration(request, token, "ai:scene:execute")
+        await _assert_project(request, actor, data.project_id)
+        idem_header = request.headers.get("idempotency-key")
+        idempotency: UUID | None = None
+        if idem_header:
+            try:
+                idempotency = UUID(idem_header)
+            except ValueError:
+                raise HTTPException(422) from None
+        try:
+            result = await run_scene(
+                audit_sessions(request),
+                project_id=data.project_id,
+                actor_id=actor.id,
+                scene_key=data.scene_key,
+                payload=dict(data.input or {}),
+                business_ref=dict(data.business_ref or {}),
+                idempotency_key=idempotency,
+            )
+        except AiHubInvalidConfiguration as exc:
+            raise HTTPException(422, detail=str(exc)) from None
+        return {
+            "run_id": str(result.run_id),
+            "business_number": result.business_number,
+            "candidate_id": str(result.candidate_id),
+            "candidate_number": result.candidate_number,
+            "candidate_status": result.status,
+            "output": result.output,
+        }
+
+    async def get_candidate(
+        request: Request, token: str, project_id: UUID, candidate_id: UUID
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.models import AiBusinessCandidate
+
+        actor = await require_integration(request, token, "ai:candidate:read")
+        await _assert_project(request, actor, project_id)
+        async with audit_sessions(request)() as db:
+            row = await db.get(AiBusinessCandidate, candidate_id)
+            if row is None or row.project_id != project_id:
+                raise HTTPException(404)
+        return _candidate_dto(row)
+
+    def _candidate_dto(row: Any) -> dict[str, Any]:
+        return {
+            "candidate_id": str(row.id),
+            "business_number": row.business_number,
+            "project_id": str(row.project_id),
+            "scene_key": row.scene_key,
+            "scene_version": row.scene_version,
+            "binding_revision": row.binding_revision,
+            "run_id": str(row.run_id),
+            "capability_id": str(row.capability_id),
+            "capability_version": row.capability_version,
+            "business_ref": row.business_ref or {},
+            "payload": row.payload or {},
+            "items": row.items or [],
+            "item_count": len(row.items or []),
+            "status": row.status,
+            "adopted_refs": row.adopted_refs or [],
+            "created_at": row.created_at.isoformat(),
+            "decided_at": row.decided_at.isoformat() if row.decided_at else None,
+        }
+
+    async def adopt_candidate(
+        request: Request,
+        token: str,
+        candidate_id: UUID,
+        project_id: UUID,
+        data: IntegrationAdoptionRequest,
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.integration import AdoptionBlocked
+        from verix.modules.ai_hub.integration import adopt_candidate as adopt
+
+        actor = await require_integration(request, token, "ai:candidate:adopt")
+        await _assert_project(request, actor, project_id)
+        try:
+            outcome = await adopt(
+                audit_sessions(request),
+                project_id=project_id,
+                actor_id=actor.id,
+                candidate_id=candidate_id,
+                indexes=data.indexes,
+            )
+        except AdoptionBlocked as exc:
+            # 业务模块未就绪：明确 409，不伪造业务保存
+            raise HTTPException(409, detail=str(exc)) from None
+        except AiHubInvalidConfiguration as exc:
+            raise HTTPException(422, detail=str(exc)) from None
+        return {
+            "candidate_id": str(outcome.candidate_id),
+            "status": outcome.status,
+            "adopted_refs": outcome.adopted_refs,
+            "skipped_indexes": outcome.skipped_indexes,
+        }
+
+    async def reject_candidate(
+        request: Request,
+        token: str,
+        candidate_id: UUID,
+        project_id: UUID,
+        data: IntegrationRejectionRequest,
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.integration import reject_candidate as reject
+
+        actor = await require_integration(request, token, "ai:candidate:adopt")
+        await _assert_project(request, actor, project_id)
+        try:
+            await reject(audit_sessions(request), project_id=project_id, candidate_id=candidate_id)
+        except AiHubInvalidConfiguration as exc:
+            raise HTTPException(422, detail=str(exc)) from None
+        return {"candidate_id": str(candidate_id), "status": "rejected"}
+
+    async def submit_integration_feedback(
+        request: Request, token: str, data: IntegrationFeedbackRequest
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.integration import submit_feedback
+
+        actor = await require_integration(request, token, "ai:feedback:write")
+        await _assert_project(request, actor, data.project_id)
+        try:
+            return await submit_feedback(
+                audit_sessions(request),
+                project_id=data.project_id,
+                actor_id=actor.id,
+                scene_key=data.scene_key,
+                run_id=data.run_id,
+                candidate_id=data.candidate_id,
+                verdict=data.verdict,
+                adoption=data.adoption,
+                reason=data.reason,
+                edited_summary=data.edited_summary,
+            )
+        except AiHubInvalidConfiguration as exc:
+            raise HTTPException(422, detail=str(exc)) from None
+
+    async def trace_business_object(
+        request: Request, token: str, project_id: UUID, object_type: str, object_id: str
+    ) -> list[dict[str, Any]]:
+        from verix.modules.ai_hub.integration import trace_by_business_object
+
+        actor = await require_integration(request, token, "ai:candidate:read")
+        await _assert_project(request, actor, project_id)
+        async with audit_sessions(request)() as db:
+            return await trace_by_business_object(db, project_id, object_type, object_id)
+
+    # ── AI Evaluation callbacks ───────────────────────────────────
+
+    async def require_eval(request: Request, token: str, permission: str) -> Any:
+        return await get_rbac(request).require(token, Permission(permission))
+
+    def _dataset_dto(row: Any) -> dict[str, Any]:
+        return {
+            "dataset_id": str(row.id),
+            "business_number": row.business_number,
+            "project_id": str(row.project_id),
+            "name": row.name,
+            "description": row.description,
+            "created_at": row.created_at.isoformat(),
+            "updated_at": row.updated_at.isoformat(),
+        }
+
+    async def create_eval_dataset(
+        request: Request, token: str, data: EvalDatasetCreate
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.evaluation import DatasetService
+
+        actor = await require_eval(request, token, "ai:eval:write")
+        await assert_integration_project(request, actor, data.project_id)
+        async with audit_sessions(request).begin() as db:
+            dataset, version = await DatasetService(audit_sessions(request)).create(
+                db, data.project_id, actor.id, data.name, data.description
+            )
+            return {
+                **_dataset_dto(dataset),
+                "version_id": str(version.id),
+                "version": version.version,
+                "stage": version.stage,
+            }
+
+    async def list_eval_datasets(
+        request: Request, token: str, project_id: UUID
+    ) -> list[dict[str, Any]]:
+        from verix.modules.ai_hub.models import AiEvalDataset
+
+        actor = await require_eval(request, token, "ai:eval:read")
+        await assert_integration_project(request, actor, project_id)
+        async with audit_sessions(request)() as db:
+            rows = await db.scalars(
+                select(AiEvalDataset)
+                .where(AiEvalDataset.project_id == project_id)
+                .order_by(AiEvalDataset.updated_at.desc(), AiEvalDataset.id)
+                .limit(100)
+            )
+            return [_dataset_dto(row) for row in rows]
+
+    async def eval_dataset_detail(
+        request: Request, token: str, project_id: UUID, dataset_id: UUID
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.models import AiEvalDataset, AiEvalDatasetVersion
+
+        actor = await require_eval(request, token, "ai:eval:read")
+        await assert_integration_project(request, actor, project_id)
+        async with audit_sessions(request)() as db:
+            dataset = await db.get(AiEvalDataset, dataset_id)
+            if dataset is None or dataset.project_id != project_id:
+                raise HTTPException(404)
+            versions = await db.scalars(
+                select(AiEvalDatasetVersion)
+                .where(AiEvalDatasetVersion.dataset_id == dataset_id)
+                .order_by(AiEvalDatasetVersion.version.desc())
+                .limit(50)
+            )
+            counts: dict[str, int] = {}
+            for version in versions:
+                counts[str(version.id)] = int(
+                    await db.scalar(
+                        select(func.count())
+                        .select_from(AiEvalSample)
+                        .where(AiEvalSample.dataset_version_id == version.id)
+                    )
+                    or 0
+                )
+        return {
+            **_dataset_dto(dataset),
+            "versions": [
+                {
+                    "version_id": str(v.id),
+                    "version": v.version,
+                    "stage": v.stage,
+                    "notes": v.notes,
+                    "sample_count": counts.get(str(v.id), 0),
+                    "created_at": v.created_at.isoformat(),
+                }
+                for v in versions
+            ],
+        }
+
+    async def create_dataset_version(
+        request: Request,
+        token: str,
+        project_id: UUID,
+        dataset_id: UUID,
+        data: EvalDatasetVersionCreate,
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.evaluation import DatasetService
+
+        actor = await require_eval(request, token, "ai:eval:write")
+        await assert_integration_project(request, actor, project_id)
+        try:
+            async with audit_sessions(request).begin() as db:
+                version = await DatasetService(audit_sessions(request)).new_version(
+                    db, project_id, dataset_id, data.notes
+                )
+                return {
+                    "version_id": str(version.id),
+                    "version": version.version,
+                    "stage": version.stage,
+                }
+        except AiHubInvalidConfiguration as exc:
+            raise HTTPException(422, detail=str(exc)) from None
+
+    async def publish_dataset_version(
+        request: Request, token: str, project_id: UUID, version_id: UUID
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.evaluation import DatasetService
+
+        actor = await require_eval(request, token, "ai:eval:write")
+        await assert_integration_project(request, actor, project_id)
+        try:
+            async with audit_sessions(request).begin() as db:
+                version = await DatasetService(audit_sessions(request)).publish_version(
+                    db, project_id, version_id
+                )
+                count = await db.scalar(
+                    select(func.count())
+                    .select_from(AiEvalSample)
+                    .where(AiEvalSample.dataset_version_id == version_id)
+                )
+                if not count:
+                    raise AiHubInvalidConfiguration("空数据集版本不能发布")
+                return {
+                    "version_id": str(version.id),
+                    "version": version.version,
+                    "stage": version.stage,
+                    "sample_count": count,
+                }
+        except AiHubInvalidConfiguration as exc:
+            raise HTTPException(422, detail=str(exc)) from None
+
+    async def add_dataset_samples(
+        request: Request,
+        token: str,
+        project_id: UUID,
+        version_id: UUID,
+        data: EvalSamplesCreate,
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.evaluation import DatasetService
+
+        actor = await require_eval(request, token, "ai:eval:write")
+        await assert_integration_project(request, actor, project_id)
+        try:
+            async with audit_sessions(request).begin() as db:
+                created = await DatasetService(audit_sessions(request)).add_samples(
+                    db, project_id, version_id, [s.model_dump() for s in data.samples]
+                )
+                return {"version_id": str(version_id), "created": created}
+        except AiHubInvalidConfiguration as exc:
+            raise HTTPException(422, detail=str(exc)) from None
+
+    async def list_dataset_samples(
+        request: Request, token: str, project_id: UUID, version_id: UUID, limit: int, offset: int
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.models import AiEvalDataset, AiEvalDatasetVersion, AiEvalSample
+
+        actor = await require_eval(request, token, "ai:eval:read")
+        await assert_integration_project(request, actor, project_id)
+        limit = max(1, min(limit, 100))
+        async with audit_sessions(request)() as db:
+            owned = await db.scalar(
+                select(AiEvalDatasetVersion.id)
+                .join(AiEvalDataset, AiEvalDataset.id == AiEvalDatasetVersion.dataset_id)
+                .where(
+                    AiEvalDatasetVersion.id == version_id,
+                    AiEvalDataset.project_id == project_id,
+                )
+            )
+            if owned is None:
+                raise HTTPException(404)
+            total = await db.scalar(
+                select(func.count())
+                .select_from(AiEvalSample)
+                .where(AiEvalSample.dataset_version_id == version_id)
+            )
+            rows = await db.scalars(
+                select(AiEvalSample)
+                .where(AiEvalSample.dataset_version_id == version_id)
+                .order_by(AiEvalSample.ordinal)
+                .offset(max(offset, 0))
+                .limit(limit)
+            )
+            items = [
+                {
+                    "sample_id": str(row.id),
+                    "ordinal": row.ordinal,
+                    "name": row.name,
+                    "input": row.input,
+                    "reference_output": row.reference_output,
+                    "expected": row.expected,
+                    "category": row.category,
+                    "tags": row.tags or [],
+                    "source": row.source,
+                    "review_status": row.review_status,
+                }
+                for row in rows
+            ]
+        return {"total": total or 0, "limit": limit, "offset": max(offset, 0), "items": items}
+
+    async def suggest_dataset_samples(
+        request: Request, token: str, project_id: UUID, capability_id: UUID
+    ) -> list[dict[str, Any]]:
+        from verix.modules.ai_hub.evaluation import DatasetService
+
+        actor = await require_eval(request, token, "ai:eval:read")
+        await assert_integration_project(request, actor, project_id)
+        async with audit_sessions(request)() as db:
+            return await DatasetService(audit_sessions(request)).suggest_from_runs(
+                db, project_id, capability_id
+            )
+
+    async def create_eval_evaluator(
+        request: Request, token: str, data: EvalEvaluatorCreate
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.evaluation import EvaluatorService
+
+        actor = await require_eval(request, token, "ai:eval:write")
+        await assert_integration_project(request, actor, data.project_id)
+        try:
+            async with audit_sessions(request).begin() as db:
+                row = await EvaluatorService(audit_sessions(request)).create(
+                    db, data.project_id, actor.id, data.name, data.type, data.config
+                )
+                return {
+                    "evaluator_id": str(row.id),
+                    "business_number": row.business_number,
+                    "name": row.name,
+                    "type": row.type,
+                    "version": row.version,
+                    "config": row.config,
+                }
+        except AiHubInvalidConfiguration as exc:
+            raise HTTPException(422, detail=str(exc)) from None
+
+    async def list_eval_evaluators(
+        request: Request, token: str, project_id: UUID
+    ) -> list[dict[str, Any]]:
+        from verix.modules.ai_hub.models import AiEvaluator
+
+        actor = await require_eval(request, token, "ai:eval:read")
+        await assert_integration_project(request, actor, project_id)
+        async with audit_sessions(request)() as db:
+            rows = await db.scalars(
+                select(AiEvaluator)
+                .where(AiEvaluator.project_id == project_id)
+                .order_by(AiEvaluator.created_at.desc())
+                .limit(100)
+            )
+            return [
+                {
+                    "evaluator_id": str(row.id),
+                    "business_number": row.business_number,
+                    "name": row.name,
+                    "type": row.type,
+                    "version": row.version,
+                    "enabled": row.enabled,
+                    "config": row.config,
+                }
+                for row in rows
+            ]
+
+    def _experiment_dto(row: Any) -> dict[str, Any]:
+        return {
+            "experiment_id": str(row.id),
+            "business_number": row.business_number,
+            "project_id": str(row.project_id),
+            "name": row.name,
+            "capability_id": str(row.capability_id),
+            "capability_version": row.capability_version,
+            "dataset_version_id": str(row.dataset_version_id),
+            "evaluators": row.evaluators or [],
+            "repetitions": row.repetitions,
+            "concurrency": row.concurrency,
+            "status": row.status,
+            "progress": row.progress,
+            "summary": row.summary,
+            "baseline_experiment_id": (
+                str(row.baseline_experiment_id) if row.baseline_experiment_id else None
+            ),
+            "error_code": row.error_code,
+            "error_message": row.error_message,
+            "task_run_id": str(row.task_run_id) if row.task_run_id else None,
+            "created_at": row.created_at.isoformat(),
+            "finished_at": row.finished_at.isoformat() if row.finished_at else None,
+        }
+
+    async def create_eval_experiment(
+        request: Request, token: str, data: EvalExperimentCreate
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.evaluation import ExperimentRequest, ExperimentService
+
+        actor = await require_eval(request, token, "ai:eval:run")
+        await assert_integration_project(request, actor, data.project_id)
+        try:
+            async with audit_sessions(request).begin() as db:
+                experiment = await ExperimentService(audit_sessions(request)).create(
+                    db,
+                    ExperimentRequest(
+                        project_id=data.project_id,
+                        actor_id=actor.id,
+                        name=data.name,
+                        capability_id=data.capability_id,
+                        dataset_version_id=data.dataset_version_id,
+                        evaluator_ids=list(data.evaluator_ids),
+                        repetitions=data.repetitions,
+                        concurrency=data.concurrency,
+                        baseline_experiment_id=data.baseline_experiment_id,
+                    ),
+                )
+                task = CeleryTaskRun(kind="ai.eval", queue="maintenance", actor_id=actor.id)
+                db.add(task)
+                await db.flush()
+                experiment.task_run_id = task.id
+                await db.flush()
+                await db.refresh(experiment)
+                return _experiment_dto(experiment)
+        except AiHubInvalidConfiguration as exc:
+            raise HTTPException(422, detail=str(exc)) from None
+
+    async def list_eval_experiments(
+        request: Request, token: str, project_id: UUID, limit: int, offset: int
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.models import AiEvalExperiment
+
+        actor = await require_eval(request, token, "ai:eval:read")
+        await assert_integration_project(request, actor, project_id)
+        limit = max(1, min(limit, 100))
+        async with audit_sessions(request)() as db:
+            total = await db.scalar(
+                select(func.count())
+                .select_from(AiEvalExperiment)
+                .where(AiEvalExperiment.project_id == project_id)
+            )
+            rows = await db.scalars(
+                select(AiEvalExperiment)
+                .where(AiEvalExperiment.project_id == project_id)
+                .order_by(AiEvalExperiment.created_at.desc(), AiEvalExperiment.id)
+                .offset(max(offset, 0))
+                .limit(limit)
+            )
+            items = [_experiment_dto(row) for row in rows]
+        return {"total": total or 0, "limit": limit, "offset": max(offset, 0), "items": items}
+
+    async def eval_experiment_detail(
+        request: Request, token: str, project_id: UUID, experiment_id: UUID
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.models import AiEvalExperiment
+
+        actor = await require_eval(request, token, "ai:eval:read")
+        await assert_integration_project(request, actor, project_id)
+        async with audit_sessions(request)() as db:
+            row = await db.get(AiEvalExperiment, experiment_id)
+            if row is None or row.project_id != project_id:
+                raise HTTPException(404)
+        return _experiment_dto(row)
+
+    async def eval_experiment_results(
+        request: Request,
+        token: str,
+        project_id: UUID,
+        experiment_id: UUID,
+        limit: int,
+        offset: int,
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.models import AiEvalExperiment, AiEvalResult
+
+        actor = await require_eval(request, token, "ai:eval:read")
+        await assert_integration_project(request, actor, project_id)
+        limit = max(1, min(limit, 100))
+        async with audit_sessions(request)() as db:
+            experiment = await db.get(AiEvalExperiment, experiment_id)
+            if experiment is None or experiment.project_id != project_id:
+                raise HTTPException(404)
+            total = await db.scalar(
+                select(func.count())
+                .select_from(AiEvalResult)
+                .where(AiEvalResult.experiment_id == experiment_id)
+            )
+            rows = await db.scalars(
+                select(AiEvalResult)
+                .where(AiEvalResult.experiment_id == experiment_id)
+                .order_by(AiEvalResult.created_at, AiEvalResult.id)
+                .offset(max(offset, 0))
+                .limit(limit)
+            )
+            items = [
+                {
+                    "result_id": str(row.id),
+                    "sample_id": str(row.sample_id),
+                    "repetition": row.repetition,
+                    "run_id": str(row.run_id) if row.run_id else None,
+                    "status": row.status,
+                    "scores": row.scores,
+                    "reasons": row.reasons,
+                    "output": row.output,
+                    "duration_ms": row.duration_ms,
+                    "usage": row.usage,
+                    "created_at": row.created_at.isoformat(),
+                }
+                for row in rows
+            ]
+        return {"total": total or 0, "limit": limit, "offset": max(offset, 0), "items": items}
+
+    async def cancel_eval_experiment(
+        request: Request, token: str, project_id: UUID, experiment_id: UUID
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.models import AiEvalExperiment, ExperimentStatus
+
+        actor = await require_eval(request, token, "ai:eval:run")
+        await assert_integration_project(request, actor, project_id)
+        terminal = {
+            ExperimentStatus.SUCCEEDED,
+            ExperimentStatus.FAILED,
+            ExperimentStatus.CANCELLED,
+            ExperimentStatus.TIMED_OUT,
+        }
+        async with audit_sessions(request).begin() as db:
+            row = await db.get(AiEvalExperiment, experiment_id, with_for_update=True)
+            if row is None or row.project_id != project_id:
+                raise HTTPException(404)
+            if row.status not in terminal:
+                row.status = (
+                    ExperimentStatus.CANCELLED
+                    if row.status == ExperimentStatus.QUEUED
+                    else ExperimentStatus.CANCEL_REQUESTED
+                )
+                if row.task_run_id is not None:
+                    task = await db.get(CeleryTaskRun, row.task_run_id, with_for_update=True)
+                    if task is not None and task.status in ("queued", "running"):
+                        task.status = (
+                            TaskStatus.CANCELLED if task.status == "queued" else "cancel_requested"
+                        )
+                        task.cancel_requested_at = datetime.now(UTC)
+                await db.flush()
+            await db.refresh(row)
+            return _experiment_dto(row)
+
+    async def compare_eval_experiments(
+        request: Request, token: str, project_id: UUID, baseline_id: UUID, candidate_id: UUID
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.evaluation import compare_experiments
+
+        actor = await require_eval(request, token, "ai:eval:read")
+        await assert_integration_project(request, actor, project_id)
+        try:
+            async with audit_sessions(request)() as db:
+                return await compare_experiments(db, project_id, baseline_id, candidate_id)
+        except AiHubInvalidConfiguration as exc:
+            raise HTTPException(422, detail=str(exc)) from None
+
+    async def upsert_quality_policy(
+        request: Request, token: str, data: EvalPolicyUpsert
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.evaluation import QualityGate
+
+        actor = await require_eval(request, token, "ai:quality:manage")
+        await assert_integration_project(request, actor, data.project_id)
+        try:
+            async with audit_sessions(request).begin() as db:
+                row = await QualityGate(audit_sessions(request)).upsert_policy(
+                    db,
+                    data.project_id,
+                    data.capability_id,
+                    actor.id,
+                    enabled=data.enabled,
+                    min_pass_rate=data.min_pass_rate,
+                    required_evaluators=list(data.required_evaluators),
+                    max_regression=data.max_regression,
+                    require_human=data.require_human,
+                )
+                return {
+                    "policy_id": str(row.id),
+                    "business_number": row.business_number,
+                    "capability_id": str(row.capability_id),
+                    "enabled": row.enabled,
+                    "min_pass_rate": row.min_pass_rate,
+                    "required_evaluators": row.required_evaluators,
+                    "max_regression": row.max_regression,
+                    "require_human": row.require_human,
+                    "version": row.version,
+                }
+        except AiHubInvalidConfiguration as exc:
+            raise HTTPException(422, detail=str(exc)) from None
+
+    async def get_quality_policy(
+        request: Request, token: str, project_id: UUID, capability_id: UUID
+    ) -> dict[str, Any] | None:
+        from verix.modules.ai_hub.evaluation import QualityGate
+
+        actor = await require_eval(request, token, "ai:quality:read")
+        await assert_integration_project(request, actor, project_id)
+        async with audit_sessions(request)() as db:
+            row = await QualityGate(audit_sessions(request)).policy(db, project_id, capability_id)
+        if row is None:
+            return None
+        return {
+            "policy_id": str(row.id),
+            "business_number": row.business_number,
+            "capability_id": str(row.capability_id),
+            "enabled": row.enabled,
+            "min_pass_rate": row.min_pass_rate,
+            "required_evaluators": row.required_evaluators,
+            "max_regression": row.max_regression,
+            "require_human": row.require_human,
+            "version": row.version,
+        }
+
+    async def run_quality_check(
+        request: Request, token: str, data: EvalQualityCheckRequest
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.evaluation import QualityGate
+
+        actor = await require_eval(request, token, "ai:eval:read")
+        await assert_integration_project(request, actor, data.project_id)
+        async with audit_sessions(request).begin() as db:
+            return await QualityGate(audit_sessions(request)).evaluate(
+                db,
+                data.project_id,
+                data.capability_id,
+                data.experiment_id,
+                actor_id=actor.id,
+                model_resource_id=data.model_resource_id,
+            )
+
+    async def review_eval_result(
+        request: Request, token: str, result_id: UUID, data: Any
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.evaluation import submit_human_review
+
+        actor = await require_eval(request, token, "ai:eval:review")
+        await assert_integration_project(request, actor, data.project_id)
+        try:
+            return await submit_human_review(
+                audit_sessions(request),
+                project_id=data.project_id,
+                actor_id=actor.id,
+                result_id=result_id,
+                verdict=data.verdict,
+                score=data.score,
+                reason=data.reason,
+            )
+        except AiHubInvalidConfiguration as exc:
+            raise HTTPException(422, detail=str(exc)) from None
+
+    async def eval_run_stats(
+        request: Request, token: str, project_id: UUID, window: str
+    ) -> dict[str, Any]:
+        """从实际授权数据聚合（不受分页/截断影响）。"""
+        from datetime import timedelta
+
+        from verix.modules.ai_hub.models import AiBuilderRun, AiRun
+
+        actor = await require_eval(request, token, "ai:eval:read")
+        await assert_integration_project(request, actor, project_id)
+        days = {"1d": 1, "7d": 7, "30d": 30, "90d": 90}.get(window, 7)
+        since = datetime.now(UTC) - timedelta(days=days)
+        async with audit_sessions(request)() as db:
+            total = (
+                await db.scalar(
+                    select(func.count())
+                    .select_from(AiRun)
+                    .where(AiRun.project_id == project_id, AiRun.created_at >= since)
+                )
+                or 0
+            )
+            by_status = await db.execute(
+                select(AiRun.status, func.count())
+                .where(AiRun.project_id == project_id, AiRun.created_at >= since)
+                .group_by(AiRun.status)
+            )
+            status_rows = {status: count for status, count in by_status}
+            errors = await db.execute(
+                select(AiRun.error_code, func.count())
+                .where(
+                    AiRun.project_id == project_id,
+                    AiRun.created_at >= since,
+                    AiRun.error_code.is_not(None),
+                )
+                .group_by(AiRun.error_code)
+            )
+            tokens = (
+                await db.execute(
+                    select(
+                        func.count(AiRun.usage["input_tokens"].astext),
+                        func.sum(func.cast(AiRun.usage["input_tokens"].astext, sa.Integer)),
+                        func.sum(func.cast(AiRun.usage["output_tokens"].astext, sa.Integer)),
+                    ).where(AiRun.project_id == project_id, AiRun.created_at >= since)
+                )
+            ).one()
+            durations = await db.scalar(
+                select(func.avg(func.cast(AiRun.usage["duration_ms"].astext, sa.Float))).where(
+                    AiRun.project_id == project_id, AiRun.created_at >= since
+                )
+            )
+            builder_total = (
+                await db.scalar(
+                    select(func.count())
+                    .select_from(AiBuilderRun)
+                    .where(AiBuilderRun.project_id == project_id, AiBuilderRun.created_at >= since)
+                )
+                or 0
+            )
+            cost_known = (
+                await db.scalar(
+                    select(func.count())
+                    .select_from(AiRun)
+                    .where(
+                        AiRun.project_id == project_id,
+                        AiRun.created_at >= since,
+                        AiRun.usage["cost_known"].astext == "true",
+                    )
+                )
+                or 0
+            )
+        succeeded = status_rows.get("succeeded", 0)
+        failed = status_rows.get("failed", 0)
+        return {
+            "window": window,
+            "since": since.isoformat(),
+            "runs": {
+                "total": total,
+                "by_status": status_rows,
+                "success_rate": round(succeeded / total, 4) if total else None,
+                "failure_rate": round(failed / total, 4) if total else None,
+            },
+            "builder_runs": {"total": builder_total},
+            "errors": {code: count for code, count in errors},
+            "tokens": {
+                "known_runs": int(tokens[0] or 0),
+                "input": tokens[1],
+                "output": tokens[2],
+                "unknown_policy": "Token 未知记为 null，不记为 0",
+            },
+            "duration_ms_avg": float(durations) if durations is not None else None,
+            "cost": {
+                "confirmed_runs": cost_known,
+                "cost_known": cost_known > 0,
+                "note": "未确认成本返回 unknown，不使用硬编码价格估算",
+            },
+        }
+
+    async def builder_evidence(
+        request: Request, token: str, workspace_id: UUID, data: Any
+    ) -> dict[str, Any]:
+        from verix.modules.ai_hub.models import AiBuilderMessage
+
+        actor = await require_integration(request, token, "ai:scene:read")
+        async with audit_sessions(request).begin() as db:
+            workspace = await db.get(AiBuilderWorkspace, workspace_id, with_for_update=True)
+            if workspace is None or workspace.project_id != data.project_id:
+                raise HTTPException(404)
+            await _assert_project(request, actor, data.project_id)
+            content = (
+                "评测证据（真实结果）："
+                f"实验 {data.experiment_id}，样本 {data.sample_id or '全部失败样本'}。"
+                f"失败状态 {data.result_status}；原因：{data.reason or '见评测结果'}。"
+                "请基于该证据分析原因并修改草稿，不要降低评测标准，不要发布。"
+            )
+            db.add(
+                AiBuilderMessage(
+                    workspace_id=workspace_id,
+                    role="user",
+                    content=content[:20000],
+                    builder_run_id=None,
+                    metadata_={
+                        "evidence": {
+                            "experiment_id": str(data.experiment_id),
+                            "sample_id": str(data.sample_id) if data.sample_id else None,
+                            "result_status": data.result_status,
+                            "run_id": str(data.run_id) if data.run_id else None,
+                            "reason": data.reason,
+                        }
+                    },
+                )
+            )
+            await db.flush()
+        return {"workspace_id": str(workspace_id), "attached": True}
+
     async def audit_response(scope: Scope, status: int) -> None:
         if status < 400 or (current_context().handled and status < 500):
             return
@@ -621,7 +1946,114 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                         require_private_network,
                     ),
                 ),
-                permissions=tuple(code for code in Permission if str(code).startswith("ai:")),
+                permissions=tuple(
+                    code
+                    for code in Permission
+                    if str(code).startswith("ai:")
+                    and code
+                    not in (
+                        Permission.AI_BUILDER_USE,
+                        Permission.AI_SCENE_READ,
+                        Permission.AI_SCENE_BIND,
+                        Permission.AI_SCENE_EXECUTE,
+                        Permission.AI_CANDIDATE_READ,
+                        Permission.AI_CANDIDATE_ADOPT,
+                        Permission.AI_FEEDBACK_WRITE,
+                        Permission.AI_EVAL_READ,
+                        Permission.AI_EVAL_WRITE,
+                        Permission.AI_EVAL_RUN,
+                        Permission.AI_EVAL_REVIEW,
+                        Permission.AI_QUALITY_READ,
+                        Permission.AI_QUALITY_MANAGE,
+                    )
+                ),
+            ),
+            ModuleManifest(
+                "ai_builder",
+                dependencies=("identity", "audit", "projects", "ai_hub"),
+                routers=(
+                    builder_router(
+                        audit_sessions,
+                        require_workspace_dto,
+                        create_builder_workspace,
+                        list_builder_workspaces,
+                        update_builder_workspace,
+                        submit_builder_build,
+                        cancel_builder_run,
+                        build_builder_event_stream,
+                        require_builder_run,
+                        builder_evidence,
+                    ),
+                ),
+                permissions=(Permission.AI_BUILDER_USE,),
+            ),
+            ModuleManifest(
+                "ai_integration",
+                dependencies=("identity", "audit", "projects", "ai_hub"),
+                routers=(
+                    integration_router(
+                        audit_sessions,
+                        require_integration,
+                        list_integration_scenes,
+                        list_scene_capabilities,
+                        bind_scene,
+                        get_scene_binding,
+                        execute_scene,
+                        get_candidate,
+                        adopt_candidate,
+                        reject_candidate,
+                        submit_integration_feedback,
+                        trace_business_object,
+                    ),
+                ),
+                permissions=(
+                    Permission.AI_SCENE_READ,
+                    Permission.AI_SCENE_BIND,
+                    Permission.AI_SCENE_EXECUTE,
+                    Permission.AI_CANDIDATE_READ,
+                    Permission.AI_CANDIDATE_ADOPT,
+                    Permission.AI_FEEDBACK_WRITE,
+                ),
+            ),
+            ModuleManifest(
+                "ai_evaluation",
+                dependencies=("identity", "audit", "projects", "ai_hub"),
+                routers=(
+                    evaluation_router(
+                        audit_sessions,
+                        require_eval,
+                        assert_integration_project,
+                        create_eval_dataset,
+                        list_eval_datasets,
+                        eval_dataset_detail,
+                        create_dataset_version,
+                        publish_dataset_version,
+                        add_dataset_samples,
+                        list_dataset_samples,
+                        suggest_dataset_samples,
+                        create_eval_evaluator,
+                        list_eval_evaluators,
+                        create_eval_experiment,
+                        list_eval_experiments,
+                        eval_experiment_detail,
+                        eval_experiment_results,
+                        cancel_eval_experiment,
+                        compare_eval_experiments,
+                        upsert_quality_policy,
+                        get_quality_policy,
+                        run_quality_check,
+                        eval_run_stats,
+                        review_eval_result,
+                    ),
+                ),
+                permissions=(
+                    Permission.AI_EVAL_READ,
+                    Permission.AI_EVAL_WRITE,
+                    Permission.AI_EVAL_RUN,
+                    Permission.AI_EVAL_REVIEW,
+                    Permission.AI_QUALITY_READ,
+                    Permission.AI_QUALITY_MANAGE,
+                ),
             ),
             ModuleManifest(
                 "system",

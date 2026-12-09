@@ -274,6 +274,12 @@ def ai_router(
             _actor,
         ):
             try:
+                # 质量门禁：仅在项目启用策略时生效，保持既有发布行为兼容
+                from .evaluation import QualityGate
+
+                await QualityGate(sessions_for(request)).verify_for_publish(
+                    db, project_id, capability_id, data.model_resource_id
+                )
                 return await capability_service_for(request).publish(
                     db,
                     project_id,

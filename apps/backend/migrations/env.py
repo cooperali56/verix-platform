@@ -23,6 +23,12 @@ assert task_models.TaskRun.metadata is Base.metadata
 assert ai_hub_models.AiAsset.metadata is Base.metadata
 assert ai_hub_models.AiRun.metadata is Base.metadata
 assert ai_hub_models.AiRunEvent.metadata is Base.metadata
+assert ai_hub_models.AiBuilderWorkspace.metadata is Base.metadata
+assert ai_hub_models.AiBuilderRun.metadata is Base.metadata
+assert ai_hub_models.AiSceneBinding.metadata is Base.metadata
+assert ai_hub_models.AiBusinessCandidate.metadata is Base.metadata
+assert ai_hub_models.AiEvalDataset.metadata is Base.metadata
+assert ai_hub_models.AiEvalExperiment.metadata is Base.metadata
 
 
 def run_migrations(connection: Connection) -> None:
