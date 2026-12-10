@@ -66,3 +66,5 @@
 本表跟踪实际批次交付与授权。阶段整体验收见[验收标准](docs/progress/11-ACCEPTANCE-CRITERIA.md)。完成批次时附实际证据，并在记录中保留未完成项与阻塞。
 
 - [ ] P055-07A 单套常驻开发环境与最终收尾（环境切换与专项补验完成，待人工最终验收，见 [报告](docs/progress/p055-07a.md)）
+- [ ] AIHUB-PAGE-01 AI Hub Workspace Overview V3（已实施：专属分组导航、AI 主舞台、真实项目与最近构建/使用/编辑、深浅色/响应式/错误与权限状态；能力发现/执行闭环因后端列表契约及 Page 04 未交付 BLOCKED；Builder 入口已由 Page 02 接入；单元 113、Chromium 81、AI Hub 三浏览器 27、视觉 43、真实 API E2E 通过；未提交，待人工验收，见 [报告](docs/progress/ai-hub-page-01.md)）
+- [ ] AIHUB-PAGE-02 AI Builder Studio V3（已实施：My Workspaces、Build/Edit/Debug、真实消息/SSE/取消、Agent 草稿编辑、Debug Console、Plan/Quality 展示；真实创建/保存/取消/重命名/归档/项目切换通过；真实 AI 构建/草稿调试/计划生成/发布因无模型、Worker 未消费 BLOCKED；单元 116、Chromium 93、Builder 跨浏览器 36、视觉 43、真实 API E2E 通过；未提交，待人工验收，见 [报告](docs/progress/ai-hub-page-02.md)）

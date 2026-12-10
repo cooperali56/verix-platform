@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- 2026-12-10：AI Hub Page 02 AI Builder Studio V3 实施：My Workspaces、Build/Edit/Debug 共享工作空间、真实消息/SSE/取消、Agent 草稿保存与版本冲突保护、Debug Console、Release Plan/Quality 展示；Page 01 构建入口与最近构建接入 Studio。真实 UI 创建/保存/取消/重命名/归档/项目切换通过；真实 AI 构建/草稿调试/计划生成/发布因无模型与 Worker 未消费 BLOCKED。单元 116、Chromium 93、Builder 跨浏览器 36、视觉 43、真实 API E2E 通过；未提交。 [报告](docs/progress/ai-hub-page-02.md)
+
+- 2026-12-09：AI Hub Page 01 Workspace V3 实施：AI Hub 专属分组导航、AI First 主舞台、真实项目/最近构建/使用/编辑、独立区块错误与 403、项目切换隔离、深浅色/响应式/键盘与 axe；能力发现/执行/Builder 因后端 Capability 列表契约和 Page 02–04 未交付标记 BLOCKED。单元 113、Chromium 81/4 skip、AI Hub 三浏览器 27、视觉 43、真实 API E2E 通过；38 张导航相关视觉基线更新；未提交。 [报告](docs/progress/ai-hub-page-01.md)
+
 ## [v0.1.0] - 2026-12-09
 
 - 首个 VERIX 基础平台源码基线。包含认证与会话、用户与权限、工作台、个人与平台设置、审计和异步任务。整合入口性能优化与文档清理。 [验收与未完成项](docs/progress/verix-optimization.md)

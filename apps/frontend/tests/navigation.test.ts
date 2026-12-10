@@ -37,7 +37,7 @@ describe('navigation registry', () => {
     const production = buildNavigation(admin, { dev: false })
     expect(
       production.flatMap((group) => group.items.map((item) => item.to)),
-    ).toEqual(['/app', '/app/settings', '/app/platform'])
+    ).toEqual(['/app', '/app/ai', '/app/settings', '/app/platform'])
     expect(buildModulePages('settings', admin, { dev: false })).toHaveLength(3)
     expect(buildModulePages('platform', admin, { dev: false })).toHaveLength(7)
     expect(buildModulePages('settings', member, { dev: false })).toHaveLength(0)
@@ -48,6 +48,7 @@ describe('navigation registry', () => {
     const admin = { ...member, is_admin: true }
     const leaves = buildNavigationLeaves(admin, { dev: false })
     expect(leaves.map((leaf) => leaf.to)).toEqual([
+      '/app/ai',
       '/app/settings/users',
       '/app/settings/roles',
       '/app/settings/permissions',
@@ -77,6 +78,23 @@ describe('navigation registry', () => {
         moduleLabel: '个人设置',
       },
     ])
+  })
+
+  it('shows AI Hub with any authorized AI read permission', () => {
+    const capsReader = {
+      ...member,
+      permissions: ['ai:capability:read'] as AuthUser['permissions'],
+    }
+    expect(
+      buildNavigation(capsReader, { dev: false }).flatMap((group) =>
+        group.items.map((item) => item.to),
+      ),
+    ).toContain('/app/ai')
+    expect(
+      buildNavigation(member, { dev: false }).flatMap((group) =>
+        group.items.map((item) => item.to),
+      ),
+    ).not.toContain('/app/ai')
   })
 
   it('filters leaf visibility and finds module breadcrumbs', () => {

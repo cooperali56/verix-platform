@@ -7,15 +7,25 @@ import { hasPermission } from './permissions'
 import styles from './permission-guard.module.css'
 
 export type RequirePermissionProps = {
-  permission: string
+  /** Require one specific permission. */
+  permission?: string
+  /** Require at least one of these permissions. */
+  permissions?: string[]
   children: ReactNode
 }
 
 export function RequirePermission({
   permission,
+  permissions,
   children,
 }: RequirePermissionProps) {
   const { state } = useAuth()
+  const user = state.status === 'authenticated' ? state.user : null
+  const allowed = permissions?.length
+    ? permissions.some((item) => hasPermission(user, item))
+    : permission
+      ? hasPermission(user, permission)
+      : false
 
   if (state.status === 'unknown') {
     return (
@@ -25,10 +35,7 @@ export function RequirePermission({
     )
   }
 
-  if (
-    state.status !== 'authenticated' ||
-    !hasPermission(state.user, permission)
-  ) {
+  if (state.status !== 'authenticated' || !allowed) {
     return (
       <div className={styles.denied}>
         <StatusPage

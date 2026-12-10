@@ -1,6 +1,7 @@
 import {
   House,
   Settings2,
+  Sparkles,
   UserRound,
   Users,
   type LucideIcon,
@@ -38,6 +39,7 @@ export type ModuleDefinition = {
   to: string
   icon: LucideIcon
   permission?: string
+  anyPermission?: string[]
   devOnly?: boolean
   hidden?: boolean
   pages: ModulePage[]
@@ -58,6 +60,7 @@ export type NavigationLeaf = {
 
 type NavigationVisibility = {
   permission?: string
+  anyPermission?: string[]
   devOnly?: boolean
 }
 
@@ -66,6 +69,17 @@ type NavigationVisibility = {
  * modules; module pages are rendered by ModuleTabs inside the workspace.
  * Never add a path here before the route exists.
  */
+export const AI_HUB_ENTRY_PERMISSIONS = [
+  'ai:asset:read',
+  'ai:capability:read',
+  'ai:run:read',
+  'ai:builder:use',
+  'ai:resource:read',
+  'ai:scene:read',
+  'ai:eval:read',
+  'ai:quality:read',
+] as const
+
 export const navigationRegistry: {
   groups: NavigationGroup[]
   modules: ModuleDefinition[]
@@ -81,6 +95,17 @@ export const navigationRegistry: {
       group: 'workspace',
       to: '/app',
       icon: House,
+      pages: [],
+    },
+    {
+      id: 'ai-hub',
+      label: 'AI Hub',
+      group: 'workspace',
+      to: '/app/ai',
+      icon: Sparkles,
+      // The hub opens with any AI read/use permission; each block and action
+      // still checks its own fine-grained permission.
+      anyPermission: [...AI_HUB_ENTRY_PERMISSIONS],
       pages: [],
     },
     {
@@ -180,6 +205,12 @@ export function isNavigationLeafVisible(
 ): boolean {
   if (item.devOnly && !options.dev) return false
   if (item.permission && !hasPermission(user, item.permission)) return false
+  if (
+    item.anyPermission?.length &&
+    !item.anyPermission.some((permission) => hasPermission(user, permission))
+  ) {
+    return false
+  }
   return true
 }
 

@@ -8,6 +8,7 @@ import {
 
 import { Spinner } from '@/design-system'
 import { AppShell } from '@/layouts/app-shell/app-shell'
+import { AI_HUB_ENTRY_PERMISSIONS } from '@/layouts/app-shell/navigation'
 import { RequireAuth, RequirePermission } from '@/modules/auth'
 import { HomePage } from '@/modules/home/home-page'
 import { LoginPage } from '@/pages/login-page/login-page'
@@ -23,6 +24,31 @@ function RouteLoading() {
   )
 }
 
+const AiHubLayout = lazy(() =>
+  import('@/modules/ai-hub/components/ai-hub-layout').then((module) => ({
+    default: module.AiHubLayout,
+  })),
+)
+const AiHubWorkspacePage = lazy(() =>
+  import('@/modules/ai-hub/ai-hub-workspace-page').then((module) => ({
+    default: module.AiHubWorkspacePage,
+  })),
+)
+const MyWorkspacesPage = lazy(() =>
+  import('@/modules/ai-hub/builder/my-workspaces-page').then((module) => ({
+    default: module.MyWorkspacesPage,
+  })),
+)
+const NewWorkspacePage = lazy(() =>
+  import('@/modules/ai-hub/builder/new-workspace-page').then((module) => ({
+    default: module.NewWorkspacePage,
+  })),
+)
+const BuilderStudioPage = lazy(() =>
+  import('@/modules/ai-hub/builder/builder-studio-page').then((module) => ({
+    default: module.BuilderStudioPage,
+  })),
+)
 const AccessWorkspacePage = lazy(() =>
   import('@/modules/access/access-workspace-page').then((module) => ({
     default: module.AccessWorkspacePage,
@@ -131,6 +157,49 @@ export const routes: RouteObject[] = [
     errorElement: <RouteErrorBoundary />,
     children: [
       { index: true, element: <HomePage /> },
+      {
+        path: 'ai',
+        element: (
+          <RequirePermission permissions={[...AI_HUB_ENTRY_PERMISSIONS]}>
+            {page(<AiHubLayout />)}
+          </RequirePermission>
+        ),
+        errorElement: <RouteErrorBoundary />,
+        children: [
+          {
+            index: true,
+            element: page(<AiHubWorkspacePage />),
+            errorElement: <RouteErrorBoundary />,
+          },
+          {
+            path: 'workspaces',
+            element: (
+              <RequirePermission permission="ai:builder:use">
+                {page(<MyWorkspacesPage />)}
+              </RequirePermission>
+            ),
+            errorElement: <RouteErrorBoundary />,
+          },
+          {
+            path: 'workspaces/new',
+            element: (
+              <RequirePermission permission="ai:builder:use">
+                {page(<NewWorkspacePage />)}
+              </RequirePermission>
+            ),
+            errorElement: <RouteErrorBoundary />,
+          },
+          {
+            path: 'workspaces/:workspaceId',
+            element: (
+              <RequirePermission permission="ai:builder:use">
+                {page(<BuilderStudioPage />)}
+              </RequirePermission>
+            ),
+            errorElement: <RouteErrorBoundary />,
+          },
+        ],
+      },
       { path: 'account', element: page(<AccountSettingsPage />) },
       {
         path: 'platform',

@@ -10,6 +10,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
+  Sparkles,
   UserRound,
   Users,
 } from 'lucide-react'
@@ -39,6 +40,12 @@ const META: Record<
     keywords?: string[]
   }
 > = {
+  'ai-hub': {
+    description: '使用或创建 AI 能力',
+    icon: Sparkles,
+    tone: 'action',
+    keywords: ['AI', 'AI Hub', '工作空间', 'capability'],
+  },
   'settings.users': {
     description: '账号、状态与角色',
     icon: Users,
@@ -108,6 +115,7 @@ const META: Record<
 }
 
 const PRIORITY = [
+  'ai-hub',
   'settings.users',
   'settings.roles',
   'settings.permissions',

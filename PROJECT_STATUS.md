@@ -1,6 +1,6 @@
 # PROJECT_STATUS
 
-更新日期 2026-12-08。Phase 04 本地开发基线验收完成。P05-01 功能及人工视觉验收通过。P05-02 视觉与操作体验已获人工确认。P05-03 人工视觉验收通过。P05-04 人工视觉验收通过。P05-05 人工视觉验收通过。P05-06 人工功能及视觉验收通过。
+更新日期 2026-12-09。Phase 04 本地开发基线验收完成。P05-01 功能及人工视觉验收通过。P05-02 视觉与操作体验已获人工确认。P05-03 人工视觉验收通过。P05-04 人工视觉验收通过。P05-05 人工视觉验收通过。P05-06 人工功能及视觉验收通过。
 
 已完成（仅设计确认）：后端/前端核心技术方向、UI 主题、数据库与中间件、异步任务、工程架构、AI 治理。
 
@@ -168,3 +168,7 @@ PHASE-07.0.1-R 完成基线固化审查：169 文件/145 条全分类，待提�
 PHASE-07.0.2 完成基础配置契约治理：新增 PlatformConfigProvider，接通 default_theme/default_density/platform_name；default_locale 仅 zh-CN（en-US 禁用/回退，PARTIAL）；前端 config:update 与 super_admin 语义统一；新增 FocusTrap/菜单键盘/Breadcrumb/快捷键/离线提示及 task submit。当前 107 单元、71 Chromium/3 skip、136 全量跨浏览器/12 skip、43 视觉、后端 33/57%；工作树未提交。Linux 视觉仍 BLOCKED。 [契约矩阵](docs/progress/phase-07/VERIX_Configuration_Contract_Matrix.md) [报告](docs/progress/phase-07/VERIX_Phase0702_Foundation_Contract.md)
 
 VERIX-OPT-01 完成入口拆包、日期格式化复用、任务状态探针并行化及文档清理。维护者于 2026-12-09 接受当前结果并授权固化为 `v0.1.0` 基础平台源码基线。安全门禁、原生 Linux AMD64 和首个业务模块准入仍按验收标准跟踪。 [性能与工程验证](docs/progress/verix-optimization.md)
+
+AIHUB-PAGE-01 实施 AI Hub Workspace Overview V3：新增 `/app/ai` 与 AI Hub 专属分组导航、AI First 主舞台、使用/创建双模式、Intelligence Core、真实项目与最近构建/使用/编辑、独立区块加载/空态/失败/403、项目切换隔离、深浅色/1280/390px/长名称/键盘与 axe。能力发现/执行/Builder 因后端 Capability 列表契约缺失及 Page 02–04 未交付而 BLOCKED；未新增后端接口、未提交、未开始 Page 02。 [实施与验收](docs/progress/ai-hub-page-01.md)
+
+AIHUB-PAGE-02 实施 AI Builder Studio V3：My Workspaces、Build/Edit/Debug 共享工作空间、真实 Builder 消息/SSE/取消、Agent 草稿编辑与版本比对、Debug Console、Release Plan/Quality 展示，并将 Page 01 构建入口与最近构建接入真实 Studio。真实 UI 创建/保存/取消/重命名/归档/项目切换通过；真实 AI 构建、草稿调试、计划生成与发布因无模型/Worker 未消费 BLOCKED。未提交、未开始 Page 03。 [实施与验收](docs/progress/ai-hub-page-02.md)
