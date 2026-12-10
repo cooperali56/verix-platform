@@ -1,29 +1,40 @@
 import styles from './brand-mark.module.css'
 
-export type BrandMarkSize = 'sm' | 'md' | 'lg'
-
-export type BrandMarkProps = {
-  size?: BrandMarkSize
-  /** Provide when the mark stands alone; omit when the VERIX wordmark is adjacent. */
+export function BrandMark({
+  showWordmark = true,
+  label = 'VERIX',
+  inverted = false,
+}: {
+  showWordmark?: boolean
   label?: string
-  className?: string
-}
-
-/**
- * VERIX brand mark. The repository has no official SVG asset yet, so this
- * reuses the "V" glyph already established by the auth layout instead of
- * inventing or replacing the brand identity.
- */
-export function BrandMark({ size = 'md', label, className }: BrandMarkProps) {
+  inverted?: boolean
+}) {
   return (
     <span
-      className={[styles.mark, className].filter(Boolean).join(' ')}
-      data-size={size}
-      role={label ? 'img' : undefined}
-      aria-label={label}
-      aria-hidden={label ? undefined : true}
+      className={[styles.brand, inverted ? styles.inverted : '']
+        .filter(Boolean)
+        .join(' ')}
     >
-      <span aria-hidden="true">V</span>
+      <span className={styles.emblem} aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path
+            d="M2.5 3.5L8 13L13.5 3.5"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M5.8 3.5L8 7.5L10.2 3.5"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            opacity="0.55"
+          />
+        </svg>
+      </span>
+      {showWordmark ? <span className={styles.wordmark}>{label}</span> : null}
     </span>
   )
 }

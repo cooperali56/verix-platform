@@ -1,434 +1,326 @@
-import { Activity, ArrowRight, LockKeyhole, User } from 'lucide-react'
 import {
-  useCallback,
   useEffect,
   useRef,
   useState,
   type FormEvent,
   type KeyboardEvent,
 } from 'react'
-import {
-  Navigate,
-  useLocation,
-  useNavigate,
-  useSearchParams,
-} from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 
-import {
-  Alert,
-  BrandMark,
-  Button,
-  FormField,
-  Icon,
-  Input,
-  PasswordInput,
-  Spinner,
-  ThemeToggle,
-} from '@/design-system'
-import { useAuth } from '@/modules/auth'
-import { safeAuthRedirect } from '@/modules/auth/redirect'
-import { isApiError } from '@/shared/api/errors'
+import { BrandMark, Button, Input, ThemeToggle } from '@/design-system'
+import { safeAuthRedirect, useAuth } from '@/modules/auth'
+import { isApiError } from '@/shared/api'
 import { usePlatformConfig } from '@/shared/config/platform-config'
 import { useDocumentTitle } from '@/shared/lib/use-document-title'
 
-import { HelpDialog } from './help-dialog'
-import { ORBIT_PHASES, OrbitVisual } from './orbit-visual'
 import styles from './login-page.module.css'
 
 type LoginLocationState = {
-  from?: unknown
-  expired?: unknown
+  from?: string
+  expired?: boolean
 }
 
-type FieldErrors = {
-  username?: string
-  password?: string
-}
-
-type FormError = {
-  message: string
-  requestId?: string
+function mapLoginError(error: unknown): string {
+  if (isApiError(error)) {
+    const status = error.status ?? 0
+    if (status === 401) return '用户名或密码错误'
+    if (status === 429) return '尝试次数过多，请稍后再试'
+    if (status >= 500) return '服务暂时不可用，请稍后重试'
+    return error.message || '登录失败'
+  }
+  return '无法连接服务器，请检查网络'
 }
 
 export function LoginPage() {
   const { platformName } = usePlatformConfig()
-  useDocumentTitle('登录 VERIX')
-  const { state, login, retry } = useAuth()
-  const location = useLocation()
-  const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
-  const locationState = location.state as LoginLocationState | null
-  const target = safeAuthRedirect(
-    locationState?.from ?? searchParams.get('next'),
-  )
-  const expired = Boolean(locationState?.expired)
+  useDocumentTitle(`登录 · ${platformName}`)
 
-  const usernameRef = useRef<HTMLInputElement>(null)
-  const passwordRef = useRef<HTMLInputElement>(null)
-  const submittingRef = useRef(false)
-  const formErrorRef = useRef<HTMLDivElement>(null)
-  const helpTriggerRef = useRef<HTMLButtonElement>(null)
+  const { state, login } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const locationState = (location.state as LoginLocationState | null) ?? null
+  const redirectTarget = safeAuthRedirect(locationState?.from)
+
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  const [errors, setErrors] = useState<FieldErrors>({})
-  const [formError, setFormError] = useState<FormError | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [capsLock, setCapsLock] = useState(false)
-  const [motionOff, setMotionOff] = useState(false)
-  const [activePhase, setActivePhase] = useState(0)
-  const [helpOpen, setHelpOpen] = useState(false)
+  const userRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    if (formError) formErrorRef.current?.focus()
-  }, [formError])
-
-  const closeHelp = useCallback(() => {
-    setHelpOpen(false)
-    helpTriggerRef.current?.focus()
+    userRef.current?.focus()
   }, [])
 
   if (state.status === 'authenticated') {
-    return <Navigate to={target} replace />
+    return <Navigate to={redirectTarget} replace />
+  }
+
+  function handlePasswordKey(event: KeyboardEvent<HTMLInputElement>) {
+    setCapsLock(event.getModifierState('CapsLock'))
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (submittingRef.current) return
-
-    const nextErrors: FieldErrors = {}
-    const account = username.trim()
-    if (!account) nextErrors.username = '请输入账号。'
-    if (!password) nextErrors.password = '请输入密码。'
-    setErrors(nextErrors)
-    setFormError(null)
-
-    if (nextErrors.username || nextErrors.password) {
-      ;(nextErrors.username ? usernameRef : passwordRef).current?.focus()
+    if (submitting) return
+    const trimmed = username.trim()
+    if (!trimmed || !password) {
+      setErrorMessage('请输入用户名和密码')
       return
     }
 
-    submittingRef.current = true
     setSubmitting(true)
+    setErrorMessage(null)
     try {
-      await login({ username: account, password })
-      setPassword('')
-      navigate(target, { replace: true })
-    } catch (error) {
-      setFormError(loginError(error))
+      await login({ username: trimmed, password })
+      navigate(redirectTarget, { replace: true })
+    } catch (error: unknown) {
+      setErrorMessage(mapLoginError(error))
     } finally {
-      submittingRef.current = false
       setSubmitting(false)
     }
   }
 
-  function clearFieldError(field: keyof FieldErrors) {
-    setFormError(null)
-    if (!errors[field]) return
-    setErrors((current) => ({ ...current, [field]: undefined }))
-  }
-
-  function handleCapsLock(event: KeyboardEvent<HTMLInputElement>) {
-    const viaModifier =
-      typeof event.getModifierState === 'function' &&
-      event.getModifierState('CapsLock')
-    // Some platforms do not surface Caps Lock through getModifierState on
-    // synthetic events; an unshifted uppercase letter is a reliable fallback.
-    const viaUppercase =
-      event.key.length === 1 &&
-      event.key >= 'A' &&
-      event.key <= 'Z' &&
-      !event.shiftKey
-    setCapsLock(Boolean(viaModifier || viaUppercase))
-  }
-
   return (
-    <div className={styles.shell} data-motion={motionOff ? 'off' : 'on'}>
-      <header className={styles.topbar}>
-        <div className={styles.brand}>
-          <BrandMark size="lg" />
-          <span className={styles.brandCopy}>
-            <span className={styles.wordmark}>VERIX</span>
-            <span className={styles.brandSub}>SOFTWARE QUALITY WORKSPACE</span>
+    <div className={styles.page}>
+      {/* LEFT: SWISS BAUHAUS × PRECISION INSTRUMENT POSTER */}
+      <section className={styles.poster} aria-label="品牌视觉展示">
+        <div className={styles.posterTop}>
+          <BrandMark label={platformName} />
+          <span className={styles.editionStamp} aria-hidden="true">
+            V · 03
           </span>
         </div>
-        <div className={styles.tools}>
-          <button
-            type="button"
-            className={styles.tool}
-            aria-pressed={motionOff}
-            aria-label={motionOff ? '恢复动效' : '减少动效'}
-            title={motionOff ? '恢复动效' : '减少动效'}
-            onClick={() => setMotionOff((current) => !current)}
+
+        <div className={styles.stage} aria-hidden="true">
+          <svg
+            className={styles.sculpture}
+            viewBox="0 0 560 440"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
           >
-            <Icon icon={Activity} size="sm" />
-            <span className={styles.toolLabel}>
-              {motionOff ? '动效关' : '动效'}
-            </span>
-          </button>
+            {/* Subtle architectural crosshairs & vernier ticks */}
+            <line
+              x1="40"
+              y1="220"
+              x2="520"
+              y2="220"
+              stroke="var(--vx-color-border-default)"
+              strokeDasharray="4 6"
+            />
+            <line
+              x1="280"
+              y1="24"
+              x2="280"
+              y2="416"
+              stroke="var(--vx-color-border-default)"
+              strokeDasharray="4 6"
+            />
+
+            {/* Outer precision calibration ring */}
+            <circle
+              cx="280"
+              cy="220"
+              r="172"
+              stroke="var(--vx-color-border-default)"
+              strokeWidth="1.2"
+            />
+            <circle
+              cx="280"
+              cy="220"
+              r="142"
+              stroke="var(--vx-color-border-strong)"
+              strokeWidth="1"
+              strokeDasharray="2 8"
+              className={styles.orbitSlow}
+            />
+
+            {/* Architectural Cobalt Pillar (Left-Center) */}
+            <rect
+              x="92"
+              y="76"
+              width="124"
+              height="288"
+              rx="62"
+              fill="var(--vx-color-cobalt)"
+            />
+            {/* Ruler ticks engraved inside Cobalt Pillar */}
+            <g stroke="var(--vx-color-text-inverse)" strokeOpacity="0.45">
+              <line x1="116" y1="138" x2="150" y2="138" strokeWidth="1.5" />
+              <line x1="116" y1="158" x2="136" y2="158" strokeWidth="1.5" />
+              <line x1="116" y1="178" x2="150" y2="178" strokeWidth="1.5" />
+              <line x1="116" y1="198" x2="136" y2="198" strokeWidth="1.5" />
+              <line x1="116" y1="218" x2="158" y2="218" strokeWidth="1.8" />
+              <line x1="116" y1="238" x2="136" y2="238" strokeWidth="1.5" />
+              <line x1="116" y1="258" x2="150" y2="258" strokeWidth="1.5" />
+            </g>
+
+            {/* Matte Carbon Monolith Disc (Center Anchor) */}
+            <circle cx="280" cy="220" r="106" fill="var(--vx-color-bg-ink)" />
+            <circle
+              cx="280"
+              cy="220"
+              r="78"
+              stroke="var(--vx-color-text-inverse)"
+              strokeOpacity="0.18"
+              strokeWidth="1.2"
+            />
+
+            {/* Precision V-Emblem carved inside the Carbon Dial */}
+            <path
+              d="M248 196L280 254L312 196"
+              stroke="var(--vx-color-text-inverse)"
+              strokeWidth="5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M266 196L280 222L294 196"
+              stroke="var(--vx-color-accent-default)"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+
+            {/* Signal Vermilion Quarter-Arch (Top-Right Energy Focal) */}
+            <path
+              d="M342 84 H422 C456 84 484 112 484 146 V206 H342 V84 Z"
+              fill="var(--vx-color-accent-default)"
+            />
+            <circle
+              cx="444"
+              cy="124"
+              r="14"
+              fill="var(--vx-color-bg-surface)"
+            />
+
+            {/* Viridian Precision Semi-Pill (Bottom-Right Balance) */}
+            <rect
+              x="342"
+              y="236"
+              width="142"
+              height="108"
+              rx="28"
+              fill="var(--vx-color-viridian)"
+            />
+            {/* Geometric dot matrix inside Viridian block */}
+            <g fill="var(--vx-color-text-inverse)" fillOpacity="0.82">
+              <circle cx="378" cy="274" r="4.5" />
+              <circle cx="400" cy="274" r="4.5" />
+              <circle cx="422" cy="274" r="4.5" />
+              <circle cx="444" cy="274" r="4.5" />
+              <circle cx="378" cy="296" r="4.5" />
+              <circle cx="400" cy="296" r="4.5" />
+              <circle cx="422" cy="296" r="4.5" fillOpacity="0.35" />
+              <circle cx="444" cy="296" r="4.5" fillOpacity="0.35" />
+            </g>
+
+            {/* Marigold Tactile Capsule (Bottom-Left Counterweight) */}
+            <rect
+              x="160"
+              y="322"
+              width="132"
+              height="42"
+              rx="21"
+              fill="var(--vx-color-marigold-bar)"
+            />
+            <circle cx="184" cy="343" r="8" fill="var(--vx-color-bg-ink)" />
+
+            {/* Berry Precision Pin (Top-Left Accent) */}
+            <circle cx="246" cy="100" r="24" fill="var(--vx-color-berry)" />
+            <circle cx="246" cy="100" r="6" fill="var(--vx-color-bg-surface)" />
+          </svg>
+        </div>
+
+        <div className={styles.posterFoot}>
+          <div className={styles.posterCopy}>
+            <h1 className={styles.posterTitle}>
+              AI 驱动
+              <span className={styles.titleSep}>·</span>
+              精密测试
+            </h1>
+            <p className={styles.posterTagline}>
+              智能用例生成 · 自动化验证 · 质量门禁
+            </p>
+          </div>
+          <div className={styles.pigmentBar} aria-hidden="true">
+            <span className={styles.pVermilion} />
+            <span className={styles.pCobalt} />
+            <span className={styles.pViridian} />
+            <span className={styles.pMarigold} />
+            <span className={styles.pBerry} />
+          </div>
+        </div>
+      </section>
+
+      {/* RIGHT: SERENE PORCELAIN LOGIN PANEL */}
+      <section className={styles.formPanel} aria-label="账号登录">
+        <div className={styles.topTools}>
           <ThemeToggle />
         </div>
-      </header>
 
-      <main className={styles.workspace}>
-        <section className={styles.hero} aria-labelledby="orbit-hero-title">
-          <div className={styles.heroHead}>
-            <p className={styles.eyebrow}>VERIX / ORBIT EXPERIENCE</p>
-            <h1 id="orbit-hero-title" className={styles.heroTitle}>
-              <span>让每一次验证，</span>
-              <span>
-                更接近<em>确定性。</em>
-              </span>
-            </h1>
-            <p className={styles.heroCopy}>
-              从理解、设计到执行与洞察，让软件质量工作更有秩序。
-            </p>
+        <div className={styles.formWrap}>
+          <div className={styles.mobileBrand}>
+            <BrandMark label={platformName} />
           </div>
 
-          <div className={styles.visual}>
-            <OrbitVisual
-              activePhase={activePhase}
-              motion={motionOff ? 'off' : 'on'}
-            />
-          </div>
+          <h2 className={styles.formTitle}>登录 {platformName}</h2>
 
-          <div className={styles.phaseArea}>
-            <div
-              className={styles.phaseStrip}
-              role="group"
-              aria-label="验证流程概念"
-            >
-              {ORBIT_PHASES.map((phase, index) => (
-                <button
-                  key={phase.id}
-                  type="button"
-                  className={styles.phase}
-                  aria-pressed={activePhase === index}
-                  onClick={() => setActivePhase(index)}
-                >
-                  <span className={styles.phaseIndex}>{phase.index}</span>
-                  <strong>{phase.label}</strong>
-                </button>
-              ))}
+          {locationState?.expired ? (
+            <div className={styles.notice} role="status">
+              会话已过期，请重新登录
             </div>
-            <p className={styles.stage} aria-live="polite">
-              {ORBIT_PHASES[activePhase]?.description}
-            </p>
-          </div>
-        </section>
+          ) : null}
 
-        <section className={styles.auth} aria-label="登录表单">
-          <div className={styles.authTop}>
-            <span className={styles.authMeta}>
-              <span className={styles.statusDot} aria-hidden="true" />
-              WORKSPACE ACCESS
-            </span>
-            <span className={styles.authMeta}>01 / SIGN IN</span>
-          </div>
+          {errorMessage ? (
+            <div className={styles.alert} role="alert">
+              {errorMessage}
+            </div>
+          ) : null}
 
-          <div className={styles.authInner}>
-            {state.status === 'unknown' ? (
-              <div className={styles.restoring} role="status">
-                <Spinner size="md" />
-                <p>正在恢复登录状态</p>
+          <form className={styles.form} onSubmit={(e) => void handleSubmit(e)}>
+            <Input
+              ref={userRef}
+              label="用户名"
+              name="username"
+              autoComplete="username"
+              placeholder="输入账号名称"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              disabled={submitting}
+            />
+
+            <Input
+              label="密码"
+              name="password"
+              type="password"
+              passwordToggle
+              autoComplete="current-password"
+              placeholder="输入登录密码"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              onKeyUp={handlePasswordKey}
+              disabled={submitting}
+            />
+
+            {capsLock ? (
+              <div className={styles.capsHint} role="status">
+                大写锁定已开启
               </div>
-            ) : (
-              <>
-                <p className={styles.identity}>IDENTITY / 访问身份</p>
-                <h2 className={styles.title}>欢迎回来。</h2>
-                <p className={styles.sub}>
-                  使用你的 {platformName} 账户登录工作空间。
-                </p>
+            ) : null}
 
-                <div className={styles.alerts}>
-                  {expired ? (
-                    <Alert
-                      tone="info"
-                      title="登录状态已失效"
-                      description="请重新登录以继续。"
-                    />
-                  ) : null}
-                  {state.status === 'error' ? (
-                    <Alert
-                      tone="warning"
-                      title="无法确认登录状态"
-                      description="仍可尝试登录；如果持续失败，请检查后端服务。"
-                      action={
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => void retry()}
-                        >
-                          重新检测
-                        </Button>
-                      }
-                    />
-                  ) : null}
-                  {formError ? (
-                    <div
-                      ref={formErrorRef}
-                      className={styles.errorFocus}
-                      tabIndex={-1}
-                    >
-                      <Alert
-                        tone="danger"
-                        title="登录失败"
-                        description={
-                          <>
-                            {formError.message}
-                            {formError.requestId ? (
-                              <span className={styles.requestId}>
-                                请求编号：{formError.requestId}
-                              </span>
-                            ) : null}
-                          </>
-                        }
-                      />
-                    </div>
-                  ) : null}
-                </div>
-
-                <form
-                  className={styles.form}
-                  onSubmit={handleSubmit}
-                  noValidate
-                  aria-busy={submitting || undefined}
-                >
-                  <FormField
-                    id="login-username"
-                    label="账号"
-                    error={errors.username}
-                    required
-                  >
-                    <Input
-                      ref={usernameRef}
-                      name="username"
-                      size="xl"
-                      leadingIcon={User}
-                      autoComplete="username"
-                      autoFocus
-                      required
-                      maxLength={128}
-                      spellCheck={false}
-                      placeholder="请输入账号"
-                      value={username}
-                      onChange={(event) => {
-                        setUsername(event.target.value)
-                        clearFieldError('username')
-                      }}
-                      disabled={submitting}
-                    />
-                  </FormField>
-
-                  <FormField
-                    id="login-password"
-                    label="密码"
-                    error={errors.password}
-                    required
-                    extra={
-                      capsLock ? (
-                        <p className={styles.caps} role="status">
-                          Caps Lock 已开启
-                        </p>
-                      ) : undefined
-                    }
-                  >
-                    <PasswordInput
-                      ref={passwordRef}
-                      name="password"
-                      size="xl"
-                      leadingIcon={LockKeyhole}
-                      autoComplete="current-password"
-                      required
-                      maxLength={1024}
-                      placeholder="请输入密码"
-                      value={password}
-                      onChange={(event) => {
-                        setPassword(event.target.value)
-                        clearFieldError('password')
-                      }}
-                      onKeyDown={handleCapsLock}
-                      onKeyUp={handleCapsLock}
-                      onBlur={() => setCapsLock(false)}
-                      disabled={submitting}
-                    />
-                  </FormField>
-
-                  <Button
-                    type="submit"
-                    size="xl"
-                    fullWidth
-                    loading={submitting}
-                    trailingIcon={submitting ? undefined : ArrowRight}
-                    className={styles.submit}
-                  >
-                    {submitting ? '正在验证' : '登录工作空间'}
-                  </Button>
-                </form>
-
-                <div className={styles.help}>
-                  <span>访问权限由平台管理员管理</span>
-                  <button
-                    ref={helpTriggerRef}
-                    type="button"
-                    className={styles.helpLink}
-                    onClick={() => setHelpOpen(true)}
-                  >
-                    登录遇到问题？
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        </section>
-      </main>
-
-      <footer className={styles.footer}>
-        <span className={styles.footerMeta}>
-          VERIX / ORBIT EXPERIENCE SYSTEM
-        </span>
-        <span className={styles.footerText}>
-          软件质量工作空间 · 访问受平台安全策略保护
-        </span>
-      </footer>
-
-      <HelpDialog open={helpOpen} onClose={closeHelp} />
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              fullWidth
+              loading={submitting}
+            >
+              登录
+            </Button>
+          </form>
+        </div>
+      </section>
     </div>
   )
-}
-
-function loginError(error: unknown): FormError {
-  if (!isApiError(error)) {
-    return { message: '登录失败，请稍后重试。' }
-  }
-  if (error.status === 401) {
-    return { message: '账号或密码不正确。', requestId: error.requestId }
-  }
-  if (error.status === 429) {
-    return { message: '尝试次数过多，请稍后再试。', requestId: error.requestId }
-  }
-  if (error.status === 403) {
-    return {
-      message: '当前环境不允许登录，请检查访问来源。',
-      requestId: error.requestId,
-    }
-  }
-  if (error.status === 503) {
-    return {
-      message: '登录服务暂时不可用，请稍后重试。',
-      requestId: error.requestId,
-    }
-  }
-  if (error.status !== undefined && error.status >= 500) {
-    return {
-      message: '服务器暂时不可用，请稍后重试。',
-      requestId: error.requestId,
-    }
-  }
-  if (error.code === 'network') {
-    return { message: '网络连接失败，请检查网络后重试。' }
-  }
-  if (error.code === 'timeout') {
-    return { message: '请求超时，请稍后重试。' }
-  }
-  return { message: '登录失败，请稍后重试。', requestId: error.requestId }
 }

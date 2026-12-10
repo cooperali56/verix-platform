@@ -8,7 +8,7 @@ from contextlib import AbstractAsyncContextManager
 from typing import Annotated, Any, cast
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.sse import EventSourceResponse
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -28,13 +28,16 @@ from .contracts import (
     InvalidConfiguration,
     NotPublished,
     Resource,
+    ResourceConflict,
     ResourceMissing,
+    ResourceTestResult,
     Run,
     RunMissing,
     ScriptExecutionDenied,
 )
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+Description = Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)]
 
 
 class AssetCreate(BaseModel):
@@ -51,7 +54,16 @@ class AssetCreate(BaseModel):
 class AssetDraft(BaseModel):
     model_config = ConfigDict(extra="forbid")
     config: dict[str, Any] = Field(default_factory=dict)
-    notes: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] | None = None
+    notes: Description | None = None
+
+
+class AssetUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: Name | None = None
+    description: Description | None = None
+    tags: dict[str, Any] | None = None
+    enabled: bool | None = None
+    status: str | None = Field(default=None, max_length=20)
 
 
 class AssetPublish(BaseModel):
@@ -89,15 +101,32 @@ class CapabilityPublish(BaseModel):
     model_resource_id: UUID | None = None
 
 
+class CapabilityUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: Name | None = None
+    description: Description | None = None
+    input_schema: dict[str, Any] | None = None
+    output_schema: dict[str, Any] | None = None
+    asset_id: UUID | None = None
+    enabled: bool | None = None
+    status: str | None = Field(default=None, max_length=20)
+
+
 class ResourceCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     project_id: UUID
     type: str = Field(max_length=32)
     name: Name
-    description: (
-        Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] | None
-    ) = None
+    description: Description | None = None
     config: dict[str, Any] = Field(default_factory=dict)
+
+
+class ResourceUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: Name | None = None
+    description: Description | None = None
+    config: dict[str, Any] | None = None
+    enabled: bool | None = None
 
 
 class RunSubmit(BaseModel):
@@ -111,13 +140,23 @@ class RunSubmit(BaseModel):
 def _http_error(exc: Exception) -> HTTPException:
     if isinstance(exc, (AssetMissing, CapabilityMissing, ResourceMissing, RunMissing)):
         status = 404
-    elif isinstance(exc, NotPublished):
+    elif isinstance(exc, (NotPublished, ResourceConflict)):
         status = 409
     elif isinstance(exc, (InvalidConfiguration, DependencyUnresolved, ScriptExecutionDenied)):
         status = 422
     else:
         status = 500
     return HTTPException(status, detail=str(exc) or type(exc).__name__)
+
+
+def _patch_fields(data: BaseModel, non_null: tuple[str, ...]) -> dict[str, Any]:
+    fields: dict[str, Any] = {}
+    for key in data.model_fields_set:
+        value = getattr(data, key)
+        if key in non_null and value is None:
+            raise HTTPException(422, detail=f"{key} 不能为空")
+        fields[key] = value
+    return fields
 
 
 def ai_router(
@@ -154,16 +193,33 @@ def ai_router(
                 return await asset_service_for(request).create(
                     db, data.project_id, _actor, data.type, data.name, data.description, data.config
                 )
-            except (InvalidConfiguration, ScriptExecutionDenied) as exc:
+            except (InvalidConfiguration, ResourceConflict, ScriptExecutionDenied) as exc:
                 raise _http_error(exc) from None
 
     @router.get("/assets")
     async def list_assets(
-        request: Request, token: Token, project_id: UUID, type: str | None = None
+        request: Request,
+        token: Token,
+        project_id: UUID,
+        type: str | None = None,
+        status: str | None = None,
+        q: str | None = None,
+        enabled: bool | None = None,
+        limit: Annotated[int | None, Query(ge=1, le=200)] = None,
+        offset: Annotated[int, Query(ge=0)] = 0,
     ) -> list[Asset]:
         await require_project(request, token, "ai:asset:read", project_id)
         async with sessions_for(request)() as db:
-            return await asset_service_for(request).list(db, project_id, type)
+            return await asset_service_for(request).list(
+                db,
+                project_id,
+                type,
+                status=status,
+                q=q,
+                enabled=enabled,
+                limit=limit,
+                offset=offset,
+            )
 
     @router.get("/assets/{asset_id}")
     async def get_asset(request: Request, token: Token, project_id: UUID, asset_id: UUID) -> Asset:
@@ -172,6 +228,27 @@ def ai_router(
             try:
                 return await asset_service_for(request).get(db, project_id, asset_id)
             except AssetMissing as exc:
+                raise _http_error(exc) from None
+
+    @router.patch("/assets/{asset_id}")
+    async def update_asset(
+        request: Request, token: Token, project_id: UUID, asset_id: UUID, data: AssetUpdate
+    ) -> Asset:
+        updates = _patch_fields(data, ("name", "tags", "enabled", "status"))
+        async with mutate_project(request, token, "ai:asset:write", project_id) as (db, _actor):
+            try:
+                return await asset_service_for(request).update(db, project_id, asset_id, **updates)
+            except (AssetMissing, ResourceConflict, InvalidConfiguration) as exc:
+                raise _http_error(exc) from None
+
+    @router.delete("/assets/{asset_id}", status_code=204)
+    async def delete_asset(
+        request: Request, token: Token, project_id: UUID, asset_id: UUID
+    ) -> None:
+        async with mutate_project(request, token, "ai:asset:write", project_id) as (db, _actor):
+            try:
+                await asset_service_for(request).delete(db, project_id, asset_id)
+            except (AssetMissing, ResourceConflict) as exc:
                 raise _http_error(exc) from None
 
     @router.put("/assets/{asset_id}/draft")
@@ -206,7 +283,12 @@ def ai_router(
     ) -> list[AssetVersion]:
         await require_project(request, token, "ai:asset:read", project_id)
         async with sessions_for(request)() as db:
-            return await asset_service_for(request).versions(db, asset_id)
+            try:
+                return await asset_service_for(request).versions(
+                    db, asset_id, project_id=project_id
+                )
+            except AssetMissing as exc:
+                raise _http_error(exc) from None
 
     @router.post("/assets/import-skill", status_code=201)
     async def import_skill(request: Request, token: Token, data: SkillImport) -> Asset:
@@ -223,7 +305,7 @@ def ai_router(
                 return await asset_service_for(request).create(
                     db, data.project_id, _actor, "skill", data.name, data.description, config
                 )
-            except (InvalidConfiguration, ScriptExecutionDenied) as exc:
+            except (InvalidConfiguration, ResourceConflict, ScriptExecutionDenied) as exc:
                 raise _http_error(exc) from None
 
     # ------------------------------------------------------------- Capabilities
@@ -247,8 +329,33 @@ def ai_router(
                     data.output_schema,
                     data.asset_id,
                 )
-            except InvalidConfiguration as exc:
+            except (InvalidConfiguration, ResourceConflict) as exc:
                 raise _http_error(exc) from None
+
+    @router.get("/capabilities")
+    async def list_capabilities(
+        request: Request,
+        token: Token,
+        project_id: UUID,
+        execution_type: str | None = None,
+        status: str | None = None,
+        q: str | None = None,
+        enabled: bool | None = None,
+        limit: Annotated[int | None, Query(ge=1, le=200)] = None,
+        offset: Annotated[int, Query(ge=0)] = 0,
+    ) -> list[Capability]:
+        await require_project(request, token, "ai:capability:read", project_id)
+        async with sessions_for(request)() as db:
+            return await capability_service_for(request).list(
+                db,
+                project_id,
+                execution_type=execution_type,
+                status=status,
+                q=q,
+                enabled=enabled,
+                limit=limit,
+                offset=offset,
+            )
 
     @router.get("/capabilities/{capability_id}")
     async def get_capability(
@@ -259,6 +366,52 @@ def ai_router(
             try:
                 return await capability_service_for(request).get(db, project_id, capability_id)
             except CapabilityMissing as exc:
+                raise _http_error(exc) from None
+
+    @router.get("/capabilities/{capability_id}/versions")
+    async def list_capability_versions(
+        request: Request, token: Token, project_id: UUID, capability_id: UUID
+    ) -> list[CapabilityVersion]:
+        await require_project(request, token, "ai:capability:read", project_id)
+        async with sessions_for(request)() as db:
+            try:
+                return await capability_service_for(request).versions(db, project_id, capability_id)
+            except CapabilityMissing as exc:
+                raise _http_error(exc) from None
+
+    @router.patch("/capabilities/{capability_id}")
+    async def update_capability(
+        request: Request,
+        token: Token,
+        project_id: UUID,
+        capability_id: UUID,
+        data: CapabilityUpdate,
+    ) -> Capability:
+        updates = _patch_fields(
+            data, ("name", "input_schema", "output_schema", "enabled", "status")
+        )
+        async with mutate_project(request, token, "ai:capability:publish", project_id) as (
+            db,
+            _actor,
+        ):
+            try:
+                return await capability_service_for(request).update(
+                    db, project_id, capability_id, **updates
+                )
+            except (CapabilityMissing, ResourceConflict, InvalidConfiguration) as exc:
+                raise _http_error(exc) from None
+
+    @router.delete("/capabilities/{capability_id}", status_code=204)
+    async def delete_capability(
+        request: Request, token: Token, project_id: UUID, capability_id: UUID
+    ) -> None:
+        async with mutate_project(request, token, "ai:capability:publish", project_id) as (
+            db,
+            _actor,
+        ):
+            try:
+                await capability_service_for(request).delete(db, project_id, capability_id)
+            except (CapabilityMissing, ResourceConflict) as exc:
                 raise _http_error(exc) from None
 
     @router.post("/capabilities/{capability_id}/publish")
@@ -311,16 +464,31 @@ def ai_router(
                 return await resource_service_for(request).create(
                     db, data.project_id, _actor, data.type, data.name, data.description, data.config
                 )
-            except InvalidConfiguration as exc:
+            except (InvalidConfiguration, ResourceConflict) as exc:
                 raise _http_error(exc) from None
 
     @router.get("/resources")
     async def list_resources(
-        request: Request, token: Token, project_id: UUID, type: str | None = None
+        request: Request,
+        token: Token,
+        project_id: UUID,
+        type: str | None = None,
+        q: str | None = None,
+        enabled: bool | None = None,
+        limit: Annotated[int | None, Query(ge=1, le=200)] = None,
+        offset: Annotated[int, Query(ge=0)] = 0,
     ) -> list[Resource]:
         await require_project(request, token, "ai:resource:read", project_id)
         async with sessions_for(request)() as db:
-            return await resource_service_for(request).list(db, project_id, type)
+            return await resource_service_for(request).list(
+                db,
+                project_id,
+                type,
+                q=q,
+                enabled=enabled,
+                limit=limit,
+                offset=offset,
+            )
 
     @router.get("/resources/{resource_id}")
     async def get_resource(
@@ -333,6 +501,53 @@ def ai_router(
             except ResourceMissing as exc:
                 raise _http_error(exc) from None
 
+    @router.patch("/resources/{resource_id}")
+    async def update_resource(
+        request: Request,
+        token: Token,
+        project_id: UUID,
+        resource_id: UUID,
+        data: ResourceUpdate,
+    ) -> Resource:
+        updates = _patch_fields(data, ("name", "config", "enabled"))
+        config_raw = updates.get("config")
+        if isinstance(config_raw, dict):
+            config = cast(dict[str, Any], config_raw)
+            if "api_key" in config:
+                raise HTTPException(422, "凭据必须以 api_key_env 引用环境变量，禁止明文 api_key")
+            if config.get("allow_private_network"):
+                await require_private_network(request, token)
+        async with mutate_project(request, token, "ai:resource:write", project_id) as (db, _actor):
+            try:
+                return await resource_service_for(request).update(
+                    db, project_id, resource_id, **updates
+                )
+            except (ResourceMissing, ResourceConflict, InvalidConfiguration) as exc:
+                raise _http_error(exc) from None
+
+    @router.delete("/resources/{resource_id}", status_code=204)
+    async def delete_resource(
+        request: Request, token: Token, project_id: UUID, resource_id: UUID
+    ) -> None:
+        async with mutate_project(request, token, "ai:resource:write", project_id) as (db, _actor):
+            try:
+                await resource_service_for(request).delete(db, project_id, resource_id)
+            except (ResourceMissing, ResourceConflict) as exc:
+                raise _http_error(exc) from None
+
+    @router.post("/resources/{resource_id}/test")
+    async def test_resource(
+        request: Request, token: Token, project_id: UUID, resource_id: UUID
+    ) -> ResourceTestResult:
+        await require_project(request, token, "ai:resource:write", project_id)
+        async with sessions_for(request)() as db:
+            try:
+                return await resource_service_for(request).test_connection(
+                    db, project_id, resource_id
+                )
+            except ResourceMissing as exc:
+                raise _http_error(exc) from None
+
     # --------------------------------------------------------------------- Runs
     @router.post("/runs", status_code=202)
     async def submit(request: Request, token: Token, data: RunSubmit) -> Run:
@@ -340,11 +555,24 @@ def ai_router(
 
     @router.get("/runs")
     async def list_runs(
-        request: Request, token: Token, project_id: UUID, capability_id: UUID | None = None
+        request: Request,
+        token: Token,
+        project_id: UUID,
+        capability_id: UUID | None = None,
+        status: str | None = None,
+        limit: Annotated[int, Query(ge=1, le=200)] = 100,
+        offset: Annotated[int, Query(ge=0)] = 0,
     ) -> list[Run]:
         await require_project(request, token, "ai:run:read", project_id)
         async with sessions_for(request)() as db:
-            return await run_service_for(request).list(db, project_id, capability_id)
+            return await run_service_for(request).list(
+                db,
+                project_id,
+                capability_id,
+                status=status,
+                limit=limit,
+                offset=offset,
+            )
 
     @router.get("/runs/{run_id}")
     async def get_run(request: Request, token: Token, project_id: UUID, run_id: UUID) -> Run:

@@ -93,9 +93,11 @@ async def test_live_and_openapi_do_not_require_connections(config: Settings) -> 
             "/api/v1/ai/assets/{asset_id}/versions",
             "/api/v1/ai/capabilities",
             "/api/v1/ai/capabilities/{capability_id}",
+            "/api/v1/ai/capabilities/{capability_id}/versions",
             "/api/v1/ai/capabilities/{capability_id}/publish",
             "/api/v1/ai/resources",
             "/api/v1/ai/resources/{resource_id}",
+            "/api/v1/ai/resources/{resource_id}/test",
             "/api/v1/ai/runs",
             "/api/v1/ai/runs/{run_id}",
             "/api/v1/ai/runs/{run_id}/cancel",
@@ -144,6 +146,14 @@ async def test_live_and_openapi_do_not_require_connections(config: Settings) -> 
         events = schema["paths"]["/api/v1/system/events"]["get"]["responses"]["200"]["content"]
         assert "text/event-stream" in events
         assert "503" in schema["paths"]["/health/ready"]["get"]["responses"]
+        assert {"get", "post"} <= set(schema["paths"]["/api/v1/ai/capabilities"])
+        assert {"get", "patch", "delete"} <= set(
+            schema["paths"]["/api/v1/ai/capabilities/{capability_id}"]
+        )
+        assert {"get", "patch", "delete"} <= set(schema["paths"]["/api/v1/ai/assets/{asset_id}"])
+        assert {"get", "patch", "delete"} <= set(
+            schema["paths"]["/api/v1/ai/resources/{resource_id}"]
+        )
 
 
 @mark.asyncio

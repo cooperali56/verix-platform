@@ -22,6 +22,7 @@ export type ScheduleSummary = components['schemas']['ScheduleSummary']
 export type ServicesStatus = components['schemas']['ServicesStatus']
 
 export type ConfigChange = string | number | null
+
 export type AuditQuery = {
   category?: AuditCategory
   outcome?: AuditOutcome
@@ -52,10 +53,34 @@ export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
 
 export const CONFIG_LABELS: Record<string, string> = {
   platform_name: '平台名称',
-  login_attempts: '登录失败阈值',
+  login_attempts: '连续登录失败上限',
   default_theme: '默认主题',
   default_locale: '默认语言',
   default_density: '默认密度',
+}
+
+export const CHOICE_LABELS: Record<string, string> = {
+  light: '浅色暖瓷',
+  dark: '碳墨暗色',
+  system: '跟随系统',
+  'zh-CN': '简体中文',
+  'en-US': 'English',
+  auto: '自适应',
+  compact: '紧凑',
+  standard: '标准',
+  comfortable: '舒展',
+}
+
+export const AUDIT_CATEGORY_LABELS: Record<AuditCategory, string> = {
+  login: '登录',
+  operation: '操作',
+  security: '安全',
+}
+
+export const AUDIT_OUTCOME_LABELS: Record<AuditOutcome, string> = {
+  success: '成功',
+  failure: '失败',
+  denied: '拒绝',
 }
 
 export function configuration(signal: AbortSignal): Promise<Configuration> {
@@ -78,7 +103,10 @@ export function systemVersion(signal: AbortSignal): Promise<SystemVersion> {
 }
 
 export function publicDefaults(signal: AbortSignal): Promise<PublicDefaults> {
-  return apiClient.request<PublicDefaults>('/system/defaults', { signal })
+  return apiClient.request<PublicDefaults>('/system/defaults', {
+    auth: false,
+    signal,
+  })
 }
 
 export function systemHealth(signal: AbortSignal): Promise<Readiness> {
@@ -194,6 +222,15 @@ export function taskLabel(kind: string): string {
   return TASK_LABELS[kind] ?? kind
 }
 
+export function formatInterval(seconds: number): string {
+  if (seconds < 60) return `每 ${seconds} 秒`
+  if (seconds < 3600) return `每 ${Math.round(seconds / 60)} 分钟`
+  if (seconds < 86400) return `每 ${Math.round(seconds / 3600)} 小时`
+  return `每 ${Math.round(seconds / 86400)} 天`
+}
+
 export function formatDateTime(value: string | null | undefined): string {
-  return value ? formatShortDateTime(new Date(value)) : '—'
+  if (!value) return '—'
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? value : formatShortDateTime(date)
 }

@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content="light dark" />
     <title>VERIX</title>
     <script>
-      // Apply the persisted theme before the first paint to avoid a theme flash.
+      // Apply the persisted theme before first paint to prevent a theme flash.
       ;(function () {
         try {
           var stored = localStorage.getItem('verix-theme')
@@ -22,27 +22,27 @@
               platform.default_theme === 'dark' ||
               platform.default_theme === 'system')
               ? platform.default_theme
-              : 'dark'
-          if (
-            platformTheme === 'system' &&
-            window.matchMedia &&
-            window.matchMedia('(prefers-color-scheme: light)').matches
-          ) {
-            platformTheme = 'light'
+              : 'light'
+          if (platformTheme === 'system') {
+            platformTheme =
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
           }
           var theme =
             stored === 'light' || stored === 'dark'
               ? stored
               : stored === 'system'
                 ? window.matchMedia &&
-                  window.matchMedia('(prefers-color-scheme: light)').matches
-                  ? 'light'
-                  : 'dark'
+                  window.matchMedia('(prefers-color-scheme: dark)').matches
+                  ? 'dark'
+                  : 'light'
                 : platformTheme
           document.documentElement.dataset.theme = theme
           document.documentElement.style.colorScheme = theme
         } catch (_) {
-          document.documentElement.dataset.theme = 'dark'
+          document.documentElement.dataset.theme = 'light'
         }
       })()
     </script>

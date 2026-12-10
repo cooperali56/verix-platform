@@ -1,34 +1,29 @@
 .surface {
-  min-width: 0;
-}
-
-.standard {
-  background: var(--vx-color-surface-content);
-  border: 1px solid var(--vx-color-border-weak);
   border-radius: var(--vx-radius-lg);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
 }
 
-.feature {
-  color: var(--vx-color-on-feature);
-  background: var(--vx-color-surface-feature);
-  border-radius: var(--vx-radius-xl);
+.default {
+  background: var(--vx-color-bg-surface);
+  border: 1px solid var(--vx-color-border-default);
+  box-shadow: var(--vx-shadow-xs), var(--vx-shadow-inner);
 }
 
 .subtle {
-  background: var(--vx-color-surface-subtle);
-  border: 1px solid var(--vx-color-border-hairline);
-  border-radius: var(--vx-radius-lg);
+  background: var(--vx-color-bg-surface-2);
+  border: 1px solid var(--vx-color-border-subtle);
+}
+
+.ink {
+  background: var(--vx-color-bg-ink);
+  color: var(--vx-color-text-inverse);
+  border: 1px solid var(--vx-color-border-ink);
+  box-shadow: var(--vx-shadow-md);
 }
 
 .open {
   background: transparent;
-  border: 0;
-  border-radius: 0;
-}
-
-.elevated {
-  background: var(--vx-color-surface-elevated);
-  border: 1px solid var(--vx-color-border-weak);
-  border-radius: var(--vx-radius-xl);
-  box-shadow: var(--vx-shadow-md);
+  padding: 0;
 }

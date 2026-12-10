@@ -1,52 +1,45 @@
 import {
-  AlertCircle,
-  ArrowUpRight,
-  KeyRound,
-  RefreshCw,
-  Shield,
-  ShieldX,
-  UserPlus,
-} from 'lucide-react'
-import {
-  forwardRef,
+  useCallback,
   useEffect,
-  useImperativeHandle,
   useMemo,
-  useRef,
   useState,
   type FormEvent,
 } from 'react'
-import { Link } from 'react-router-dom'
+import {
+  Check,
+  Copy,
+  KeyRound,
+  Pencil,
+  Plus,
+  Search,
+  UserPlus,
+} from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
 
 import {
-  Avatar,
   Button,
-  Checkbox,
-  ConfirmDialog,
-  DataTable,
+  Dialog,
   Drawer,
   EmptyState,
   ErrorState,
-  RoleBadgeList,
-  SegmentedFilter,
-  FormField,
+  Icon,
   Input,
-  PageSection,
-  Pagination,
-  RowActionMenu,
-  SearchInput,
+  SegmentedControl,
   Skeleton,
   StatusBadge,
-  Surface,
-  DataToolbar,
   useToast,
-  type DataColumn,
-  type RowAction,
 } from '@/design-system'
+import {
+  formatShortDate,
+  toneForKey,
+  type MineralTone,
+} from '@/modules/access/access-tones'
+import { AccessWorkspace } from '@/modules/access/access-workspace'
+import styles from '@/modules/access/access-workspace.module.css'
 import { hasPermission, useAuth } from '@/modules/auth'
-import { isApiError } from '@/shared/api'
-import { readSessionState, writeSessionState } from '@/shared/lib/session-state'
-import { useApiResource } from '@/shared/hooks/use-api-resource'
+import { isApiError, userMessage } from '@/shared/api/errors'
+import { formatShortTimestamp } from '@/shared/lib/date-time'
+import { useDocumentTitle } from '@/shared/lib/use-document-title'
 
 import {
   createOneTimeCredential,
@@ -57,1030 +50,993 @@ import {
   listUsers,
   resetUserPassword,
   roleLabel,
-  roleName,
   setUserRoles,
   setUserStatus,
   updateUser,
   type LoginDetails,
-  type RoleCatalog,
+  type RoleDetails,
   type UserDetails,
 } from './api'
-import inspectorStyles from '@/modules/access/access-inspector.module.css'
-
-import styles from './user-management-page.module.css'
 
 type StatusFilter = 'all' | 'enabled' | 'disabled'
 
-type DrawerState =
-  | { kind: 'create' }
-  | { kind: 'edit'; user: UserDetails }
-  | { kind: 'roles'; user: UserDetails }
-  | { kind: 'detail'; user: UserDetails }
-  | {
-      kind: 'credential'
-      username: string
-      code: string
-      warning?: string
-    }
-  | null
+const PAGE_LIMIT = 20
 
-type ConfirmState = {
-  kind: 'disable' | 'enable' | 'reset'
-  user: UserDetails
-} | null
-
-const PAGE_SIZE = 20
-const USERS_STATE_KEY = 'verix-access-users-state'
-const DEFAULT_USERS_STATE = {
-  search: '',
-  status: 'all' as StatusFilter,
-  page: 1,
-  pageSize: PAGE_SIZE,
+const TONE_CLASS: Record<MineralTone, string> = {
+  vermilion: styles.toneVermilion ?? '',
+  cobalt: styles.toneCobalt ?? '',
+  viridian: styles.toneViridian ?? '',
+  marigold: styles.toneMarigold ?? '',
+  berry: styles.toneBerry ?? '',
 }
 
-export type UserManagementPageProps = {
-  onSelectUser?: (user: UserDetails) => void
-  selectedUserId?: string
-  initialSearch?: string
-  autoSelect?: boolean
-  onDataChanged?: () => void
+const DOT_CLASS: Record<MineralTone, string> = {
+  vermilion: styles.dotVermilion ?? '',
+  cobalt: styles.dotCobalt ?? '',
+  viridian: styles.dotViridian ?? '',
+  marigold: styles.dotMarigold ?? '',
+  berry: styles.dotBerry ?? '',
 }
 
-export type UserManagementHandle = {
-  editUser: (target: UserDetails) => void
-  assignRoles: (target: UserDetails) => void
-  toggleStatus: (target: UserDetails) => void
+const STATUS_OPTIONS = [
+  { value: 'all', label: '全部' },
+  { value: 'enabled', label: '已启用' },
+  { value: 'disabled', label: '已停用' },
+] as const
+
+type IssuedCredential = {
+  userId: string
+  username: string
+  code: string
 }
 
-export const UserManagementPage = forwardRef<
-  UserManagementHandle,
-  UserManagementPageProps
->(function UserManagementPage(
-  {
-    onSelectUser,
-    selectedUserId,
-    initialSearch = '',
-    autoSelect = false,
-    onDataChanged,
-  }: UserManagementPageProps = {},
-  ref,
-) {
-  const { state } = useAuth()
+function CreateUserForm({
+  onCancel,
+  onCreated,
+}: {
+  onCancel: () => void
+  onCreated: (user: UserDetails, code: string) => void
+}) {
   const { toast } = useToast()
-  const user = state.status === 'authenticated' ? state.user : null
-  const canCreate = hasPermission(user, 'user:create')
-  const canUpdate = hasPermission(user, 'user:update')
-  const canAssign = hasPermission(user, 'user:assign')
-  const canStatus = hasPermission(user, 'user:status')
-  const canReset = hasPermission(user, 'user:reset-password')
-  const canReadRoles = hasPermission(user, 'role:read')
-  const stateKey = `${USERS_STATE_KEY}:${user?.id ?? 'anonymous'}`
+  const [username, setUsername] = useState('')
+  const [displayName, setDisplayName] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
 
-  const [initialState] = useState(() =>
-    readSessionState(stateKey, DEFAULT_USERS_STATE),
-  )
-  const hasInitialSearch = initialSearch.length > 0
-  const [searchDraft, setSearchDraft] = useState(
-    hasInitialSearch ? initialSearch : initialState.search,
-  )
-  const [search, setSearch] = useState(
-    hasInitialSearch ? initialSearch : initialState.search,
-  )
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>(
-    hasInitialSearch ? 'all' : initialState.status,
-  )
-  const [page, setPage] = useState(
-    hasInitialSearch ? 1 : Math.max(1, initialState.page),
-  )
-  const [pageSize, setPageSize] = useState(
-    initialState.pageSize > 0 ? initialState.pageSize : PAGE_SIZE,
-  )
-
-  useEffect(() => {
-    writeSessionState(stateKey, {
-      search,
-      status: statusFilter,
-      page,
-      pageSize,
-    })
-  }, [stateKey, search, statusFilter, page, pageSize])
-  const [drawer, setDrawer] = useState<DrawerState>(null)
-  const [confirm, setConfirm] = useState<ConfirmState>(null)
-  const [confirmLoading, setConfirmLoading] = useState(false)
-  const searchTimer = useRef<number | undefined>(undefined)
-
-  useEffect(() => () => window.clearTimeout(searchTimer.current), [])
-
-  const users = useApiResource(
-    `users:${search}:${statusFilter}:${page}:${pageSize}`,
-    (signal) =>
-      listUsers(
-        {
-          q: search,
-          enabled:
-            statusFilter === 'all' ? undefined : statusFilter === 'enabled',
-          limit: pageSize,
-          offset: (page - 1) * pageSize,
-        },
-        signal,
-      ),
-  )
-  const roles = useApiResource('identity-roles', listRoles, canReadRoles)
-
-  const items = useMemo(() => users.data?.items ?? [], [users.data])
-  const total = users.status === 'success' ? users.data.total : 0
-
-  useEffect(() => {
-    if (!autoSelect || !onSelectUser || selectedUserId) return
-    const first = items[0]
-    if (first) onSelectUser(first)
-  }, [autoSelect, items, onSelectUser, selectedUserId])
-  const roleOptions = roles.status === 'success' ? roles.data.roles : []
-
-  function refresh() {
-    users.reload()
-    roles.reload()
-    onDataChanged?.()
-  }
-
-  function applySearch(value = searchDraft) {
-    const next = value.trim()
-    if (next === search) return
-    setSearch(next)
-    setPage(1)
-  }
-
-  function scheduleSearch(value: string) {
-    setSearchDraft(value)
-    window.clearTimeout(searchTimer.current)
-    searchTimer.current = window.setTimeout(() => applySearch(value), 350)
-  }
-
-  function selectStatus(next: StatusFilter) {
-    setStatusFilter(next)
-    setPage(1)
-  }
-
-  const columns: DataColumn<UserDetails>[] = [
-    {
-      id: 'user',
-      header: '用户',
-      width: '30%',
-      cell: (row) => (
-        <div className={styles.userIdentity}>
-          <Avatar name={row.display_name || row.username} />
-          <div className={styles.userCell}>
-            <strong>{row.display_name || row.username}</strong>
-            <span>{row.username}</span>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: 'roles',
-      header: '角色',
-      width: '26%',
-      cell: (row) =>
-        roles.status === 'loading' ? (
-          <Skeleton width={96} height={14} />
-        ) : (
-          <RoleBadgeList
-            roles={row.roles.map((id) => ({
-              id,
-              name: canReadRoles ? roleName(id, roles.data?.roles ?? []) : '—',
-            }))}
-          />
-        ),
-    },
-    {
-      id: 'status',
-      header: '状态',
-      cell: (row) => (
-        <StatusBadge tone={row.enabled ? 'success' : 'neutral'}>
-          {row.enabled ? '启用' : '已停用'}
-        </StatusBadge>
-      ),
-      width: '84px',
-    },
-    {
-      id: 'created',
-      header: '创建时间',
-      cell: (row) => (
-        <span className={styles.muted}>{formatDate(row.created_at)}</span>
-      ),
-      width: '132px',
-    },
-    {
-      id: 'actions',
-      header: '操作',
-      width: '48px',
-      cell: (row) => (
-        <RowActionMenu
-          label={`${row.username} 操作`}
-          actions={userActions(row)}
-        />
-      ),
-    },
-  ]
-
-  function userActions(row: UserDetails): RowAction[] {
-    const isSelf = row.id === user?.id
-    const actions: RowAction[] = [
-      {
-        id: 'detail',
-        label: '查看详情',
-        onSelect: () =>
-          onSelectUser
-            ? onSelectUser(row)
-            : setDrawer({ kind: 'detail', user: row }),
-      },
-    ]
-    if (canUpdate) {
-      actions.push({
-        id: 'edit',
-        label: '编辑用户',
-        onSelect: () => setDrawer({ kind: 'edit', user: row }),
-      })
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const cleanUsername = username.trim()
+    if (!cleanUsername) {
+      setError('请输入用户名。')
+      return
     }
-    if (canAssign) {
-      actions.push({
-        id: 'roles',
-        label: isSelf ? '当前账号角色不可调整' : '分配角色',
-        disabled: isSelf,
-        onSelect: () => setDrawer({ kind: 'roles', user: row }),
-      })
-    }
-    if (canReset) {
-      actions.push({
-        id: 'reset',
-        label: '重置密码',
-        onSelect: () => setConfirm({ kind: 'reset', user: row }),
-      })
-    }
-    if (canStatus) {
-      actions.push({
-        id: 'status',
-        label: isSelf
-          ? '当前账号不可停用'
-          : row.enabled
-            ? '停用账号'
-            : '启用账号',
-        disabled: isSelf,
-        tone: row.enabled ? 'danger' : 'default',
-        onSelect: () =>
-          setConfirm({
-            kind: row.enabled ? 'disable' : 'enable',
-            user: row,
-          }),
-      })
-    }
-    return actions
-  }
-
-  async function handleConfirm() {
-    if (!confirm || confirmLoading) return
-    setConfirmLoading(true)
+    setError(null)
+    setSubmitting(true)
     try {
-      if (confirm.kind === 'reset') {
-        const credential = await createOneTimeCredential()
-        await resetUserPassword(confirm.user.id, credential.digest)
-        setConfirm(null)
-        setDrawer({
-          kind: 'credential',
-          username: confirm.user.username,
-          code: credential.code,
-        })
-        toast({
-          tone: 'success',
-          title: '已签发一次性设置凭据',
-          description: '请通过安全渠道交付，凭据只显示一次。',
-        })
-      } else {
-        await setUserStatus(confirm.user.id, confirm.kind === 'enable')
-        setConfirm(null)
-        refresh()
-        toast({
-          tone: 'success',
-          title: confirm.kind === 'enable' ? '账号已启用' : '账号已停用',
-          description: confirm.user.username,
-        })
-      }
-    } catch (error) {
-      const message =
-        isApiError(error) && error.status === 409
-          ? '操作被拒绝：该账号是最后一名超级管理员，不能停用。'
-          : isApiError(error)
-            ? error.message
-            : '操作失败，请稍后重试。'
-      toast({ tone: 'danger', title: '操作失败', description: message })
+      const credential = await createOneTimeCredential()
+      const created = await createUser({
+        username: cleanUsername,
+        display_name: displayName.trim() || null,
+        digest: credential.digest,
+      })
+      onCreated(created, credential.code)
+    } catch (caught) {
+      const msg = userMessage(caught, '创建用户失败。')
+      setError(msg)
+      toast(msg, 'error')
     } finally {
-      setConfirmLoading(false)
+      setSubmitting(false)
     }
   }
-
-  useImperativeHandle(
-    ref,
-    () => ({
-      editUser: (target) => setDrawer({ kind: 'edit', user: target }),
-      assignRoles: (target) => setDrawer({ kind: 'roles', user: target }),
-      toggleStatus: (target) =>
-        setConfirm({
-          kind: target.enabled ? 'disable' : 'enable',
-          user: target,
-        }),
-    }),
-    [],
-  )
 
   return (
-    <>
-      <Surface variant="open" className={styles.listSurface}>
-        <PageSection title="账号列表">
-          <DataToolbar
-            actions={
-              canCreate ? (
-                <Button
-                  leadingIcon={UserPlus}
-                  onClick={() => setDrawer({ kind: 'create' })}
-                >
-                  新建用户
-                </Button>
-              ) : undefined
-            }
-          >
-            <SearchInput
-              label="搜索用户"
-              value={searchDraft}
-              onChange={scheduleSearch}
-              onSubmit={() => applySearch()}
-              placeholder="用户名、显示名称或编号"
-            />
-            <SegmentedFilter
-              label="状态"
-              value={statusFilter}
-              onChange={selectStatus}
-              options={[
-                { value: 'all', label: '全部' },
-                { value: 'enabled', label: '启用' },
-                { value: 'disabled', label: '已停用' },
-              ]}
-            />
-            <Button
-              variant="ghost"
-              size="sm"
-              leadingIcon={RefreshCw}
-              onClick={refresh}
-            >
-              刷新
-            </Button>
-          </DataToolbar>
+    <form className={styles.formStack} onSubmit={handleSubmit} noValidate>
+      <Input
+        label="用户名"
+        value={username}
+        onChange={(event) => setUsername(event.target.value)}
+        placeholder="例如 chen.yu"
+        autoFocus
+        maxLength={128}
+        disabled={submitting}
+        error={error ?? undefined}
+      />
+      <Input
+        label="显示名"
+        value={displayName}
+        onChange={(event) => setDisplayName(event.target.value)}
+        placeholder="例如 陈宇"
+        maxLength={128}
+        disabled={submitting}
+      />
+      <div className={styles.pagerBtns} style={{ justifyContent: 'flex-end' }}>
+        <Button variant="secondary" onClick={onCancel} disabled={submitting}>
+          取消
+        </Button>
+        <Button
+          type="submit"
+          variant="vermilion"
+          leadingIcon={UserPlus}
+          loading={submitting}
+        >
+          创建并签发恢复码
+        </Button>
+      </div>
+    </form>
+  )
+}
 
-          {users.status === 'error' ? (
-            isApiError(users.error) && users.error.status === 403 ? (
-              <EmptyState
-                size="compact"
-                icon={ShieldX}
-                title="无权限查看用户"
-                description="当前账号缺少 user:read 权限。"
-              />
-            ) : (
-              <ErrorState
-                title="用户列表加载失败"
-                description={users.error.message}
-                requestId={
-                  isApiError(users.error) ? users.error.requestId : undefined
-                }
-                onRetry={users.reload}
-              />
-            )
-          ) : (
-            <>
-              <DataTable
-                columns={columns}
-                rows={items}
-                rowKey={(row) => row.id}
-                caption="用户列表"
-                selectedKey={selectedUserId}
-                onRowSelect={onSelectUser}
-                loading={users.status === 'loading'}
-                emptyTitle="没有匹配的用户"
-                emptyDescription="调整搜索或筛选条件后重试。"
-              />
-              <Pagination
-                page={page}
-                pageSize={pageSize}
-                total={total}
-                onPageChange={setPage}
-                onPageSizeChange={(size) => {
-                  setPageSize(size)
-                  setPage(1)
+function EditUserForm({
+  user,
+  onCancel,
+  onSaved,
+}: {
+  user: UserDetails
+  onCancel: () => void
+  onSaved: (updated: UserDetails) => void
+}) {
+  const { toast } = useToast()
+  const [username, setUsername] = useState(user.username)
+  const [displayName, setDisplayName] = useState(user.display_name ?? '')
+  const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const cleanUsername = username.trim()
+    if (!cleanUsername) {
+      setError('用户名不能为空。')
+      return
+    }
+    setError(null)
+    setSaving(true)
+    try {
+      const updated = await updateUser(user.id, {
+        username: cleanUsername,
+        display_name: displayName.trim() || null,
+      })
+      onSaved(updated)
+    } catch (caught) {
+      const msg = userMessage(caught, '更新用户失败。')
+      setError(msg)
+      toast(msg, 'error')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form className={styles.formStack} onSubmit={handleSubmit} noValidate>
+      <Input
+        label="用户名"
+        value={username}
+        onChange={(event) => setUsername(event.target.value)}
+        maxLength={128}
+        disabled={saving}
+        error={error ?? undefined}
+      />
+      <Input
+        label="显示名"
+        value={displayName}
+        onChange={(event) => setDisplayName(event.target.value)}
+        maxLength={128}
+        disabled={saving}
+      />
+      <div className={styles.pagerBtns} style={{ justifyContent: 'flex-end' }}>
+        <Button variant="secondary" onClick={onCancel} disabled={saving}>
+          取消
+        </Button>
+        <Button type="submit" variant="vermilion" loading={saving}>
+          保存修改
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+export function UserManagementPage() {
+  useDocumentTitle('用户管理 · VERIX')
+  const { state } = useAuth()
+  const { toast } = useToast()
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  const authUser = state.status === 'authenticated' ? state.user : null
+  const canCreate = hasPermission(authUser, 'user:create')
+  const canUpdate = hasPermission(authUser, 'user:update')
+  const canAssign = hasPermission(authUser, 'user:assign')
+  const canStatus = hasPermission(authUser, 'user:status')
+  const canReset = hasPermission(authUser, 'user:reset-password')
+  const canReadRoles = hasPermission(authUser, 'role:read')
+
+  const [queryText, setQueryText] = useState('')
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
+  const [roleFilter, setRoleFilter] = useState('')
+  const [offset, setOffset] = useState(0)
+  const [reloadTick, setReloadTick] = useState(0)
+
+  const [users, setUsers] = useState<UserDetails[]>([])
+  const [total, setTotal] = useState(0)
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<{
+    message: string
+    requestId?: string
+  } | null>(null)
+
+  const [roles, setRoles] = useState<RoleDetails[]>([])
+  const [selectedId, setSelectedId] = useState<string | null>(() =>
+    searchParams.get('user'),
+  )
+  const [selectedDetail, setSelectedDetail] = useState<UserDetails | null>(null)
+  const [logins, setLogins] = useState<LoginDetails[]>([])
+  const [loginsLoading, setLoginsLoading] = useState(false)
+  const [busyAction, setBusyAction] = useState<string | null>(null)
+  const [createOpen, setCreateOpen] = useState(false)
+  const [editUser, setEditUser] = useState<UserDetails | null>(null)
+  const [credential, setCredential] = useState<IssuedCredential | null>(null)
+
+  const refresh = useCallback(() => {
+    setReloadTick((tick) => tick + 1)
+  }, [])
+
+  // Fetch roles catalog for filter and role chips
+  useEffect(() => {
+    if (!canReadRoles) return
+    const controller = new AbortController()
+    listRoles(controller.signal)
+      .then((catalog) => setRoles(catalog.roles))
+      .catch(() => {
+        // Non-fatal: role names fall back to short ids if catalog unavailable.
+      })
+    return () => controller.abort()
+  }, [canReadRoles, reloadTick])
+
+  // Fetch user page
+  useEffect(() => {
+    const controller = new AbortController()
+    const enabled =
+      statusFilter === 'all' ? undefined : statusFilter === 'enabled'
+
+    listUsers(
+      {
+        q: queryText.trim(),
+        enabled,
+        roleId: roleFilter || undefined,
+        limit: PAGE_LIMIT,
+        offset,
+      },
+      controller.signal,
+    )
+      .then((page) => {
+        setUsers(page.items)
+        setTotal(page.total)
+        setLoadError(null)
+        setLoading(false)
+      })
+      .catch((caught: unknown) => {
+        if (controller.signal.aborted) return
+        setLoadError({
+          message: userMessage(caught, '无法加载用户列表。'),
+          requestId: isApiError(caught) ? caught.requestId : undefined,
+        })
+        setLoading(false)
+      })
+
+    return () => controller.abort()
+  }, [offset, queryText, reloadTick, roleFilter, statusFilter])
+
+  // Fetch selected user detail & login history
+  useEffect(() => {
+    if (!selectedId) return
+    const controller = new AbortController()
+    Promise.all([
+      getUser(selectedId, controller.signal),
+      getUserLogins(selectedId, controller.signal).catch(() => []),
+    ])
+      .then(([detail, history]) => {
+        setSelectedDetail(detail)
+        setLogins(history)
+        setLoginsLoading(false)
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return
+        setLoginsLoading(false)
+      })
+    return () => controller.abort()
+  }, [reloadTick, selectedId])
+
+  const activeUser = useMemo(() => {
+    if (!selectedId) return null
+    return (
+      users.find((item) => item.id === selectedId) ??
+      (selectedDetail?.id === selectedId ? selectedDetail : null)
+    )
+  }, [selectedDetail, selectedId, users])
+
+  const roleMap = useMemo(
+    () => new Map(roles.map((role) => [role.id, role])),
+    [roles],
+  )
+
+  const metrics = useMemo(() => {
+    const enabledInPage = users.filter((item) => item.enabled).length
+    const disabledInPage = users.length - enabledInPage
+    const assignedInPage = users.filter((item) => item.roles.length > 0).length
+    const multiRoleInPage = users.filter((item) => item.roles.length > 1).length
+    const enabledRatio =
+      users.length > 0 ? Math.round((enabledInPage / users.length) * 100) : 0
+    return {
+      enabledInPage,
+      disabledInPage,
+      assignedInPage,
+      multiRoleInPage,
+      enabledRatio,
+    }
+  }, [users])
+
+  function openInspector(userId: string) {
+    setSelectedId(userId)
+    setLoginsLoading(true)
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      next.set('user', userId)
+      return next
+    })
+  }
+
+  function closeInspector() {
+    setSelectedId(null)
+    setSelectedDetail(null)
+    setLogins([])
+    setCredential(null)
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      next.delete('user')
+      return next
+    })
+  }
+
+  async function handleToggleStatus(target: UserDetails) {
+    if (authUser?.id === target.id && target.enabled) {
+      toast('不能停用当前正在使用的账号。', 'error')
+      return
+    }
+    setBusyAction(`status:${target.id}`)
+    try {
+      await setUserStatus(target.id, !target.enabled)
+      toast(
+        `${target.display_name || target.username} 已${target.enabled ? '停用' : '启用'}`,
+        'success',
+      )
+      refresh()
+    } catch (caught) {
+      toast(userMessage(caught, '更新账号状态失败。'), 'error')
+    } finally {
+      setBusyAction(null)
+    }
+  }
+
+  async function handleToggleRole(target: UserDetails, roleId: string) {
+    const nextRoles = target.roles.includes(roleId)
+      ? target.roles.filter((id) => id !== roleId)
+      : [...target.roles, roleId]
+    setBusyAction(`role:${roleId}`)
+    try {
+      await setUserRoles(target.id, nextRoles)
+      toast('角色授权已更新', 'success')
+      refresh()
+    } catch (caught) {
+      toast(userMessage(caught, '更新角色授权失败。'), 'error')
+    } finally {
+      setBusyAction(null)
+    }
+  }
+
+  async function handleResetPassword(target: UserDetails) {
+    setBusyAction(`reset:${target.id}`)
+    try {
+      const nextCred = await createOneTimeCredential()
+      await resetUserPassword(target.id, nextCred.digest)
+      setCredential({
+        userId: target.id,
+        username: target.username,
+        code: nextCred.code,
+      })
+      toast('已签发一次性恢复码', 'success')
+    } catch (caught) {
+      toast(userMessage(caught, '重置密码失败。'), 'error')
+    } finally {
+      setBusyAction(null)
+    }
+  }
+
+  async function copyToClipboard(text: string, label: string) {
+    try {
+      await navigator.clipboard.writeText(text)
+      toast(`已复制${label}`, 'success')
+    } catch {
+      toast('复制失败，请手动选中复制。', 'error')
+    }
+  }
+
+  const recoverUrl = credential
+    ? `${window.location.origin}/recover?username=${encodeURIComponent(credential.username)}`
+    : ''
+
+  return (
+    <AccessWorkspace
+      activeTab="users"
+      actions={
+        canCreate ? (
+          <Button
+            variant="vermilion"
+            leadingIcon={Plus}
+            onClick={() => setCreateOpen(true)}
+          >
+            新建用户
+          </Button>
+        ) : null
+      }
+    >
+      <section className={styles.metricStrip} aria-label="用户概览">
+        <div className={`${styles.metricCard} ${styles.metricCardInk}`}>
+          <div className={styles.metricTop}>
+            <span className={styles.metricLabel}>
+              <span className={`${styles.swatchDot} ${styles.dotInkSuccess}`} />
+              匹配账号
+            </span>
+            <span className={`${styles.metricPill} ${styles.pillInk}`}>
+              启用率 {metrics.enabledRatio}%
+            </span>
+          </div>
+          <div className={styles.metricValueRow}>
+            <span className={styles.metricValue}>
+              {total}
+              <span className={styles.metricDenom}>
+                {' '}
+                · 本页启用 {metrics.enabledInPage}
+              </span>
+            </span>
+          </div>
+          <div className={styles.metricTrack}>
+            <div
+              className={`${styles.metricFill} ${styles.dotInkSuccess}`}
+              style={{ width: `${metrics.enabledRatio}%` }}
+            />
+          </div>
+        </div>
+
+        <div className={styles.metricCard}>
+          <div className={styles.metricTop}>
+            <span className={styles.metricLabel}>
+              <span className={`${styles.swatchDot} ${styles.dotCobalt}`} />
+              已分配角色
+            </span>
+          </div>
+          <div className={styles.metricValueRow}>
+            <span className={styles.metricValue}>{metrics.assignedInPage}</span>
+            <span className={`${styles.metricPill} ${styles.toneCobalt}`}>
+              多角色 {metrics.multiRoleInPage}
+            </span>
+          </div>
+          <div className={styles.metricTrack}>
+            <div
+              className={`${styles.metricFill} ${styles.dotCobalt}`}
+              style={{
+                width: `${users.length ? Math.round((metrics.assignedInPage / users.length) * 100) : 0}%`,
+              }}
+            />
+          </div>
+        </div>
+
+        <div className={styles.metricCard}>
+          <div className={styles.metricTop}>
+            <span className={styles.metricLabel}>
+              <span className={`${styles.swatchDot} ${styles.dotMarigold}`} />
+              已停用账号
+            </span>
+          </div>
+          <div className={styles.metricValueRow}>
+            <span className={styles.metricValue}>{metrics.disabledInPage}</span>
+            <span className={`${styles.metricPill} ${styles.toneMarigold}`}>
+              冻结中
+            </span>
+          </div>
+          <div className={styles.metricTrack}>
+            <div
+              className={`${styles.metricFill} ${styles.dotMarigold}`}
+              style={{
+                width: `${users.length ? Math.round((metrics.disabledInPage / users.length) * 100) : 0}%`,
+              }}
+            />
+          </div>
+        </div>
+
+        <div className={styles.metricCard}>
+          <div className={styles.metricTop}>
+            <span className={styles.metricLabel}>
+              <span className={`${styles.swatchDot} ${styles.dotBerry}`} />
+              可用角色数
+            </span>
+          </div>
+          <div className={styles.metricValueRow}>
+            <span className={styles.metricValue}>{roles.length}</span>
+            <span className={`${styles.metricPill} ${styles.toneBerry}`}>
+              RBAC
+            </span>
+          </div>
+          <div className={styles.metricTrack}>
+            <div
+              className={`${styles.metricFill} ${styles.dotBerry}`}
+              style={{ width: roles.length > 0 ? '100%' : '0%' }}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.panel}>
+        <div className={styles.toolbar}>
+          <div className={styles.toolbarLeft}>
+            <div className={styles.searchWrap}>
+              <span className={styles.searchIcon} aria-hidden="true">
+                <Icon icon={Search} size="xs" />
+              </span>
+              <input
+                type="search"
+                className={styles.searchInput}
+                placeholder="搜索用户名、姓名或编号"
+                aria-label="搜索用户"
+                value={queryText}
+                onChange={(event) => {
+                  setQueryText(event.target.value)
+                  setOffset(0)
                 }}
               />
+            </div>
+
+            <SegmentedControl
+              size="sm"
+              ariaLabel="按账号状态筛选"
+              options={STATUS_OPTIONS}
+              value={statusFilter}
+              onChange={(next) => {
+                setStatusFilter(next)
+                setOffset(0)
+              }}
+            />
+
+            {roles.length > 0 ? (
+              <select
+                className={styles.selectPill}
+                aria-label="按角色筛选"
+                value={roleFilter}
+                onChange={(event) => {
+                  setRoleFilter(event.target.value)
+                  setOffset(0)
+                }}
+              >
+                <option value="">全部角色</option>
+                {roles.map((role) => (
+                  <option key={role.id} value={role.id}>
+                    {roleLabel(role)}
+                  </option>
+                ))}
+              </select>
+            ) : null}
+          </div>
+
+          <div className={styles.toolbarRight}>
+            {users.length} / {total}
+          </div>
+        </div>
+
+        {loadError ? (
+          <div className={styles.loadingPad}>
+            <ErrorState
+              title={loadError.message}
+              requestId={loadError.requestId}
+              onRetry={() => {
+                setLoading(true)
+                refresh()
+              }}
+            />
+          </div>
+        ) : loading ? (
+          <div className={styles.loadingPad}>
+            <Skeleton lines={5} />
+          </div>
+        ) : users.length === 0 ? (
+          <div className={styles.loadingPad}>
+            <EmptyState
+              title="暂无匹配成员"
+              action={
+                queryText || statusFilter !== 'all' || roleFilter ? (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      setQueryText('')
+                      setStatusFilter('all')
+                      setRoleFilter('')
+                      setOffset(0)
+                    }}
+                  >
+                    重置筛选
+                  </Button>
+                ) : null
+              }
+            />
+          </div>
+        ) : (
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>成员</th>
+                  <th>编号</th>
+                  <th>所属角色</th>
+                  <th>状态</th>
+                  <th>创建日期</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                {users.map((item) => {
+                  const name = item.display_name || item.username
+                  const initial = name.slice(0, 1).toUpperCase()
+                  const tone = toneForKey(item.username)
+                  const isSelf = authUser?.id === item.id
+                  const isSelected = selectedId === item.id
+
+                  return (
+                    <tr
+                      key={item.id}
+                      className={isSelected ? styles.rowSelected : undefined}
+                      onClick={() => openInspector(item.id)}
+                    >
+                      <td>
+                        <span
+                          className={`${styles.rowSpine} ${DOT_CLASS[tone]}`}
+                          aria-hidden="true"
+                        />
+                        <div className={styles.identityCell}>
+                          <span
+                            className={`${styles.monoAvatar} ${TONE_CLASS[tone]}`}
+                            aria-hidden="true"
+                          >
+                            {initial}
+                          </span>
+                          <div>
+                            <div className={styles.idPrimary}>{name}</div>
+                            <div className={styles.idSub}>@{item.username}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span className={styles.codePill}>
+                          {item.business_number}
+                        </span>
+                      </td>
+                      <td>
+                        <div className={styles.chipList}>
+                          {item.roles.length === 0 ? (
+                            <span className={styles.mutedText}>未分配</span>
+                          ) : (
+                            item.roles.map((rid) => {
+                              const found = roleMap.get(rid)
+                              const label = found
+                                ? roleLabel(found)
+                                : rid.slice(0, 8)
+                              const chipTone = found?.builtin
+                                ? styles.toneCobalt
+                                : styles.toneViridian
+                              return (
+                                <span
+                                  key={rid}
+                                  className={`${styles.chip} ${chipTone}`}
+                                >
+                                  {label}
+                                </span>
+                              )
+                            })
+                          )}
+                        </div>
+                      </td>
+                      <td>
+                        <StatusBadge
+                          tone={item.enabled ? 'success' : 'neutral'}
+                          dot
+                        >
+                          {item.enabled ? '已启用' : '已停用'}
+                        </StatusBadge>
+                      </td>
+                      <td className={styles.timeCell}>
+                        {formatShortDate(item.created_at)}
+                      </td>
+                      <td onClick={(event) => event.stopPropagation()}>
+                        <div className={styles.rowActions}>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => openInspector(item.id)}
+                          >
+                            详情
+                          </Button>
+                          {canStatus ? (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              disabled={
+                                (isSelf && item.enabled) ||
+                                busyAction === `status:${item.id}`
+                              }
+                              onClick={() => void handleToggleStatus(item)}
+                            >
+                              {item.enabled ? '停用' : '启用'}
+                            </Button>
+                          ) : null}
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <div className={styles.tableFooter}>
+          <span>共 {total} 条记录</span>
+          <div className={styles.pagerBtns}>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={offset === 0}
+              onClick={() =>
+                setOffset((prev) => Math.max(0, prev - PAGE_LIMIT))
+              }
+            >
+              上一页
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={offset + PAGE_LIMIT >= total}
+              onClick={() => setOffset((prev) => prev + PAGE_LIMIT)}
+            >
+              下一页
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <Drawer
+        open={Boolean(activeUser)}
+        title={activeUser?.display_name || activeUser?.username || ''}
+        subtitle={
+          activeUser
+            ? `@${activeUser.username} · ${activeUser.business_number}`
+            : undefined
+        }
+        leading={
+          activeUser ? (
+            <span
+              className={`${styles.monoAvatar} ${styles.monoAvatarLg} ${TONE_CLASS[toneForKey(activeUser.username)]}`}
+              aria-hidden="true"
+            >
+              {(activeUser.display_name || activeUser.username)
+                .slice(0, 1)
+                .toUpperCase()}
+            </span>
+          ) : null
+        }
+        onClose={closeInspector}
+        footer={
+          activeUser ? (
+            <>
+              <div className={styles.pagerBtns}>
+                {canUpdate ? (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    leadingIcon={Pencil}
+                    onClick={() => setEditUser(activeUser)}
+                  >
+                    编辑
+                  </Button>
+                ) : null}
+                {canReset ? (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    leadingIcon={KeyRound}
+                    loading={busyAction === `reset:${activeUser.id}`}
+                    onClick={() => void handleResetPassword(activeUser)}
+                  >
+                    重置密码
+                  </Button>
+                ) : null}
+              </div>
+              {canStatus ? (
+                <Button
+                  variant={activeUser.enabled ? 'danger' : 'vermilion'}
+                  size="sm"
+                  disabled={
+                    authUser?.id === activeUser.id && activeUser.enabled
+                  }
+                  loading={busyAction === `status:${activeUser.id}`}
+                  onClick={() => void handleToggleStatus(activeUser)}
+                >
+                  {activeUser.enabled ? '停用账号' : '启用账号'}
+                </Button>
+              ) : null}
             </>
-          )}
-        </PageSection>
-      </Surface>
+          ) : null
+        }
+      >
+        {activeUser ? (
+          <>
+            <div className={styles.kvGrid}>
+              <div className={styles.kvBox}>
+                <div className={styles.kvKey}>账号状态</div>
+                <div className={styles.kvVal}>
+                  <StatusBadge
+                    tone={activeUser.enabled ? 'success' : 'neutral'}
+                    dot
+                  >
+                    {activeUser.enabled ? '已启用' : '已停用'}
+                  </StatusBadge>
+                </div>
+              </div>
+              <div className={styles.kvBox}>
+                <div className={styles.kvKey}>创建时间</div>
+                <div className={`${styles.kvVal} ${styles.kvValMono}`}>
+                  {formatShortTimestamp(activeUser.created_at)}
+                </div>
+              </div>
+            </div>
 
-      {drawer?.kind === 'create' ? (
-        <UserFormDrawer
-          key="create"
-          mode="create"
-          roles={roleOptions}
-          canAssign={canAssign}
-          onClose={() => setDrawer(null)}
-          onCredential={(username, code, warning) =>
-            setDrawer({ kind: 'credential', username, code, warning })
-          }
-          onSaved={refresh}
-        />
-      ) : null}
+            {credential && credential.userId === activeUser.id ? (
+              <div className={styles.credCard} role="status">
+                <div className={styles.credHead}>
+                  <span>一次性恢复码（仅展示一次）</span>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    leadingIcon={Copy}
+                    onClick={() =>
+                      void copyToClipboard(credential.code, '恢复码')
+                    }
+                  >
+                    复制凭据
+                  </Button>
+                </div>
+                <div className={styles.credCode}>{credential.code}</div>
+                <div className={styles.credActions}>
+                  <span>激活入口：/recover</span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => void copyToClipboard(recoverUrl, '激活链接')}
+                  >
+                    复制激活链接
+                  </Button>
+                </div>
+              </div>
+            ) : null}
 
-      {drawer?.kind === 'edit' ? (
-        <UserFormDrawer
-          key={`edit-${drawer.user.id}`}
-          mode="edit"
-          user={drawer.user}
-          roles={roleOptions}
-          canAssign={canAssign}
-          onClose={() => setDrawer(null)}
-          onCredential={(username, code, warning) =>
-            setDrawer({ kind: 'credential', username, code, warning })
-          }
-          onSaved={refresh}
-        />
-      ) : null}
+            <div className={styles.drawerSection}>
+              <div className={styles.sectionTitle}>
+                <span>角色授权</span>
+                <span className={styles.mutedText}>
+                  {canAssign ? '点击切换' : '只读'}
+                </span>
+              </div>
+              {roles.length === 0 ? (
+                <span className={styles.mutedText}>暂无可展示角色</span>
+              ) : (
+                <div className={styles.checkGrid}>
+                  {roles.map((role) => {
+                    const checked = activeUser.roles.includes(role.id)
+                    return (
+                      <button
+                        key={role.id}
+                        type="button"
+                        disabled={
+                          !canAssign || busyAction === `role:${role.id}`
+                        }
+                        className={[
+                          styles.checkPill,
+                          checked ? styles.checkPillActive : '',
+                          !canAssign ? styles.checkPillLocked : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                        onClick={() =>
+                          void handleToggleRole(activeUser, role.id)
+                        }
+                      >
+                        <span className={styles.checkMark} aria-hidden="true">
+                          {checked ? <Check size={11} /> : null}
+                        </span>
+                        <span>{roleLabel(role)}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
 
-      {drawer?.kind === 'roles' ? (
-        <RoleAssignmentDrawer
-          key={`roles-${drawer.user.id}`}
-          user={drawer.user}
-          roles={roleOptions}
-          onClose={() => setDrawer(null)}
-          onSaved={() => {
-            setDrawer(null)
+            <div className={styles.drawerSection}>
+              <div className={styles.sectionTitle}>
+                <span>最近登录</span>
+              </div>
+              {loginsLoading ? (
+                <Skeleton lines={3} />
+              ) : logins.length === 0 ? (
+                <span className={styles.mutedText}>暂无登录记录</span>
+              ) : (
+                <div className={styles.timeline}>
+                  {logins.slice(0, 8).map((entry) => (
+                    <div key={entry.occurred_at} className={styles.timelineRow}>
+                      <span>{formatShortTimestamp(entry.occurred_at)}</span>
+                      <StatusBadge
+                        tone={entry.success ? 'success' : 'failure'}
+                        dot
+                      >
+                        {entry.success ? '成功' : '失败'}
+                      </StatusBadge>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
+        ) : null}
+      </Drawer>
+
+      <Dialog
+        open={createOpen}
+        title="新建用户"
+        onClose={() => setCreateOpen(false)}
+      >
+        <CreateUserForm
+          onCancel={() => setCreateOpen(false)}
+          onCreated={(created, code) => {
+            setCreateOpen(false)
+            setCredential({
+              userId: created.id,
+              username: created.username,
+              code,
+            })
+            openInspector(created.id)
+            toast(
+              `已创建 ${created.display_name || created.username}`,
+              'success',
+            )
             refresh()
           }}
         />
-      ) : null}
+      </Dialog>
 
-      {drawer?.kind === 'detail' ? (
-        <UserDetailDrawer
-          key={`detail-${drawer.user.id}`}
-          userId={drawer.user.id}
-          roles={roleOptions}
-          onClose={() => setDrawer(null)}
-        />
-      ) : null}
-
-      {drawer?.kind === 'credential' ? (
-        <CredentialDrawer
-          username={drawer.username}
-          code={drawer.code}
-          warning={drawer.warning}
-          onClose={() => setDrawer(null)}
-        />
-      ) : null}
-
-      <ConfirmDialog
-        open={Boolean(confirm)}
-        title={
-          confirm?.kind === 'reset'
-            ? '重置密码'
-            : confirm?.kind === 'enable'
-              ? '启用账号'
-              : '停用账号'
-        }
-        description={
-          confirm?.kind === 'reset'
-            ? `将为 ${confirm?.user.username ?? ''} 签发一次性设置凭据，旧密码和现有会话会失效。`
-            : confirm?.kind === 'enable'
-              ? `确认启用 ${confirm?.user.username ?? ''}？`
-              : `确认停用 ${confirm?.user.username ?? ''}？停用后现有会话会失效；最后一名超级管理员不能被停用。`
-        }
-        confirmLabel={
-          confirm?.kind === 'reset'
-            ? '签发凭据'
-            : confirm?.kind === 'enable'
-              ? '启用'
-              : '停用'
-        }
-        tone={confirm?.kind === 'enable' ? 'default' : 'danger'}
-        loading={confirmLoading}
-        onConfirm={() => void handleConfirm()}
-        onClose={() => {
-          if (!confirmLoading) setConfirm(null)
-        }}
-      />
-    </>
-  )
-})
-
-function UserFormDrawer({
-  mode,
-  user,
-  roles,
-  canAssign,
-  onClose,
-  onCredential,
-  onSaved,
-}: {
-  mode: 'create' | 'edit'
-  user?: UserDetails
-  roles: RoleCatalog['roles']
-  canAssign: boolean
-  onClose: () => void
-  onCredential: (username: string, code: string, warning?: string) => void
-  onSaved: () => void
-}) {
-  const [username, setUsername] = useState(user?.username ?? '')
-  const [displayName, setDisplayName] = useState(user?.display_name ?? '')
-  const [selectedRoles, setSelectedRoles] = useState<string[]>(
-    user?.roles ?? [],
-  )
-  const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [usernameError, setUsernameError] = useState<string | undefined>()
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (submitting) return
-    if (!username.trim()) {
-      setUsernameError('请输入账号。')
-      return
-    }
-    setUsernameError(undefined)
-    setError(null)
-    setSubmitting(true)
-    try {
-      if (mode === 'create') {
-        const credential = await createOneTimeCredential()
-        const created = await createUser({
-          username: username.trim(),
-          display_name: displayName.trim() || null,
-          digest: credential.digest,
-        })
-        let warning: string | undefined
-        if (canAssign && selectedRoles.length > 0) {
-          try {
-            await setUserRoles(created.id, selectedRoles)
-          } catch {
-            warning = '用户已创建，但角色分配失败；请在用户详情中重新分配。'
-          }
-        }
-        onSaved()
-        onCredential(created.username, credential.code, warning)
-      } else if (user) {
-        await updateUser(user.id, {
-          username: username.trim(),
-          display_name: displayName.trim() || null,
-        })
-        if (canAssign) {
-          await setUserRoles(user.id, selectedRoles)
-        }
-        onSaved()
-        onClose()
-      }
-    } catch (caught) {
-      setError(
-        isApiError(caught)
-          ? caught.status === 409
-            ? '账号已存在，请更换用户名。'
-            : caught.message
-          : '保存失败，请稍后重试。',
-      )
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  return (
-    <Drawer
-      open
-      onClose={onClose}
-      title={mode === 'create' ? '新建用户' : '编辑用户'}
-      description={
-        mode === 'create'
-          ? '创建后将生成一次性设置凭据，用于用户首次设置密码。'
-          : '修改账号资料与角色。'
-      }
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose} disabled={submitting}>
-            取消
-          </Button>
-          <Button type="submit" form="user-form" loading={submitting}>
-            {mode === 'create' ? '创建并生成凭据' : '保存'}
-          </Button>
-        </>
-      }
-    >
-      <form
-        id="user-form"
-        className={styles.form}
-        onSubmit={handleSubmit}
-        noValidate
+      <Dialog
+        open={Boolean(editUser)}
+        title="编辑用户"
+        onClose={() => setEditUser(null)}
       >
-        {error ? <ErrorState title="保存失败" description={error} /> : null}
-        <FormField
-          id="user-username"
-          label="账号"
-          error={usernameError}
-          hint="账号用于登录，创建后可修改。"
-          required
-        >
-          <Input
-            value={username}
-            maxLength={128}
-            autoComplete="off"
-            onChange={(event) => setUsername(event.target.value)}
-            disabled={submitting}
+        {editUser ? (
+          <EditUserForm
+            key={editUser.id}
+            user={editUser}
+            onCancel={() => setEditUser(null)}
+            onSaved={(updated) => {
+              setEditUser(null)
+              setSelectedDetail(updated)
+              toast('用户信息已更新', 'success')
+              refresh()
+            }}
           />
-        </FormField>
-        <FormField id="user-display-name" label="显示名称">
-          <Input
-            value={displayName}
-            maxLength={100}
-            onChange={(event) => setDisplayName(event.target.value)}
-            disabled={submitting}
-          />
-        </FormField>
-        {canAssign ? (
-          <fieldset className={styles.rolesFieldset} disabled={submitting}>
-            <legend>角色</legend>
-            {roles.length === 0 ? (
-              <p className={styles.muted}>角色数据不可用或尚未配置。</p>
-            ) : (
-              <div className={styles.roleOptions}>
-                {roles.map((role) => (
-                  <Checkbox
-                    key={role.id}
-                    label={
-                      <span>
-                        {role.name}
-                        {role.builtin ? ' · 内置' : ''}
-                      </span>
-                    }
-                    checked={selectedRoles.includes(role.id)}
-                    onChange={(event) =>
-                      setSelectedRoles((current) =>
-                        event.target.checked
-                          ? [...current, role.id]
-                          : current.filter((id) => id !== role.id),
-                      )
-                    }
-                  />
-                ))}
-              </div>
-            )}
-          </fieldset>
         ) : null}
-      </form>
-    </Drawer>
+      </Dialog>
+    </AccessWorkspace>
   )
-}
-
-function RoleAssignmentDrawer({
-  user,
-  roles,
-  onClose,
-  onSaved,
-}: {
-  user: UserDetails
-  roles: RoleCatalog['roles']
-  onClose: () => void
-  onSaved: () => void
-}) {
-  const [selected, setSelected] = useState<string[]>(user.roles)
-  const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setSubmitting(true)
-    setError(null)
-    try {
-      await setUserRoles(user.id, selected)
-      onSaved()
-    } catch (caught) {
-      setError(
-        isApiError(caught)
-          ? caught.status === 409
-            ? '该变更会使超级管理员角色失去可用账号，已拒绝。'
-            : caught.message
-          : '角色分配失败。',
-      )
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  return (
-    <Drawer
-      open
-      onClose={onClose}
-      title="分配角色"
-      description={`调整 ${user.username} 的角色。`}
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose} disabled={submitting}>
-            取消
-          </Button>
-          <Button type="submit" form="role-form" loading={submitting}>
-            保存角色
-          </Button>
-        </>
-      }
-    >
-      <form id="role-form" className={styles.form} onSubmit={handleSubmit}>
-        {error ? <ErrorState title="角色分配失败" description={error} /> : null}
-        {roles.length === 0 ? (
-          <EmptyState
-            size="compact"
-            icon={ShieldX}
-            title="角色数据不可用"
-            description="当前账号不能读取角色目录。"
-          />
-        ) : (
-          <div className={styles.roleOptions}>
-            {roles.map((role) => (
-              <Checkbox
-                key={role.id}
-                label={`${roleLabel(role)}${role.builtin ? ' · 内置' : ''}`}
-                description={`${role.name} · ${role.enabled ? '启用' : '已停用'}`}
-                checked={selected.includes(role.id)}
-                disabled={!role.enabled && !selected.includes(role.id)}
-                onChange={(event) =>
-                  setSelected((current) =>
-                    event.target.checked
-                      ? [...current, role.id]
-                      : current.filter((id) => id !== role.id),
-                  )
-                }
-              />
-            ))}
-          </div>
-        )}
-      </form>
-    </Drawer>
-  )
-}
-
-export function UserDetailPanel({
-  userId,
-  roles,
-}: {
-  userId: string
-  roles: RoleCatalog['roles']
-}) {
-  const detail = useApiResource(`user-detail:${userId}`, (signal) =>
-    getUser(userId, signal),
-  )
-  const logins = useApiResource(`user-logins:${userId}`, (signal) =>
-    getUserLogins(userId, signal),
-  )
-
-  return (
-    <>
-      {detail.status === 'loading' ? (
-        <Skeleton lines={5} />
-      ) : detail.status === 'error' ? (
-        <ErrorState
-          title="用户详情加载失败"
-          description={detail.error.message}
-          onRetry={detail.reload}
-        />
-      ) : detail.status === 'success' ? (
-        <div className={styles.detail}>
-          <div className={inspectorStyles.identity}>
-            <span
-              className={inspectorStyles.avatar}
-              data-tone="information"
-              aria-hidden="true"
-            >
-              {detail.data.username.slice(0, 1).toUpperCase()}
-            </span>
-            <div className={inspectorStyles.identityCopy}>
-              <h2 className={inspectorStyles.title}>{detail.data.username}</h2>
-              <span className={inspectorStyles.code}>
-                {detail.data.business_number}
-              </span>
-            </div>
-          </div>
-
-          <div className={inspectorStyles.lines}>
-            <div className={inspectorStyles.line}>
-              <span className={inspectorStyles.lineLabel}>显示名称</span>
-              <span className={inspectorStyles.lineValue}>
-                {detail.data.display_name || '未设置'}
-              </span>
-            </div>
-            <div className={inspectorStyles.line}>
-              <span className={inspectorStyles.lineLabel}>状态</span>
-              <span className={inspectorStyles.lineValue}>
-                <StatusBadge tone={detail.data.enabled ? 'success' : 'neutral'}>
-                  {detail.data.enabled ? '启用' : '已停用'}
-                </StatusBadge>
-              </span>
-            </div>
-            <div className={inspectorStyles.line}>
-              <span className={inspectorStyles.lineLabel}>业务编号</span>
-              <span className={inspectorStyles.lineValue}>
-                {detail.data.business_number}
-              </span>
-            </div>
-            <div className={inspectorStyles.line}>
-              <span className={inspectorStyles.lineLabel}>创建时间</span>
-              <span className={inspectorStyles.lineValue}>
-                {formatDate(detail.data.created_at)}
-              </span>
-            </div>
-          </div>
-
-          <section className={inspectorStyles.section}>
-            <div className={inspectorStyles.sectionHead}>
-              <h3 className={inspectorStyles.sectionTitle}>关联角色</h3>
-              <StatusBadge tone="intelligence">
-                {detail.data.roles.length} 个
-              </StatusBadge>
-            </div>
-            {detail.data.roles.length === 0 ? (
-              <p className={inspectorStyles.emptyRelation}>未分配角色</p>
-            ) : (
-              <div className={inspectorStyles.relations}>
-                {detail.data.roles.map((id) => {
-                  const role = roles.find((item) => item.id === id)
-                  const label = role ? roleLabel(role) : roleName(id, roles)
-                  return (
-                    <Link
-                      key={id}
-                      className={inspectorStyles.relation}
-                      to={`/app/settings/roles?q=${encodeURIComponent(label)}&focus=1`}
-                    >
-                      <span className={inspectorStyles.relationMain}>
-                        <span
-                          className={inspectorStyles.relationIcon}
-                          data-tone={
-                            role?.builtin ? 'intelligence' : 'information'
-                          }
-                        >
-                          <Shield size={14} aria-hidden="true" />
-                        </span>
-                        <span className={inspectorStyles.relationCopy}>
-                          <span className={inspectorStyles.relationLabel}>
-                            {label}
-                          </span>
-                          <span className={inspectorStyles.relationMeta}>
-                            {role?.name ?? id}
-                          </span>
-                        </span>
-                      </span>
-                      <ArrowUpRight
-                        size={14}
-                        className={inspectorStyles.relationArrow}
-                        aria-hidden="true"
-                      />
-                    </Link>
-                  )
-                })}
-              </div>
-            )}
-          </section>
-
-          <section className={inspectorStyles.section}>
-            <div className={inspectorStyles.sectionHead}>
-              <h3 className={inspectorStyles.sectionTitle}>最近登录</h3>
-            </div>
-            {logins.status === 'loading' ? (
-              <Skeleton lines={2} />
-            ) : logins.status === 'error' ? (
-              <p className={inspectorStyles.emptyRelation}>
-                登录记录暂不可用。
-              </p>
-            ) : logins.status === 'success' && logins.data.length === 0 ? (
-              <p className={inspectorStyles.emptyRelation}>暂无登录记录。</p>
-            ) : logins.status === 'success' ? (
-              <ul className={inspectorStyles.loginList}>
-                {logins.data.slice(0, 5).map((record: LoginDetails, index) => (
-                  <li key={`${record.occurred_at}-${index}`}>
-                    <span>{record.success ? '成功' : '失败'}</span>
-                    <span>{formatDate(record.occurred_at)}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </section>
-        </div>
-      ) : null}
-    </>
-  )
-}
-
-function UserDetailDrawer({
-  userId,
-  roles,
-  onClose,
-}: {
-  userId: string
-  roles: RoleCatalog['roles']
-  onClose: () => void
-}) {
-  return (
-    <Drawer open onClose={onClose} title="用户详情" size="md">
-      <UserDetailPanel userId={userId} roles={roles} />
-    </Drawer>
-  )
-}
-
-function CredentialDrawer({
-  username,
-  code,
-  warning,
-  onClose,
-}: {
-  username: string
-  code: string
-  warning?: string
-  onClose: () => void
-}) {
-  const { toast } = useToast()
-  const [copied, setCopied] = useState<'code' | 'link' | null>(null)
-  const link = `${window.location.origin}/recover?username=${encodeURIComponent(username)}`
-
-  async function copy(value: string, kind: 'code' | 'link') {
-    try {
-      await navigator.clipboard.writeText(value)
-      setCopied(kind)
-      toast({ tone: 'success', title: '已复制' })
-    } catch {
-      toast({
-        tone: 'danger',
-        title: '复制失败',
-        description: '请手动选择文本复制。',
-      })
-    }
-  }
-
-  return (
-    <Drawer
-      open
-      onClose={onClose}
-      title="一次性设置凭据"
-      description="凭据仅显示一次；关闭后无法再次查看。"
-      size="md"
-    >
-      <div className={styles.credential}>
-        {warning ? <ErrorState title="部分完成" description={warning} /> : null}
-        <p className={styles.muted}>
-          将以下账号、凭据和激活链接通过安全渠道交给用户。用户打开链接后设置密码。
-        </p>
-        <div className={styles.credentialRow}>
-          <span>账号</span>
-          <code>{username}</code>
-        </div>
-        <div className={styles.credentialRow}>
-          <span>一次性凭据</span>
-          <code className={styles.code}>{code}</code>
-        </div>
-        <div className={styles.credentialActions}>
-          <Button
-            variant="secondary"
-            size="sm"
-            leadingIcon={KeyRound}
-            onClick={() => void copy(code, 'code')}
-          >
-            {copied === 'code' ? '已复制凭据' : '复制凭据'}
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => void copy(link, 'link')}
-          >
-            {copied === 'link' ? '已复制链接' : '复制激活链接'}
-          </Button>
-        </div>
-        <div className={styles.linkBox}>
-          <span>激活链接</span>
-          <a href={link} target="_blank" rel="noreferrer">
-            {link}
-          </a>
-        </div>
-        <p className={styles.warning}>
-          <AlertCircle size={14} aria-hidden="true" />
-          凭据有效期 30 分钟。不要通过邮件、聊天群或日志长期保存。
-        </p>
-      </div>
-    </Drawer>
-  )
-}
-
-function formatDate(value: string): string {
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return value
-  return new Intl.DateTimeFormat('zh-CN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date)
 }

@@ -1,92 +1,52 @@
-.empty {
+.root {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--vx-space-2);
-  padding: var(--vx-space-7) var(--vx-space-5);
+  justify-content: center;
   text-align: center;
+  gap: 10px;
+  padding: 28px 16px;
 }
 
-.icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  margin-bottom: var(--vx-space-1);
+.compact {
+  flex-direction: row;
+  justify-content: space-between;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: var(--vx-radius-md);
+  background: var(--vx-color-bg-surface-2);
+  border: 1px dashed var(--vx-color-border-default);
+}
+
+.iconWrap {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--vx-color-bg-recessed);
   color: var(--vx-color-text-secondary);
-  background: var(--vx-color-bg-surface);
-  border: 1px solid var(--vx-color-border-subtle);
-  border-radius: var(--vx-radius-full);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 
 .copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex: 1;
   min-width: 0;
 }
 
 .title {
   margin: 0;
-  font-size: var(--vx-text-content);
-  font-weight: var(--vx-weight-medium);
+  font-size: var(--vx-text-sm);
+  font-weight: 600;
   color: var(--vx-color-text-primary);
 }
 
-.description {
-  max-width: 46ch;
-  margin: 0;
-  font-size: var(--vx-text-small);
+.desc {
+  margin: 3px 0 0;
+  font-size: var(--vx-text-xs);
   color: var(--vx-color-text-secondary);
 }
 
 .action {
-  margin-top: var(--vx-space-2);
-}
-
-.compact {
-  flex-direction: row;
-  gap: var(--vx-space-3);
-  align-items: center;
-  padding: var(--vx-space-3) 0;
-  text-align: left;
-}
-
-.compact .icon {
-  flex: 0 0 auto;
-  width: 32px;
-  height: 32px;
-  margin: 0;
-  background: var(--vx-color-surface-workspace);
-  border-color: transparent;
-}
-
-.compact .copy {
-  flex: 1 1 auto;
-}
-
-.compact .title {
-  font-size: var(--vx-text-small);
-}
-
-.compact .description {
-  max-width: 58ch;
-  font-size: var(--vx-text-caption);
-}
-
-.compact .action {
-  flex: 0 0 auto;
-  margin-top: 0;
-}
-
-@media (max-width: 520px) {
-  .compact {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
-
-  .compact .action {
-    width: 100%;
-  }
+  flex-shrink: 0;
 }

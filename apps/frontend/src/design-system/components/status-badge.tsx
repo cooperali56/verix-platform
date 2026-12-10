@@ -6,26 +6,30 @@ export type StatusTone =
   | 'success'
   | 'failure'
   | 'warning'
-  | 'running'
   | 'info'
-  | 'intelligence'
+  | 'running'
   | 'neutral'
-
-export type StatusBadgeProps = {
-  tone?: StatusTone
-  children: ReactNode
-  withDot?: boolean
-}
+  | 'intelligence'
 
 export function StatusBadge({
   tone = 'neutral',
+  dot = false,
   children,
-  withDot = true,
-}: StatusBadgeProps) {
+  className,
+}: {
+  tone?: StatusTone
+  dot?: boolean
+  children: ReactNode
+  className?: string
+}) {
   return (
-    <span className={styles.badge} data-tone={tone}>
-      {withDot ? <span className={styles.dot} aria-hidden="true" /> : null}
-      <span>{children}</span>
+    <span
+      className={[styles.badge, styles[tone], className]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      {dot ? <span className={styles.dot} aria-hidden="true" /> : null}
+      {children}
     </span>
   )
 }

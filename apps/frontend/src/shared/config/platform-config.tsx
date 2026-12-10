@@ -59,7 +59,7 @@ const DENSITIES: ReadonlySet<string> = new Set<PlatformDensity>([
 const FALLBACK: ConfigState = {
   version: 0,
   platformName: 'VERIX',
-  defaultTheme: 'dark',
+  defaultTheme: 'light',
   requestedLocale: 'zh-CN',
   locale: 'zh-CN',
   requestedDensity: 'auto',

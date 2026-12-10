@@ -1,1004 +1,254 @@
 {
-  "version": 1,
-  "designSystem": "VERIX Design System V2.3",
-  "colorSystem": "V2.2",
-  "phase": "Phase 05–06 Settings · ORBIT Login/Home 01–02",
+  "version": "3.0-atelier",
   "components": [
     {
-      "id": "core.theme-provider",
+      "id": "theme-provider",
       "name": "ThemeProvider",
       "exportName": "ThemeProvider",
       "kind": "foundation",
       "sourcePath": "apps/frontend/src/design-system/theme.tsx",
       "status": "implemented",
-      "variants": [
-        "dark",
-        "light",
-        "system"
-      ],
-      "states": [
-        "default",
-        "preview",
-        "persisted",
-        "cross-tab"
-      ],
-      "tests": [
-        "apps/frontend/tests/theme.test.tsx"
-      ],
-      "usage": "应用根节点提供深色/浅色/跟随系统主题、预览与持久化；首屏前恢复，系统模式监听 prefers-color-scheme。"
+      "variants": ["light", "dark", "system"],
+      "states": ["default", "persisted"],
+      "tests": ["apps/frontend/tests/atelier-theme.test.tsx"],
+      "usage": "Manage VERIX Atelier light-default and dark-studio theme state."
     },
     {
-      "id": "core.theme-toggle",
+      "id": "theme-toggle",
       "name": "ThemeToggle",
       "exportName": "ThemeToggle",
-      "kind": "foundation",
+      "kind": "control",
       "sourcePath": "apps/frontend/src/design-system/theme-toggle.tsx",
       "status": "implemented",
-      "variants": [
-        "dark",
-        "light"
-      ],
-      "states": [
-        "default",
-        "hover",
-        "focus",
-        "persisted"
-      ],
-      "tests": [
-        "apps/frontend/tests/theme.test.tsx"
-      ],
-      "usage": "顶部栏或设置区域的主题切换按钮，带中文可访问名称。"
+      "variants": ["icon"],
+      "states": ["light", "dark", "hover", "focus"],
+      "tests": ["apps/frontend/tests/atelier-theme.test.tsx"],
+      "usage": "Toggle between alabaster light and carbon studio dark themes."
     },
     {
-      "id": "core.brand-mark",
+      "id": "brand-mark",
       "name": "BrandMark",
       "exportName": "BrandMark",
       "kind": "foundation",
       "sourcePath": "apps/frontend/src/design-system/components/brand-mark.tsx",
       "status": "implemented",
-      "variants": [
-        "sm",
-        "md",
-        "lg"
-      ],
-      "states": [
-        "decorative",
-        "labeled"
-      ],
-      "tests": [
-        "apps/frontend/tests/brand-mark.test.tsx"
-      ],
-      "usage": "认证顶栏与品牌区的 VERIX 标识；与文字标识并排时保持装饰性，单独使用时提供可访问名称。"
+      "variants": ["default", "inverted", "compact"],
+      "states": ["default"],
+      "tests": ["apps/frontend/tests/atelier-home.test.tsx"],
+      "usage": "Render the VERIX geometric emblem and optional wordmark."
     },
     {
-      "id": "control.command-palette",
-      "name": "CommandPalette",
-      "exportName": "CommandPalette",
-      "kind": "control",
-      "sourcePath": "apps/frontend/src/design-system/components/command-palette.tsx",
-      "status": "implemented",
-      "variants": [
-        "local-authorized-items"
-      ],
-      "states": [
-        "closed",
-        "open",
-        "results",
-        "empty",
-        "keyboard-active"
-      ],
-      "tests": [
-        "apps/frontend/tests/command-palette.test.tsx"
-      ],
-      "usage": "首页及后续工作区的本地命令面板；只索引调用方传入的已授权入口，支持 Ctrl/⌘K、方向键、Enter、Escape 与焦点归还。"
-    },
-    {
-      "id": "control.button",
+      "id": "button",
       "name": "Button",
       "exportName": "Button",
       "kind": "control",
       "sourcePath": "apps/frontend/src/design-system/components/button.tsx",
       "status": "implemented",
-      "variants": [
-        "primary",
-        "secondary",
-        "ghost",
-        "danger",
-        "xl"
-      ],
-      "states": [
-        "default",
-        "hover",
-        "focus",
-        "active",
-        "disabled",
-        "loading"
-      ],
-      "tests": [
-        "apps/frontend/tests/form-controls.test.tsx"
-      ],
-      "usage": "主要、次要、幽灵和危险操作的统一按钮，支持图标与加载态。"
+      "variants": ["primary", "vermilion", "secondary", "ghost", "danger"],
+      "states": ["default", "hover", "active", "disabled", "loading"],
+      "tests": ["apps/frontend/tests/atelier-home.test.tsx"],
+      "usage": "Primary tactile button control across forms and toolbars."
     },
     {
-      "id": "control.input",
-      "name": "Input",
-      "exportName": "Input",
+      "id": "command-palette",
+      "name": "CommandPalette",
+      "exportName": "CommandPalette",
       "kind": "control",
-      "sourcePath": "apps/frontend/src/design-system/components/input.tsx",
+      "sourcePath": "apps/frontend/src/design-system/components/command-palette.tsx",
       "status": "implemented",
-      "variants": [
-        "sm",
-        "md",
-        "lg",
-        "xl"
-      ],
-      "states": [
-        "default",
-        "hover",
-        "focus",
-        "disabled",
-        "error",
-        "with-icon"
-      ],
-      "tests": [
-        "apps/frontend/tests/form-controls.test.tsx"
-      ],
-      "usage": "文本输入基础控件，可加前置图标或尾部插槽。"
+      "variants": ["modal"],
+      "states": ["closed", "open", "filtered", "empty"],
+      "tests": ["apps/frontend/tests/atelier-home.test.tsx"],
+      "usage": "Keyboard-first command palette (Ctrl/Cmd+K) for authorized routes."
     },
     {
-      "id": "control.password-input",
-      "name": "PasswordInput",
-      "exportName": "PasswordInput",
-      "kind": "control",
-      "sourcePath": "apps/frontend/src/design-system/components/password-input.tsx",
+      "id": "dialog",
+      "name": "Dialog",
+      "exportName": "Dialog",
+      "kind": "feedback",
+      "sourcePath": "apps/frontend/src/design-system/components/dialog.tsx",
       "status": "implemented",
-      "variants": [
-        "hidden",
-        "visible"
-      ],
-      "states": [
-        "default",
-        "focus",
-        "disabled",
-        "error"
-      ],
-      "tests": [
-        "apps/frontend/tests/form-controls.test.tsx"
-      ],
-      "usage": "带显示/隐藏按钮的密码输入，使用可访问的切换按钮。"
+      "variants": ["modal"],
+      "states": ["closed", "open"],
+      "tests": ["apps/frontend/tests/atelier-access.test.tsx"],
+      "usage": "Centered modal dialog for creation forms and destructive confirmations."
     },
     {
-      "id": "control.label",
-      "name": "Label",
-      "exportName": "Label",
-      "kind": "control",
-      "sourcePath": "apps/frontend/src/design-system/components/label.tsx",
+      "id": "drawer",
+      "name": "Drawer",
+      "exportName": "Drawer",
+      "kind": "layout",
+      "sourcePath": "apps/frontend/src/design-system/components/drawer.tsx",
       "status": "implemented",
-      "variants": [
-        "default",
-        "required"
-      ],
-      "states": [
-        "default",
-        "with-hint"
-      ],
-      "tests": [
-        "apps/frontend/tests/form-controls.test.tsx"
-      ],
-      "usage": "表单标签，支持必填标记和可选提示。"
+      "variants": ["default", "wide"],
+      "states": ["closed", "open"],
+      "tests": ["apps/frontend/tests/atelier-access.test.tsx"],
+      "usage": "Inset floating porcelain inspector drawer symmetric with the left navigation rail."
     },
     {
-      "id": "control.form-field",
-      "name": "FormField",
-      "exportName": "FormField",
-      "kind": "control",
-      "sourcePath": "apps/frontend/src/design-system/components/form-field.tsx",
+      "id": "empty-state",
+      "name": "EmptyState",
+      "exportName": "EmptyState",
+      "kind": "feedback",
+      "sourcePath": "apps/frontend/src/design-system/components/empty-state.tsx",
       "status": "implemented",
-      "variants": [
-        "default",
-        "required"
-      ],
-      "states": [
-        "default",
-        "hint",
-        "error",
-        "disabled"
-      ],
-      "tests": [
-        "apps/frontend/tests/form-controls.test.tsx"
-      ],
-      "usage": "组合标签、控件、提示和错误，并自动连接 aria-describedby/aria-invalid。"
+      "variants": ["default", "compact"],
+      "states": ["empty", "actionable"],
+      "tests": ["apps/frontend/tests/atelier-home.test.tsx"],
+      "usage": "Display empty or unavailable module states without filler copy."
     },
     {
-      "id": "control.checkbox",
-      "name": "Checkbox",
-      "exportName": "Checkbox",
-      "kind": "control",
-      "sourcePath": "apps/frontend/src/design-system/components/checkbox.tsx",
+      "id": "error-state",
+      "name": "ErrorState",
+      "exportName": "ErrorState",
+      "kind": "feedback",
+      "sourcePath": "apps/frontend/src/design-system/components/error-state.tsx",
       "status": "implemented",
-      "variants": [
-        "checked",
-        "unchecked",
-        "indeterminate"
-      ],
-      "states": [
-        "default",
-        "hover",
-        "focus",
-        "disabled",
-        "error"
-      ],
-      "tests": [
-        "apps/frontend/tests/form-controls.test.tsx"
-      ],
-      "usage": "原生复选框语义，带标签、描述、错误和不确定状态。"
+      "variants": ["default"],
+      "states": ["error", "retryable"],
+      "tests": ["apps/frontend/tests/error-boundary.test.tsx"],
+      "usage": "Present recoverable errors with request identifier and retry action."
     },
     {
-      "id": "control.link",
-      "name": "Link",
-      "exportName": "Link",
-      "kind": "control",
-      "sourcePath": "apps/frontend/src/design-system/components/link.tsx",
-      "status": "implemented",
-      "variants": [
-        "inline",
-        "standalone"
-      ],
-      "states": [
-        "default",
-        "hover",
-        "focus",
-        "external"
-      ],
-      "tests": [
-        "apps/frontend/tests/form-controls.test.tsx"
-      ],
-      "usage": "文本链接样式；外链自动补 target 与 rel。"
-    },
-    {
-      "id": "core.icon",
+      "id": "icon",
       "name": "Icon",
       "exportName": "Icon",
       "kind": "foundation",
       "sourcePath": "apps/frontend/src/design-system/components/icon.tsx",
       "status": "implemented",
-      "variants": [
-        "sm",
-        "md",
-        "lg"
-      ],
-      "states": [
-        "decorative",
-        "labelled"
-      ],
-      "tests": [
-        "apps/frontend/tests/form-controls.test.tsx"
-      ],
-      "usage": "Lucide 图标的统一包装；装饰性图标默认对辅助技术隐藏。"
+      "variants": ["xs", "sm", "md", "lg"],
+      "states": ["default"],
+      "tests": ["apps/frontend/tests/atelier-home.test.tsx"],
+      "usage": "Standardized Lucide icon wrapper."
     },
     {
-      "id": "feedback.spinner",
+      "id": "input",
+      "name": "Input",
+      "exportName": "Input",
+      "kind": "control",
+      "sourcePath": "apps/frontend/src/design-system/components/input.tsx",
+      "status": "implemented",
+      "variants": ["text", "password"],
+      "states": ["default", "focus", "invalid", "disabled"],
+      "tests": ["apps/frontend/tests/atelier-login.test.tsx"],
+      "usage": "Tactile text and password input field with optional reveal toggle."
+    },
+    {
+      "id": "link",
+      "name": "Link",
+      "exportName": "Link",
+      "kind": "control",
+      "sourcePath": "apps/frontend/src/design-system/components/link.tsx",
+      "status": "implemented",
+      "variants": ["default"],
+      "states": ["default", "hover", "focus"],
+      "tests": ["apps/frontend/tests/permission-guard.test.tsx"],
+      "usage": "Internal router link styled with Atelier link tokens."
+    },
+    {
+      "id": "segmented-control",
+      "name": "SegmentedControl",
+      "exportName": "SegmentedControl",
+      "kind": "control",
+      "sourcePath": "apps/frontend/src/design-system/components/segmented-control.tsx",
+      "status": "implemented",
+      "variants": ["sm", "md"],
+      "states": ["default", "active"],
+      "tests": ["apps/frontend/tests/atelier-access.test.tsx"],
+      "usage": "Sculptural pill switcher for module tabs, status filters, and view modes."
+    },
+    {
+      "id": "skeleton",
+      "name": "Skeleton",
+      "exportName": "Skeleton",
+      "kind": "feedback",
+      "sourcePath": "apps/frontend/src/design-system/components/skeleton.tsx",
+      "status": "implemented",
+      "variants": ["block", "lines"],
+      "states": ["loading"],
+      "tests": ["apps/frontend/tests/atelier-home.test.tsx"],
+      "usage": "Warm stone placeholder blocks for async loading states."
+    },
+    {
+      "id": "spinner",
       "name": "Spinner",
       "exportName": "Spinner",
       "kind": "feedback",
       "sourcePath": "apps/frontend/src/design-system/components/spinner.tsx",
       "status": "implemented",
-      "variants": [
-        "sm",
-        "md",
-        "lg"
-      ],
-      "states": [
-        "default",
-        "labelled",
-        "reduced-motion"
-      ],
-      "tests": [
-        "apps/frontend/tests/feedback.test.tsx"
-      ],
-      "usage": "加载指示；有文案时暴露 status 角色，无文案时作为装饰元素。"
+      "variants": ["sm", "md", "lg"],
+      "states": ["loading"],
+      "tests": ["apps/frontend/tests/guard.test.tsx"],
+      "usage": "Minimal circular spinner for auth and route loading."
     },
     {
-      "id": "feedback.alert",
-      "name": "Alert",
-      "exportName": "Alert",
-      "kind": "feedback",
-      "sourcePath": "apps/frontend/src/design-system/components/alert.tsx",
-      "status": "implemented",
-      "variants": [
-        "info",
-        "success",
-        "warning",
-        "danger"
-      ],
-      "states": [
-        "default",
-        "with-description",
-        "with-action"
-      ],
-      "tests": [
-        "apps/frontend/tests/feedback.test.tsx"
-      ],
-      "usage": "页面内联反馈，按语义使用 status 或 alert 角色。"
-    },
-    {
-      "id": "feedback.status-badge",
+      "id": "status-badge",
       "name": "StatusBadge",
       "exportName": "StatusBadge",
-      "kind": "feedback",
+      "kind": "data",
       "sourcePath": "apps/frontend/src/design-system/components/status-badge.tsx",
       "status": "implemented",
       "variants": [
         "success",
         "failure",
         "warning",
+        "info",
         "running",
-        "info",
-        "intelligence",
-        "neutral"
-      ],
-      "states": [
-        "with-dot",
-        "without-dot"
-      ],
-      "tests": [
-        "apps/frontend/tests/feedback.test.tsx"
-      ],
-      "usage": "状态标签；文字承载语义，圆点仅辅助识别。"
-    },
-    {
-      "id": "feedback.toast",
-      "name": "Toast",
-      "exportName": "ToastProvider",
-      "kind": "feedback",
-      "sourcePath": "apps/frontend/src/design-system/components/toast.tsx",
-      "status": "implemented",
-      "variants": [
-        "info",
-        "success",
-        "warning",
-        "danger"
-      ],
-      "states": [
-        "default",
-        "auto-dismiss",
-        "manual-dismiss"
-      ],
-      "tests": [
-        "apps/frontend/tests/feedback.test.tsx"
-      ],
-      "usage": "全局消息提示；危险/警告使用 alert，其余使用 status 角色。"
-    },
-    {
-      "id": "feedback.skeleton",
-      "name": "Skeleton",
-      "exportName": "Skeleton",
-      "kind": "feedback",
-      "sourcePath": "apps/frontend/src/design-system/components/skeleton.tsx",
-      "status": "implemented",
-      "variants": [
-        "text",
-        "circle",
-        "rect"
-      ],
-      "states": [
-        "single-line",
-        "multi-line",
-        "reduced-motion"
-      ],
-      "tests": [
-        "apps/frontend/tests/feedback.test.tsx"
-      ],
-      "usage": "加载占位；只表达结构，不呈现业务数据。"
-    },
-    {
-      "id": "feedback.empty-state",
-      "name": "EmptyState",
-      "exportName": "EmptyState",
-      "kind": "feedback",
-      "sourcePath": "apps/frontend/src/design-system/components/empty-state.tsx",
-      "status": "implemented",
-      "variants": [
-        "default"
-      ],
-      "states": [
-        "default",
-        "with-action",
-        "compact"
-      ],
-      "tests": [
-        "apps/frontend/tests/feedback.test.tsx"
-      ],
-      "usage": "空数据说明，包含可选图标、说明和下一步操作。"
-    },
-    {
-      "id": "feedback.error-state",
-      "name": "ErrorState",
-      "exportName": "ErrorState",
-      "kind": "feedback",
-      "sourcePath": "apps/frontend/src/design-system/components/error-state.tsx",
-      "status": "implemented",
-      "variants": [
-        "default"
-      ],
-      "states": [
-        "default",
-        "request-id",
-        "retry"
-      ],
-      "tests": [
-        "apps/frontend/tests/feedback.test.tsx"
-      ],
-      "usage": "可恢复异常展示，支持请求编号和重试操作。"
-    },
-    {
-      "id": "layout.page-header",
-      "name": "PageHeader",
-      "exportName": "PageHeader",
-      "kind": "layout",
-      "sourcePath": "apps/frontend/src/design-system/components/page-header.tsx",
-      "status": "implemented",
-      "variants": [
-        "default"
-      ],
-      "states": [
-        "default",
-        "with-eyebrow",
-        "with-description",
-        "with-actions"
-      ],
-      "tests": [
-        "apps/frontend/tests/page-layout.test.tsx"
-      ],
-      "usage": "页面标题区，提供 eyebrow、标题、说明和操作位；用于 App Shell 内页面。"
-    },
-    {
-      "id": "layout.page-section",
-      "name": "PageSection",
-      "exportName": "PageSection",
-      "kind": "layout",
-      "sourcePath": "apps/frontend/src/design-system/components/page-section.tsx",
-      "status": "implemented",
-      "variants": [
-        "default"
-      ],
-      "states": [
-        "default",
-        "with-description",
-        "with-action"
-      ],
-      "tests": [
-        "apps/frontend/tests/page-layout.test.tsx"
-      ],
-      "usage": "页面内容分区标题与操作位，自动关联 h2 与 aria-labelledby。"
-    },
-    {
-      "id": "layout.surface",
-      "name": "Surface",
-      "exportName": "Surface",
-      "kind": "layout",
-      "sourcePath": "apps/frontend/src/design-system/components/surface.tsx",
-      "status": "implemented",
-      "variants": [
-        "standard",
-        "feature",
-        "subtle",
-        "open",
-        "elevated"
-      ],
-      "states": [
-        "default"
-      ],
-      "tests": [
-        "apps/frontend/tests/page-layout.test.tsx"
-      ],
-      "usage": "五种容器体系：Standard（独立背景/弱边框/12px）、Feature（焦糖/16px）、Subtle（弱底/可选边框）、Open（透明无边框）、Elevated（提升层/浮层）。"
-    },
-    {
-      "id": "data.metric",
-      "name": "Metric",
-      "exportName": "Metric",
-      "kind": "data",
-      "sourcePath": "apps/frontend/src/design-system/components/metric.tsx",
-      "status": "implemented",
-      "variants": [
-        "default"
-      ],
-      "states": [
-        "default",
-        "with-icon",
-        "with-hint",
-        "loading"
-      ],
-      "tests": [
-        "apps/frontend/tests/page-layout.test.tsx"
-      ],
-      "usage": "轻量数据概览指标排版：小标签、36–40px 数值、可选说明和加载骨架。"
-    },
-    {
-      "id": "layout.workspace-hero",
-      "name": "WorkspaceHero",
-      "exportName": "WorkspaceHero",
-      "kind": "layout",
-      "sourcePath": "apps/frontend/src/design-system/components/workspace-hero.tsx",
-      "status": "implemented",
-      "variants": [
-        "default"
-      ],
-      "states": [
-        "default",
-        "with-eyebrow",
-        "with-description",
-        "with-actions"
-      ],
-      "tests": [
-        "apps/frontend/tests/page-layout.test.tsx"
-      ],
-      "usage": "开放式品牌工作空间欢迎区：36px 主标题、eyebrow、说明和单一操作；不使用独立卡片外框。"
-    },
-    {
-      "id": "data.timeline",
-      "name": "Timeline",
-      "exportName": "Timeline",
-      "kind": "data",
-      "sourcePath": "apps/frontend/src/design-system/components/timeline.tsx",
-      "status": "implemented",
-      "variants": [
-        "default",
-        "timeline-item"
-      ],
-      "states": [
         "neutral",
-        "success",
-        "failure",
-        "warning",
-        "info",
-        "running"
-      ],
-      "tests": [
-        "apps/frontend/tests/page-layout.test.tsx"
-      ],
-      "usage": "轻量时间线：1px 连接线、7px 状态节点、标题与元信息；用于工作动态等低密度历史。"
-    },
-    {
-      "status": "implemented",
-      "tests": [
-        "apps/frontend/tests/data-components.test.tsx",
-        "apps/frontend/tests/user-management.test.tsx"
-      ],
-      "id": "data.data-table",
-      "name": "DataTable",
-      "exportName": "DataTable",
-      "kind": "data",
-      "sourcePath": "apps/frontend/src/design-system/components/data-table.tsx",
-      "variants": [
-        "default"
-      ],
-      "states": [
-        "default",
-        "loading",
-        "empty",
-        "selectable",
-        "selected"
-      ],
-      "usage": "通用数据表：加载/空/选中行，支持行列对齐、固定列宽与行键；用户与权限工作区使用行选择联动右侧检查器。"
-    },
-    {
-      "status": "implemented",
-      "tests": [
-        "apps/frontend/tests/data-components.test.tsx",
-        "apps/frontend/tests/user-management.test.tsx"
-      ],
-      "id": "data.data-toolbar",
-      "name": "DataToolbar",
-      "exportName": "DataToolbar",
-      "kind": "data",
-      "sourcePath": "apps/frontend/src/design-system/components/data-table.tsx",
-      "variants": [
-        "default"
-      ],
-      "states": [
-        "default",
-        "with-actions"
-      ],
-      "usage": "管理页统一数据工具栏：搜索/筛选与刷新/操作。"
-    },
-    {
-      "status": "implemented",
-      "tests": [
-        "apps/frontend/tests/data-components.test.tsx",
-        "apps/frontend/tests/user-management.test.tsx"
-      ],
-      "id": "data.search-input",
-      "name": "SearchInput",
-      "exportName": "SearchInput",
-      "kind": "data",
-      "sourcePath": "apps/frontend/src/design-system/components/search-input.tsx",
-      "variants": [
-        "default"
-      ],
-      "states": [
-        "default",
-        "focused",
-        "with-value"
-      ],
-      "usage": "带搜索图标、清除和提交的搜索输入。"
-    },
-    {
-      "status": "implemented",
-      "tests": [
-        "apps/frontend/tests/data-components.test.tsx",
-        "apps/frontend/tests/user-management.test.tsx"
-      ],
-      "id": "data.filter-group",
-      "name": "FilterGroup",
-      "exportName": "FilterGroup",
-      "kind": "data",
-      "sourcePath": "apps/frontend/src/design-system/components/data-table.tsx",
-      "variants": [
-        "default"
-      ],
-      "states": [
-        "default"
-      ],
-      "usage": "带可访问分组标签的筛选控件容器。"
-    },
-    {
-      "status": "implemented",
-      "tests": [
-        "apps/frontend/tests/data-components.test.tsx",
-        "apps/frontend/tests/user-management.test.tsx"
-      ],
-      "id": "data.pagination",
-      "name": "Pagination",
-      "exportName": "Pagination",
-      "kind": "data",
-      "sourcePath": "apps/frontend/src/design-system/components/data-table.tsx",
-      "variants": [
-        "default"
-      ],
-      "states": [
-        "first",
-        "middle",
-        "last",
-        "empty"
-      ],
-      "usage": "分页范围、页码与每页条数控制。"
-    },
-    {
-      "status": "implemented",
-      "tests": [
-        "apps/frontend/tests/data-components.test.tsx",
-        "apps/frontend/tests/user-management.test.tsx"
-      ],
-      "id": "control.row-action-menu",
-      "name": "RowActionMenu",
-      "exportName": "RowActionMenu",
-      "kind": "control",
-      "sourcePath": "apps/frontend/src/design-system/components/row-action-menu.tsx",
-      "variants": [
-        "default"
-      ],
-      "states": [
-        "closed",
-        "open",
-        "disabled-action"
-      ],
-      "usage": "表格行操作菜单；支持键盘 Escape、外部点击和危险操作色。"
-    },
-    {
-      "status": "implemented",
-      "tests": [
-        "apps/frontend/tests/data-components.test.tsx",
-        "apps/frontend/tests/user-management.test.tsx"
-      ],
-      "id": "data.metric-card",
-      "name": "MetricCard",
-      "exportName": "MetricCard",
-      "kind": "data",
-      "sourcePath": "apps/frontend/src/design-system/components/metric-card.tsx",
-      "variants": [
-        "default",
-        "primary",
-        "information",
-        "success",
-        "warning",
-        "danger",
         "intelligence"
       ],
-      "states": [
-        "default",
-        "loading",
-        "with-icon"
-      ],
-      "usage": "统一统计卡：语义背景、边框、图标容器与文字强调色；7 种变体。"
+      "states": ["default", "dot"],
+      "tests": ["apps/frontend/tests/atelier-home.test.tsx"],
+      "usage": "Mineral pigment semantic status badge."
     },
     {
-      "status": "implemented",
-      "tests": [
-        "apps/frontend/tests/data-components.test.tsx",
-        "apps/frontend/tests/user-management.test.tsx"
-      ],
-      "id": "layout.drawer",
-      "name": "Drawer",
-      "exportName": "Drawer",
-      "kind": "layout",
-      "sourcePath": "apps/frontend/src/design-system/components/drawer.tsx",
-      "variants": [
-        "sm",
-        "md",
-        "lg"
-      ],
-      "states": [
-        "open",
-        "closed",
-        "with-footer"
-      ],
-      "usage": "右侧抽屉：焦点管理、Escape、遮罩关闭、滚动锁定。"
-    },
-    {
-      "status": "implemented",
-      "tests": [
-        "apps/frontend/tests/data-components.test.tsx",
-        "apps/frontend/tests/user-management.test.tsx"
-      ],
-      "id": "feedback.confirm-dialog",
-      "name": "ConfirmDialog",
-      "exportName": "ConfirmDialog",
-      "kind": "feedback",
-      "sourcePath": "apps/frontend/src/design-system/components/confirm-dialog.tsx",
-      "variants": [
-        "default",
-        "danger"
-      ],
-      "states": [
-        "open",
-        "loading"
-      ],
-      "usage": "统一风险确认弹窗，支持危险色与异步确认。"
-    },
-    {
-      "id": "layout.management-page",
-      "name": "ManagementPage",
-      "exportName": "ManagementPage",
-      "kind": "layout",
-      "sourcePath": "apps/frontend/src/design-system/components/management-page.tsx",
-      "status": "implemented",
-      "variants": [
-        "default"
-      ],
-      "states": [
-        "with-metrics",
-        "without-metrics"
-      ],
-      "tests": [
-        "apps/frontend/tests/data-components.test.tsx"
-      ],
-      "usage": "管理页统一骨架：模块下业务区标题/说明/主操作、MetricOverview 与数据工作区。"
-    },
-    {
-      "id": "data.metric-overview",
-      "name": "MetricOverview",
-      "exportName": "MetricOverview",
-      "kind": "data",
-      "sourcePath": "apps/frontend/src/design-system/components/metric-overview.tsx",
-      "status": "implemented",
-      "variants": [
-        "default"
-      ],
-      "states": [
-        "three-column",
-        "stacked"
-      ],
-      "tests": [
-        "apps/frontend/tests/data-components.test.tsx"
-      ],
-      "usage": "指标卡统一 3 列/响应式栅格。"
-    },
-    {
-      "id": "data.segmented-filter",
-      "name": "SegmentedFilter",
-      "exportName": "SegmentedFilter",
-      "kind": "data",
-      "sourcePath": "apps/frontend/src/design-system/components/segmented-filter.tsx",
-      "status": "implemented",
-      "variants": [
-        "default"
-      ],
-      "states": [
-        "selected",
-        "unselected",
-        "focus"
-      ],
-      "tests": [
-        "apps/frontend/tests/data-components.test.tsx"
-      ],
-      "usage": "单值分段筛选；支持 aria-pressed 键盘操作。"
-    },
-    {
-      "id": "data.role-badge-list",
-      "name": "RoleBadgeList",
-      "exportName": "RoleBadgeList",
-      "kind": "data",
-      "sourcePath": "apps/frontend/src/design-system/components/role-badge-list.tsx",
-      "status": "implemented",
-      "variants": [
-        "default"
-      ],
-      "states": [
-        "empty",
-        "single",
-        "overflow"
-      ],
-      "tests": [
-        "apps/frontend/tests/user-management.test.tsx"
-      ],
-      "usage": "后端角色名称标签；多角色溢出显示 +N，title/aria 提供完整名称。"
-    },
-    {
-      "id": "control.avatar",
-      "name": "Avatar",
-      "exportName": "Avatar",
-      "kind": "control",
-      "sourcePath": "apps/frontend/src/design-system/components/avatar.tsx",
-      "status": "implemented",
-      "variants": [
-        "sm",
-        "md"
-      ],
-      "states": [
-        "default"
-      ],
-      "tests": [
-        "apps/frontend/tests/data-components.test.tsx"
-      ],
-      "usage": "用户列表统一字母头像，圆形、主文字色、弱边界。"
-    },
-    {
-      "id": "feedback.tooltip",
-      "name": "Tooltip",
-      "exportName": "Tooltip",
-      "sourcePath": "apps/frontend/src/design-system/components/tooltip.tsx",
-      "status": "implemented",
-      "variants": [
-        "top",
-        "bottom"
-      ],
-      "states": [
-        "hidden",
-        "visible",
-        "focus"
-      ],
-      "tests": [
-        "apps/frontend/tests/tooltip.test.tsx"
-      ],
-      "usage": "轻量文本提示；侧栏折叠按钮等图标操作的 hover/focus 补充，不进入布局占位。",
-      "kind": "feedback"
-    },
-    {
-      "id": "feedback.status-page",
+      "id": "status-page",
       "name": "StatusPage",
       "exportName": "StatusPage",
       "kind": "feedback",
       "sourcePath": "apps/frontend/src/design-system/components/status-page.tsx",
       "status": "implemented",
-      "variants": [
-        "403",
-        "404",
-        "500",
-        "offline"
-      ],
-      "states": [
-        "default",
-        "with-action"
-      ],
-      "tests": [
-        "apps/frontend/tests/status-page.test.tsx"
-      ],
-      "usage": "全局状态页：403/404/500/offline 的统一语义、图标与恢复操作。"
+      "variants": ["403", "404", "500"],
+      "states": ["default"],
+      "tests": ["apps/frontend/tests/permission-guard.test.tsx"],
+      "usage": "Structured full-view error and permission status card."
+    },
+    {
+      "id": "surface",
+      "name": "Surface",
+      "exportName": "Surface",
+      "kind": "layout",
+      "sourcePath": "apps/frontend/src/design-system/components/surface.tsx",
+      "status": "implemented",
+      "variants": ["default", "subtle", "ink", "open"],
+      "states": ["default"],
+      "tests": ["apps/frontend/tests/atelier-home.test.tsx"],
+      "usage": "Porcelain, subtle linen, and matte carbon ink container surfaces."
+    },
+    {
+      "id": "toast",
+      "name": "ToastProvider",
+      "exportName": "ToastProvider",
+      "kind": "feedback",
+      "sourcePath": "apps/frontend/src/design-system/components/toast.tsx",
+      "status": "implemented",
+      "variants": ["default", "success", "error"],
+      "states": ["visible"],
+      "tests": ["apps/frontend/tests/atelier-home.test.tsx"],
+      "usage": "Transient status notification stack anchored to bottom right."
     }
   ],
   "layouts": [
     {
-      "id": "layout.auth",
-      "name": "AuthLayout",
-      "exportName": "AuthLayout",
-      "sourcePath": "apps/frontend/src/layouts/auth-layout/auth-layout.tsx",
-      "status": "implemented",
-      "variants": [
-        "desktop",
-        "mobile"
-      ],
-      "states": [
-        "dark",
-        "light",
-        "default"
-      ],
-      "tests": [
-        "apps/frontend/tests/login-page.test.tsx"
-      ],
-      "usage": "登录等认证页面使用的独立品牌/表单布局，不含业务导航；桌面 42/58，移动端单列；品牌区采用 Editorial 极简排版。"
-    },
-    {
-      "id": "layout.app-shell",
+      "id": "app-shell",
       "name": "AppShell",
       "exportName": "AppShell",
       "sourcePath": "apps/frontend/src/layouts/app-shell/app-shell.tsx",
       "status": "implemented",
-      "variants": [
-        "desktop",
-        "tablet",
-        "mobile"
-      ],
-      "states": [
-        "expanded",
-        "collapsed",
-        "dark",
-        "light",
-        "menu-open",
-        "context-panel"
-      ],
-      "tests": [
-        "apps/frontend/tests/app-shell.test.tsx"
-      ],
-      "usage": "登录后模块化工程工作空间：12px 内嵌边距、216/68px 深焦糖侧栏、60px 顶栏+轻量分隔线、面包屑、用户菜单与可选上下文面板；开发工具不进入正式导航。"
-    },
-    {
-      "id": "layout.module-tabs",
-      "name": "ModuleTabs",
-      "exportName": "ModuleTabs",
-      "sourcePath": "apps/frontend/src/layouts/app-shell/module-tabs.tsx",
-      "status": "implemented",
-      "variants": [
-        "default"
-      ],
-      "states": [
-        "single-page",
-        "multiple-pages",
-        "active"
-      ],
-      "tests": [
-        "apps/frontend/tests/app-shell.test.tsx"
-      ],
-      "usage": "主工作区顶部模块页签；按 Navigation Registry 与权限生成，仅一个页面高亮。"
-    },
-    {
-      "id": "layout.module-layout",
-      "name": "ModuleLayout",
-      "exportName": "ModuleLayout",
-      "sourcePath": "apps/frontend/src/layouts/app-shell/module-layout.tsx",
-      "status": "implemented",
-      "variants": [
-        "default"
-      ],
-      "states": [
-        "with-tabs"
-      ],
-      "tests": [
-        "apps/frontend/tests/app-shell.test.tsx"
-      ],
-      "usage": "模块页布局：ModuleTabs + 页面出口；模块页头由页面业务标题承载。"
-    },
-    {
-      "id": "layout.system-console",
-      "name": "SystemConsoleLayout",
-      "exportName": "SystemConsoleLayout",
-      "sourcePath": "apps/frontend/src/modules/platform/system-console-layout.tsx",
-      "status": "implemented",
-      "variants": [
-        "desktop",
-        "narrow"
-      ],
-      "states": [
-        "default",
-        "dark",
-        "light",
-        "permission-filtered"
-      ],
-      "tests": [
-        "apps/frontend/e2e/settings.spec.ts"
-      ],
-      "usage": "系统设置统一工作区：单 h1、顶部横向分类、七类真实平台能力、默认运行状态、CtrlK 分类搜索；按权限过滤。"
+      "variants": ["expanded", "collapsed", "mobile"],
+      "states": ["default", "offline"],
+      "tests": ["apps/frontend/tests/atelier-home.test.tsx"],
+      "usage": "VERIX Atelier inset floating left sidebar and top utility bar."
     }
   ]
 }

@@ -89,6 +89,14 @@ class Resource:
 
 
 @dataclass(frozen=True, slots=True)
+class ResourceTestResult:
+    ok: bool
+    status_code: int | None
+    latency_ms: int
+    detail: str
+
+
+@dataclass(frozen=True, slots=True)
 class Run:
     id: UUID
     business_number: str
@@ -140,6 +148,10 @@ class RunMissing(AiHubError):
 
 
 class NotPublished(AiHubError):
+    pass
+
+
+class ResourceConflict(AiHubError):
     pass
 
 

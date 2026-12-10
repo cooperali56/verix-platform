@@ -1,924 +1,597 @@
 import {
-  AlertCircle,
-  ArrowUpRight,
-  Check,
-  ChevronRight,
-  KeyRound,
-  Laptop,
-  LogOut,
-  Monitor,
-  Palette,
-  Shield,
-  ShieldCheck,
-  ShieldX,
-  UserRound,
-} from 'lucide-react'
-import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
-  useLayoutEffect,
   useMemo,
-  useRef,
   useState,
   type FormEvent,
 } from 'react'
-import { useBlocker, useSearchParams } from 'react-router-dom'
+import { KeyRound, LogOut, RotateCcw, Save } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
 
 import {
-  Alert,
   Button,
-  CommandPalette,
-  ConfirmDialog,
+  Dialog,
   EmptyState,
   ErrorState,
-  FormField,
   Input,
-  PasswordInput,
+  SegmentedControl,
   Skeleton,
   StatusBadge,
-  Surface,
   useTheme,
   useToast,
   type ThemePreference,
 } from '@/design-system'
 import { useAuth } from '@/modules/auth'
-import { isApiError } from '@/shared/api'
-import { useApiResource } from '@/shared/hooks/use-api-resource'
+import { isApiError, userMessage } from '@/shared/api/errors'
 import { formatShortTimestamp } from '@/shared/lib/date-time'
 import { useDocumentTitle } from '@/shared/lib/use-document-title'
-import { useShortcut } from '@/shared/lib/use-shortcut'
 
 import {
   changePassword,
-  getSharedProfile,
+  getProfile,
   listMyLogins,
   listSessions,
   revokeOtherSessions,
   revokeSession,
   updateProfile,
+  type LoginDetails,
   type Profile,
   type SessionDetails,
 } from './api'
 import styles from './account-settings-page.module.css'
 
-const SECTIONS = [
-  { id: 'profile', label: '个人资料', icon: UserRound, tone: 'information' },
-  { id: 'security', label: '账户安全', icon: KeyRound, tone: 'warning' },
-  { id: 'preferences', label: '界面偏好', icon: Palette, tone: 'intelligence' },
-  { id: 'sessions', label: '登录会话', icon: Laptop, tone: 'success' },
-  { id: 'access', label: '我的权限', icon: ShieldCheck, tone: 'information' },
+type AccountTab = 'profile' | 'security' | 'sessions' | 'preferences'
+
+const TAB_OPTIONS = [
+  { value: 'profile', label: '个人资料' },
+  { value: 'security', label: '密码与安全' },
+  { value: 'sessions', label: '登录会话' },
+  { value: 'preferences', label: '界面偏好' },
 ] as const
 
-type Section = (typeof SECTIONS)[number]['id']
+const VALID_TABS = new Set<AccountTab>([
+  'profile',
+  'security',
+  'sessions',
+  'preferences',
+])
 
-type StudioDraftContextValue = {
-  setDirty: (dirty: boolean) => void
-  registerDiscard: (discard: () => void) => void
+function groupPermissions(permissions: string[]) {
+  const buckets = [
+    {
+      name: 'AI 测试引擎',
+      count: permissions.filter((code) => code.startsWith('ai:')).length,
+      bar: styles.dotBerry ?? '',
+    },
+    {
+      name: '身份与权限',
+      count: permissions.filter(
+        (code) =>
+          code.startsWith('user:') ||
+          code.startsWith('role:') ||
+          code.startsWith('permission:'),
+      ).length,
+      bar: styles.dotVermilion ?? '',
+    },
+    {
+      name: '平台治理与任务',
+      count: permissions.filter(
+        (code) =>
+          code.startsWith('system:') ||
+          code.startsWith('config:') ||
+          code.startsWith('audit:') ||
+          code.startsWith('task:') ||
+          code.startsWith('frontend_asset:'),
+      ).length,
+      bar: styles.dotCobalt ?? '',
+    },
+    {
+      name: '项目管理',
+      count: permissions.filter((code) => code.startsWith('project:')).length,
+      bar: styles.dotViridian ?? '',
+    },
+  ]
+  return buckets.filter((item) => item.count > 0)
 }
 
-const StudioDraftContext = createContext<StudioDraftContextValue | null>(null)
+function ProfileFormCard({
+  profile,
+  onSaved,
+}: {
+  profile: Profile
+  onSaved: (updated: Profile) => void
+}) {
+  const { toast } = useToast()
+  const [displayName, setDisplayName] = useState(profile.display_name ?? '')
+  const [saving, setSaving] = useState(false)
 
-function useStudioDraft(dirty: boolean, discard: () => void) {
-  const context = useContext(StudioDraftContext)
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setSaving(true)
+    try {
+      const updated = await updateProfile(displayName.trim() || null)
+      onSaved(updated)
+      toast('个人资料已更新', 'success')
+    } catch (caught) {
+      toast(userMessage(caught, '更新个人资料失败。'), 'error')
+    } finally {
+      setSaving(false)
+    }
+  }
 
-  useEffect(() => {
-    if (!context) return
-    context.registerDiscard(discard)
-  }, [context, discard])
-
-  useEffect(() => {
-    if (!context) return
-    context.setDirty(dirty)
-    return () => context.setDirty(false)
-  }, [context, dirty])
+  return (
+    <div className={styles.card}>
+      <div className={styles.cardHead}>
+        <h2 className={styles.cardTitle}>基本资料</h2>
+      </div>
+      <form className={styles.cardBody} onSubmit={handleSubmit} noValidate>
+        <Input label="登录账号" value={profile.username} disabled />
+        <Input
+          label="显示名称"
+          value={displayName}
+          placeholder="输入显示名称"
+          maxLength={128}
+          disabled={saving}
+          onChange={(event) => setDisplayName(event.target.value)}
+        />
+        <div className={styles.formActions}>
+          <Button
+            type="submit"
+            variant="vermilion"
+            leadingIcon={Save}
+            loading={saving}
+          >
+            保存资料
+          </Button>
+        </div>
+      </form>
+    </div>
+  )
 }
 
 export function AccountSettingsPage() {
   useDocumentTitle('个人设置 · VERIX')
-  const [params, setParams] = useSearchParams()
-  const requested = params.get('section') as Section | null
-  const section: Section = SECTIONS.some((item) => item.id === requested)
-    ? requested!
-    : 'profile'
-  const [dirty, setDirty] = useState(false)
-  const [paletteOpen, setPaletteOpen] = useState(false)
-  const discardRef = useRef<() => void>(() => {})
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      dirty &&
-      (currentLocation.pathname !== nextLocation.pathname ||
-        currentLocation.search !== nextLocation.search),
-  )
-
-  useEffect(() => {
-    if (!dirty) return
-    function onBeforeUnload(event: BeforeUnloadEvent) {
-      event.preventDefault()
-      event.returnValue = ''
-    }
-    window.addEventListener('beforeunload', onBeforeUnload)
-    return () => window.removeEventListener('beforeunload', onBeforeUnload)
-  }, [dirty])
-
-  const registerDiscard = useCallback((discard: () => void) => {
-    discardRef.current = discard
-  }, [])
-  const contextValue = useMemo(
-    () => ({ setDirty, registerDiscard }),
-    [registerDiscard],
-  )
-
-  useLayoutEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (
-        !(event.metaKey || event.ctrlKey) ||
-        event.key.toLowerCase() !== 'k'
-      ) {
-        return
-      }
-      event.preventDefault()
-      setPaletteOpen(true)
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [])
-
-  function openSection(next: Section) {
-    if (next === section) return
-    setParams({ section: next })
-  }
-
-  function discardAndLeave() {
-    discardRef.current?.()
-    blocker.proceed?.()
-  }
-
-  return (
-    <StudioDraftContext.Provider value={contextValue}>
-      <div className={styles.page}>
-        <header className={styles.heading}>
-          <h1>个人设置</h1>
-        </header>
-
-        <div className={styles.workspace}>
-          <nav className={styles.local} aria-label="个人设置分类">
-            {SECTIONS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={styles.localButton}
-                data-active={section === item.id || undefined}
-                aria-current={section === item.id ? 'page' : undefined}
-                onClick={() => openSection(item.id)}
-              >
-                <span className={styles.localIcon} data-tone={item.tone}>
-                  <item.icon size={18} aria-hidden="true" />
-                </span>
-                <span>{item.label}</span>
-                <ChevronRight
-                  size={14}
-                  className={styles.localChevron}
-                  aria-hidden="true"
-                />
-              </button>
-            ))}
-          </nav>
-
-          <section className={styles.content} aria-label="个人设置内容">
-            {section === 'profile' ? (
-              <ProfileSection onOpenSection={openSection} />
-            ) : section === 'security' ? (
-              <SecuritySection />
-            ) : section === 'preferences' ? (
-              <PreferencesSection />
-            ) : section === 'sessions' ? (
-              <SessionsSection />
-            ) : (
-              <AccessSection />
-            )}
-          </section>
-        </div>
-      </div>
-
-      <CommandPalette
-        open={paletteOpen}
-        items={SECTIONS.map((item) => ({
-          id: item.id,
-          label: item.label,
-          to: `?section=${item.id}`,
-          icon: item.icon,
-          keywords: ['个人设置', item.label],
-        }))}
-        kicker=""
-        placeholder="搜索个人设置…"
-        onSelect={(item) => openSection(item.id as Section)}
-        onClose={() => setPaletteOpen(false)}
-      />
-
-      <ConfirmDialog
-        open={blocker.state === 'blocked'}
-        title="放弃未保存的修改？"
-        description="离开后，本次修改不会保留。"
-        confirmLabel="放弃修改"
-        cancelLabel="继续编辑"
-        tone="danger"
-        onConfirm={discardAndLeave}
-        onClose={() => blocker.reset?.()}
-      />
-    </StudioDraftContext.Provider>
-  )
-}
-
-function ProfileSection({
-  onOpenSection,
-}: {
-  onOpenSection: (section: Section) => void
-}) {
   const { state } = useAuth()
-  const user = state.status === 'authenticated' ? state.user : null
-  const profile = useApiResource(
-    `account-profile:${user?.id ?? 'anonymous'}`,
-    () => getSharedProfile(user?.id ?? ''),
-    Boolean(user),
-  )
-
-  if (profile.status === 'loading') {
-    return (
-      <Surface className={styles.panel}>
-        <div className={styles.panelBody}>
-          <Skeleton lines={6} />
-        </div>
-      </Surface>
-    )
-  }
-  if (profile.status === 'error') {
-    return (
-      <Surface className={styles.panel}>
-        <div className={styles.panelBody}>
-          <ErrorState
-            title="个人资料加载失败"
-            description={profile.error.message}
-            onRetry={profile.reload}
-          />
-        </div>
-      </Surface>
-    )
-  }
-  if (!user || !profile.data) {
-    return (
-      <EmptyState
-        size="compact"
-        icon={ShieldX}
-        title="无法读取当前账号"
-        description="请重新登录。"
-      />
-    )
-  }
-
-  return (
-    <ProfileForm
-      key={`${profile.data.username}:${profile.data.display_name ?? ''}`}
-      initialProfile={profile.data}
-      user={user}
-      onOpenSection={onOpenSection}
-    />
-  )
-}
-
-function ProfileForm({
-  initialProfile,
-  user,
-  onOpenSection,
-}: {
-  initialProfile: Profile
-  user: {
-    id: string
-    username: string
-    is_admin: boolean
-    permissions: string[]
-  }
-  onOpenSection: (section: Section) => void
-}) {
+  const { preference, setTheme } = useTheme()
   const { toast } = useToast()
-  const [profile, setProfile] = useState(initialProfile)
-  const [displayName, setDisplayName] = useState(profile.display_name ?? '')
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const formRef = useRef<HTMLFormElement>(null)
-  const dirty = displayName.trim() !== (profile.display_name ?? '')
-  const roleLabel = user.is_admin ? '超级管理员' : '成员'
+  const [searchParams, setSearchParams] = useSearchParams()
 
-  function discard() {
-    setDisplayName(profile.display_name ?? '')
-    setError(null)
-  }
+  const authUser = state.status === 'authenticated' ? state.user : null
 
-  useStudioDraft(dirty, discard)
+  const rawTab = searchParams.get('tab') as AccountTab | null
+  const activeTab: AccountTab =
+    rawTab && VALID_TABS.has(rawTab) ? rawTab : 'profile'
 
-  useShortcut('s', () => {
-    if (dirty && !saving) formRef.current?.requestSubmit()
-  })
+  const [profile, setProfile] = useState<Profile | null>(null)
+  const [sessions, setSessions] = useState<SessionDetails[]>([])
+  const [logins, setLogins] = useState<LoginDetails[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<{
+    message: string
+    requestId?: string
+  } | null>(null)
+  const [tick, setTick] = useState(0)
 
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (saving) return
-    const next = displayName.trim()
-    if (next.length > 100) {
-      setError('显示名称不能超过 100 个字符。')
-      return
-    }
-    setSaving(true)
-    setError(null)
-    try {
-      const saved = await updateProfile(next || null)
-      window.dispatchEvent(
-        new CustomEvent('verix:profile-updated', { detail: saved }),
-      )
-      setProfile(saved)
-      setDisplayName(saved.display_name ?? '')
-      toast({ tone: 'success', title: '个人资料已保存' })
-    } catch (caught) {
-      setError(isApiError(caught) ? caught.message : '个人资料保存失败。')
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  return (
-    <div className={styles.stack}>
-      <Surface className={styles.identity}>
-        <div className={styles.person}>
-          <span className={styles.avatar} aria-hidden="true">
-            {profile.username.slice(0, 1).toUpperCase() || 'O'}
-          </span>
-          <div className={styles.identityCopy}>
-            <h2>{profile.display_name || profile.username}</h2>
-            <span className={styles.mono}>{user.id}</span>
-            <div className={styles.chips}>
-              <StatusBadge tone="success">当前账号</StatusBadge>
-              <StatusBadge tone={user.is_admin ? 'intelligence' : 'neutral'}>
-                {roleLabel}
-              </StatusBadge>
-            </div>
-          </div>
-        </div>
-        <button
-          type="button"
-          className={styles.permissionLink}
-          onClick={() => onOpenSection('access')}
-        >
-          <KeyRound size={16} aria-hidden="true" />
-          我的权限
-          <ArrowUpRight size={14} aria-hidden="true" />
-        </button>
-      </Surface>
-
-      <Surface className={styles.panel}>
-        <div className={styles.panelHead}>
-          <h2>基本信息</h2>
-        </div>
-        <form ref={formRef} className={styles.form} onSubmit={save} noValidate>
-          <div className={styles.panelBody}>
-            <div className={styles.formGrid}>
-              <FormField
-                id="display-name"
-                label="显示名称"
-                hint="留空时显示登录名。"
-              >
-                <Input
-                  value={displayName}
-                  onChange={(event) => {
-                    setDisplayName(event.target.value)
-                    setError(null)
-                  }}
-                  maxLength={100}
-                  autoComplete="name"
-                  disabled={saving}
-                />
-              </FormField>
-              <FormField id="username" label="用户名">
-                <Input value={profile.username} readOnly />
-              </FormField>
-              <FormField id="user-id" label="用户编号">
-                <Input value={user.id} readOnly />
-              </FormField>
-              <FormField id="account-type" label="账号类型">
-                <Input value={roleLabel} readOnly />
-              </FormField>
-            </div>
-            {error ? (
-              <Alert tone="danger" title="保存失败" description={error} />
-            ) : null}
-          </div>
-          <div className={styles.formFoot}>
-            {dirty ? (
-              <span className={styles.dirty}>
-                <AlertCircle size={14} aria-hidden="true" />
-                未保存修改
-              </span>
-            ) : (
-              <span />
-            )}
-            <div className={styles.actions}>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={discard}
-                disabled={!dirty || saving}
-              >
-                重置
-              </Button>
-              <Button
-                type="submit"
-                size="sm"
-                loading={saving}
-                disabled={!dirty}
-              >
-                保存修改
-              </Button>
-            </div>
-          </div>
-        </form>
-      </Surface>
-
-      <div className={styles.quickGrid}>
-        <button
-          type="button"
-          className={styles.quick}
-          onClick={() => onOpenSection('security')}
-        >
-          <span className={styles.quickLeft}>
-            <span className={styles.symbol} data-tone="warning">
-              <Shield size={18} aria-hidden="true" />
-            </span>
-            <span>
-              <strong>账户安全</strong>
-              <span className={styles.quickHint}>修改密码</span>
-            </span>
-          </span>
-          <ChevronRight size={16} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className={styles.quick}
-          onClick={() => onOpenSection('sessions')}
-        >
-          <span className={styles.quickLeft}>
-            <span className={styles.symbol} data-tone="success">
-              <Monitor size={18} aria-hidden="true" />
-            </span>
-            <span>
-              <strong>登录会话</strong>
-              <span className={styles.quickHint}>查看与撤销活动会话</span>
-            </span>
-          </span>
-          <ChevronRight size={16} aria-hidden="true" />
-        </button>
-      </div>
-    </div>
-  )
-}
-
-function SecuritySection() {
-  const { toast } = useToast()
+  // Change password form state
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
-  const [errors, setErrors] = useState<{
-    current?: string
-    next?: string
-    confirm?: string
-  }>({})
-  const [saving, setSaving] = useState(false)
-  const [confirming, setConfirming] = useState(false)
-  const [formError, setFormError] = useState<string | null>(null)
-  const formRef = useRef<HTMLFormElement>(null)
-  const dirty = Boolean(currentPassword || newPassword || confirmPassword)
+  const [passError, setPassError] = useState<string | null>(null)
+  const [passSaving, setPassSaving] = useState(false)
 
-  function discard() {
-    setCurrentPassword('')
-    setNewPassword('')
-    setConfirmPassword('')
-    setErrors({})
-    setFormError(null)
-  }
+  // Session actions
+  const [busySessionId, setBusySessionId] = useState<string | null>(null)
+  const [revokeAllOpen, setRevokeAllOpen] = useState(false)
+  const [revokingAll, setRevokingAll] = useState(false)
 
-  useStudioDraft(dirty, discard)
+  const reload = useCallback(() => {
+    setTick((current) => current + 1)
+  }, [])
 
-  useShortcut('s', () => {
-    if (dirty && !saving && !confirming) formRef.current?.requestSubmit()
-  })
-
-  function validate() {
-    const nextErrors: typeof errors = {}
-    if (!currentPassword) nextErrors.current = '请输入当前密码。'
-    if (newPassword.length < 15) nextErrors.next = '新密码至少 15 个字符。'
-    else if (newPassword.length > 1024)
-      nextErrors.next = '新密码不能超过 1024 个字符。'
-    if (!confirmPassword) nextErrors.confirm = '请再次输入新密码。'
-    else if (confirmPassword !== newPassword)
-      nextErrors.confirm = '两次输入的新密码不一致。'
-    setErrors(nextErrors)
-    if (Object.keys(nextErrors).length > 0) {
-      const first = nextErrors.current
-        ? 'current-password'
-        : nextErrors.next
-          ? 'new-password'
-          : 'confirm-password'
-      document.getElementById(first)?.focus()
-      return false
-    }
-    return true
-  }
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (saving) return
-    setFormError(null)
-    if (!validate()) return
-    setConfirming(true)
-  }
-
-  async function performChange() {
-    if (saving) return
-    setSaving(true)
-    setFormError(null)
-    try {
-      await changePassword({ currentPassword, newPassword })
-      discard()
-      setConfirming(false)
-      toast({
-        tone: 'success',
-        title: '密码已更新',
-        description: '其他会话已按既有安全策略处理。',
+  useEffect(() => {
+    const controller = new AbortController()
+    Promise.all([
+      getProfile(controller.signal),
+      listSessions(controller.signal).catch(() => []),
+      listMyLogins(controller.signal).catch(() => []),
+    ])
+      .then(([prof, sess, hist]) => {
+        setProfile(prof)
+        setSessions(sess)
+        setLogins(hist)
+        setError(null)
+        setLoading(false)
       })
-    } catch (caught) {
-      setConfirming(false)
-      const message =
-        isApiError(caught) && caught.status === 400
-          ? '当前密码不正确，或新密码不符合要求。'
-          : isApiError(caught)
-            ? caught.message
-            : '密码修改失败。'
-      setFormError(message)
-      setErrors({ current: message })
-      document.getElementById('current-password')?.focus()
-    } finally {
-      setSaving(false)
-    }
-  }
+      .catch((caught: unknown) => {
+        if (controller.signal.aborted) return
+        setError({
+          message: userMessage(caught, '无法加载账号信息。'),
+          requestId: isApiError(caught) ? caught.requestId : undefined,
+        })
+        setLoading(false)
+      })
+    return () => controller.abort()
+  }, [tick])
 
-  const lengthOk = newPassword.length >= 15 && newPassword.length <= 1024
-
-  return (
-    <div className={styles.stack}>
-      <Surface className={styles.panel}>
-        <div className={styles.panelHead}>
-          <h2>修改密码</h2>
-          <span className={styles.symbol} data-tone="warning">
-            <KeyRound size={18} aria-hidden="true" />
-          </span>
-        </div>
-        <form ref={formRef} className={styles.form} onSubmit={submit}>
-          <div className={styles.panelBody}>
-            <div className={styles.passwordGrid}>
-              <FormField
-                id="current-password"
-                label="当前密码"
-                required
-                error={errors.current}
-              >
-                <PasswordInput
-                  value={currentPassword}
-                  onChange={(event) => {
-                    setCurrentPassword(event.target.value)
-                    setErrors((value) => ({ ...value, current: undefined }))
-                    setFormError(null)
-                  }}
-                  autoComplete="current-password"
-                  disabled={saving}
-                />
-              </FormField>
-              <div className={styles.passwordPair}>
-                <FormField
-                  id="new-password"
-                  label="新密码"
-                  required
-                  error={errors.next}
-                  hint="至少 15 个字符，最多 1024 个字符。"
-                >
-                  <PasswordInput
-                    value={newPassword}
-                    onChange={(event) => {
-                      setNewPassword(event.target.value)
-                      setErrors((value) => ({ ...value, next: undefined }))
-                      setFormError(null)
-                    }}
-                    autoComplete="new-password"
-                    maxLength={1024}
-                    disabled={saving}
-                  />
-                </FormField>
-                <FormField
-                  id="confirm-password"
-                  label="确认新密码"
-                  required
-                  error={errors.confirm}
-                >
-                  <PasswordInput
-                    value={confirmPassword}
-                    onChange={(event) => {
-                      setConfirmPassword(event.target.value)
-                      setErrors((value) => ({ ...value, confirm: undefined }))
-                      setFormError(null)
-                    }}
-                    autoComplete="new-password"
-                    maxLength={1024}
-                    disabled={saving}
-                  />
-                </FormField>
-              </div>
-              <div className={styles.rules}>
-                <span className={styles.rule} data-ok={lengthOk || undefined}>
-                  {lengthOk ? <Check size={13} aria-hidden="true" /> : null}
-                  15–1024 个字符
-                </span>
-                <span className={styles.ruleHint}>
-                  密码仅用于本次提交，不会保存在本地。
-                </span>
-              </div>
-              {formError ? (
-                <Alert
-                  tone="danger"
-                  title="无法修改密码"
-                  description={formError}
-                />
-              ) : null}
-            </div>
-          </div>
-          <div className={styles.formFoot}>
-            {dirty ? (
-              <span className={styles.dirty}>
-                <AlertCircle size={14} aria-hidden="true" />
-                未保存修改
-              </span>
-            ) : (
-              <span />
-            )}
-            <div className={styles.actions}>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={discard}
-                disabled={!dirty || saving}
-              >
-                重置
-              </Button>
-              <Button
-                type="submit"
-                size="sm"
-                loading={saving}
-                disabled={!dirty}
-              >
-                更新密码
-              </Button>
-            </div>
-          </div>
-        </form>
-      </Surface>
-
-      <ConfirmDialog
-        open={confirming}
-        title="确认修改密码？"
-        description="修改后，其他会话可能按现有安全策略失效；当前会话保持登录。"
-        confirmLabel="确认修改"
-        cancelLabel="取消"
-        loading={saving}
-        tone="default"
-        onConfirm={() => void performChange()}
-        onClose={() => {
-          if (!saving) setConfirming(false)
-        }}
-      />
-    </div>
+  const domainBuckets = useMemo(
+    () => groupPermissions(authUser?.permissions ?? []),
+    [authUser?.permissions],
   )
-}
 
-function PreferencesSection() {
-  const { preference, setTheme, previewTheme, clearPreview } = useTheme()
-  const { toast } = useToast()
-  const [draft, setDraft] = useState<ThemePreference>(preference)
-  const dirty = draft !== preference
-  const formRef = useRef<HTMLFormElement>(null)
+  const totalPermissions = authUser?.permissions.length ?? 0
+  const maxBucket = Math.max(1, ...domainBuckets.map((item) => item.count))
+  const otherSessions = sessions.filter((item) => !item.current)
+  const displayName =
+    profile?.display_name || profile?.username || authUser?.username || ''
+  const avatarChar = (displayName || 'VX').slice(0, 1).toUpperCase()
+  const lastLoginAt = logins[0]
+    ? formatShortTimestamp(logins[0].occurred_at)
+    : '—'
 
-  function discard() {
-    setDraft(preference)
-    clearPreview()
-  }
-
-  useStudioDraft(dirty, discard)
-
-  useShortcut('s', () => {
-    if (dirty) formRef.current?.requestSubmit()
-  })
-
-  useEffect(() => () => clearPreview(), [clearPreview])
-
-  function preview(next: ThemePreference) {
-    setDraft(next)
-    previewTheme(next)
-  }
-
-  function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!dirty) return
-    setTheme(draft)
-    toast({
-      tone: 'success',
-      title: '界面偏好已保存',
-      description:
-        draft === 'system'
-          ? '已跟随系统外观。'
-          : draft === 'platform'
-            ? '已恢复跟随平台默认主题。'
-            : undefined,
+  function handleTabChange(next: AccountTab) {
+    setSearchParams((prev) => {
+      const updated = new URLSearchParams(prev)
+      updated.set('tab', next)
+      return updated
     })
   }
 
-  const options: Array<{ value: ThemePreference; label: string }> = [
-    { value: 'platform', label: '跟随平台' },
-    { value: 'dark', label: '深色' },
-    { value: 'light', label: '浅色' },
-    { value: 'system', label: '跟随系统' },
-  ]
-
-  return (
-    <form ref={formRef} className={styles.stack} onSubmit={save}>
-      <Surface className={styles.panel}>
-        <div className={styles.panelHead}>
-          <h2>主题</h2>
-          <span className={styles.symbol} data-tone="intelligence">
-            <Palette size={18} aria-hidden="true" />
-          </span>
-        </div>
-        <div className={styles.panelBody}>
-          <div className={styles.themeGrid}>
-            {options.map((option) => {
-              const selected = draft === option.value
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  className={styles.themeChoice}
-                  aria-pressed={selected}
-                  onClick={() => preview(option.value)}
-                >
-                  <span
-                    className={styles.themeThumb}
-                    data-theme-preview={option.value}
-                    aria-hidden="true"
-                  >
-                    <span className={styles.themeNav} />
-                    <span className={styles.themeMain}>
-                      <i />
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                  </span>
-                  <span className={styles.themeLabel}>
-                    {option.label}
-                    {selected ? <Check size={14} aria-hidden="true" /> : null}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-          <p className={styles.muted}>主题偏好保存在当前浏览器。</p>
-        </div>
-        <div className={styles.formFoot}>
-          {dirty ? (
-            <span className={styles.dirty}>
-              <AlertCircle size={14} aria-hidden="true" />
-              未保存修改
-            </span>
-          ) : (
-            <span />
-          )}
-          <div className={styles.actions}>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={discard}
-              disabled={!dirty}
-            >
-              重置
-            </Button>
-            <Button type="submit" size="sm" disabled={!dirty}>
-              保存修改
-            </Button>
-          </div>
-        </div>
-      </Surface>
-    </form>
-  )
-}
-
-function SessionsSection() {
-  const { toast } = useToast()
-  const sessions = useApiResource('account-sessions', listSessions)
-  const logins = useApiResource('account-logins', listMyLogins)
-  const [revoke, setRevoke] = useState<SessionDetails | 'all' | null>(null)
-  const [loading, setLoading] = useState(false)
-  const rows = sessions.data ?? []
-  const hasOther = rows.some((session) => !session.current)
-
-  async function confirmRevoke() {
-    if (!revoke) return
-    setLoading(true)
+  async function handlePasswordSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!currentPassword) {
+      setPassError('请输入当前密码。')
+      return
+    }
+    if (newPassword.length < 15) {
+      setPassError('新密码至少需要 15 位。')
+      return
+    }
+    if (newPassword !== confirmPassword) {
+      setPassError('两次输入的新密码不一致。')
+      return
+    }
+    setPassError(null)
+    setPassSaving(true)
     try {
-      if (revoke === 'all') await revokeOtherSessions()
-      else await revokeSession(revoke.id)
-      setRevoke(null)
-      sessions.reload()
-      toast({ tone: 'success', title: '会话已撤销' })
+      await changePassword({ currentPassword, newPassword })
+      setCurrentPassword('')
+      setNewPassword('')
+      setConfirmPassword('')
+      toast('密码已更新', 'success')
     } catch (caught) {
-      toast({
-        tone: 'danger',
-        title: '撤销失败',
-        description: isApiError(caught) ? caught.message : '请稍后重试。',
-      })
+      const msg = userMessage(caught, '更新密码失败，请检查当前密码。')
+      setPassError(msg)
+      toast(msg, 'error')
     } finally {
-      setLoading(false)
+      setPassSaving(false)
     }
   }
 
+  async function handleRevokeSession(id: string) {
+    setBusySessionId(id)
+    try {
+      await revokeSession(id)
+      toast('已下线目标会话', 'success')
+      reload()
+    } catch (caught) {
+      toast(userMessage(caught, '下线会话失败。'), 'error')
+    } finally {
+      setBusySessionId(null)
+    }
+  }
+
+  async function handleRevokeOthers() {
+    setRevokingAll(true)
+    try {
+      await revokeOtherSessions()
+      setRevokeAllOpen(false)
+      toast('已下线其余全部会话', 'success')
+      reload()
+    } catch (caught) {
+      toast(userMessage(caught, '批量下线失败。'), 'error')
+    } finally {
+      setRevokingAll(false)
+    }
+  }
+
+  function applyTheme(next: ThemePreference) {
+    setTheme(next)
+    toast(
+      next === 'platform' ? '已恢复平台默认主题' : '外观偏好已更新',
+      'success',
+    )
+  }
+
+  const passStrengthPct = Math.min(
+    100,
+    Math.round((newPassword.length / 15) * 100),
+  )
+  const passStrong = newPassword.length >= 15
+
   return (
-    <div className={styles.stack}>
-      <Surface className={styles.panel}>
-        <div className={styles.panelHead}>
-          <div>
-            <h2>登录会话</h2>
-            <span className={styles.panelMeta}>{rows.length} 个会话</span>
+    <div className={styles.page}>
+      <section className={styles.banner} aria-label="当前账号概览">
+        <div className={styles.bannerInner}>
+          <div className={styles.bannerLeft}>
+            <span className={styles.avatarXl} aria-hidden="true">
+              {avatarChar}
+            </span>
+            <div>
+              <div className={styles.bannerNameRow}>
+                <h1 className={styles.bannerName}>
+                  {displayName || '个人设置'}
+                </h1>
+                <span className={styles.inkBadge}>
+                  {authUser?.is_admin ? '平台管理员' : '成员账号'}
+                </span>
+              </div>
+              <div className={styles.bannerHandle}>
+                @{profile?.username ?? authUser?.username ?? '—'}
+                {authUser?.id ? ` · ${authUser.id.slice(0, 18)}` : ''}
+              </div>
+            </div>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            leadingIcon={LogOut}
-            onClick={() => setRevoke('all')}
-            disabled={!hasOther || sessions.status !== 'success'}
-          >
-            退出其他会话
-          </Button>
+
+          <div className={styles.bannerMetrics}>
+            <div className={styles.bannerStat}>
+              <div className={styles.bannerStatKey}>已授权限</div>
+              <div className={styles.bannerStatVal}>{totalPermissions}</div>
+            </div>
+            <div className={styles.bannerStat}>
+              <div className={styles.bannerStatKey}>活跃会话</div>
+              <div className={styles.bannerStatVal}>{sessions.length}</div>
+            </div>
+            <div className={styles.bannerStat}>
+              <div className={styles.bannerStatKey}>最近登录</div>
+              <div
+                className={`${styles.bannerStatVal} ${styles.bannerStatValCompact}`}
+              >
+                {lastLoginAt}
+              </div>
+            </div>
+          </div>
         </div>
-        <div className={styles.panelBody}>
-          {sessions.status === 'loading' ? (
-            <Skeleton lines={4} />
-          ) : sessions.status === 'error' ? (
+
+        <div className={styles.pigmentStrip} aria-hidden="true">
+          <span className={styles.dotVermilion} />
+          <span className={styles.dotCobalt} />
+          <span className={styles.dotViridian} />
+          <span className={styles.dotMarigold} />
+          <span className={styles.dotBerry} />
+        </div>
+      </section>
+
+      <SegmentedControl
+        options={TAB_OPTIONS}
+        value={activeTab}
+        onChange={handleTabChange}
+        ariaLabel="个人设置分区"
+      />
+
+      {error ? (
+        <div className={styles.card}>
+          <div className={styles.cardBody}>
             <ErrorState
-              title="会话加载失败"
-              description={sessions.error.message}
-              onRetry={sessions.reload}
+              title={error.message}
+              requestId={error.requestId}
+              onRetry={() => {
+                setLoading(true)
+                reload()
+              }}
             />
-          ) : rows.length === 0 ? (
-            <EmptyState
-              size="compact"
-              icon={Laptop}
-              title="暂无会话记录"
-              description="当前没有可展示的活动会话。"
+          </div>
+        </div>
+      ) : loading ? (
+        <div className={styles.card}>
+          <div className={styles.cardBody}>
+            <Skeleton lines={5} />
+          </div>
+        </div>
+      ) : activeTab === 'profile' ? (
+        <div className={styles.grid2}>
+          {profile ? (
+            <ProfileFormCard
+              key={`${profile.username}-${profile.display_name ?? ''}`}
+              profile={profile}
+              onSaved={(updated) => setProfile(updated)}
             />
+          ) : null}
+
+          <div className={styles.card}>
+            <div className={styles.cardHead}>
+              <h2 className={styles.cardTitle}>当前权限范围</h2>
+              <StatusBadge tone="success" dot>
+                {totalPermissions} 项生效
+              </StatusBadge>
+            </div>
+            <div className={styles.cardBody}>
+              {domainBuckets.length === 0 ? (
+                <EmptyState title="暂无已分配权限" size="compact" />
+              ) : (
+                domainBuckets.map((bucket) => (
+                  <div key={bucket.name} className={styles.domainRow}>
+                    <div className={styles.domainTop}>
+                      <span className={styles.domainLabel}>
+                        <span className={`${styles.dot} ${bucket.bar}`} />
+                        {bucket.name}
+                      </span>
+                      <span className={styles.mono}>{bucket.count} 项</span>
+                    </div>
+                    <div className={styles.track}>
+                      <div
+                        className={`${styles.fill} ${bucket.bar}`}
+                        style={{
+                          width: `${Math.round((bucket.count / maxBucket) * 100)}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      ) : activeTab === 'security' ? (
+        <div className={styles.grid2}>
+          <div className={styles.card}>
+            <div className={styles.cardHead}>
+              <h2 className={styles.cardTitle}>修改密码</h2>
+            </div>
+            <form
+              className={styles.cardBody}
+              onSubmit={handlePasswordSubmit}
+              noValidate
+            >
+              {passError ? (
+                <div className={styles.errorBox} role="alert">
+                  {passError}
+                </div>
+              ) : null}
+              <Input
+                label="当前密码"
+                type="password"
+                passwordToggle
+                autoComplete="current-password"
+                value={currentPassword}
+                disabled={passSaving}
+                onChange={(event) => setCurrentPassword(event.target.value)}
+              />
+              <Input
+                label="新密码（至少 15 位）"
+                type="password"
+                passwordToggle
+                autoComplete="new-password"
+                value={newPassword}
+                disabled={passSaving}
+                onChange={(event) => setNewPassword(event.target.value)}
+              />
+              <div className={styles.strengthRow}>
+                <div className={`${styles.track} ${styles.strengthTrack}`}>
+                  <div
+                    className={`${styles.fill} ${passStrong ? styles.dotViridian : styles.dotMarigold}`}
+                    style={{ width: `${passStrengthPct}%` }}
+                  />
+                </div>
+                <span
+                  className={[styles.mono, passStrong ? styles.strengthOk : '']
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  {newPassword.length} / 15
+                </span>
+              </div>
+              <Input
+                label="确认新密码"
+                type="password"
+                passwordToggle
+                autoComplete="new-password"
+                value={confirmPassword}
+                disabled={passSaving}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+              />
+              <div className={styles.formActions}>
+                <Button
+                  type="submit"
+                  variant="vermilion"
+                  leadingIcon={KeyRound}
+                  loading={passSaving}
+                >
+                  更新密码
+                </Button>
+              </div>
+            </form>
+          </div>
+
+          <div className={styles.card}>
+            <div className={styles.cardHead}>
+              <h2 className={styles.cardTitle}>本人最近登录</h2>
+            </div>
+            <div className={styles.cardBody}>
+              {logins.length === 0 ? (
+                <EmptyState title="暂无登录记录" size="compact" />
+              ) : (
+                <div className={styles.timeline}>
+                  {logins.slice(0, 10).map((entry) => (
+                    <div key={entry.occurred_at} className={styles.loginRow}>
+                      <span>{formatShortTimestamp(entry.occurred_at)}</span>
+                      <StatusBadge
+                        tone={entry.success ? 'success' : 'failure'}
+                        dot
+                      >
+                        {entry.success ? '成功' : '失败'}
+                      </StatusBadge>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : activeTab === 'sessions' ? (
+        <div className={styles.card}>
+          <div className={styles.cardHead}>
+            <div className={styles.cardHeadLeft}>
+              <h2 className={styles.cardTitle}>活跃登录会话</h2>
+              <StatusBadge tone="success" dot>
+                {sessions.length} 个会话
+              </StatusBadge>
+            </div>
+            {otherSessions.length > 0 ? (
+              <Button
+                variant="danger"
+                size="sm"
+                leadingIcon={LogOut}
+                onClick={() => setRevokeAllOpen(true)}
+              >
+                下线其余 {otherSessions.length} 个会话
+              </Button>
+            ) : null}
+          </div>
+
+          {sessions.length === 0 ? (
+            <div className={styles.cardBody}>
+              <EmptyState title="暂无活跃会话" size="compact" />
+            </div>
           ) : (
-            <div className={styles.sessionList}>
-              {rows.map((session) => (
-                <div className={styles.sessionRow} key={session.id}>
+            <div>
+              {sessions.map((session) => (
+                <div key={session.id} className={styles.sessionRow}>
                   <span
-                    className={styles.symbol}
-                    data-tone={session.current ? 'success' : 'information'}
-                  >
-                    <Monitor size={17} aria-hidden="true" />
-                  </span>
-                  <div className={styles.sessionCopy}>
-                    <strong>{session.current ? '当前会话' : '其他会话'}</strong>
-                    <span className={styles.sessionMeta}>
-                      {session.id.slice(0, 8)} ·{' '}
-                      {formatShortTimestamp(session.created_at)} 创建 ·{' '}
-                      {formatShortTimestamp(session.expires_at)} 过期
-                    </span>
+                    className={[
+                      styles.sessionSpine,
+                      session.current ? styles.sessionSpineCurrent : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <div className={styles.sessionIdRow}>
+                      <span className={styles.sessionId}>
+                        {session.id.slice(0, 13)}
+                      </span>
+                      <StatusBadge
+                        tone={session.current ? 'success' : 'neutral'}
+                        dot
+                      >
+                        {session.current ? '当前会话' : '其他设备'}
+                      </StatusBadge>
+                    </div>
+                    <div className={styles.sessionMeta}>
+                      签发 {formatShortTimestamp(session.created_at)} · 过期{' '}
+                      {formatShortTimestamp(session.expires_at)}
+                    </div>
                   </div>
                   {session.current ? (
-                    <StatusBadge tone="success">当前设备</StatusBadge>
+                    <span className={styles.mono}>使用中</span>
                   ) : (
                     <Button
                       variant="secondary"
                       size="sm"
-                      onClick={() => setRevoke(session)}
+                      loading={busySessionId === session.id}
+                      onClick={() => void handleRevokeSession(session.id)}
                     >
-                      退出
+                      下线
                     </Button>
                   )}
                 </div>
@@ -926,225 +599,156 @@ function SessionsSection() {
             </div>
           )}
         </div>
-      </Surface>
-
-      <Surface className={styles.panel}>
-        <div className={styles.panelHead}>
-          <div>
-            <h2>登录记录</h2>
-            <span className={styles.panelMeta}>当前账号最近结果</span>
+      ) : (
+        <div className={styles.card}>
+          <div className={styles.cardHead}>
+            <h2 className={styles.cardTitle}>外观主题</h2>
+            <Button
+              variant="secondary"
+              size="sm"
+              leadingIcon={RotateCcw}
+              onClick={() => applyTheme('platform')}
+            >
+              恢复平台默认
+            </Button>
           </div>
-        </div>
-        <div className={styles.panelBody}>
-          {logins.status === 'loading' ? (
-            <Skeleton lines={3} />
-          ) : logins.status === 'error' ? (
-            <ErrorState
-              title="登录记录加载失败"
-              description={logins.error.message}
-              onRetry={logins.reload}
-            />
-          ) : (logins.data ?? []).length === 0 ? (
-            <EmptyState
-              size="compact"
-              icon={Laptop}
-              title="暂无登录记录"
-              description="尚无记录可展示。"
-            />
-          ) : (
-            <ul className={styles.loginList}>
-              {(logins.data ?? []).slice(0, 10).map((item, index) => (
-                <li key={`${item.occurred_at}-${index}`}>
-                  <span>{formatShortTimestamp(item.occurred_at)}</span>
-                  <StatusBadge tone={item.success ? 'success' : 'failure'}>
-                    {item.success ? '成功' : '失败'}
-                  </StatusBadge>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </Surface>
+          <div className={styles.cardBody}>
+            <div className={styles.themeGrid}>
+              <button
+                type="button"
+                className={[
+                  styles.themeCard,
+                  preference === 'light' ? styles.themeCardSelected : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                onClick={() => applyTheme('light')}
+              >
+                <div
+                  className={`${styles.miniCanvas} ${styles.miniLight}`}
+                  aria-hidden="true"
+                >
+                  <div className={styles.miniRailLight}>
+                    <span className={styles.miniBarAccent} />
+                    <span className={styles.miniBarMuted} />
+                    <span className={styles.miniBarMuted} />
+                  </div>
+                  <div className={styles.miniBody}>
+                    <div className={styles.miniInkBox} />
+                    <div className={styles.miniSurface} />
+                  </div>
+                </div>
+                <div className={styles.themeLabelRow}>
+                  <span>浅色暖瓷</span>
+                  {preference === 'light' ? (
+                    <StatusBadge tone="success" dot>
+                      当前
+                    </StatusBadge>
+                  ) : null}
+                </div>
+              </button>
 
-      <ConfirmDialog
-        open={Boolean(revoke)}
-        title="撤销登录会话"
-        description={
-          revoke === 'all'
-            ? '将撤销除当前会话外的所有活动会话；当前设备保持登录。'
-            : `将撤销会话 ${typeof revoke === 'object' && revoke ? revoke.id.slice(0, 8) : ''}。`
-        }
-        confirmLabel="撤销"
-        loading={loading}
-        onClose={() => {
-          if (!loading) setRevoke(null)
-        }}
-        onConfirm={() => void confirmRevoke()}
-      />
-    </div>
-  )
-}
+              <button
+                type="button"
+                className={[
+                  styles.themeCard,
+                  preference === 'dark' ? styles.themeCardSelected : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                onClick={() => applyTheme('dark')}
+              >
+                <div
+                  className={`${styles.miniCanvas} ${styles.miniDark}`}
+                  aria-hidden="true"
+                >
+                  <div className={styles.miniRailDark}>
+                    <span className={styles.miniBarAccent} />
+                    <span className={styles.miniBarMuted} />
+                    <span className={styles.miniBarMuted} />
+                  </div>
+                  <div className={styles.miniBody}>
+                    <div className={styles.miniInkElev} />
+                    <div className={styles.miniSurfaceDark} />
+                  </div>
+                </div>
+                <div className={styles.themeLabelRow}>
+                  <span>碳墨暗色</span>
+                  {preference === 'dark' ? (
+                    <StatusBadge tone="success" dot>
+                      当前
+                    </StatusBadge>
+                  ) : null}
+                </div>
+              </button>
 
-const PERMISSION_MODULES = [
-  { prefix: 'user:', label: '用户', tone: 'information' },
-  { prefix: 'role:', label: '角色', tone: 'intelligence' },
-  { prefix: 'permission:', label: '权限', tone: 'intelligence' },
-  { prefix: 'system:', label: '系统设置', tone: 'success' },
-  { prefix: 'audit:', label: '审计', tone: 'warning' },
-  { prefix: 'task:', label: '任务', tone: 'success' },
-  { prefix: 'project:', label: '项目', tone: 'information' },
-  { prefix: 'frontend_asset:', label: '前端资产', tone: 'neutral' },
-] as const
-
-function permissionModule(permission: string) {
-  return (
-    PERMISSION_MODULES.find((item) => permission.startsWith(item.prefix)) ?? {
-      prefix: 'other:',
-      label: '其他',
-      tone: 'neutral' as const,
-    }
-  )
-}
-
-function AccessSection() {
-  const { state } = useAuth()
-  const user = state.status === 'authenticated' ? state.user : null
-
-  const groups = useMemo(() => {
-    const permissions = user?.permissions ?? []
-    const map = new Map<
-      string,
-      {
-        label: string
-        tone: string
-        permissions: string[]
-      }
-    >()
-    for (const permission of permissions) {
-      const module = permissionModule(permission)
-      const existing = map.get(module.label)
-      if (existing) existing.permissions.push(permission)
-      else
-        map.set(module.label, {
-          label: module.label,
-          tone: module.tone,
-          permissions: [permission],
-        })
-    }
-    return [...map.values()]
-  }, [user?.permissions])
-
-  if (!user) {
-    return (
-      <EmptyState
-        size="compact"
-        icon={ShieldX}
-        title="无法读取权限"
-        description="请重新登录。"
-      />
-    )
-  }
-
-  const total = user.permissions.length
-  const roleLabel = user.is_admin ? '超级管理员' : '成员'
-
-  return (
-    <div className={styles.stack}>
-      <Surface className={styles.panel}>
-        <div className={styles.panelHead}>
-          <div>
-            <h2>我的角色</h2>
-            <span className={styles.panelMeta}>只读</span>
-          </div>
-        </div>
-        <div className={styles.panelBody}>
-          <div className={styles.roleRow}>
-            <span className={styles.symbol} data-tone="intelligence">
-              <Shield size={18} aria-hidden="true" />
-            </span>
-            <div>
-              <strong>{roleLabel}</strong>
-              <span className={styles.muted}>
-                {user.is_admin ? '平台内置角色' : '当前账号角色'}
-              </span>
+              <button
+                type="button"
+                className={[
+                  styles.themeCard,
+                  preference === 'system' ? styles.themeCardSelected : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                onClick={() => applyTheme('system')}
+              >
+                <div
+                  className={`${styles.miniCanvas} ${styles.miniSplit}`}
+                  aria-hidden="true"
+                >
+                  <div className={styles.miniRailLight}>
+                    <span className={styles.miniBarCobalt} />
+                    <span className={styles.miniBarMuted} />
+                  </div>
+                  <div className={styles.miniBody}>
+                    <div className={styles.miniInkElev} />
+                    <div className={styles.miniSurfaceSplit} />
+                  </div>
+                </div>
+                <div className={styles.themeLabelRow}>
+                  <span>跟随系统</span>
+                  {preference === 'system' ? (
+                    <StatusBadge tone="success" dot>
+                      当前
+                    </StatusBadge>
+                  ) : null}
+                </div>
+              </button>
             </div>
           </div>
         </div>
-      </Surface>
+      )}
 
-      <Surface className={styles.panel}>
-        <div className={styles.panelHead}>
-          <div>
-            <h2>有效权限</h2>
-            <span className={styles.panelMeta}>{total} 项 · 只读</span>
-          </div>
-          <strong className={styles.permissionTotal}>{total}</strong>
-        </div>
-        <div className={styles.panelBody}>
-          {total === 0 ? (
-            <EmptyState
-              size="compact"
-              icon={ShieldX}
-              title="没有已授权权限"
-              description="请联系管理员分配角色。"
-            />
-          ) : (
-            <>
-              <div
-                className={styles.permissionBar}
-                role="img"
-                aria-label={groups
-                  .map(
-                    (group) => `${group.label} ${group.permissions.length} 项`,
-                  )
-                  .join('、')}
-              >
-                {groups.map((group) => (
-                  <span
-                    key={group.label}
-                    data-tone={group.tone}
-                    style={{
-                      flexGrow: group.permissions.length,
-                    }}
-                  />
-                ))}
-              </div>
-              <div className={styles.moduleList}>
-                {groups.map((group) => (
-                  <details key={group.label} className={styles.module}>
-                    <summary className={styles.moduleSummary}>
-                      <span className={styles.moduleName}>
-                        <span
-                          className={styles.dot}
-                          data-tone={group.tone}
-                          aria-hidden="true"
-                        />
-                        {group.label}
-                      </span>
-                      <span className={styles.moduleCount}>
-                        {group.permissions.length} 项
-                      </span>
-                    </summary>
-                    <div className={styles.permissionRows}>
-                      {group.permissions.map((permission) => (
-                        <div key={permission} className={styles.permissionRow}>
-                          <code>{permission}</code>
-                        </div>
-                      ))}
-                    </div>
-                  </details>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-      </Surface>
-
-      <Alert
-        tone="info"
-        title="只读视图"
-        description="角色和权限由管理员维护；本页不提供授权、改角色或修改其他账号的入口。"
-      />
+      <Dialog
+        open={revokeAllOpen}
+        title="下线其余全部会话"
+        onClose={() => setRevokeAllOpen(false)}
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={revokingAll}
+              onClick={() => setRevokeAllOpen(false)}
+            >
+              取消
+            </Button>
+            <Button
+              variant="danger"
+              size="sm"
+              loading={revokingAll}
+              onClick={() => void handleRevokeOthers()}
+            >
+              确认下线
+            </Button>
+          </>
+        }
+      >
+        <p style={{ margin: 0 }}>
+          确认立即终止其余 {otherSessions.length}{' '}
+          个登录会话吗？当前设备将保持登录状态。
+        </p>
+      </Dialog>
     </div>
   )
 }

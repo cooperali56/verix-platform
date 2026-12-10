@@ -1,74 +1,21 @@
 .toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--vx-space-2);
-  min-height: var(--vx-control-sm);
-  padding: 0 var(--vx-space-3);
-  color: var(--vx-color-text-secondary);
-  background: transparent;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
   border: 1px solid var(--vx-color-border-subtle);
-  border-radius: var(--vx-radius-sm);
+  background: var(--vx-color-bg-surface-2);
+  color: var(--vx-color-text-secondary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
   transition:
-    color var(--vx-motion-fast) var(--vx-ease-standard),
-    background-color var(--vx-motion-fast) var(--vx-ease-standard),
-    border-color var(--vx-motion-fast) var(--vx-ease-standard);
+    border-color var(--vx-duration-fast) var(--vx-ease),
+    background-color var(--vx-duration-fast) var(--vx-ease),
+    color var(--vx-duration-fast) var(--vx-ease);
 }
 
 .toggle:hover {
-  color: var(--vx-color-text-primary);
+  border-color: var(--vx-color-border-strong);
   background: var(--vx-color-bg-hover);
-  border-color: var(--vx-color-border-control);
-}
-
-.compact {
-  width: var(--vx-control-sm);
-  height: var(--vx-control-sm);
-  min-height: var(--vx-control-sm);
-  padding: 0;
-  justify-content: center;
-  border-color: transparent;
-  border-radius: var(--vx-radius-full);
-}
-
-.compact .label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-.label {
-  font-size: var(--vx-text-small);
-}
-
-@media (max-width: 480px) {
-  .compact {
-    width: var(--vx-control-sm);
-    height: var(--vx-control-sm);
-    min-height: var(--vx-control-sm);
-    padding: 0;
-    justify-content: center;
-    border-color: transparent;
-    border-radius: var(--vx-radius-full);
-  }
-
-  .compact .label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-
-  .label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
+  color: var(--vx-color-text-primary);
 }

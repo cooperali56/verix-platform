@@ -1,555 +1,217 @@
-/* VERIX Frontend 2.0 semantic tokens. Color System V2.1: warm sand, caramel, electric lime. */
-:root,
-:root[data-theme='dark'] {
-  color-scheme: dark;
+/* ============================================================================
+   VERIX Atelier Design Tokens
+   Default: Warm Alabaster Paper + Crisp Porcelain + Matte Carbon Ink + 5 Mineral Pigments
+   Dark: Carbon Drafting Studio + Luminous Mineral Pigments
+   ============================================================================ */
 
-  /* Surface ramp: app → workspace → cards → controls/headers → menus/drawers */
-  --vx-color-surface-0: #10110f;
-  --vx-color-surface-1: #151613;
-  --vx-color-surface-2: #1d1f1b;
-  --vx-color-surface-3: #262823;
-  --vx-color-surface-4: #30332c;
-
-  --vx-color-bg-canvas: var(--vx-color-surface-0);
-  --vx-color-bg-sidebar: #35271f;
-  --vx-color-bg-surface: var(--vx-color-surface-2);
-  --vx-color-bg-hover: var(--vx-color-surface-3);
-  --vx-color-surface-app: var(--vx-color-surface-0);
-  --vx-color-surface-workspace: var(--vx-color-surface-1);
-  --vx-color-surface-content: var(--vx-color-surface-2);
-  --vx-color-surface-subtle: #21231e;
-  --vx-color-surface-elevated: var(--vx-color-surface-4);
-  --vx-color-surface-feature: #3a2a20;
-  --vx-color-surface-hover: var(--vx-color-surface-3);
-  --vx-color-border-subtle: #2b2e27;
-  --vx-color-border-weak: #34382f;
-  --vx-color-border-default: #34382f;
-  --vx-color-border-strong: #454a3f;
-  --vx-color-border-hairline: color-mix(
-    in srgb,
-    var(--vx-color-border-subtle) 68%,
-    transparent
-  );
-  --vx-color-border-control: #6e7566;
-  --vx-color-text-primary: #f0f1eb;
-  --vx-color-text-secondary: #b5baaf;
-  --vx-color-text-muted: #92988c;
-
-  /* Semantic palette. Every family exposes fill, on-fill, tinted surface,
-     border, hover, active and muted text for consistent component use. */
-  --vx-color-action-default: #cff65c;
-  --vx-color-action-foreground: #1f2413;
-  --vx-color-action-surface: color-mix(
-    in srgb,
-    var(--vx-color-action-default) 13%,
-    var(--vx-color-surface-content)
-  );
-  --vx-color-action-border: color-mix(
-    in srgb,
-    var(--vx-color-action-default) 36%,
-    var(--vx-color-border-hairline)
-  );
-  --vx-color-action-hover: #ddfb83;
-  --vx-color-action-active: #b7de3f;
-  --vx-color-action-emphasis: #cff65c;
-  --vx-color-action-muted: #9eae64;
-
-  --vx-color-information-default: #69b9e8;
-  --vx-color-information-foreground: #10232d;
-  --vx-color-information-surface: color-mix(
-    in srgb,
-    var(--vx-color-information-default) 13%,
-    var(--vx-color-surface-content)
-  );
-  --vx-color-information-border: color-mix(
-    in srgb,
-    var(--vx-color-information-default) 36%,
-    var(--vx-color-border-hairline)
-  );
-  --vx-color-information-hover: #8fcdef;
-  --vx-color-information-active: #4fa3d1;
-  --vx-color-information-emphasis: #69b9e8;
-  --vx-color-information-muted: #9bb8c7;
-
-  --vx-color-success-default: #4ed6a5;
-  --vx-color-success-foreground: #10251d;
-  --vx-color-success-surface: color-mix(
-    in srgb,
-    var(--vx-color-success-default) 13%,
-    var(--vx-color-surface-content)
-  );
-  --vx-color-success-border: color-mix(
-    in srgb,
-    var(--vx-color-success-default) 36%,
-    var(--vx-color-border-hairline)
-  );
-  --vx-color-success-hover: #6de3b8;
-  --vx-color-success-active: #36b98b;
-  --vx-color-success-emphasis: #4ed6a5;
-  --vx-color-success-muted: #95c4af;
-
-  --vx-color-warning-default: #f2b66d;
-  --vx-color-warning-foreground: #2c1d10;
-  --vx-color-warning-surface: color-mix(
-    in srgb,
-    var(--vx-color-warning-default) 13%,
-    var(--vx-color-surface-content)
-  );
-  --vx-color-warning-border: color-mix(
-    in srgb,
-    var(--vx-color-warning-default) 36%,
-    var(--vx-color-border-hairline)
-  );
-  --vx-color-warning-hover: #f7c98d;
-  --vx-color-warning-active: #d99b4b;
-  --vx-color-warning-emphasis: #f2b66d;
-  --vx-color-warning-muted: #cbb294;
-
-  --vx-color-danger-default: #f17883;
-  --vx-color-danger-foreground: #2a1115;
-  --vx-color-danger-surface: color-mix(
-    in srgb,
-    var(--vx-color-danger-default) 13%,
-    var(--vx-color-surface-content)
-  );
-  --vx-color-danger-border: color-mix(
-    in srgb,
-    var(--vx-color-danger-default) 36%,
-    var(--vx-color-border-hairline)
-  );
-  --vx-color-danger-hover: #f59aa3;
-  --vx-color-danger-active: #d55e69;
-  --vx-color-danger-emphasis: #f59aa3;
-  --vx-color-danger-muted: #d1a0a4;
-
-  --vx-color-intelligence-default: #b69df5;
-  --vx-color-intelligence-foreground: #1d152c;
-  --vx-color-intelligence-surface: color-mix(
-    in srgb,
-    var(--vx-color-intelligence-default) 13%,
-    var(--vx-color-surface-content)
-  );
-  --vx-color-intelligence-border: color-mix(
-    in srgb,
-    var(--vx-color-intelligence-default) 36%,
-    var(--vx-color-border-hairline)
-  );
-  --vx-color-intelligence-hover: #c8b6f8;
-  --vx-color-intelligence-active: #9b82d8;
-  --vx-color-intelligence-emphasis: #c8b6f8;
-  --vx-color-intelligence-muted: #b7aacf;
-
-  --vx-color-accent-default: var(--vx-color-action-default);
-  --vx-color-accent-foreground: var(--vx-color-action-foreground);
-  --vx-color-accent-hover: var(--vx-color-action-hover);
-  --vx-color-accent-active: var(--vx-color-action-active);
-  --vx-color-accent-border: var(--vx-color-action-default);
-  --vx-color-accent-auxiliary: var(--vx-color-intelligence-default);
-  --vx-color-link: var(--vx-color-information-default);
-  --vx-color-link-hover: var(--vx-color-information-hover);
-  --vx-color-focus-ring: var(--vx-color-action-default);
-  --vx-color-on-brand: #fff8f0;
-  --vx-color-on-brand-muted: #dbc9b8;
-  --vx-color-on-feature: #fff8ef;
-  --vx-color-on-feature-muted: #d9c8b7;
-
-  /* Auth / ORBIT experience surface. The narrative panel stays dark in both
-     themes; the verification panel follows the active theme. */
-  --vx-color-auth-panel: #1d1f1b;
-  --vx-color-auth-hero-base: #10110f;
-  --vx-color-auth-hero-tint: #35271f;
-  --vx-color-auth-hero-ink: #f0f1eb;
-  --vx-color-auth-hero-muted: #b5baaf;
-  --vx-color-auth-hero-line: #4a5244;
-  --vx-color-auth-node-surface: #262823;
-  --vx-color-auth-hero-grid: rgb(255 255 255 / 4%);
-
-  /* Global navigation brand surface. Kept dark in both themes. */
-  --vx-color-sidebar-canvas: #35271f;
-  --vx-color-sidebar-edge: #4a3a2e;
-
-  /* Home data-focus panel. It stays dark in both themes, like the brand
-     narrative surface, while the surrounding workspace follows the theme. */
-  --vx-color-home-hero-start: #20261e;
-  --vx-color-home-hero-base: #151613;
-  --vx-color-home-hero-tint: #35271f;
-  --vx-color-home-hero-ink: #f0f1eb;
-  --vx-color-home-hero-muted: #b5baaf;
-  --vx-color-home-hero-line: #414a3b;
-  --vx-color-home-hero-grid: rgb(255 255 255 / 4%);
-
-  --vx-color-status-success: var(--vx-color-success-default);
-  --vx-color-status-failure: var(--vx-color-danger-emphasis);
-  --vx-color-status-warning: var(--vx-color-warning-default);
-  --vx-color-status-running: var(--vx-color-information-default);
-  --vx-color-status-info: var(--vx-color-information-default);
-  --vx-color-status-neutral: var(--vx-color-text-secondary);
-  --vx-color-status-intelligence: var(--vx-color-intelligence-emphasis);
-  --vx-color-status-success-bg: var(--vx-color-success-surface);
-  --vx-color-status-failure-bg: var(--vx-color-danger-surface);
-  --vx-color-status-warning-bg: var(--vx-color-warning-surface);
-  --vx-color-status-running-bg: var(--vx-color-information-surface);
-  --vx-color-status-info-bg: var(--vx-color-information-surface);
-  --vx-color-status-neutral-bg: color-mix(
-    in srgb,
-    var(--vx-color-status-neutral) 12%,
-    transparent
-  );
-  --vx-color-status-intelligence-bg: var(--vx-color-intelligence-surface);
-  --vx-color-status-success-border: var(--vx-color-success-border);
-  --vx-color-status-failure-border: var(--vx-color-danger-border);
-  --vx-color-status-warning-border: var(--vx-color-warning-border);
-  --vx-color-status-running-border: var(--vx-color-information-border);
-  --vx-color-status-info-border: var(--vx-color-information-border);
-  --vx-color-status-neutral-border: color-mix(
-    in srgb,
-    var(--vx-color-status-neutral) 38%,
-    transparent
-  );
-  --vx-color-status-intelligence-border: var(--vx-color-intelligence-border);
-
-  --vx-color-overlay: rgb(5 6 5 / 78%);
-  --vx-shadow-sm: 0 1px 2px rgb(0 0 0 / 32%);
-  --vx-shadow-md: 0 12px 36px rgb(0 0 0 / 38%);
-
+:root {
+  /* Typography */
   --vx-font-sans:
-    'Inter', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC',
-    sans-serif;
+    'Plus Jakarta Sans', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
   --vx-font-mono:
-    'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono',
+    'JetBrains Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
     monospace;
-  --vx-text-display: 34px;
-  --vx-text-hero: 36px;
-  --vx-text-metric: 38px;
-  --vx-text-page: 26px;
-  --vx-text-section: 20px;
-  --vx-text-content: 16px;
-  --vx-text-body: 14px;
-  --vx-text-small: 13px;
-  --vx-text-nano: 10px;
-  --vx-text-micro: 11px;
-  --vx-text-caption: 12px;
-  --vx-text-subtitle: 17px;
-  --vx-text-heading: 18px;
-  --vx-text-auth-display: clamp(38px, 4.1vw, 64px);
-  --vx-leading-tight: 1.3;
-  --vx-leading-normal: 1.65;
-  --vx-weight-regular: 400;
-  --vx-weight-medium: 500;
-  --vx-weight-semibold: 600;
-  --vx-letter-tight: -0.01em;
-  --vx-letter-wide: 0.12em;
 
+  --vx-text-xs: 0.75rem;
+  --vx-text-sm: 0.8125rem;
+  --vx-text-md: 0.875rem;
+  --vx-text-base: 0.9375rem;
+  --vx-text-lg: 1.0625rem;
+  --vx-text-xl: 1.25rem;
+  --vx-text-2xl: 1.75rem;
+  --vx-text-3xl: 2.125rem;
+
+  /* Spacing */
   --vx-space-1: 4px;
   --vx-space-2: 8px;
   --vx-space-3: 12px;
   --vx-space-4: 16px;
-  --vx-space-5: 24px;
-  --vx-space-6: 32px;
-  --vx-space-7: 40px;
-  --vx-space-8: 48px;
-  --vx-space-9: 64px;
+  --vx-space-5: 20px;
+  --vx-space-6: 24px;
+  --vx-space-7: 28px;
+  --vx-space-8: 32px;
 
-  --vx-page-gutter: 32px;
-  --vx-section-gap: 32px;
-  --vx-shell-gutter: 12px;
-  --vx-shell-gap: 12px;
-  --vx-radius-sm: 6px;
-  --vx-radius-md: 8px;
-  --vx-radius-lg: 12px;
-  --vx-radius-xl: 16px;
-  --vx-radius-full: 999px;
-  --vx-control-sm: 32px;
-  --vx-control-md: 40px;
-  --vx-control-lg: 48px;
-  --vx-control-xl: 52px;
-  --vx-topbar-height: 60px;
-  --vx-sidebar-width: 216px;
-  --vx-sidebar-collapsed: 68px;
-  --vx-nav-row: 42px;
-  --vx-table-row: 56px;
-  --vx-table-head: 42px;
-  --vx-ai-panel: 400px;
+  /* Radii */
+  --vx-radius-xs: 6px;
+  --vx-radius-sm: 10px;
+  --vx-radius-md: 14px;
+  --vx-radius-lg: 20px;
+  --vx-radius-pill: 999px;
 
-  --vx-focus-ring-width: 2px;
-  --vx-focus-ring-offset: 2px;
-  --vx-motion-fast: 120ms;
-  --vx-motion-base: 180ms;
-  --vx-motion-slow: 200ms;
-  --vx-motion-phase: 220ms;
-  --vx-motion-enter: 320ms;
-  --vx-motion-theme: 240ms;
-  --vx-motion-ambient: 32s;
-  --vx-ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --vx-ease-emphasized: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Motion */
+  --vx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --vx-duration-fast: 150ms;
+  --vx-duration-normal: 240ms;
 
-  /* Visualization tokens: map semantic colors, never invent chart-only hues. */
-  --vx-chart-line-primary: var(--vx-color-action-default);
-  --vx-chart-line-secondary: var(--vx-color-information-default);
-  --vx-chart-area-start: color-mix(
-    in srgb,
-    var(--vx-chart-line-primary) 20%,
-    transparent
-  );
-  --vx-chart-area-end: color-mix(
-    in srgb,
-    var(--vx-chart-line-primary) 0%,
-    transparent
-  );
-  --vx-chart-grid: var(--vx-color-border-weak);
-  --vx-chart-axis: var(--vx-color-text-muted);
-  --vx-chart-health-good: var(--vx-color-success-default);
-  --vx-chart-health-bad: var(--vx-color-danger-default);
+  /* Layout */
+  --vx-sidebar-width: 244px;
+  --vx-sidebar-collapsed: 72px;
+  --vx-content-max: 100%;
 
-  /* Theme preview thumbnails are literal snapshots, not live theme colors. */
-  --vx-theme-preview-dark-bg: #10110f;
-  --vx-theme-preview-dark-border: #454a3f;
-  --vx-theme-preview-light-bg: #f0eee8;
-  --vx-theme-preview-sidebar: #35271f;
-  --vx-theme-preview-accent: #cff65c;
-  --vx-theme-preview-muted: #92988c;
-  --vx-theme-preview-dark-surface: #262823;
-  --vx-theme-preview-dark-surface-strong: #30332c;
-  --vx-theme-preview-light-surface: #d1d9c4;
-  --vx-theme-preview-light-surface-strong: #dedbd2;
-
-  --vx-z-overlay: 900;
-  --vx-z-toast: 1000;
+  /* Z-index */
+  --vx-z-topbar: 40;
+  --vx-z-sidebar: 50;
+  --vx-z-backdrop: 90;
+  --vx-z-drawer: 100;
+  --vx-z-modal: 110;
+  --vx-z-toast: 120;
 }
 
-:root[data-density='compact'] {
-  --vx-control-sm: 28px;
-  --vx-control-md: 36px;
-  --vx-control-lg: 42px;
-  --vx-control-xl: 46px;
-  --vx-nav-row: 38px;
-  --vx-table-row: 48px;
-  --vx-table-head: 38px;
-  --vx-page-gutter: 24px;
-}
-
-:root[data-density='comfortable'] {
-  --vx-control-md: 44px;
-  --vx-control-lg: 52px;
-  --vx-control-xl: 56px;
-  --vx-nav-row: 46px;
-  --vx-table-row: 64px;
-  --vx-table-head: 46px;
-  --vx-page-gutter: 36px;
-}
-
+:root,
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --vx-color-surface-0: #efe7db;
-  --vx-color-surface-1: #f7f1e7;
-  --vx-color-surface-2: #fffdf8;
-  --vx-color-surface-3: #f0e7d9;
-  --vx-color-surface-4: #fffdf8;
+  /* Surfaces */
+  --vx-color-bg-canvas: #f3efe7;
+  --vx-color-canvas-dot: rgba(22, 21, 19, 0.085);
+  --vx-color-bg-surface: #fcfbf8;
+  --vx-color-bg-surface-2: #f6f2ea;
+  --vx-color-bg-recessed: #eae4d8;
+  --vx-color-bg-hover: #efeae0;
+  --vx-color-bg-sidebar: #fcfbf8;
+  --vx-color-bg-ink: #161513;
+  --vx-color-bg-ink-elev: #23211e;
 
-  --vx-color-bg-canvas: #f3ece2;
-  --vx-color-bg-sidebar: #6b4732;
-  --vx-color-bg-surface: var(--vx-color-surface-2);
-  --vx-color-bg-hover: #ede3d5;
-  --vx-color-surface-app: var(--vx-color-surface-0);
-  --vx-color-surface-workspace: var(--vx-color-surface-1);
-  --vx-color-surface-content: var(--vx-color-surface-2);
-  --vx-color-surface-subtle: var(--vx-color-surface-3);
-  --vx-color-surface-elevated: var(--vx-color-surface-4);
-  --vx-color-surface-feature: #7a4f35;
-  --vx-color-surface-hover: #ede3d5;
-  --vx-color-border-subtle: #d7c9b6;
-  --vx-color-border-weak: #ded2c2;
-  --vx-color-border-default: #ded2c2;
-  --vx-color-border-strong: #8c7d6d;
-  --vx-color-border-hairline: color-mix(
-    in srgb,
-    var(--vx-color-border-weak) 52%,
-    transparent
-  );
-  --vx-color-border-control: #8c7d6d;
-  --vx-color-text-primary: #2c2620;
-  --vx-color-text-secondary: #5f5346;
-  --vx-color-text-muted: #7a6f61;
+  /* Text */
+  --vx-color-text-primary: #161513;
+  --vx-color-text-secondary: #524e47;
+  --vx-color-text-tertiary: #686259;
+  --vx-color-text-inverse: #faf8f4;
+  --vx-color-text-inverse-muted: #b1aba0;
 
-  --vx-color-action-default: #cff65c;
-  --vx-color-action-foreground: #1f2413;
-  --vx-color-action-surface: color-mix(
-    in srgb,
-    var(--vx-color-action-default) 22%,
-    var(--vx-color-surface-content)
-  );
-  --vx-color-action-border: color-mix(
-    in srgb,
-    var(--vx-color-action-default) 58%,
-    var(--vx-color-border-weak)
-  );
-  --vx-color-action-hover: #b7de3f;
-  --vx-color-action-active: #99be2c;
-  --vx-color-action-emphasis: #526b16;
-  --vx-color-action-muted: #526b16;
+  /* Borders */
+  --vx-color-border-subtle: rgba(22, 21, 19, 0.08);
+  --vx-color-border-default: rgba(22, 21, 19, 0.14);
+  --vx-color-border-strong: rgba(22, 21, 19, 0.28);
+  --vx-color-border-control: #8b857b;
+  --vx-color-border-ink: rgba(250, 248, 244, 0.12);
 
-  --vx-color-information-default: #1e5f82;
-  --vx-color-information-foreground: #fffdf8;
-  --vx-color-information-surface: color-mix(
-    in srgb,
-    var(--vx-color-information-default) 9%,
-    var(--vx-color-surface-content)
-  );
-  --vx-color-information-border: color-mix(
-    in srgb,
-    var(--vx-color-information-default) 30%,
-    var(--vx-color-border-weak)
-  );
-  --vx-color-information-hover: #174b66;
-  --vx-color-information-active: #103b52;
-  --vx-color-information-emphasis: #1e5f82;
-  --vx-color-information-muted: #526b7a;
+  /* Brand & 5 Mineral Pigments */
+  --vx-color-accent-default: #cf3c1f;
+  --vx-color-accent-hover: #b83217;
+  --vx-color-accent-active: #9e2912;
+  --vx-color-accent-foreground: #fffdfb;
+  --vx-color-accent-soft: #fdece8;
+  --vx-color-accent-ring: rgba(214, 64, 34, 0.24);
 
-  --vx-color-success-default: #1e6b4c;
-  --vx-color-success-foreground: #fffdf8;
-  --vx-color-success-surface: color-mix(
-    in srgb,
-    var(--vx-color-success-default) 9%,
-    var(--vx-color-surface-content)
-  );
-  --vx-color-success-border: color-mix(
-    in srgb,
-    var(--vx-color-success-default) 30%,
-    var(--vx-color-border-weak)
-  );
-  --vx-color-success-hover: #16553c;
-  --vx-color-success-active: #10432e;
-  --vx-color-success-emphasis: #1e6b4c;
-  --vx-color-success-muted: #4f7464;
+  --vx-color-cobalt: #2353e5;
+  --vx-color-cobalt-soft: #e8eefd;
+  --vx-color-cobalt-ring: rgba(35, 83, 229, 0.22);
 
-  --vx-color-warning-default: #7a4b0f;
-  --vx-color-warning-foreground: #fffdf8;
-  --vx-color-warning-surface: color-mix(
-    in srgb,
-    var(--vx-color-warning-default) 9%,
-    var(--vx-color-surface-content)
-  );
-  --vx-color-warning-border: color-mix(
-    in srgb,
-    var(--vx-color-warning-default) 30%,
-    var(--vx-color-border-weak)
-  );
-  --vx-color-warning-hover: #633b0a;
-  --vx-color-warning-active: #4d2e07;
-  --vx-color-warning-emphasis: #7a4b0f;
-  --vx-color-warning-muted: #7c6549;
+  --vx-color-viridian: #0e7251;
+  --vx-color-viridian-soft: #e3f5ee;
 
-  --vx-color-danger-default: #9c3040;
-  --vx-color-danger-foreground: #fffdf8;
-  --vx-color-danger-surface: color-mix(
-    in srgb,
-    var(--vx-color-danger-default) 9%,
-    var(--vx-color-surface-content)
-  );
-  --vx-color-danger-border: color-mix(
-    in srgb,
-    var(--vx-color-danger-default) 30%,
-    var(--vx-color-border-weak)
-  );
-  --vx-color-danger-hover: #842536;
-  --vx-color-danger-active: #6d1c2b;
-  --vx-color-danger-emphasis: #9c3040;
-  --vx-color-danger-muted: #8a5b62;
+  --vx-color-marigold: #9c5f06;
+  --vx-color-marigold-bar: #c97d0c;
+  --vx-color-marigold-soft: #fcf3de;
 
-  --vx-color-intelligence-default: #5d4093;
-  --vx-color-intelligence-foreground: #fffdf8;
-  --vx-color-intelligence-surface: color-mix(
-    in srgb,
-    var(--vx-color-intelligence-default) 9%,
-    var(--vx-color-surface-content)
-  );
-  --vx-color-intelligence-border: color-mix(
-    in srgb,
-    var(--vx-color-intelligence-default) 30%,
-    var(--vx-color-border-weak)
-  );
-  --vx-color-intelligence-hover: #4d347d;
-  --vx-color-intelligence-active: #3e2868;
-  --vx-color-intelligence-emphasis: #5d4093;
-  --vx-color-intelligence-muted: #74658b;
+  --vx-color-berry: #a62f66;
+  --vx-color-berry-soft: #fbe9f1;
 
-  --vx-color-accent-default: var(--vx-color-action-default);
-  --vx-color-accent-foreground: var(--vx-color-action-foreground);
-  --vx-color-accent-hover: var(--vx-color-action-hover);
-  --vx-color-accent-active: var(--vx-color-action-active);
-  --vx-color-accent-border: #526b16;
-  --vx-color-accent-auxiliary: var(--vx-color-intelligence-default);
-  --vx-color-link: var(--vx-color-information-default);
-  --vx-color-link-hover: var(--vx-color-information-hover);
-  --vx-color-focus-ring: #526b16;
-  --vx-color-on-brand: #fff8f0;
-  --vx-color-on-brand-muted: #f0ddca;
-  --vx-color-on-feature: #fff8ef;
-  --vx-color-on-feature-muted: #f3e0cd;
-  --vx-color-auth-panel: #faf8f2;
+  --vx-color-link: #1d49cf;
+  --vx-color-link-hover: #1436a3;
+  --vx-color-focus-ring: #2353e5;
 
-  /* The narrative panel remains dark in light mode; keep the values explicit
-     so each theme block is self-contained for contrast checks. */
-  --vx-color-auth-hero-base: #1b1f1a;
-  --vx-color-auth-hero-tint: #4a3226;
-  --vx-color-auth-hero-ink: #f3f1e9;
-  --vx-color-auth-hero-muted: #c3c8b9;
-  --vx-color-auth-hero-line: #8b9381;
-  --vx-color-auth-node-surface: #272b25;
-  --vx-color-auth-hero-grid: rgb(255 255 255 / 4%);
+  /* Semantic Status Tokens */
+  --vx-color-status-success: #0b6b4b;
+  --vx-color-status-failure: #b22812;
+  --vx-color-status-warning: #874f02;
+  --vx-color-status-info: #1e4bd6;
+  --vx-color-status-running: #b22b13;
+  --vx-color-status-neutral: #524e47;
+  --vx-color-status-intelligence: #a62f66;
 
-  /* Global navigation brand surface remains dark in light mode. */
-  --vx-color-sidebar-canvas: #392d25;
-  --vx-color-sidebar-edge: #544336;
+  /* On-Ink Accents (for Matte Carbon Anchor Cards) */
+  --vx-color-ink-success: #42d9a2;
+  --vx-color-ink-success-soft: rgba(41, 181, 131, 0.18);
+  --vx-color-ink-danger: #ff8266;
+  --vx-color-ink-danger-soft: rgba(242, 100, 68, 0.2);
 
-  /* Home focus panel remains dark in light mode. */
-  --vx-color-home-hero-start: #30392c;
-  --vx-color-home-hero-base: #242922;
-  --vx-color-home-hero-tint: #4a3226;
-  --vx-color-home-hero-ink: #f2f0e8;
-  --vx-color-home-hero-muted: #c2c9b9;
-  --vx-color-home-hero-line: #515b46;
-  --vx-color-home-hero-grid: rgb(255 255 255 / 4%);
-
-  --vx-color-status-success: var(--vx-color-success-default);
-  --vx-color-status-failure: var(--vx-color-danger-default);
-  --vx-color-status-warning: var(--vx-color-warning-default);
-  --vx-color-status-running: var(--vx-color-information-default);
-  --vx-color-status-info: var(--vx-color-information-default);
-  --vx-color-status-neutral: var(--vx-color-text-secondary);
-  --vx-color-status-intelligence: var(--vx-color-intelligence-default);
-  --vx-color-status-success-bg: var(--vx-color-success-surface);
-  --vx-color-status-failure-bg: var(--vx-color-danger-surface);
-  --vx-color-status-warning-bg: var(--vx-color-warning-surface);
-  --vx-color-status-running-bg: var(--vx-color-information-surface);
-  --vx-color-status-info-bg: var(--vx-color-information-surface);
-  --vx-color-status-neutral-bg: color-mix(
-    in srgb,
-    var(--vx-color-status-neutral) 10%,
-    var(--vx-color-surface-content)
-  );
-  --vx-color-status-intelligence-bg: var(--vx-color-intelligence-surface);
-  --vx-color-status-success-border: var(--vx-color-success-border);
-  --vx-color-status-failure-border: var(--vx-color-danger-border);
-  --vx-color-status-warning-border: var(--vx-color-warning-border);
-  --vx-color-status-running-border: var(--vx-color-information-border);
-  --vx-color-status-info-border: var(--vx-color-information-border);
-  --vx-color-status-neutral-border: color-mix(
-    in srgb,
-    var(--vx-color-status-neutral) 28%,
-    var(--vx-color-border-weak)
-  );
-  --vx-color-status-intelligence-border: var(--vx-color-intelligence-border);
-
-  --vx-shadow-sm: 0 1px 2px rgb(51 43 36 / 8%);
-  --vx-shadow-md: 0 12px 32px rgb(51 43 36 / 12%);
+  /* Shadows */
+  --vx-shadow-xs: 0 1px 2px rgba(22, 21, 19, 0.05);
+  --vx-shadow-sm:
+    0 3px 10px -2px rgba(22, 21, 19, 0.07), 0 1px 2px rgba(22, 21, 19, 0.04);
+  --vx-shadow-md:
+    0 14px 32px -10px rgba(22, 21, 19, 0.12), 0 2px 6px rgba(22, 21, 19, 0.05);
+  --vx-shadow-lg:
+    0 26px 60px -14px rgba(22, 21, 19, 0.2), 0 4px 12px rgba(22, 21, 19, 0.08);
+  --vx-shadow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
-@media (max-width: 640px) {
-  :root {
-    --vx-page-gutter: 20px;
-    --vx-section-gap: 24px;
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --vx-color-bg-canvas: #11110f;
+  --vx-color-canvas-dot: rgba(250, 248, 244, 0.06);
+  --vx-color-bg-surface: #181815;
+  --vx-color-bg-surface-2: #201f1b;
+  --vx-color-bg-recessed: #262520;
+  --vx-color-bg-hover: #2c2b25;
+  --vx-color-bg-sidebar: #181815;
+  --vx-color-bg-ink: #22211d;
+  --vx-color-bg-ink-elev: #2b2a25;
+
+  /* Text */
+  --vx-color-text-primary: #f5f2eb;
+  --vx-color-text-secondary: #b5afa4;
+  --vx-color-text-tertiary: #928c82;
+  --vx-color-text-inverse: #faf8f4;
+  --vx-color-text-inverse-muted: #b1aba0;
+
+  /* Borders */
+  --vx-color-border-subtle: rgba(245, 242, 235, 0.07);
+  --vx-color-border-default: rgba(245, 242, 235, 0.13);
+  --vx-color-border-strong: rgba(245, 242, 235, 0.24);
+  --vx-color-border-control: #6e6a61;
+  --vx-color-border-ink: rgba(245, 242, 235, 0.12);
+
+  /* Brand & 5 Mineral Pigments */
+  --vx-color-accent-default: #f26444;
+  --vx-color-accent-hover: #ff795c;
+  --vx-color-accent-active: #e05334;
+  --vx-color-accent-foreground: #161513;
+  --vx-color-accent-soft: rgba(242, 100, 68, 0.16);
+  --vx-color-accent-ring: rgba(242, 100, 68, 0.3);
+
+  --vx-color-cobalt: #7098ff;
+  --vx-color-cobalt-soft: rgba(112, 152, 255, 0.16);
+  --vx-color-cobalt-ring: rgba(112, 152, 255, 0.3);
+
+  --vx-color-viridian: #34c690;
+  --vx-color-viridian-soft: rgba(52, 198, 144, 0.15);
+
+  --vx-color-marigold: #f0ae3e;
+  --vx-color-marigold-bar: #f0ae3e;
+  --vx-color-marigold-soft: rgba(240, 174, 62, 0.16);
+
+  --vx-color-berry: #ed74a8;
+  --vx-color-berry-soft: rgba(237, 116, 168, 0.16);
+
+  --vx-color-link: #80a4ff;
+  --vx-color-link-hover: #a6bfff;
+  --vx-color-focus-ring: #7098ff;
+
+  /* Semantic Status Tokens */
+  --vx-color-status-success: #34c690;
+  --vx-color-status-failure: #ff795c;
+  --vx-color-status-warning: #f0ae3e;
+  --vx-color-status-info: #7098ff;
+  --vx-color-status-running: #f26444;
+  --vx-color-status-neutral: #b5afa4;
+  --vx-color-status-intelligence: #ed74a8;
+
+  /* On-Ink Accents */
+  --vx-color-ink-success: #42d9a2;
+  --vx-color-ink-success-soft: rgba(52, 198, 144, 0.18);
+  --vx-color-ink-danger: #ff8266;
+  --vx-color-ink-danger-soft: rgba(242, 100, 68, 0.22);
+
+  /* Shadows */
+  --vx-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --vx-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.34);
+  --vx-shadow-md: 0 14px 34px rgba(0, 0, 0, 0.48);
+  --vx-shadow-lg: 0 28px 64px rgba(0, 0, 0, 0.68);
+  --vx-shadow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }

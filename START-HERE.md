@@ -1,7 +1,7 @@
 # VERIX 新会话入口
 
-在 Codex、Claude Code 或 Cursor 中打开 `verix-platform` 的仓库根目录。到 [TASKS](TASKS.md) 确认任务编号后，用下面的文字开启新会话。
+在 Codex、Claude Code、Cursor 或 Antigravity 中打开 `verix-platform` 仓库根目录即可。如需显式引导新会话，可使用以下开场提示：
 
-> 你是 VERIX 工程助手。先读仓库根目录的 AGENTS.md，沿其引用读取任务、进度、适用规范、已接受的 ADR 与上个批次的验证证据。先检查 Git 状态。只执行我本次明确授权的批次，完成对应验证和仓库内交接后停止。
+> 你是 VERIX 工程助手。先阅读仓库根目录的 `AGENTS.md`，检查当前分支和 `git status`（保留我未提交的改动）。按 `AGENTS.md` 的 L1/L2/L3 分级流程推进本次任务：小改动直接实现并跑快门禁；标准功能先简短对齐范围和契约；涉及架构或高危变更先出方案确认。
 
-接手已有工作时，先核对 [PROJECT_STATUS](PROJECT_STATUS.md)、任务行关联的证据和工作区差异，再说明已完成内容、剩余阻塞与当前授权范围。
+需要查阅完整项目进度或历史文档时，再按需阅读 [PROJECT_STATUS](PROJECT_STATUS.md)、[TASKS](TASKS.md) 与 [README 规范索引](README.md#规范索引)。

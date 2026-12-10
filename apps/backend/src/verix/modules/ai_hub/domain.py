@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import ipaddress
 import re
-from typing import Any
+from typing import Any, cast
 from urllib.parse import urlsplit
 
 from .contracts import InvalidConfiguration, ScriptExecutionDenied
-from .models import AssetType, ExecutionType
+from .models import AssetStatus, AssetType, ExecutionType, ResourceType
 
 # 每类资产的 config 允许的键（白名单），防止未知键混入快照
 ASSET_CONFIG_KEYS: dict[str, set[str]] = {
@@ -84,12 +84,33 @@ def validate_asset_config(asset_type: str, config: dict[str, Any]) -> dict[str, 
     if asset_type == AssetType.PROMPT:
         if not config.get("template"):
             raise InvalidConfiguration("Prompt 缺少 template")
+    if asset_type == AssetType.SKILL:
+        for group in ("references", "scripts"):
+            files = config.get(group)
+            if files is None:
+                continue
+            if not isinstance(files, dict):
+                raise InvalidConfiguration(f"Skill {group} 必须为映射对象")
+            for filename in cast(dict[Any, Any], files):
+                safe_skill_path(str(filename))
     return config
 
 
 def validate_execution_type(value: str) -> str:
     if value not in {e.value for e in ExecutionType}:
         raise InvalidConfiguration(f"非法执行类型: {value!r}")
+    return value
+
+
+def validate_resource_type(value: str) -> str:
+    if value not in {e.value for e in ResourceType}:
+        raise InvalidConfiguration(f"非法资源类型: {value!r}")
+    return value
+
+
+def validate_asset_status(value: str) -> str:
+    if value not in {e.value for e in AssetStatus}:
+        raise InvalidConfiguration(f"非法状态值: {value!r}")
     return value
 
 

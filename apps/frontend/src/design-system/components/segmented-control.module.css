@@ -1,0 +1,66 @@
+.group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: var(--vx-radius-md);
+  background: var(--vx-color-bg-recessed);
+  border: 1px solid var(--vx-color-border-subtle);
+}
+
+.sm {
+  padding: 3px;
+  border-radius: var(--vx-radius-sm);
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--vx-color-text-secondary);
+  font-size: var(--vx-text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color var(--vx-duration-fast) var(--vx-ease),
+    color var(--vx-duration-fast) var(--vx-ease),
+    box-shadow var(--vx-duration-fast) var(--vx-ease);
+}
+
+.sm .option {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 7px;
+  font-size: var(--vx-text-xs);
+}
+
+.option:hover {
+  color: var(--vx-color-text-primary);
+}
+
+.active {
+  background: var(--vx-color-bg-surface);
+  color: var(--vx-color-text-primary);
+  box-shadow: var(--vx-shadow-xs);
+}
+
+.count {
+  font-family: var(--vx-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: var(--vx-radius-pill);
+  background: var(--vx-color-bg-surface-2);
+  color: var(--vx-color-text-tertiary);
+}
+
+.active .count {
+  background: var(--vx-color-accent-soft);
+  color: var(--vx-color-accent-default);
+}

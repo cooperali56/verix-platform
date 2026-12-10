@@ -1,61 +1,47 @@
-.page {
+.wrap {
+  min-height: 55vh;
+  display: grid;
+  place-items: center;
+  padding: var(--vx-space-6);
+}
+
+.card {
+  width: 100%;
+  max-width: 420px;
+  padding: 32px 28px;
+  border-radius: var(--vx-radius-lg);
+  background: var(--vx-color-bg-surface);
+  border: 1px solid var(--vx-color-border-default);
+  box-shadow: var(--vx-shadow-sm), var(--vx-shadow-inner);
+  text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  max-width: 520px;
-  min-height: 55vh;
-  padding: var(--vx-space-7) var(--vx-page-gutter);
-  margin: 0 auto;
-  text-align: center;
-}
-
-.icon {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  margin-bottom: var(--vx-space-3);
-  color: var(--vx-color-information-default);
-  background: var(--vx-color-information-surface);
-  border: 1px solid var(--vx-color-information-border);
-  border-radius: var(--vx-radius-lg);
-}
-
-.icon[data-code='403'] {
-  color: var(--vx-color-warning-default);
-  background: var(--vx-color-warning-surface);
-  border-color: var(--vx-color-warning-border);
-}
-
-.icon[data-code='500'],
-.icon[data-code='offline'] {
-  color: var(--vx-color-danger-default);
-  background: var(--vx-color-danger-surface);
-  border-color: var(--vx-color-danger-border);
+  gap: 10px;
 }
 
 .code {
-  margin: 0 0 var(--vx-space-1);
   font-family: var(--vx-font-mono);
-  font-size: var(--vx-text-caption);
-  color: var(--vx-color-text-secondary);
-  letter-spacing: var(--vx-letter-wide);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--vx-radius-xs);
+  background: var(--vx-color-accent-soft);
+  color: var(--vx-color-accent-default);
 }
 
-.page h1 {
+.title {
+  margin: 4px 0 0;
+  font-size: var(--vx-text-xl);
+  font-weight: 700;
+}
+
+.desc {
   margin: 0;
-  font-size: var(--vx-text-page);
-  font-weight: var(--vx-weight-semibold);
-  letter-spacing: -0.03em;
-}
-
-.description {
-  margin: var(--vx-space-2) 0 0;
-  font-size: var(--vx-text-body);
+  font-size: var(--vx-text-sm);
   color: var(--vx-color-text-secondary);
 }
 
 .action {
-  margin-top: var(--vx-space-4);
+  margin-top: 10px;
 }

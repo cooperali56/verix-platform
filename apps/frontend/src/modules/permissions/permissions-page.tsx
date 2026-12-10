@@ -1,453 +1,501 @@
-import {
-  AlertTriangle,
-  ArrowUpRight,
-  KeyRound,
-  RefreshCw,
-  Shield,
-  ShieldX,
-} from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Lock, Search } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 
 import {
   Button,
-  DataTable,
-  DataToolbar,
   Drawer,
   EmptyState,
   ErrorState,
-  PageSection,
-  Pagination,
-  SearchInput,
-  SegmentedFilter,
+  Icon,
   Skeleton,
   StatusBadge,
-  Surface,
-  type DataColumn,
 } from '@/design-system'
-import { useAuth } from '@/modules/auth'
-import { isApiError } from '@/shared/api'
-import { readSessionState, writeSessionState } from '@/shared/lib/session-state'
-import { useApiResource } from '@/shared/hooks/use-api-resource'
+import {
+  permissionModuleLabel,
+  toneForPermissionModule,
+  type MineralTone,
+} from '@/modules/access/access-tones'
+import { AccessWorkspace } from '@/modules/access/access-workspace'
+import styles from '@/modules/access/access-workspace.module.css'
+import { isApiError, userMessage } from '@/shared/api/errors'
+import { useDocumentTitle } from '@/shared/lib/use-document-title'
 
-import { getPermission, listPermissions, type PermissionDetails } from './api'
-import inspectorStyles from '@/modules/access/access-inspector.module.css'
+import {
+  getPermission,
+  listPermissions,
+  type PermissionDetails,
+  type PermissionRoleListing,
+} from './api'
 
-import styles from './permissions-page.module.css'
-
-const PAGE_SIZE = 20
-const PERMISSIONS_STATE_KEY = 'verix-access-permissions-state'
-const DEFAULT_PERMISSIONS_STATE = {
-  search: '',
-  module: 'all',
-  protectedFilter: 'all' as ProtectedFilter,
-  page: 1,
-  pageSize: PAGE_SIZE,
-}
-type ProtectedFilter = 'all' | 'protected' | 'standard'
-type ModuleTone = 'info' | 'success' | 'warning' | 'intelligence' | 'neutral'
-const MODULE_TONES: Record<string, ModuleTone> = {
-  用户与权限: 'intelligence',
-  系统设置: 'info',
-  审计: 'warning',
-  任务: 'success',
-  项目: 'intelligence',
-}
-function moduleTone(module: string): ModuleTone {
-  return MODULE_TONES[module] ?? 'neutral'
+const DOT_CLASS: Record<MineralTone, string> = {
+  vermilion: styles.dotVermilion ?? '',
+  cobalt: styles.dotCobalt ?? '',
+  viridian: styles.dotViridian ?? '',
+  marigold: styles.dotMarigold ?? '',
+  berry: styles.dotBerry ?? '',
 }
 
-export type PermissionsPageProps = {
-  onSelectPermission?: (permission: PermissionDetails) => void
-  selectedCode?: string
-  initialSearch?: string
-  autoSelect?: boolean
-  onDataChanged?: () => void
-}
+export function PermissionsPage() {
+  useDocumentTitle('权限目录 · VERIX')
+  const navigate = useNavigate()
 
-export function PermissionsPage({
-  onSelectPermission,
-  selectedCode,
-  initialSearch = '',
-  autoSelect = false,
-  onDataChanged,
-}: PermissionsPageProps = {}) {
-  const { state } = useAuth()
-  const user = state.status === 'authenticated' ? state.user : null
-  const stateKey = `${PERMISSIONS_STATE_KEY}:${user?.id ?? 'anonymous'}`
-  const [initialState] = useState(() =>
-    readSessionState(stateKey, DEFAULT_PERMISSIONS_STATE),
-  )
-  const hasInitialSearch = initialSearch.length > 0
-  const [searchDraft, setSearchDraft] = useState(
-    hasInitialSearch ? initialSearch : initialState.search,
-  )
-  const [search, setSearch] = useState(
-    hasInitialSearch ? initialSearch : initialState.search,
-  )
-  const [module, setModule] = useState(
-    hasInitialSearch ? 'all' : initialState.module,
-  )
-  const [protectedFilter, setProtectedFilter] = useState<ProtectedFilter>(
-    hasInitialSearch ? 'all' : initialState.protectedFilter,
-  )
-  const [page, setPage] = useState(
-    hasInitialSearch ? 1 : Math.max(1, initialState.page),
-  )
-  const [pageSize, setPageSize] = useState(
-    initialState.pageSize > 0 ? initialState.pageSize : PAGE_SIZE,
-  )
+  const [permissions, setPermissions] = useState<PermissionDetails[]>([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<{
+    message: string
+    requestId?: string
+  } | null>(null)
+  const [reloadTick, setReloadTick] = useState(0)
+
+  const [queryText, setQueryText] = useState('')
+  const [selectedModule, setSelectedModule] = useState<string>('all')
+  const [protectedOnly, setProtectedOnly] = useState(false)
+
+  const [selectedCode, setSelectedCode] = useState<string | null>(null)
+  const [listing, setListing] = useState<PermissionRoleListing | null>(null)
+  const [listingLoading, setListingLoading] = useState(false)
+
+  const refresh = useCallback(() => {
+    setReloadTick((tick) => tick + 1)
+  }, [])
 
   useEffect(() => {
-    writeSessionState(stateKey, {
-      search,
-      module,
-      protectedFilter,
-      page,
-      pageSize,
+    const controller = new AbortController()
+    listPermissions(controller.signal)
+      .then((list) => {
+        setPermissions(list)
+        setLoadError(null)
+        setLoading(false)
+      })
+      .catch((caught: unknown) => {
+        if (controller.signal.aborted) return
+        setLoadError({
+          message: userMessage(caught, '无法加载权限目录。'),
+          requestId: isApiError(caught) ? caught.requestId : undefined,
+        })
+        setLoading(false)
+      })
+    return () => controller.abort()
+  }, [reloadTick])
+
+  useEffect(() => {
+    if (!selectedCode) return
+    const controller = new AbortController()
+    getPermission(selectedCode, controller.signal)
+      .then((data) => {
+        setListing(data)
+        setListingLoading(false)
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return
+        setListing(null)
+        setListingLoading(false)
+      })
+    return () => controller.abort()
+  }, [selectedCode])
+
+  const moduleEntries = useMemo(() => {
+    const map = new Map<
+      string,
+      { label: string; count: number; tone: MineralTone }
+    >()
+    for (const perm of permissions) {
+      const label = permissionModuleLabel(perm.module)
+      const existing = map.get(label)
+      if (existing) {
+        existing.count += 1
+      } else {
+        map.set(label, {
+          label,
+          count: 1,
+          tone: toneForPermissionModule(perm.module),
+        })
+      }
+    }
+    return Array.from(map.values())
+  }, [permissions])
+
+  const filtered = useMemo(() => {
+    const q = queryText.trim().toLowerCase()
+    return permissions.filter((perm) => {
+      const label = permissionModuleLabel(perm.module)
+      if (selectedModule !== 'all' && label !== selectedModule) return false
+      if (protectedOnly && !perm.protected) return false
+      if (!q) return true
+      return (
+        perm.code.toLowerCase().includes(q) ||
+        perm.name.toLowerCase().includes(q) ||
+        label.toLowerCase().includes(q)
+      )
     })
-  }, [stateKey, search, module, protectedFilter, page, pageSize])
-  const [detail, setDetail] = useState<PermissionDetails | null>(null)
-  const searchTimer = useRef<number | undefined>(undefined)
+  }, [permissions, protectedOnly, queryText, selectedModule])
 
-  useEffect(() => () => window.clearTimeout(searchTimer.current), [])
+  const stats = useMemo(() => {
+    const total = permissions.length
+    const protectedCount = permissions.filter((item) => item.protected).length
+    const aiCount = permissions.filter(
+      (item) =>
+        item.code.startsWith('ai:') ||
+        permissionModuleLabel(item.module) === 'AI 测试引擎',
+    ).length
+    return {
+      total,
+      protectedCount,
+      aiCount,
+      modules: moduleEntries.length,
+    }
+  }, [moduleEntries.length, permissions])
 
-  const permissions = useApiResource('permissions', listPermissions)
-  const all = permissions.status === 'success' ? permissions.data : []
-  const modules = [...new Set(all.map((permission) => permission.module))]
-  const filtered = all.filter((permission) => {
-    const needle = search.toLowerCase()
-    const matchesSearch =
-      !needle ||
-      permission.name.toLowerCase().includes(needle) ||
-      permission.code.toLowerCase().includes(needle) ||
-      permission.description.toLowerCase().includes(needle)
-    const matchesModule = module === 'all' || permission.module === module
-    const matchesProtected =
-      protectedFilter === 'all' ||
-      (protectedFilter === 'protected'
-        ? permission.protected
-        : !permission.protected)
-    return matchesSearch && matchesModule && matchesProtected
-  })
-  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize))
-  const currentPage = Math.min(page, pageCount)
-  const rows = filtered.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize,
+  const activePermission = useMemo(
+    () =>
+      selectedCode
+        ? (permissions.find((item) => item.code === selectedCode) ??
+          listing?.permission ??
+          null)
+        : null,
+    [listing?.permission, permissions, selectedCode],
   )
 
-  useEffect(() => {
-    if (!autoSelect || !onSelectPermission || selectedCode) return
-    const first = rows[0]
-    if (first) onSelectPermission(first)
-  }, [autoSelect, onSelectPermission, rows, selectedCode])
-
-  function applySearch(value = searchDraft) {
-    setSearch(value.trim())
-    setPage(1)
+  function openPermission(code: string) {
+    setSelectedCode(code)
+    setListing(null)
+    setListingLoading(true)
   }
 
-  function scheduleSearch(value: string) {
-    setSearchDraft(value)
-    window.clearTimeout(searchTimer.current)
-    searchTimer.current = window.setTimeout(() => applySearch(value), 350)
+  function closePermission() {
+    setSelectedCode(null)
+    setListing(null)
   }
-
-  function selectModule(value: string) {
-    setModule(value)
-    setPage(1)
-  }
-
-  function selectProtected(value: ProtectedFilter) {
-    setProtectedFilter(value)
-    setPage(1)
-  }
-
-  const columns: DataColumn<PermissionDetails>[] = [
-    {
-      id: 'permission',
-      header: '权限名称 / 标识',
-      width: '36%',
-      cell: (permission) => (
-        <div className={styles.permissionIdentity}>
-          <strong>{permission.name}</strong>
-          <code className={styles.mono}>{permission.code}</code>
-        </div>
-      ),
-    },
-    {
-      id: 'module',
-      header: '所属模块',
-      width: '16%',
-      cell: (permission) => (
-        <StatusBadge tone={moduleTone(permission.module)} withDot={false}>
-          {permission.module}
-        </StatusBadge>
-      ),
-    },
-    {
-      id: 'protected',
-      header: '级别',
-      width: '100px',
-      cell: (permission) => (
-        <StatusBadge tone={permission.protected ? 'warning' : 'neutral'}>
-          {permission.protected ? '受保护' : '标准'}
-        </StatusBadge>
-      ),
-    },
-    {
-      id: 'roles',
-      header: '关联角色',
-      width: '112px',
-      cell: (permission) => `${permission.role_count} 个`,
-    },
-    {
-      id: 'actions',
-      header: '操作',
-      width: '80px',
-      cell: (permission) => (
-        <button
-          type="button"
-          className={styles.detailButton}
-          onClick={() =>
-            onSelectPermission
-              ? onSelectPermission(permission)
-              : setDetail(permission)
-          }
-        >
-          详情
-        </button>
-      ),
-    },
-  ]
 
   return (
-    <>
-      <Surface variant="open" className={styles.listSurface}>
-        <PageSection title="权限目录">
-          {permissions.status === 'error' ? (
-            isApiError(permissions.error) &&
-            permissions.error.status === 403 ? (
-              <EmptyState
-                size="compact"
-                icon={ShieldX}
-                title="无权限查看权限目录"
-                description="当前账号缺少 permission:read 权限。"
-              />
-            ) : (
-              <ErrorState
-                title="权限目录加载失败"
-                description={permissions.error.message}
-                onRetry={permissions.reload}
-              />
-            )
-          ) : (
-            <>
-              <DataToolbar>
-                <SearchInput
-                  label="搜索权限"
-                  value={searchDraft}
-                  onChange={scheduleSearch}
-                  onSubmit={() => applySearch()}
-                  placeholder="权限名称或标识"
-                />
-                <select
-                  className={styles.select}
-                  aria-label="所属模块"
-                  value={module}
-                  onChange={(event) => selectModule(event.target.value)}
-                >
-                  <option value="all">全部模块（{all.length}）</option>
-                  {modules.map((item) => (
-                    <option key={item} value={item}>
-                      {item}（
-                      {
-                        all.filter((permission) => permission.module === item)
-                          .length
-                      }
-                      ）
-                    </option>
-                  ))}
-                </select>
-                <SegmentedFilter
-                  label="权限级别"
-                  value={protectedFilter}
-                  onChange={selectProtected}
-                  options={[
-                    { value: 'all', label: '全部' },
-                    { value: 'protected', label: '受保护' },
-                    { value: 'standard', label: '标准' },
-                  ]}
-                />
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  leadingIcon={RefreshCw}
-                  onClick={() => {
-                    permissions.reload()
-                    onDataChanged?.()
-                  }}
-                >
-                  刷新
-                </Button>
-              </DataToolbar>
-              <DataTable
-                columns={columns}
-                rows={rows}
-                rowKey={(permission) => permission.code}
-                selectedKey={selectedCode}
-                onRowSelect={onSelectPermission}
-                caption="权限目录"
-                emptyTitle="没有匹配的权限"
-                emptyDescription="调整搜索、模块或级别筛选。"
-              />
-              <Pagination
-                page={currentPage}
-                pageSize={pageSize}
-                total={filtered.length}
-                onPageChange={setPage}
-                onPageSizeChange={(next) => {
-                  setPageSize(next)
-                  setPage(1)
-                }}
-              />
-            </>
-          )}
-        </PageSection>
-      </Surface>
-
-      {detail ? (
-        <PermissionDetailDrawer
-          permission={detail}
-          onClose={() => setDetail(null)}
-        />
-      ) : null}
-    </>
-  )
-}
-
-export function PermissionDetailPanel({
-  permission,
-}: {
-  permission: PermissionDetails
-}) {
-  const detail = useApiResource(`permission:${permission.code}`, (signal) =>
-    getPermission(permission.code, signal),
-  )
-  return (
-    <>
-      <div className={inspectorStyles.identity}>
-        <span
-          className={inspectorStyles.avatar}
-          data-tone="warning"
-          aria-hidden="true"
-        >
-          <KeyRound size={24} aria-hidden="true" />
-        </span>
-        <div className={inspectorStyles.identityCopy}>
-          <h2 className={inspectorStyles.title}>{permission.name}</h2>
-          <span className={inspectorStyles.code}>{permission.code}</span>
+    <AccessWorkspace activeTab="permissions">
+      <section className={styles.metricStrip} aria-label="权限概览">
+        <div className={`${styles.metricCard} ${styles.metricCardInk}`}>
+          <div className={styles.metricTop}>
+            <span className={styles.metricLabel}>
+              <span className={`${styles.swatchDot} ${styles.dotInkSuccess}`} />
+              权限总数
+            </span>
+            <span className={`${styles.metricPill} ${styles.pillInk}`}>
+              RBAC
+            </span>
+          </div>
+          <div className={styles.metricValueRow}>
+            <span className={styles.metricValue}>{stats.total}</span>
+          </div>
+          <div className={styles.metricTrack}>
+            <div
+              className={`${styles.metricFill} ${styles.dotInkSuccess}`}
+              style={{ width: stats.total > 0 ? '100%' : '0%' }}
+            />
+          </div>
         </div>
-      </div>
 
-      <div className={inspectorStyles.lines}>
-        <div className={inspectorStyles.line}>
-          <span className={inspectorStyles.lineLabel}>模块</span>
-          <span className={inspectorStyles.lineValue}>
-            <StatusBadge tone={moduleTone(permission.module)} withDot={false}>
-              {permission.module}
-            </StatusBadge>
-          </span>
+        <div className={styles.metricCard}>
+          <div className={styles.metricTop}>
+            <span className={styles.metricLabel}>
+              <span className={`${styles.swatchDot} ${styles.dotMarigold}`} />
+              受保护权限
+            </span>
+          </div>
+          <div className={styles.metricValueRow}>
+            <span className={styles.metricValue}>{stats.protectedCount}</span>
+            <span className={`${styles.metricPill} ${styles.toneMarigold}`}>
+              不可剥离
+            </span>
+          </div>
+          <div className={styles.metricTrack}>
+            <div
+              className={`${styles.metricFill} ${styles.dotMarigold}`}
+              style={{
+                width: `${stats.total ? Math.round((stats.protectedCount / stats.total) * 100) : 0}%`,
+              }}
+            />
+          </div>
         </div>
-        <div className={inspectorStyles.line}>
-          <span className={inspectorStyles.lineLabel}>级别</span>
-          <span className={inspectorStyles.lineValue}>
-            <StatusBadge tone={permission.protected ? 'warning' : 'neutral'}>
-              {permission.protected ? '受保护' : '标准'}
-            </StatusBadge>
-          </span>
-        </div>
-      </div>
 
-      {permission.description ? (
-        <p className={inspectorStyles.description}>{permission.description}</p>
-      ) : null}
-
-      <section className={inspectorStyles.section}>
-        <div className={inspectorStyles.sectionHead}>
-          <h3 className={inspectorStyles.sectionTitle}>关联角色</h3>
-          <StatusBadge tone="intelligence">
-            {detail.data?.permission.role_count ?? permission.role_count} 个
-          </StatusBadge>
+        <div className={styles.metricCard}>
+          <div className={styles.metricTop}>
+            <span className={styles.metricLabel}>
+              <span className={`${styles.swatchDot} ${styles.dotBerry}`} />
+              AI 测试域
+            </span>
+          </div>
+          <div className={styles.metricValueRow}>
+            <span className={styles.metricValue}>{stats.aiCount}</span>
+            <span className={`${styles.metricPill} ${styles.toneBerry}`}>
+              智能引擎
+            </span>
+          </div>
+          <div className={styles.metricTrack}>
+            <div
+              className={`${styles.metricFill} ${styles.dotBerry}`}
+              style={{
+                width: `${stats.total ? Math.round((stats.aiCount / stats.total) * 100) : 0}%`,
+              }}
+            />
+          </div>
         </div>
-        {detail.status === 'loading' ? (
-          <Skeleton lines={3} />
-        ) : detail.status === 'error' ? (
-          <p className={inspectorStyles.emptyRelation}>关联角色加载失败。</p>
-        ) : detail.data?.roles.length === 0 ? (
-          <p className={inspectorStyles.emptyRelation}>
-            尚未有角色获得该权限。
-          </p>
+
+        <div className={styles.metricCard}>
+          <div className={styles.metricTop}>
+            <span className={styles.metricLabel}>
+              <span className={`${styles.swatchDot} ${styles.dotCobalt}`} />
+              权限模块
+            </span>
+          </div>
+          <div className={styles.metricValueRow}>
+            <span className={styles.metricValue}>{stats.modules}</span>
+            <span className={`${styles.metricPill} ${styles.toneCobalt}`}>
+              按域隔离
+            </span>
+          </div>
+          <div className={styles.metricTrack}>
+            <div
+              className={`${styles.metricFill} ${styles.dotCobalt}`}
+              style={{ width: stats.modules > 0 ? '100%' : '0%' }}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.panel}>
+        <div className={styles.toolbar}>
+          <div className={styles.toolbarLeft}>
+            <div className={styles.searchWrap}>
+              <span className={styles.searchIcon} aria-hidden="true">
+                <Icon icon={Search} size="xs" />
+              </span>
+              <input
+                type="search"
+                className={styles.searchInput}
+                placeholder="搜索权限码或名称，如 ai:run"
+                aria-label="搜索权限"
+                value={queryText}
+                onChange={(event) => setQueryText(event.target.value)}
+              />
+            </div>
+
+            <Button
+              variant={protectedOnly ? 'vermilion' : 'secondary'}
+              size="sm"
+              leadingIcon={Lock}
+              onClick={() => setProtectedOnly((prev) => !prev)}
+            >
+              仅看受保护
+            </Button>
+          </div>
+          <div className={styles.toolbarRight}>
+            {filtered.length} / {permissions.length}
+          </div>
+        </div>
+
+        {loadError ? (
+          <div className={styles.loadingPad}>
+            <ErrorState
+              title={loadError.message}
+              requestId={loadError.requestId}
+              onRetry={() => {
+                setLoading(true)
+                refresh()
+              }}
+            />
+          </div>
+        ) : loading ? (
+          <div className={styles.loadingPad}>
+            <Skeleton lines={5} />
+          </div>
         ) : (
-          <div className={inspectorStyles.relations}>
-            {detail.data?.roles.map((role) => (
-              <Link
-                key={role.id}
-                className={inspectorStyles.relation}
-                to={`/app/settings/roles?q=${encodeURIComponent(role.display_name || role.name)}&focus=1`}
+          <div className={styles.permLayout}>
+            <aside className={styles.permNav} aria-label="权限模块">
+              <button
+                type="button"
+                className={[
+                  styles.permModBtn,
+                  selectedModule === 'all' ? styles.permModActive : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                onClick={() => setSelectedModule('all')}
               >
-                <span className={inspectorStyles.relationMain}>
+                <span className={styles.permModLeft}>
                   <span
-                    className={inspectorStyles.relationIcon}
-                    data-tone="intelligence"
-                  >
-                    <Shield size={14} aria-hidden="true" />
-                  </span>
-                  <span className={inspectorStyles.relationCopy}>
-                    <span className={inspectorStyles.relationLabel}>
-                      {role.display_name || role.name}
-                    </span>
-                    <span className={inspectorStyles.relationMeta}>
-                      {role.name}
-                    </span>
-                  </span>
+                    className={`${styles.swatchDot} ${styles.dotVermilion}`}
+                  />
+                  <span>全部模块</span>
                 </span>
-                <ArrowUpRight
-                  size={14}
-                  className={inspectorStyles.relationArrow}
-                  aria-hidden="true"
-                />
-              </Link>
-            ))}
+                <span className={styles.permModCount}>
+                  {permissions.length}
+                </span>
+              </button>
+
+              {moduleEntries.map((entry) => (
+                <button
+                  key={entry.label}
+                  type="button"
+                  className={[
+                    styles.permModBtn,
+                    selectedModule === entry.label ? styles.permModActive : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  onClick={() => setSelectedModule(entry.label)}
+                >
+                  <span className={styles.permModLeft}>
+                    <span
+                      className={`${styles.swatchDot} ${DOT_CLASS[entry.tone]}`}
+                    />
+                    <span>{entry.label}</span>
+                  </span>
+                  <span className={styles.permModCount}>{entry.count}</span>
+                </button>
+              ))}
+            </aside>
+
+            <div className={styles.permList}>
+              {filtered.length === 0 ? (
+                <div style={{ gridColumn: '1 / -1' }}>
+                  <EmptyState title="暂无匹配权限" />
+                </div>
+              ) : (
+                filtered.map((perm) => {
+                  const modLabel = permissionModuleLabel(perm.module)
+                  const tone = toneForPermissionModule(perm.module)
+                  const isSelected = selectedCode === perm.code
+                  return (
+                    <button
+                      key={perm.code}
+                      type="button"
+                      className={[
+                        styles.permCard,
+                        isSelected ? styles.permCardSelected : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      onClick={() => openPermission(perm.code)}
+                    >
+                      <div className={styles.permHead}>
+                        <span className={styles.permName}>{perm.name}</span>
+                        {perm.protected ? (
+                          <span
+                            className={`${styles.chip} ${styles.toneMarigold}`}
+                          >
+                            受保护
+                          </span>
+                        ) : null}
+                      </div>
+
+                      <span className={styles.permCode}>{perm.code}</span>
+
+                      <div className={styles.permFoot}>
+                        <span className={styles.permMeta}>
+                          <span
+                            className={`${styles.swatchDot} ${DOT_CLASS[tone]}`}
+                          />
+                          {modLabel}
+                        </span>
+                        <span className={styles.codePill}>
+                          {perm.role_count} 个角色
+                        </span>
+                      </div>
+                    </button>
+                  )
+                })
+              )}
+            </div>
           </div>
         )}
       </section>
 
-      {permission.protected ? (
-        <p className={inspectorStyles.warning}>
-          <AlertTriangle size={15} aria-hidden="true" />
-          受保护权限，授权需审慎确认。
-        </p>
-      ) : null}
-    </>
-  )
-}
-function PermissionDetailDrawer({
-  permission,
-  onClose,
-}: {
-  permission: PermissionDetails
-  onClose: () => void
-}) {
-  return (
-    <Drawer
-      open
-      onClose={onClose}
-      title="权限详情"
-      description={permission.module}
-    >
-      <PermissionDetailPanel permission={permission} />
-    </Drawer>
+      <Drawer
+        open={Boolean(activePermission)}
+        title={activePermission?.name ?? ''}
+        subtitle={activePermission?.code}
+        badge={
+          activePermission?.protected ? (
+            <span className={`${styles.chip} ${styles.toneMarigold}`}>
+              受保护
+            </span>
+          ) : null
+        }
+        onClose={closePermission}
+        footer={
+          <>
+            <span className={styles.mutedText}>点击角色前往配置矩阵</span>
+            <Button variant="secondary" size="sm" onClick={closePermission}>
+              完成
+            </Button>
+          </>
+        }
+      >
+        {activePermission ? (
+          <>
+            <div className={styles.kvGrid}>
+              <div className={styles.kvBox}>
+                <div className={styles.kvKey}>所属模块</div>
+                <div className={styles.kvVal}>
+                  {permissionModuleLabel(activePermission.module)}
+                </div>
+              </div>
+              <div className={styles.kvBox}>
+                <div className={styles.kvKey}>授权角色数</div>
+                <div className={`${styles.kvVal} ${styles.kvValMono}`}>
+                  {listing ? listing.roles.length : activePermission.role_count}
+                </div>
+              </div>
+            </div>
+
+            {activePermission.description ? (
+              <div className={styles.kvBox}>
+                <div className={styles.kvKey}>能力范围</div>
+                <div className={styles.kvVal}>
+                  {activePermission.description}
+                </div>
+              </div>
+            ) : null}
+
+            <div className={styles.drawerSection}>
+              <div className={styles.sectionTitle}>
+                <span>已授权角色</span>
+              </div>
+              {listingLoading ? (
+                <Skeleton lines={3} />
+              ) : !listing || listing.roles.length === 0 ? (
+                <span className={styles.mutedText}>当前无角色拥有此权限</span>
+              ) : (
+                <div className={styles.timeline}>
+                  {listing.roles.map((role) => (
+                    <button
+                      key={role.id}
+                      type="button"
+                      className={`${styles.timelineRow} ${styles.timelineRowClickable}`}
+                      onClick={() =>
+                        navigate(
+                          `/app/settings/roles?role=${encodeURIComponent(role.id)}`,
+                        )
+                      }
+                    >
+                      <div>
+                        <div className={styles.idPrimary}>
+                          {role.display_name || role.name}
+                        </div>
+                        <div className={styles.idSub}>{role.name}</div>
+                      </div>
+                      <StatusBadge
+                        tone={role.enabled ? 'success' : 'neutral'}
+                        dot
+                      >
+                        {role.builtin ? '内置' : '自定义'}
+                      </StatusBadge>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
+        ) : null}
+      </Drawer>
+    </AccessWorkspace>
   )
 }

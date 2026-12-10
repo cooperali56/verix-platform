@@ -1,39 +1,76 @@
-.header {
+.page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background-color: var(--vx-color-bg-canvas);
+  background-image: radial-gradient(
+    var(--vx-color-canvas-dot) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+}
+
+.card {
+  width: min(448px, 100%);
+  padding: 32px;
+  border-radius: var(--vx-radius-lg);
+  border: 1px solid var(--vx-color-border-default);
+  background: var(--vx-color-bg-surface);
+  box-shadow: var(--vx-shadow-md), var(--vx-shadow-inner);
   display: flex;
   flex-direction: column;
-  gap: var(--vx-space-2);
-  margin-bottom: var(--vx-space-5);
+  gap: 22px;
 }
 
-.header h1 {
-  margin: 0;
-  font-size: var(--vx-text-page);
-  font-weight: var(--vx-weight-semibold);
-  line-height: var(--vx-leading-tight);
-  letter-spacing: var(--vx-letter-tight);
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.header p {
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title {
   margin: 0;
-  font-size: var(--vx-text-body);
-  color: var(--vx-color-text-secondary);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--vx-color-text-primary);
 }
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--vx-space-4);
+  gap: 14px;
 }
 
-.success {
+.errorBox {
+  padding: 10px 12px;
+  border-radius: var(--vx-radius-sm);
+  background: var(--vx-color-accent-soft);
+  color: var(--vx-color-status-failure);
+  font-size: var(--vx-text-sm);
+  font-weight: 600;
+}
+
+.successBox {
+  padding: 14px 16px;
+  border-radius: var(--vx-radius-md);
+  background: var(--vx-color-viridian-soft);
+  color: var(--vx-color-status-success);
+  font-size: var(--vx-text-sm);
+  font-weight: 600;
+}
+
+.footer {
   display: flex;
-  flex-direction: column;
-  gap: var(--vx-space-4);
-}
-
-.note {
-  margin: var(--vx-space-5) 0 0;
-  font-size: var(--vx-text-caption);
-  line-height: var(--vx-leading-normal);
-  color: var(--vx-color-text-secondary);
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--vx-text-xs);
+  color: var(--vx-color-text-tertiary);
 }

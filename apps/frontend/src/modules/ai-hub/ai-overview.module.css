@@ -1,0 +1,689 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.pageHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.headLeft {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: 1.625rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--vx-color-text-primary);
+}
+
+.headActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Alert Banner when zero LLM models exist */
+.alertStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 16px 22px;
+  border-radius: var(--vx-radius-lg);
+  background: var(--vx-color-bg-ink);
+  border: 1px solid var(--vx-color-border-ink);
+  color: var(--vx-color-text-inverse);
+  box-shadow: var(--vx-shadow-md);
+}
+
+.alertLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.alertTitle {
+  font-size: var(--vx-text-base);
+  font-weight: 700;
+}
+
+/* Grids */
+.grid4 {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr 1fr;
+  gap: 16px;
+}
+
+.gridCharts {
+  display: grid;
+  grid-template-columns: 1.75fr 1fr;
+  gap: 18px;
+}
+
+.gridTables {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.sideStack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Cards */
+.card {
+  position: relative;
+  border-radius: var(--vx-radius-lg);
+  border: 1px solid var(--vx-color-border-default);
+  background: var(--vx-color-bg-surface);
+  box-shadow: var(--vx-shadow-sm), var(--vx-shadow-inner);
+  overflow: hidden;
+}
+
+.cardInk {
+  background: var(--vx-color-bg-ink);
+  border-color: var(--vx-color-border-ink);
+  color: var(--vx-color-text-inverse);
+  box-shadow: var(--vx-shadow-md);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--vx-color-border-subtle);
+}
+
+.cardHeadLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 0.97rem;
+  font-weight: 800;
+  color: var(--vx-color-text-primary);
+}
+
+/* Metrics */
+.metricPad {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+}
+
+.metricTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--vx-text-sm);
+  font-weight: 600;
+  color: var(--vx-color-text-secondary);
+}
+
+.cardInk .metricTop {
+  color: var(--vx-color-text-inverse-muted);
+}
+
+.labelWithDot {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dotVermilion {
+  background: var(--vx-color-accent-default);
+}
+
+.dotCobalt {
+  background: var(--vx-color-cobalt);
+}
+
+.dotViridian {
+  background: var(--vx-color-viridian);
+}
+
+.dotMarigold {
+  background: var(--vx-color-marigold-bar);
+}
+
+.dotBerry {
+  background: var(--vx-color-berry);
+}
+
+.dotInkSuccess {
+  background: var(--vx-color-ink-success);
+}
+
+.dotInkDanger {
+  background: var(--vx-color-ink-danger);
+}
+
+.metricVal {
+  font-family: var(--vx-font-mono);
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.metricDenom {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--vx-color-text-inverse-muted);
+}
+
+.inkBadgeOk {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--vx-radius-pill);
+  background: var(--vx-color-ink-success-soft);
+  color: var(--vx-color-ink-success);
+  font-family: var(--vx-font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.inkBadgeErr {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--vx-radius-pill);
+  background: var(--vx-color-ink-danger-soft);
+  color: var(--vx-color-ink-danger);
+  font-family: var(--vx-font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.track {
+  height: 5px;
+  border-radius: var(--vx-radius-pill);
+  background: var(--vx-color-bg-recessed);
+  overflow: hidden;
+}
+
+.cardInk .track {
+  background: rgba(250, 248, 244, 0.14);
+}
+
+.fill {
+  height: 100%;
+  border-radius: var(--vx-radius-pill);
+  transition: width 300ms var(--vx-ease);
+}
+
+/* Trend Stacked Bar Chart */
+.chartControls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.chartLegend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: var(--vx-text-xs);
+  color: var(--vx-color-text-secondary);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendSwatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.chartWrap {
+  padding: 18px 22px 16px;
+}
+
+.chartStage {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 10px;
+  height: 224px;
+}
+
+.yAxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: 24px;
+  text-align: right;
+  font-family: var(--vx-font-mono);
+  font-size: 0.6875rem;
+  color: var(--vx-color-text-tertiary);
+}
+
+.plotArea {
+  display: flex;
+  flex-direction: column;
+}
+
+.plotGrid {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 8px 0;
+  border-bottom: 1px solid var(--vx-color-border-default);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--vx-color-border-subtle) 0 1px,
+    transparent 1px 25%
+  );
+}
+
+.barCol {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.barStack {
+  width: min(32px, 68%);
+  min-height: 2px;
+  display: flex;
+  flex-direction: column-reverse;
+  border-radius: 6px 6px 2px 2px;
+  overflow: hidden;
+  transition: transform 160ms var(--vx-ease);
+}
+
+.barCol:hover .barStack {
+  transform: translateY(-2px);
+}
+
+.barOk {
+  background: var(--vx-color-viridian);
+}
+
+.barFail {
+  background: var(--vx-color-accent-default);
+}
+
+.barEmpty {
+  background: var(--vx-color-bg-recessed);
+  height: 3px;
+}
+
+.barTip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--vx-color-bg-ink);
+  color: var(--vx-color-text-inverse);
+  font-family: var(--vx-font-mono);
+  font-size: 0.6875rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms var(--vx-ease);
+  z-index: 10;
+}
+
+.barCol:hover .barTip {
+  opacity: 1;
+}
+
+.xAxis {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 8px 0;
+  font-family: var(--vx-font-mono);
+  font-size: 0.6875rem;
+  color: var(--vx-color-text-tertiary);
+}
+
+.xAxis span {
+  flex: 1;
+  text-align: center;
+}
+
+/* Donut Distribution */
+.donutBody {
+  padding: 20px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.donutWrap {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  flex-shrink: 0;
+}
+
+.donutTrack {
+  stroke: var(--vx-color-bg-recessed);
+}
+
+.arcAgent {
+  stroke: var(--vx-color-berry);
+}
+
+.arcWorkflow {
+  stroke: var(--vx-color-marigold-bar);
+}
+
+.arcSkill {
+  stroke: var(--vx-color-cobalt);
+}
+
+.arcTool {
+  stroke: var(--vx-color-viridian);
+}
+
+.donutCenter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.donutTotal {
+  font-family: var(--vx-font-mono);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.donutSub {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: var(--vx-color-text-tertiary);
+}
+
+.donutLegend {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.donutRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 11px;
+  border-radius: var(--vx-radius-sm);
+  border: 1px solid transparent;
+  background: var(--vx-color-bg-surface-2);
+  color: var(--vx-color-text-primary);
+  font-size: var(--vx-text-sm);
+  font-weight: 600;
+  transition:
+    background-color var(--vx-duration-fast) var(--vx-ease),
+    border-color var(--vx-duration-fast) var(--vx-ease);
+}
+
+.donutRow:hover {
+  background: var(--vx-color-bg-hover);
+}
+
+.donutRowActive {
+  border-color: var(--vx-color-accent-default);
+  background: var(--vx-color-bg-surface);
+}
+
+/* Tables & Lists */
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table thead th {
+  padding: 11px 16px;
+  font-size: var(--vx-text-xs);
+  font-weight: 600;
+  color: var(--vx-color-text-tertiary);
+  background: var(--vx-color-bg-surface-2);
+  border-bottom: 1px solid var(--vx-color-border-subtle);
+  white-space: nowrap;
+}
+
+.table thead th:first-child {
+  padding-left: 20px;
+}
+
+.table thead th:last-child {
+  padding-right: 20px;
+  text-align: right;
+}
+
+.table tbody tr {
+  border-bottom: 1px solid var(--vx-color-border-subtle);
+  cursor: pointer;
+  transition: background-color var(--vx-duration-fast) var(--vx-ease);
+}
+
+.table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.table tbody tr:hover {
+  background: var(--vx-color-bg-surface-2);
+}
+
+.table td {
+  padding: 13px 16px;
+  font-size: var(--vx-text-sm);
+  vertical-align: middle;
+}
+
+.table td:first-child {
+  padding-left: 20px;
+  position: relative;
+}
+
+.table td:last-child {
+  padding-right: 20px;
+  text-align: right;
+}
+
+.spine {
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+}
+
+.cellTitle {
+  font-weight: 700;
+  color: var(--vx-color-text-primary);
+}
+
+.cellSub {
+  margin-top: 2px;
+  font-family: var(--vx-font-mono);
+  font-size: var(--vx-text-xs);
+  color: var(--vx-color-text-tertiary);
+}
+
+.codePill {
+  display: inline-block;
+  font-family: var(--vx-font-mono);
+  font-size: var(--vx-text-xs);
+  padding: 2px 8px;
+  border-radius: var(--vx-radius-xs);
+  background: var(--vx-color-bg-surface-2);
+  border: 1px solid var(--vx-color-border-subtle);
+  color: var(--vx-color-text-secondary);
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: var(--vx-font-mono);
+  font-size: var(--vx-text-xs);
+  color: var(--vx-color-text-secondary);
+  white-space: nowrap;
+}
+
+.listRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--vx-color-border-subtle);
+}
+
+.listRow:last-child {
+  border-bottom: none;
+}
+
+.listRowClickable {
+  width: 100%;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.listRowClickable:hover {
+  background: var(--vx-color-bg-surface-2);
+}
+
+.pad {
+  padding: 22px;
+}
+
+/* Drawer interior */
+.kvGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.kvBox {
+  padding: 11px 13px;
+  border-radius: var(--vx-radius-sm);
+  background: var(--vx-color-bg-surface-2);
+  border: 1px solid var(--vx-color-border-subtle);
+}
+
+.kvKey {
+  font-size: 0.72rem;
+  color: var(--vx-color-text-tertiary);
+}
+
+.kvVal {
+  margin-top: 4px;
+  font-size: var(--vx-text-sm);
+  font-weight: 600;
+  color: var(--vx-color-text-primary);
+  word-break: break-word;
+}
+
+.codeBlock {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--vx-color-bg-ink);
+  color: var(--vx-color-ink-success);
+  font-family: var(--vx-font-mono);
+  font-size: 0.74rem;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+
+.formStack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (max-width: 1180px) {
+  .grid4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .gridCharts,
+  .gridTables {
+    grid-template-columns: 1fr;
+  }
+
+  .donutBody {
+    flex-direction: column;
+  }
+
+  .donutLegend {
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid4 {
+    grid-template-columns: 1fr;
+  }
+}

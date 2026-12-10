@@ -1,28 +1,50 @@
-.mark {
+.brand {
   display: inline-flex;
-  flex: 0 0 auto;
   align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  font-size: var(--vx-text-content);
-  font-weight: var(--vx-weight-semibold);
-  line-height: 1;
-  letter-spacing: 0.02em;
-  color: var(--vx-color-accent-foreground);
+  gap: 10px;
+  color: var(--vx-color-text-primary);
+}
+
+.emblem {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--vx-color-text-primary);
+  color: var(--vx-color-bg-surface);
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.emblem::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
   background: var(--vx-color-accent-default);
-  border-radius: var(--vx-radius-sm);
+  top: -2px;
+  right: -2px;
+  border: 2px solid var(--vx-color-bg-surface);
 }
 
-.mark[data-size='sm'] {
-  width: 28px;
-  height: 28px;
-  font-size: var(--vx-text-small);
+.inverted {
+  color: var(--vx-color-text-inverse);
 }
 
-.mark[data-size='lg'] {
-  width: 42px;
-  height: 42px;
-  font-size: var(--vx-text-section);
-  border-radius: var(--vx-radius-md);
+.inverted .emblem {
+  background: var(--vx-color-text-inverse);
+  color: var(--vx-color-bg-ink);
+}
+
+.inverted .emblem::after {
+  border-color: var(--vx-color-bg-ink);
+}
+
+.wordmark {
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.09em;
+  line-height: 1;
 }

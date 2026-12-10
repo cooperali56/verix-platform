@@ -1,50 +1,44 @@
-import type { CSSProperties } from 'react'
-
 import styles from './skeleton.module.css'
 
-export type SkeletonVariant = 'text' | 'circle' | 'rect'
-
-export type SkeletonProps = {
-  variant?: SkeletonVariant
-  width?: CSSProperties['width']
-  height?: CSSProperties['height']
-  lines?: number
-  className?: string
-}
-
 export function Skeleton({
-  variant = 'text',
   width,
-  height,
+  height = 16,
   lines = 1,
   className,
-}: SkeletonProps) {
-  const style: CSSProperties = { width, height }
-
-  if (variant === 'text' && lines > 1) {
+}: {
+  width?: number | string
+  height?: number | string
+  lines?: number
+  className?: string
+}) {
+  if (lines > 1) {
     return (
-      <span
+      <div
         className={[styles.stack, className].filter(Boolean).join(' ')}
         aria-hidden="true"
       >
         {Array.from({ length: lines }, (_, index) => (
           <span
             key={index}
-            className={styles.skeleton}
-            data-variant="text"
-            style={{ width: index === lines - 1 ? '62%' : width, height }}
+            className={styles.block}
+            style={{
+              width: index === lines - 1 ? '68%' : '100%',
+              height: typeof height === 'number' ? `${height}px` : height,
+            }}
           />
         ))}
-      </span>
+      </div>
     )
   }
 
   return (
     <span
-      className={[styles.skeleton, className].filter(Boolean).join(' ')}
-      data-variant={variant}
-      style={style}
       aria-hidden="true"
+      className={[styles.block, className].filter(Boolean).join(' ')}
+      style={{
+        width: typeof width === 'number' ? `${width}px` : width,
+        height: typeof height === 'number' ? `${height}px` : height,
+      }}
     />
   )
 }

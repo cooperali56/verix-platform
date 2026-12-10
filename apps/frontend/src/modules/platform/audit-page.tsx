@@ -1,402 +1,425 @@
-import { Download, X } from 'lucide-react'
-import { useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Download } from 'lucide-react'
 
 import {
   Button,
-  DataTable,
-  DataToolbar,
+  Drawer,
   EmptyState,
   ErrorState,
-  PageSection,
-  Pagination,
+  SegmentedControl,
+  Skeleton,
   StatusBadge,
-  Surface,
   useToast,
-  type DataColumn,
 } from '@/design-system'
 import { hasPermission, useAuth } from '@/modules/auth'
-import { isApiError } from '@/shared/api'
-import { useApiResource } from '@/shared/hooks/use-api-resource'
+import { auditActionLabel } from '@/modules/home/activity-labels'
+import { isApiError, userMessage } from '@/shared/api/errors'
+import { useDocumentTitle } from '@/shared/lib/use-document-title'
 
 import {
+  AUDIT_CATEGORY_LABELS,
+  AUDIT_OUTCOME_LABELS,
   auditCatalog,
+  auditEvent,
   auditEvents,
   exportAudit,
+  formatDateTime,
   type AuditCategory,
   type AuditOutcome,
-  type AuditQuery,
   type EventDetails,
+  type EventOption,
 } from './api'
-import styles from './platform-settings.module.css'
+import { PlatformWorkspace } from './platform-workspace'
+import styles from './platform-workspace.module.css'
 
-const PAGE_SIZE = 5
-const CATEGORY_LABELS: Record<AuditCategory, string> = {
-  operation: '操作',
-  login: '登录',
-  security: '安全',
+type CategoryFilter = 'all' | AuditCategory
+type OutcomeFilter = 'all' | AuditOutcome
+
+const PAGE_LIMIT = 20
+
+const CATEGORY_OPTIONS = [
+  { value: 'all', label: '全部分类' },
+  { value: 'login', label: '登录' },
+  { value: 'operation', label: '操作' },
+  { value: 'security', label: '安全' },
+] as const
+
+const OUTCOME_OPTIONS = [
+  { value: 'all', label: '全部结果' },
+  { value: 'success', label: '成功' },
+  { value: 'denied', label: '拒绝' },
+  { value: 'failure', label: '失败' },
+] as const
+
+const CATEGORY_SPINE: Record<AuditCategory, string> = {
+  login: styles.dotCobalt ?? '',
+  operation: styles.dotViridian ?? '',
+  security: styles.dotVermilion ?? '',
 }
-const OUTCOME_LABELS: Record<AuditOutcome, string> = {
-  success: '成功',
-  failure: '失败',
-  denied: '拒绝',
-}
-const OUTCOME_TONES = {
+
+const OUTCOME_TONE: Record<AuditOutcome, 'success' | 'failure' | 'warning'> = {
   success: 'success',
   failure: 'failure',
   denied: 'warning',
-} as const
+}
 
 export function AuditPage() {
+  useDocumentTitle('审计日志 · VERIX')
   const { state } = useAuth()
   const { toast } = useToast()
-  const user = state.status === 'authenticated' ? state.user : null
-  const canExport = hasPermission(user, 'audit:export')
-  const [category, setCategory] = useState<AuditCategory | ''>('')
-  const [outcome, setOutcome] = useState<AuditOutcome | ''>('')
-  const [module, setModule] = useState('')
-  const [action, setAction] = useState('')
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(PAGE_SIZE)
-  const [detail, setDetail] = useState<EventDetails | null>(null)
+  const authUser = state.status === 'authenticated' ? state.user : null
+  const canExport = hasPermission(authUser, 'audit:export')
+
+  const [category, setCategory] = useState<CategoryFilter>('all')
+  const [outcome, setOutcome] = useState<OutcomeFilter>('all')
+  const [moduleFilter, setModuleFilter] = useState('')
+  const [offset, setOffset] = useState(0)
+  const [tick, setTick] = useState(0)
+
+  const [catalog, setCatalog] = useState<EventOption[]>([])
+  const [items, setItems] = useState<EventDetails[]>([])
+  const [total, setTotal] = useState(0)
+  const [loading, setLoading] = useState(true)
   const [exporting, setExporting] = useState(false)
+  const [error, setError] = useState<{
+    message: string
+    requestId?: string
+  } | null>(null)
 
-  const catalog = useApiResource('audit-catalog', auditCatalog)
-  const query: AuditQuery = {
-    category: category || undefined,
-    outcome: outcome || undefined,
-    module: module.trim() || undefined,
-    action: action.trim() || undefined,
-    limit: pageSize,
-    offset: (page - 1) * pageSize,
-  }
-  const events = useApiResource(
-    `audit-events:${category}:${outcome}:${module}:${action}:${page}:${pageSize}`,
-    (signal) => auditEvents(query, signal),
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [detail, setDetail] = useState<EventDetails | null>(null)
+
+  const reload = useCallback(() => {
+    setTick((current) => current + 1)
+  }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    auditCatalog(controller.signal)
+      .then((list) => setCatalog(list))
+      .catch(() => undefined)
+    return () => controller.abort()
+  }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    auditEvents(
+      {
+        category: category === 'all' ? undefined : category,
+        outcome: outcome === 'all' ? undefined : outcome,
+        module: moduleFilter || undefined,
+        limit: PAGE_LIMIT,
+        offset,
+      },
+      controller.signal,
+    )
+      .then((page) => {
+        setItems(page.items)
+        setTotal(page.total)
+        setError(null)
+        setLoading(false)
+      })
+      .catch((caught: unknown) => {
+        if (controller.signal.aborted) return
+        setError({
+          message: userMessage(caught, '无法加载审计日志。'),
+          requestId: isApiError(caught) ? caught.requestId : undefined,
+        })
+        setLoading(false)
+      })
+    return () => controller.abort()
+  }, [category, moduleFilter, offset, outcome, tick])
+
+  useEffect(() => {
+    if (!selectedId) return
+    const controller = new AbortController()
+    auditEvent(selectedId, controller.signal)
+      .then((data) => setDetail(data))
+      .catch(() => undefined)
+    return () => controller.abort()
+  }, [selectedId])
+
+  const modules = useMemo(
+    () => Array.from(new Set(catalog.map((item) => item.module))).sort(),
+    [catalog],
   )
-  const rows = events.status === 'success' ? events.data.items : []
-  const total = events.status === 'success' ? events.data.total : 0
-  const modules =
-    catalog.status === 'success'
-      ? [...new Set(catalog.data.map((item) => item.module))]
-      : []
 
-  function updateFilter(callback: () => void) {
-    callback()
-    setPage(1)
-  }
+  const activeEvent = useMemo(() => {
+    if (!selectedId) return null
+    return (
+      (detail?.id === selectedId ? detail : null) ??
+      items.find((item) => item.id === selectedId) ??
+      null
+    )
+  }, [detail, items, selectedId])
 
-  async function download() {
-    if (exporting) return
+  async function handleExport() {
     setExporting(true)
     try {
-      const body = await exportAudit(query)
-      const blob = new Blob([body], { type: 'application/x-ndjson' })
+      const csv = await exportAudit({
+        category: category === 'all' ? undefined : category,
+        outcome: outcome === 'all' ? undefined : outcome,
+        module: moduleFilter || undefined,
+        limit: 1000,
+        offset: 0,
+      })
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
       const url = URL.createObjectURL(blob)
       const anchor = document.createElement('a')
       anchor.href = url
-      anchor.download = 'verix-audit.ndjson'
+      anchor.download = `verix-audit-${new Date().toISOString().slice(0, 10)}.csv`
       anchor.click()
       URL.revokeObjectURL(url)
-      toast({ tone: 'success', title: '审计导出已开始下载' })
+      toast('已导出审计日志 CSV', 'success')
     } catch (caught) {
-      toast({
-        tone: 'danger',
-        title: '导出失败',
-        description: isApiError(caught) ? caught.message : '请稍后重试。',
-      })
+      toast(userMessage(caught, '导出审计日志失败。'), 'error')
     } finally {
       setExporting(false)
     }
   }
 
-  const columns: DataColumn<EventDetails>[] = [
-    {
-      id: 'action',
-      header: '操作 / 编号',
-      width: '32%',
-      cell: (event) => (
-        <div className={styles.auditIdentity}>
-          <strong>{event.action}</strong>
-          <span className={styles.mono}>{event.id.slice(0, 8)}</span>
-        </div>
-      ),
-    },
-    {
-      id: 'actor',
-      header: '用户',
-      width: '20%',
-      cell: (event) => (
-        <span className={styles.mono}>{event.actor_id ?? '系统'}</span>
-      ),
-    },
-    {
-      id: 'outcome',
-      header: '结果',
-      width: '90px',
-      cell: (event) => (
-        <StatusBadge tone={OUTCOME_TONES[event.outcome]}>
-          {OUTCOME_LABELS[event.outcome]}
-        </StatusBadge>
-      ),
-    },
-    {
-      id: 'time',
-      header: '时间',
-      width: '150px',
-      cell: (event) => (
-        <span className={styles.mono}>{formatTime(event.occurred_at)}</span>
-      ),
-    },
-    {
-      id: 'detail',
-      header: '',
-      width: '70px',
-      cell: (event) => (
-        <button
-          type="button"
-          className={styles.linkButton}
-          onClick={(click) => {
-            click.stopPropagation()
-            setDetail(event)
-          }}
-        >
-          详情
-        </button>
-      ),
-    },
-  ]
-
   return (
-    <div className={styles.dataLayout}>
-      <Surface className={styles.panel}>
-        <PageSection title="审计记录">
-          <DataToolbar
-            actions={
-              canExport ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  leadingIcon={Download}
-                  onClick={download}
-                  loading={exporting}
-                >
-                  导出
-                </Button>
-              ) : undefined
-            }
+    <PlatformWorkspace
+      actions={
+        canExport ? (
+          <Button
+            variant="secondary"
+            leadingIcon={Download}
+            loading={exporting}
+            onClick={() => void handleExport()}
           >
-            <div className={styles.combinedFilter}>
-              <input
-                className={styles.filterInput}
-                aria-label="搜索审计动作"
-                placeholder="搜索动作"
-                value={action}
-                onChange={(event) =>
-                  updateFilter(() => setAction(event.target.value))
-                }
-              />
+            导出 CSV
+          </Button>
+        ) : null
+      }
+    >
+      <section className={styles.card}>
+        <div className={styles.toolbar}>
+          <div className={styles.toolbarLeft}>
+            <SegmentedControl
+              size="sm"
+              ariaLabel="按审计分类筛选"
+              options={CATEGORY_OPTIONS}
+              value={category}
+              onChange={(next) => {
+                setCategory(next)
+                setOffset(0)
+              }}
+            />
+            <SegmentedControl
+              size="sm"
+              ariaLabel="按审计结果筛选"
+              options={OUTCOME_OPTIONS}
+              value={outcome}
+              onChange={(next) => {
+                setOutcome(next)
+                setOffset(0)
+              }}
+            />
+            {modules.length > 0 ? (
               <select
-                className={styles.filterSelect}
-                aria-label="审计结果"
-                value={outcome}
-                onChange={(event) =>
-                  updateFilter(() =>
-                    setOutcome(event.target.value as AuditOutcome | ''),
-                  )
-                }
+                className={styles.selectPill}
+                aria-label="按模块筛选"
+                value={moduleFilter}
+                onChange={(event) => {
+                  setModuleFilter(event.target.value)
+                  setOffset(0)
+                }}
               >
-                <option value="">全部结果</option>
-                {Object.entries(OUTCOME_LABELS).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
+                <option value="">全部模块</option>
+                {modules.map((mod) => (
+                  <option key={mod} value={mod}>
+                    {mod}
                   </option>
                 ))}
               </select>
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setCategory('')
-                setOutcome('')
-                setModule('')
-                setAction('')
-                setPage(1)
+            ) : null}
+          </div>
+          <span className={styles.codePill}>共 {total} 条事件</span>
+        </div>
+
+        {error ? (
+          <div className={styles.pad}>
+            <ErrorState
+              title={error.message}
+              requestId={error.requestId}
+              onRetry={() => {
+                setLoading(true)
+                reload()
               }}
+            />
+          </div>
+        ) : loading ? (
+          <div className={styles.pad}>
+            <Skeleton lines={6} />
+          </div>
+        ) : items.length === 0 ? (
+          <div className={styles.pad}>
+            <EmptyState title="暂无匹配审计事件" />
+          </div>
+        ) : (
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>事件</th>
+                  <th>分类</th>
+                  <th>模块</th>
+                  <th>目标资源</th>
+                  <th>结果</th>
+                  <th>发生时间</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((event) => (
+                  <tr key={event.id} onClick={() => setSelectedId(event.id)}>
+                    <td>
+                      <span
+                        className={`${styles.rowSpine} ${CATEGORY_SPINE[event.category]}`}
+                        aria-hidden="true"
+                      />
+                      <div className={styles.cellTitle}>
+                        {auditActionLabel(event.action)}
+                      </div>
+                      <div className={styles.cellSub}>{event.action}</div>
+                    </td>
+                    <td>
+                      <span className={styles.codePill}>
+                        {AUDIT_CATEGORY_LABELS[event.category]}
+                      </span>
+                    </td>
+                    <td className={styles.mono}>{event.module}</td>
+                    <td>
+                      <div className={styles.cellTitle}>{event.resource}</div>
+                      {event.resource_id ? (
+                        <div className={styles.cellSub}>
+                          {event.resource_id}
+                        </div>
+                      ) : null}
+                    </td>
+                    <td>
+                      <StatusBadge tone={OUTCOME_TONE[event.outcome]} dot>
+                        {AUDIT_OUTCOME_LABELS[event.outcome]}
+                      </StatusBadge>
+                    </td>
+                    <td className={styles.mono}>
+                      {formatDateTime(event.occurred_at)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <div className={styles.tableFooter}>
+          <span>
+            当前显示 {items.length} / {total}
+          </span>
+          <div className={styles.pagerBtns}>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={offset === 0}
+              onClick={() =>
+                setOffset((prev) => Math.max(0, prev - PAGE_LIMIT))
+              }
             >
-              重置
+              上一页
             </Button>
-            <details className={styles.advancedFilters}>
-              <summary>更多筛选</summary>
-              <div className={styles.advancedBody}>
-                <select
-                  className={styles.select}
-                  aria-label="审计分类"
-                  value={category}
-                  onChange={(event) =>
-                    updateFilter(() =>
-                      setCategory(event.target.value as AuditCategory | ''),
-                    )
-                  }
-                >
-                  <option value="">全部分类</option>
-                  {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  className={styles.select}
-                  aria-label="审计模块"
-                  value={module}
-                  onChange={(event) =>
-                    updateFilter(() => setModule(event.target.value))
-                  }
-                >
-                  <option value="">全部模块</option>
-                  {modules.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </details>
-          </DataToolbar>
-          <div className={styles.listSummary}>{total} 条记录</div>
-
-          {events.status === 'error' ? (
-            isApiError(events.error) && events.error.status === 403 ? (
-              <EmptyState
-                size="compact"
-                title="无权限查看审计"
-                description="当前账号缺少 audit:read 权限。"
-              />
-            ) : (
-              <ErrorState
-                title="审计日志加载失败"
-                description={events.error.message}
-                onRetry={events.reload}
-              />
-            )
-          ) : (
-            <>
-              <DataTable
-                columns={columns}
-                rows={rows}
-                rowKey={(event) => event.id}
-                selectedKey={detail?.id}
-                onRowSelect={setDetail}
-                caption="审计事件列表"
-                loading={events.status === 'loading'}
-                emptyTitle="没有匹配的审计事件"
-                emptyDescription="调整筛选条件后重试。"
-              />
-              <Pagination
-                page={page}
-                pageSize={pageSize}
-                total={total}
-                onPageChange={setPage}
-                onPageSizeChange={(next) => {
-                  setPageSize(next)
-                  setPage(1)
-                }}
-              />
-            </>
-          )}
-        </PageSection>
-      </Surface>
-      <aside className={styles.inspectorPanel} aria-label="审计事件详情">
-        <div className={styles.inspectorHead}>
-          <h2>详情</h2>
-          {detail ? (
-            <button
-              type="button"
-              className={styles.inspectorClose}
-              onClick={() => setDetail(null)}
-              aria-label="关闭详情"
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={offset + PAGE_LIMIT >= total}
+              onClick={() => setOffset((prev) => prev + PAGE_LIMIT)}
             >
-              <X size={16} aria-hidden="true" />
-            </button>
-          ) : null}
+              下一页
+            </Button>
+          </div>
         </div>
-        <div className={styles.inspectorBody}>
-          {detail ? (
-            <AuditDetailPanel event={detail} />
-          ) : (
-            <p className={styles.inspectorEmpty}>选择一条审计记录查看详情。</p>
-          )}
-        </div>
-      </aside>
-    </div>
-  )
-}
+      </section>
 
-function AuditDetailPanel({ event }: { event: EventDetails }) {
-  return (
-    <div className={styles.detail}>
-      <dl>
-        <div>
-          <dt>事件 ID</dt>
-          <dd className={styles.mono}>{event.id}</dd>
-        </div>
-        <div>
-          <dt>时间</dt>
-          <dd>{formatTime(event.occurred_at)}</dd>
-        </div>
-        <div>
-          <dt>分类 / 结果</dt>
-          <dd>
-            {CATEGORY_LABELS[event.category]} / {OUTCOME_LABELS[event.outcome]}
-          </dd>
-        </div>
-        <div>
-          <dt>模块</dt>
-          <dd>{event.module}</dd>
-        </div>
-        <div>
-          <dt>操作者</dt>
-          <dd className={styles.mono}>{event.actor_id ?? '系统'}</dd>
-        </div>
-        <div>
-          <dt>资源</dt>
-          <dd>
-            {event.resource} / {event.resource_id ?? '—'}
-          </dd>
-        </div>
-        <div>
-          <dt>请求 ID</dt>
-          <dd className={styles.mono}>{event.request_id}</dd>
-        </div>
-        <div>
-          <dt>状态码</dt>
-          <dd>{event.status_code ?? '—'}</dd>
-        </div>
-      </dl>
-      <div>
-        <h3>变更前</h3>
-        <pre className={styles.auditJson}>
-          {JSON.stringify(event.before, null, 2)}
-        </pre>
-      </div>
-      <div>
-        <h3>变更后</h3>
-        <pre className={styles.auditJson}>
-          {JSON.stringify(event.after, null, 2)}
-        </pre>
-      </div>
-    </div>
-  )
-}
+      <Drawer
+        open={Boolean(activeEvent)}
+        title={activeEvent ? auditActionLabel(activeEvent.action) : ''}
+        subtitle={
+          activeEvent
+            ? `${activeEvent.action} · ${activeEvent.module}`
+            : undefined
+        }
+        badge={
+          activeEvent ? (
+            <StatusBadge tone={OUTCOME_TONE[activeEvent.outcome]} dot>
+              {AUDIT_OUTCOME_LABELS[activeEvent.outcome]}
+            </StatusBadge>
+          ) : null
+        }
+        onClose={() => {
+          setSelectedId(null)
+          setDetail(null)
+        }}
+        footer={
+          activeEvent ? (
+            <>
+              <span className={styles.mono}>{activeEvent.request_id}</span>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setSelectedId(null)
+                  setDetail(null)
+                }}
+              >
+                关闭
+              </Button>
+            </>
+          ) : null
+        }
+      >
+        {activeEvent ? (
+          <>
+            <div className={styles.kvGrid}>
+              <div className={styles.kvBox}>
+                <div className={styles.kvKey}>操作者 ID</div>
+                <div className={styles.kvVal}>
+                  {activeEvent.actor_id ?? '系统'}
+                </div>
+              </div>
+              <div className={styles.kvBox}>
+                <div className={styles.kvKey}>发生时间</div>
+                <div className={styles.kvVal}>
+                  {formatDateTime(activeEvent.occurred_at)}
+                </div>
+              </div>
+              <div className={styles.kvBox}>
+                <div className={styles.kvKey}>来源 IP</div>
+                <div className={styles.kvVal}>
+                  {activeEvent.source_ip ?? '—'}
+                </div>
+              </div>
+              <div className={styles.kvBox}>
+                <div className={styles.kvKey}>HTTP 状态</div>
+                <div className={styles.kvVal}>
+                  {activeEvent.status_code ?? '—'}
+                </div>
+              </div>
+            </div>
 
-function formatTime(value: string): string {
-  return new Intl.DateTimeFormat('zh-CN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  }).format(new Date(value))
+            <div>
+              <div className={styles.kvKey} style={{ marginBottom: 8 }}>
+                变更快照
+              </div>
+              <pre className={styles.codeBlock}>
+                {JSON.stringify(
+                  { before: activeEvent.before, after: activeEvent.after },
+                  null,
+                  2,
+                )}
+              </pre>
+            </div>
+          </>
+        ) : null}
+      </Drawer>
+    </PlatformWorkspace>
+  )
 }

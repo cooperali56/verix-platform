@@ -1,13 +1,11 @@
 import {
   Activity,
-  ArrowRight,
   Boxes,
   Database,
   RefreshCw,
   Server,
+  type LucideIcon,
 } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
-import { Link as RouterLink } from 'react-router-dom'
 
 import { Button, EmptyState, Icon, Skeleton, Surface } from '@/design-system'
 import type { ApiResource } from '@/shared/hooks/use-api-resource'
@@ -15,7 +13,7 @@ import type { ApiResource } from '@/shared/hooks/use-api-resource'
 import type { Readiness } from './api'
 import styles from './home-page.module.css'
 
-const CIRCUMFERENCE = 2 * Math.PI * 30
+const CIRCUMFERENCE = 2 * Math.PI * 29
 
 const SERVICES: Array<{
   key: keyof Readiness['dependencies']
@@ -41,21 +39,26 @@ export function HealthCard({
     : 0
   const total = SERVICES.length
   const isReady = data?.status === 'ready' && healthyCount === total
-  const isStale = state.status === 'error' && Boolean(data)
 
   return (
-    <Surface className={styles.healthPanel}>
-      <div className={styles.panelHead}>
-        <div>
-          <h2>运行状态</h2>
-        </div>
-        <Icon icon={Activity} size="md" className={styles.panelHeadIcon} />
+    <Surface variant="ink" className={styles.healthCard}>
+      <div className={styles.cardHead}>
+        <h2 className={styles.inkTitle}>运行状态</h2>
+        {data ? (
+          <span
+            className={isReady ? styles.inkPillOk : styles.inkPillBad}
+            role="status"
+          >
+            <span className={styles.pulseDot} aria-hidden="true" />
+            {healthyCount}/{total} {isReady ? '正常' : '异常'}
+          </span>
+        ) : null}
       </div>
 
       {!data && state.status === 'loading' ? (
-        <div className={styles.healthSkeletons}>
-          <Skeleton width={72} height={72} />
-          <Skeleton lines={3} />
+        <div className={styles.healthSkeleton}>
+          <Skeleton height={80} />
+          <Skeleton lines={3} height={36} />
         </div>
       ) : !data && state.status === 'error' ? (
         <EmptyState
@@ -63,35 +66,47 @@ export function HealthCard({
           icon={Activity}
           title="运行状态暂不可用"
           action={
-            <Button variant="ghost" size="sm" onClick={onRetry}>
+            <Button
+              variant="secondary"
+              size="sm"
+              leadingIcon={RefreshCw}
+              onClick={onRetry}
+            >
               重试
             </Button>
           }
         />
       ) : (
         <>
-          <div className={styles.healthHead}>
+          <div className={styles.healthHero}>
             <svg
-              className={styles.healthRing}
+              width="64"
+              height="64"
               viewBox="0 0 72 72"
+              className={styles.healthRing}
               role="img"
-              aria-label={`${healthyCount} / ${total} 项依赖正常`}
+              aria-label={`${healthyCount}/${total} 项依赖正常`}
             >
               <circle
                 cx="36"
                 cy="36"
-                r="30"
-                className={styles.ringTrack}
-                strokeWidth="6"
+                r="29"
                 fill="none"
+                stroke="currentColor"
+                strokeOpacity="0.14"
+                strokeWidth="6"
               />
               <circle
                 cx="36"
                 cy="36"
-                r="30"
-                className={isReady ? styles.ringOk : styles.ringWarn}
-                strokeWidth="6"
+                r="29"
                 fill="none"
+                stroke={
+                  isReady
+                    ? 'var(--vx-color-ink-success)'
+                    : 'var(--vx-color-ink-danger)'
+                }
+                strokeWidth="6"
                 strokeLinecap="round"
                 strokeDasharray={`${(healthyCount / total) * CIRCUMFERENCE} ${CIRCUMFERENCE}`}
                 transform="rotate(-90 36 36)"
@@ -100,55 +115,44 @@ export function HealthCard({
                 x="36"
                 y="41"
                 textAnchor="middle"
-                className={styles.ringText}
+                fill="var(--vx-color-text-inverse)"
+                fontSize="14.5"
+                fontWeight="700"
+                className="vx-mono vx-tabular"
               >
                 {healthyCount}/{total}
               </text>
             </svg>
             <div>
-              <strong>{isReady ? '运行正常' : '需关注'}</strong>
-              <p>
-                {healthyCount} 项依赖报告正常
-                {isStale ? ' · 显示上次结果' : ''}
-              </p>
+              <div className={styles.healthStatus}>
+                {isReady ? '运行正常' : '需关注'}
+              </div>
+              <div className={styles.healthSub}>
+                {isReady ? '核心依赖就绪' : '存在异常依赖'}
+              </div>
             </div>
           </div>
 
-          <ul className={styles.serviceList}>
+          <ul className={styles.depList}>
             {SERVICES.map((service) => {
               const ok = Boolean(dependencies?.[service.key])
               return (
-                <li key={service.key} className={styles.serviceRow}>
-                  <Icon icon={service.icon} size="sm" />
-                  <span>{service.label}</span>
-                  <span
-                    className={ok ? styles.serviceOk : styles.serviceBad}
-                    aria-label={`${service.label} ${ok ? '正常' : '异常'}`}
-                  >
+                <li key={service.key} className={styles.depRow}>
+                  <span className={styles.depLeft}>
+                    <Icon
+                      icon={service.icon}
+                      size="sm"
+                      className={styles.depIcon}
+                    />
+                    <span>{service.label}</span>
+                  </span>
+                  <span className={ok ? styles.inkPillOk : styles.inkPillBad}>
                     {ok ? '正常' : '异常'}
                   </span>
                 </li>
               )
             })}
           </ul>
-
-          {isStale ? (
-            <p className={styles.staleNote}>
-              刷新失败，显示上次健康检查结果。
-              <Button
-                variant="ghost"
-                size="sm"
-                leadingIcon={RefreshCw}
-                onClick={onRetry}
-              >
-                重试
-              </Button>
-            </p>
-          ) : null}
-
-          <RouterLink className={styles.panelLink} to="/app/platform/health">
-            查看运行状态 <Icon icon={ArrowRight} size="sm" />
-          </RouterLink>
         </>
       )}
     </Surface>

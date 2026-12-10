@@ -40,7 +40,7 @@ export function createRole(input: {
   name: string
   display_name?: string | null
   description?: string | null
-  permissions: string[]
+  permissions: Permission[]
 }): Promise<RoleDetails> {
   return apiClient.request<RoleDetails>('/identity/roles', {
     method: 'POST',
@@ -54,7 +54,7 @@ export function updateRole(
     name: string
     display_name?: string | null
     description?: string | null
-    permissions: string[]
+    permissions: Permission[]
   },
 ): Promise<RoleDetails> {
   return apiClient.request<RoleDetails>(`/identity/roles/${id}`, {

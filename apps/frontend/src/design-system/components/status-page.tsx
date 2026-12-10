@@ -1,23 +1,11 @@
-import { SearchX, ServerCrash, ShieldX, WifiOff } from 'lucide-react'
 import type { ReactNode } from 'react'
-import type { LucideIcon } from 'lucide-react'
 
 import styles from './status-page.module.css'
 
-export type StatusPageCode = 403 | 404 | 500 | 'offline'
-
-const ICONS: Record<StatusPageCode, LucideIcon> = {
-  403: ShieldX,
-  404: SearchX,
-  500: ServerCrash,
-  offline: WifiOff,
-}
-
-const DEFAULT_TITLES: Record<StatusPageCode, string> = {
+const TITLES: Record<403 | 404 | 500, string> = {
   403: '没有访问权限',
   404: '页面不存在',
   500: '服务暂时不可用',
-  offline: '网络已断开',
 }
 
 export function StatusPage({
@@ -26,21 +14,19 @@ export function StatusPage({
   description,
   action,
 }: {
-  code: StatusPageCode
+  code: 403 | 404 | 500
   title?: string
-  description: string
+  description?: string
   action?: ReactNode
 }) {
-  const Icon = ICONS[code]
   return (
-    <section className={styles.page} role="alert">
-      <span className={styles.icon} data-code={code}>
-        <Icon size={28} aria-hidden="true" />
-      </span>
-      <p className={styles.code}>{code === 'offline' ? 'OFFLINE' : code}</p>
-      <h1>{title ?? DEFAULT_TITLES[code]}</h1>
-      <p className={styles.description}>{description}</p>
-      {action ? <div className={styles.action}>{action}</div> : null}
-    </section>
+    <div className={styles.wrap}>
+      <div className={styles.card}>
+        <span className={styles.code}>{code}</span>
+        <h1 className={styles.title}>{title ?? TITLES[code]}</h1>
+        {description ? <p className={styles.desc}>{description}</p> : null}
+        {action ? <div className={styles.action}>{action}</div> : null}
+      </div>
+    </div>
   )
 }

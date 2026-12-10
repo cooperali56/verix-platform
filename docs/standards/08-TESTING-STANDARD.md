@@ -1,31 +1,40 @@
 # 08 · 测试与质量门禁
 
-平台自身测试与未来平台运行的测试资产分开。测试应覆盖功能、失败路径、数据一致性、安全与 UI，而非只追求覆盖率。
+测试聚焦核心业务路径、失败路径、权限边界与数据一致性，不唯覆盖率数字论。新功能附对应测试，Bug 附回归用例；真实依赖的关键后端路径禁止用全 Mock 替代。
 
-| 层级 | 工具 / 要求 |
+## 工具矩阵
+
+| 层级 | 工具 / 范围 |
 |---|---|
-| 后端静态 | Ruff check / format --check、Pyright strict、Import Linter |
-| 后端单元与集成 | Pytest、pytest-asyncio、pytest-cov、pytest-mock；真实 PostgreSQL/Redis/RabbitMQ 集成环境 |
-| 前端静态 | ESLint、Prettier check、tsc --noEmit、模块边界 |
-| 前端单元/组件 | Vitest、React Testing Library、MSW、coverage |
-| E2E | Playwright；登录、授权拒绝、工作台主题、任务状态流转、退出 |
-| 组件 / 视觉 | Storybook、Playwright screenshots，双主题，确定性字体、浏览器和视口 |
-| 无障碍 | axe-core 自动检查 + 键盘/焦点人工验证 |
-| 安全 | Gitleaks、pip-audit、pnpm audit 或等价依赖扫描 |
-| 数据/API | Alembic 空库迁移与漂移检查、OpenAPI 类型再生差异 |
+| 后端静态与边界 | Ruff（check / format）、Pyright strict、Import Linter |
+| 后端单元与集成 | Pytest、pytest-asyncio、pytest-cov；真实 PostgreSQL / Redis / RabbitMQ 集成测试 |
+| 前端静态与类型 | ESLint、Prettier check、`tsc --noEmit`、组件/Token 检查（固化期启用） |
+| 前端单测 | Vitest、React Testing Library |
+| 契约与迁移 | Alembic 空库迁移与漂移检查（`make backend-migration-check`）、OpenAPI 类型漂移（`make api-check`） |
+| E2E 与无障碍 | Playwright（核心业务流）+ axe-core 关键无障碍检查 |
+| 视觉回归 | Playwright 截图对比（`make visual`，仅固化期对稳定核心页启用） |
+| 安全扫描 | Gitleaks、pip-audit、pnpm audit、镜像扫描（`make security`） |
 
-核心后端模块 80% 初始覆盖率目标（非最终门槛）；前端覆盖率待基线确认。新功能附测试，Bug 附回归用例。真实服务集成测试禁止用 Mock 代替全部关键路径。并行测试和 Testcontainers 等按需使用。
+## 分层执行节奏
 
-## 门禁
-本地 pre-commit 快速检查，CI 为最终执行标准。分支保护、必需检查与人工批准配置在实际仓库中验证。CI 中安装锁定依赖、启动测试基础设施、检查、测试、构建；保存测试报告、截图及失败日志（脱敏）。禁止删除测试、弱化断言、静默跳过、擅自更新视觉基线或虚构测试结果。
+把门禁拆分为**日常快门禁**与**合入/发版重门禁**，避免每次小改都背负全量回归成本：
 
-统一命令包括 `make check`（静态与边界）、`make test`（功能）、`make build`（产物）和 `make ci`（综合门禁，`make verify` 为同一入口）。目标的实现状态见[实施计划](../progress/10-IMPLEMENTATION-PLAN.md#统一命令)。验证时记录实际执行的检查及退出状态。
+### 1. 日常快门禁（L1 / L2 必跑，通常秒级至 1 分钟）
 
-GitHub 分支保护待配置的必需检查为 `VERIX CI / Quality gates`。视觉候选与 CI 运行结果记录在 [P04-07 验证记录](../progress/p04-07.md)。
+- **改动后端**：运行受影响的 `ruff` / `pyright` / `lint-imports` 与对应 `pytest`；涉及数据表补 `make backend-migration-check`，涉及接口契约补 `make api-generate` + `make api-check`。
+- **改动前端**：运行 `pnpm --filter @verix/frontend typecheck`、`lint`（或 `check`）与受影响的 Vitest 单测；涉及后端接口校验 `make api-check`。
 
+### 2. 合入主干 / 发版重门禁（L3、阶段收口或发版前）
 
-## UI 与公共组件
+- 统一命令：`make check`（全量静态与边界）、`make test`（全量单测）、`make build`（生产构建）、`make ci`（隔离 Compose 全量门禁，`make verify` 同入口）。
+- 按需运行核心链路 `make test-e2e` 与 `make security`；视觉基线稳定的模块运行 `make visual`。
 
-`make check` 在生产源码中限制共享组件目录外直接导入 Radix 与 cmdk。`make test` 核对常见直接颜色及调色板类、组件目录和实际 Lint 配置，并包含正反用例。动态生成的样式及语义色的对比度按页面审核。
+## 视觉基线与探索期豁免
 
-`make test-storybook` 单独验证孤立样例，也由 `make ci` 执行。核对双主题、键盘焦点、字段标签与校验反馈、异常状态和窄屏布局。正式应用视觉检查沿用已验收快照。人工检查范围见 [UI/UX 开发与验收清单](../design/UI-DELIVERY-CHECKLIST.md)。
+- **探索 / UI 大改版期间**：允许暂不维护像素级视觉基线与全量三浏览器回归，优先保证编译、类型检查和核心业务流可用。
+- **固化期与正式基线**：视觉差异必须由维护者人工确认后才更新基线，禁止用盲目更新基线掩盖缺陷。人工验收要点参考 [UI/UX 交付清单](../design/UI-DELIVERY-CHECKLIST.md)。
+
+## 诚实披露与存量告警治理
+
+- 禁止删除测试、弱化断言、静默跳过或虚构通过结果；受环境限制未运行的检查，必须明确标注 `NOT RUN` 及原因。
+- 外部依赖或基础镜像中已知且短期无法修复的存量 CVE，应通过带原因与到期日的豁免配置隔离，确保日常门禁**平时全绿、新增即阻断**，避免长期挂红造成警报疲劳。

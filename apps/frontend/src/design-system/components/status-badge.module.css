@@ -1,57 +1,53 @@
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: var(--vx-space-2);
-  width: fit-content;
-  padding: 2px var(--vx-space-2);
-  font-size: var(--vx-text-caption);
-  font-weight: var(--vx-weight-medium);
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--vx-radius-xs);
+  font-size: 11.5px;
+  font-weight: 600;
   line-height: 1.5;
-  color: var(--vx-color-status-neutral);
-  background: var(--vx-color-status-neutral-bg);
-  border: 1px solid var(--vx-color-status-neutral-border);
-  border-radius: var(--vx-radius-full);
-}
-
-.badge[data-tone='success'] {
-  color: var(--vx-color-status-success);
-  background: var(--vx-color-status-success-bg);
-  border-color: var(--vx-color-status-success-border);
-}
-
-.badge[data-tone='failure'] {
-  color: var(--vx-color-status-failure);
-  background: var(--vx-color-status-failure-bg);
-  border-color: var(--vx-color-status-failure-border);
-}
-
-.badge[data-tone='warning'] {
-  color: var(--vx-color-status-warning);
-  background: var(--vx-color-status-warning-bg);
-  border-color: var(--vx-color-status-warning-border);
-}
-
-.badge[data-tone='info'] {
-  color: var(--vx-color-status-info);
-  background: var(--vx-color-status-info-bg);
-  border-color: var(--vx-color-status-info-border);
-}
-
-.badge[data-tone='intelligence'] {
-  color: var(--vx-color-status-intelligence);
-  background: var(--vx-color-status-intelligence-bg);
-  border-color: var(--vx-color-status-intelligence-border);
-}
-
-.badge[data-tone='running'] {
-  color: var(--vx-color-status-running);
-  background: var(--vx-color-status-running-bg);
-  border-color: var(--vx-color-status-running-border);
+  white-space: nowrap;
 }
 
 .dot {
   width: 6px;
   height: 6px;
-  background: currentcolor;
-  border-radius: var(--vx-radius-full);
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.success {
+  background: var(--vx-color-viridian-soft);
+  color: var(--vx-color-status-success);
+}
+
+.failure {
+  background: var(--vx-color-accent-soft);
+  color: var(--vx-color-status-failure);
+}
+
+.warning {
+  background: var(--vx-color-marigold-soft);
+  color: var(--vx-color-status-warning);
+}
+
+.info {
+  background: var(--vx-color-cobalt-soft);
+  color: var(--vx-color-status-info);
+}
+
+.running {
+  background: var(--vx-color-accent-soft);
+  color: var(--vx-color-status-running);
+}
+
+.neutral {
+  background: var(--vx-color-bg-recessed);
+  color: var(--vx-color-status-neutral);
+}
+
+.intelligence {
+  background: var(--vx-color-berry-soft);
+  color: var(--vx-color-status-intelligence);
 }

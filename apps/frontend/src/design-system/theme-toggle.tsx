@@ -1,29 +1,25 @@
 import { Moon, Sun } from 'lucide-react'
 
-import { Icon } from './components/icon'
 import { useTheme } from './theme'
 import styles from './theme-toggle.module.css'
 
-export type ThemeToggleProps = {
-  compact?: boolean
-}
-
-export function ThemeToggle({ compact = false }: ThemeToggleProps) {
+export function ThemeToggle({ className }: { className?: string }) {
   const { theme, toggleTheme } = useTheme()
-  const nextLabel = theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'
+  const isDark = theme === 'dark'
 
   return (
     <button
       type="button"
-      className={[styles.toggle, compact ? styles.compact : '']
-        .filter(Boolean)
-        .join(' ')}
+      className={[styles.toggle, className].filter(Boolean).join(' ')}
       onClick={toggleTheme}
-      aria-label={nextLabel}
-      title={nextLabel}
+      aria-label={isDark ? '切换到浅色模式' : '切换到深色模式'}
+      title={isDark ? '切换到浅色模式' : '切换到深色模式'}
     >
-      <Icon icon={theme === 'dark' ? Sun : Moon} size="sm" />
-      <span className={styles.label}>{theme === 'dark' ? '浅色' : '深色'}</span>
+      {isDark ? (
+        <Sun size={15} strokeWidth={2} />
+      ) : (
+        <Moon size={15} strokeWidth={2} />
+      )}
     </button>
   )
 }

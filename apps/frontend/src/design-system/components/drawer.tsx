@@ -1,97 +1,84 @@
+import { useEffect, useId, type ReactNode } from 'react'
 import { X } from 'lucide-react'
-import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 
-import { useFocusTrap } from './focus-trap'
 import { Icon } from './icon'
 import styles from './drawer.module.css'
 
-export type DrawerSize = 'sm' | 'md' | 'lg'
-
 export type DrawerProps = {
   open: boolean
-  onClose: () => void
   title: string
-  description?: string
-  children: ReactNode
+  subtitle?: string
+  badge?: ReactNode
+  leading?: ReactNode
   footer?: ReactNode
-  size?: DrawerSize
+  wide?: boolean
+  onClose: () => void
+  children: ReactNode
 }
 
 export function Drawer({
   open,
-  onClose,
   title,
-  description,
-  children,
+  subtitle,
+  badge,
+  leading,
   footer,
-  size = 'md',
+  wide = false,
+  onClose,
+  children,
 }: DrawerProps) {
   const titleId = useId()
-  const descriptionId = useId()
-  const panelRef = useRef<HTMLDivElement>(null)
-  const closeRef = useRef<HTMLButtonElement>(null)
-  const previousFocus = useRef<HTMLElement | null>(null)
-  useFocusTrap(panelRef, open)
 
   useEffect(() => {
     if (!open) return
-    previousFocus.current = document.activeElement as HTMLElement | null
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    closeRef.current?.focus()
-
-    function onKeyDown(event: KeyboardEvent) {
+    function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault()
         onClose()
       }
     }
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.body.style.overflow = previousOverflow
-      document.removeEventListener('keydown', onKeyDown)
-      previousFocus.current?.focus()
-    }
-  }, [open, onClose])
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [onClose, open])
 
   if (!open) return null
 
-  return createPortal(
-    <div
-      className={styles.overlay}
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
-    >
-      <div
-        ref={panelRef}
-        className={styles.panel}
-        data-size={size}
+  return (
+    <>
+      <div className={styles.backdrop} onClick={onClose} aria-hidden="true" />
+      <aside
+        className={[styles.panel, wide ? styles.wide : '']
+          .filter(Boolean)
+          .join(' ')}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        aria-describedby={description ? descriptionId : undefined}
       >
         <header className={styles.header}>
+          {leading}
           <div className={styles.heading}>
-            <h2 id={titleId}>{title}</h2>
-            {description ? <p id={descriptionId}>{description}</p> : null}
+            <div className={styles.titleRow}>
+              <h2 id={titleId} className={styles.title}>
+                {title}
+              </h2>
+              {badge}
+            </div>
+            {subtitle ? <p className={styles.subtitle}>{subtitle}</p> : null}
           </div>
           <button
-            ref={closeRef}
             type="button"
-            className={styles.close}
+            className={styles.closeBtn}
             onClick={onClose}
-            aria-label="关闭"
+            aria-label="关闭抽屉"
           >
             <Icon icon={X} size="sm" />
           </button>
         </header>
+
         <div className={styles.body}>{children}</div>
+
         {footer ? <footer className={styles.footer}>{footer}</footer> : null}
-      </div>
-    </div>,
-    document.body,
+      </aside>
+    </>
   )
 }

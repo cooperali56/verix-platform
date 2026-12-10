@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
-import { Alert, Button, FormField, Input, PasswordInput } from '@/design-system'
-import { AuthLayout } from '@/layouts/auth-layout/auth-layout'
+import { BrandMark, Button, Input, Link, ThemeToggle } from '@/design-system'
 import { recoverAccount } from '@/modules/users/api'
 import { isApiError } from '@/shared/api/errors'
 import { useDocumentTitle } from '@/shared/lib/use-document-title'
@@ -20,6 +19,7 @@ export function AccountRecoveryPage() {
   useDocumentTitle('设置账号密码 · VERIX')
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
+
   const [username, setUsername] = useState(searchParams.get('username') ?? '')
   const [code, setCode] = useState('')
   const [password, setPassword] = useState('')
@@ -65,111 +65,109 @@ export function AccountRecoveryPage() {
   }
 
   return (
-    <AuthLayout>
-      <header className={styles.header}>
-        <h1>设置账号密码</h1>
-        <p>使用管理员提供的一次性设置凭据完成首次激活或密码重置。</p>
-      </header>
-
-      {success ? (
-        <div className={styles.success}>
-          <Alert
-            tone="success"
-            title="密码已设置"
-            description="现在可以使用账号和新密码登录 VERIX。"
-          />
-          <Button size="xl" fullWidth onClick={() => navigate('/login')}>
-            前往登录
-          </Button>
+    <main className={styles.page}>
+      <section className={styles.card}>
+        <div className={styles.topBar}>
+          <BrandMark />
+          <ThemeToggle />
         </div>
-      ) : (
-        <form className={styles.form} onSubmit={handleSubmit} noValidate>
-          {error ? (
-            <Alert tone="danger" title="设置失败" description={error} />
-          ) : null}
 
-          <FormField
-            id="recover-username"
-            label="账号"
-            error={errors.username}
-            required
-          >
+        <header className={styles.heading}>
+          <h1 className={styles.title}>设置账号密码</h1>
+        </header>
+
+        {success ? (
+          <div className={styles.form}>
+            <div className={styles.successBox} role="status">
+              密码已设置，现在可以使用账号和新密码登录 VERIX。
+            </div>
+            <Button
+              variant="vermilion"
+              size="lg"
+              fullWidth
+              onClick={() => navigate('/login')}
+            >
+              前往登录
+            </Button>
+          </div>
+        ) : (
+          <form className={styles.form} onSubmit={handleSubmit} noValidate>
+            {error ? (
+              <div className={styles.errorBox} role="alert">
+                {error}
+              </div>
+            ) : null}
+
             <Input
+              label="账号"
               name="username"
-              size="xl"
               autoComplete="username"
               autoFocus
               maxLength={128}
               value={username}
               onChange={(event) => setUsername(event.target.value)}
               disabled={submitting}
+              error={errors.username}
             />
-          </FormField>
 
-          <FormField
-            id="recover-code"
-            label="一次性设置凭据"
-            error={errors.code}
-            hint="64 位十六进制字符，由管理员通过安全渠道提供。"
-            required
-          >
             <Input
+              label="一次性恢复码"
               name="code"
-              size="xl"
               autoComplete="one-time-code"
               spellCheck={false}
               maxLength={64}
+              placeholder="64 位十六进制字符"
               value={code}
               onChange={(event) => setCode(event.target.value)}
               disabled={submitting}
+              error={errors.code}
             />
-          </FormField>
 
-          <FormField
-            id="recover-password"
-            label="新密码"
-            error={errors.password}
-            required
-          >
-            <PasswordInput
+            <Input
+              label="新密码（至少 15 位）"
               name="new-password"
-              size="xl"
+              type="password"
+              passwordToggle
               autoComplete="new-password"
               minLength={15}
               maxLength={1024}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               disabled={submitting}
+              error={errors.password}
             />
-          </FormField>
 
-          <FormField
-            id="recover-confirm"
-            label="确认新密码"
-            error={errors.confirm}
-            required
-          >
-            <PasswordInput
+            <Input
+              label="确认新密码"
               name="confirm-password"
-              size="xl"
+              type="password"
+              passwordToggle
               autoComplete="new-password"
               minLength={15}
               maxLength={1024}
               value={confirm}
               onChange={(event) => setConfirm(event.target.value)}
               disabled={submitting}
+              error={errors.confirm}
             />
-          </FormField>
 
-          <Button type="submit" size="xl" fullWidth loading={submitting}>
-            {submitting ? '正在设置' : '设置密码'}
-          </Button>
-        </form>
-      )}
+            <Button
+              type="submit"
+              variant="vermilion"
+              size="lg"
+              fullWidth
+              loading={submitting}
+            >
+              {submitting ? '正在设置' : '确认设置'}
+            </Button>
+          </form>
+        )}
 
-      <p className={styles.note}>
-        凭据有效期为 30 分钟，只能使用一次。请勿通过公开渠道传递。
-      </p>
-    </AuthLayout>
+        <footer className={styles.footer}>
+          <span>凭据有效 30 分钟，单次使用</span>
+          <Link href="/login">返回登录</Link>
+        </footer>
+      </section>
+    </main>
   )
 }

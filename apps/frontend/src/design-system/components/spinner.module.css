@@ -1,29 +1,39 @@
-.spinner {
+.wrap {
   display: inline-flex;
   align-items: center;
-  gap: var(--vx-space-2);
-  color: var(--vx-color-accent-default);
-}
-
-.ring {
-  flex: 0 0 auto;
-  animation: spin 900ms linear infinite;
-}
-
-.label {
-  font-size: var(--vx-text-small);
+  gap: 10px;
   color: var(--vx-color-text-secondary);
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+.ring {
+  border-radius: 50%;
+  border: 2px solid var(--vx-color-border-default);
+  border-top-color: var(--vx-color-accent-default);
+  animation: vx-spin 700ms linear infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ring {
-    animation: none;
-    opacity: 0.7;
+.sm {
+  width: 15px;
+  height: 15px;
+}
+
+.md {
+  width: 22px;
+  height: 22px;
+}
+
+.lg {
+  width: 30px;
+  height: 30px;
+}
+
+.label {
+  font-size: var(--vx-text-sm);
+  font-weight: 500;
+}
+
+@keyframes vx-spin {
+  to {
+    transform: rotate(360deg);
   }
 }

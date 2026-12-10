@@ -1,35 +1,24 @@
-import {
-  Activity,
-  ArrowRight,
-  KeyRound,
-  RefreshCw,
-  Settings,
-  ShieldAlert,
-} from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link as RouterLink } from 'react-router-dom'
+import { Activity, RefreshCw } from 'lucide-react'
 
 import {
   Button,
   EmptyState,
-  Icon,
-  PageSection,
   Skeleton,
   StatusBadge,
   Surface,
 } from '@/design-system'
 import { isApiError } from '@/shared/api'
-import type { ApiResource } from '@/shared/hooks/use-api-resource'
-import { useApiResource } from '@/shared/hooks/use-api-resource'
+import {
+  useApiResource,
+  type ApiResource,
+} from '@/shared/hooks/use-api-resource'
 import { formatShortTimestamp } from '@/shared/lib/date-time'
 
 import {
-  AUDIT_CATEGORY_LABELS,
   AUDIT_OUTCOME_LABELS,
   AUDIT_OUTCOME_TONES,
   auditActionLabel,
-  auditModuleLabel,
 } from './activity-labels'
 import {
   TASK_STATUS_LABELS,
@@ -41,14 +30,8 @@ import {
 } from './api'
 import styles from './home-page.module.css'
 
-const CATEGORY_ICONS: Record<AuditCategory, LucideIcon> = {
-  login: KeyRound,
-  operation: Settings,
-  security: ShieldAlert,
-}
-
-const FILTER_OPTIONS: Array<{ value: AuditCategory | ''; label: string }> = [
-  { value: '', label: '全部类型' },
+const FILTERS: Array<{ value: AuditCategory | ''; label: string }> = [
+  { value: '', label: '全部' },
   { value: 'login', label: '登录' },
   { value: 'operation', label: '操作' },
   { value: 'security', label: '安全' },
@@ -71,263 +54,139 @@ export function ActivityCard({
   const audit = useApiResource(
     `home-audit:${category || 'all'}`,
     async (signal) => {
-      const page = await latestAuditEvents(category || undefined, 4, signal)
+      const page = await latestAuditEvents(category || undefined, 5, signal)
       return { category, page }
     },
     canReadAudit,
   )
-  const auditReload = audit.reload
 
+  const reloadAudit = audit.reload
   useEffect(() => {
-    if (refreshSignal > 0) auditReload()
-  }, [auditReload, refreshSignal])
+    if (refreshSignal > 0 && canReadAudit) reloadAudit()
+  }, [canReadAudit, refreshSignal, reloadAudit])
 
   const source = canReadAudit ? 'audit' : canReadTasks ? 'tasks' : 'none'
-  const auditMatchesCategory = audit.data?.category === category
-  const auditData =
-    audit.status === 'success' || auditMatchesCategory
-      ? audit.data?.page
-      : undefined
-  const auditLoading = audit.status === 'loading'
-  const auditStale = audit.status === 'error' && Boolean(auditData)
+  const auditItems =
+    audit.data?.category === category ? audit.data.page.items : []
+  const taskItems = tasks.data
+    ? [...tasks.data.items]
+        .filter((task) => task.actor_id === userId)
+        .sort(
+          (a, b) =>
+            new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
+        )
+        .slice(0, 5)
+    : []
+
   const auditForbidden =
     audit.status === 'error' &&
     isApiError(audit.error) &&
     audit.error.status === 403
 
-  const taskRows = tasks.data
-    ? [...tasks.data.items]
-        .filter((task) => task.actor_id === userId)
-        .sort(
-          (left, right) =>
-            new Date(right.updated_at).getTime() -
-            new Date(left.updated_at).getTime(),
-        )
-        .slice(0, 4)
-    : []
-  const taskLoading = tasks.status === 'loading'
-  const taskStale = tasks.status === 'error' && Boolean(tasks.data)
-  const taskForbidden =
-    tasks.status === 'error' &&
-    isApiError(tasks.error) &&
-    tasks.error.status === 403
+  return (
+    <Surface className={styles.activityCard}>
+      <div className={styles.cardHead}>
+        <h2 className={styles.cardTitle}>最近动态</h2>
+        {source === 'audit' ? (
+          <div className={styles.seg} role="group" aria-label="动态分类">
+            {FILTERS.map((item) => (
+              <button
+                key={item.value || 'all'}
+                type="button"
+                className={[
+                  styles.segBtn,
+                  category === item.value ? styles.segActive : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                aria-pressed={category === item.value}
+                onClick={() => setCategory(item.value)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
 
-  function sourceError() {
-    if (source === 'audit') {
-      return (
-        audit.status === 'error' &&
-        !audit.data && (
+      {source === 'none' ? (
+        <EmptyState size="compact" icon={Activity} title="暂无可展示动态" />
+      ) : source === 'audit' ? (
+        audit.status === 'loading' && !audit.data ? (
+          <Skeleton lines={4} height={36} />
+        ) : audit.status === 'error' && !audit.data ? (
           <EmptyState
             size="compact"
             icon={Activity}
-            title={auditForbidden ? '无权限查看平台动态' : '最近动态暂不可用'}
-            description={
-              auditForbidden
-                ? '当前账号缺少 audit:read。'
-                : '审计事件读取失败，请稍后重试。'
-            }
+            title={auditForbidden ? '无权限查看动态' : '动态加载失败'}
             action={
               auditForbidden ? undefined : (
-                <Button variant="ghost" size="sm" onClick={audit.reload}>
-                  重试
-                </Button>
-              )
-            }
-          />
-        )
-      )
-    }
-    return (
-      tasks.status === 'error' &&
-      !tasks.data && (
-        <EmptyState
-          size="compact"
-          icon={Activity}
-          title={taskForbidden ? '无权限查看任务动态' : '最近动态暂不可用'}
-          description={
-            taskForbidden
-              ? '当前账号缺少 task:read。'
-              : '任务动态读取失败，请稍后重试。'
-          }
-          action={
-            taskForbidden ? undefined : (
-              <Button variant="ghost" size="sm" onClick={tasks.reload}>
-                重试
-              </Button>
-            )
-          }
-        />
-      )
-    )
-  }
-
-  return (
-    <Surface className={styles.activityPanel}>
-      <PageSection
-        title="最近动态"
-        action={
-          source === 'audit' ? (
-            <div className={styles.activityTools}>
-              {auditLoading && Boolean(auditData) ? (
-                <span className={styles.refreshing} role="status">
-                  更新中
-                </span>
-              ) : null}
-              <label className={styles.filterLabel}>
-                <span className={styles.visuallyHidden}>动态类型</span>
-                <select
-                  className={styles.filter}
-                  value={category}
-                  onChange={(event) =>
-                    setCategory(event.target.value as AuditCategory | '')
-                  }
-                  aria-label="动态类型"
-                >
-                  {FILTER_OPTIONS.map((option) => (
-                    <option key={option.value || 'all'} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          ) : source === 'tasks' && taskLoading && tasks.data ? (
-            <span className={styles.refreshing} role="status">
-              更新中
-            </span>
-          ) : null
-        }
-      >
-        {source === 'none' ? (
-          <EmptyState
-            size="compact"
-            icon={ShieldAlert}
-            title="无动态读取权限"
-            description="需要 audit:read 或 task:read 才能查看动态。"
-          />
-        ) : source === 'audit' ? (
-          <>
-            {auditLoading && !auditData ? <Skeleton lines={4} /> : null}
-            {auditStale ? (
-              <p className={styles.staleNote}>
-                刷新失败，显示上次审计结果。
                 <Button
-                  variant="ghost"
+                  variant="secondary"
                   size="sm"
                   leadingIcon={RefreshCw}
                   onClick={audit.reload}
                 >
                   重试
                 </Button>
-              </p>
-            ) : null}
-            {auditData ? (
-              auditData.items.length > 0 ? (
-                <ul className={styles.activityList}>
-                  {auditData.items.map((event) => {
-                    const Glyph = CATEGORY_ICONS[event.category]
-                    return (
-                      <li key={event.id} className={styles.activityItem}>
-                        <span
-                          className={styles.activityIcon}
-                          aria-hidden="true"
-                        >
-                          <Icon icon={Glyph} size="sm" />
-                        </span>
-                        <div className={styles.activityCopy}>
-                          <strong>{auditActionLabel(event.action)}</strong>
-                          <span>
-                            {auditModuleLabel(event.module)} ·{' '}
-                            {AUDIT_CATEGORY_LABELS[event.category]} ·{' '}
-                            <time
-                              className={styles.activityTime}
-                              dateTime={event.occurred_at}
-                            >
-                              {formatShortTimestamp(event.occurred_at)}
-                            </time>
-                          </span>
-                        </div>
-                        <StatusBadge
-                          tone={AUDIT_OUTCOME_TONES[event.outcome]}
-                          withDot={false}
-                        >
-                          {AUDIT_OUTCOME_LABELS[event.outcome]}
-                        </StatusBadge>
-                      </li>
-                    )
-                  })}
-                </ul>
-              ) : (
-                <EmptyState size="compact" icon={Activity} title="暂无动态" />
               )
-            ) : (
-              sourceError()
-            )}
-            {canReadAudit ? (
-              <RouterLink className={styles.panelLink} to="/app/platform/audit">
-                全部审计记录 <Icon icon={ArrowRight} size="sm" />
-              </RouterLink>
-            ) : null}
-          </>
+            }
+          />
+        ) : auditItems.length === 0 ? (
+          <EmptyState size="compact" icon={Activity} title="暂无记录" />
         ) : (
-          <>
-            {taskLoading && !tasks.data ? <Skeleton lines={4} /> : null}
-            {taskStale ? (
-              <p className={styles.staleNote}>
-                刷新失败，显示上次任务结果。
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  leadingIcon={RefreshCw}
-                  onClick={tasks.reload}
-                >
-                  重试
-                </Button>
-              </p>
-            ) : null}
-            {tasks.data ? (
-              taskRows.length > 0 ? (
-                <ul className={styles.activityList}>
-                  {taskRows.map((task) => (
-                    <li key={task.id} className={styles.activityItem}>
-                      <span className={styles.activityIcon} aria-hidden="true">
-                        <Icon icon={Activity} size="sm" />
-                      </span>
-                      <div className={styles.activityCopy}>
-                        <strong>{taskKindLabel(task.kind)}</strong>
-                        <span>
-                          {task.business_number} ·{' '}
-                          <time
-                            className={styles.activityTime}
-                            dateTime={task.updated_at}
-                          >
-                            {formatShortTimestamp(task.updated_at)}
-                          </time>
-                        </span>
-                      </div>
-                      <StatusBadge
-                        tone={TASK_STATUS_TONES[task.status] ?? 'neutral'}
-                        withDot={false}
-                      >
-                        {TASK_STATUS_LABELS[task.status] ?? task.status}
-                      </StatusBadge>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <EmptyState size="compact" icon={Activity} title="暂无动态" />
-              )
-            ) : (
-              sourceError()
-            )}
-            {canReadTasks ? (
-              <RouterLink className={styles.panelLink} to="/app/platform/tasks">
-                全部任务 <Icon icon={ArrowRight} size="sm" />
-              </RouterLink>
-            ) : null}
-          </>
-        )}
-      </PageSection>
+          <ul className={styles.activityList}>
+            {auditItems.map((event) => (
+              <li key={event.id} className={styles.activityRow}>
+                <span
+                  className={[
+                    styles.actDot,
+                    event.category === 'security'
+                      ? styles.dotVermilion
+                      : event.category === 'login'
+                        ? styles.dotViridian
+                        : styles.dotCobalt,
+                  ].join(' ')}
+                  aria-hidden="true"
+                />
+                <span className={styles.actTitle}>
+                  {auditActionLabel(event.action)}
+                </span>
+                <span className={styles.actTime}>
+                  {formatShortTimestamp(event.occurred_at)}
+                </span>
+                <StatusBadge tone={AUDIT_OUTCOME_TONES[event.outcome]}>
+                  {AUDIT_OUTCOME_LABELS[event.outcome]}
+                </StatusBadge>
+              </li>
+            ))}
+          </ul>
+        )
+      ) : tasks.status === 'loading' && !tasks.data ? (
+        <Skeleton lines={4} height={36} />
+      ) : taskItems.length === 0 ? (
+        <EmptyState size="compact" icon={Activity} title="暂无任务动态" />
+      ) : (
+        <ul className={styles.activityList}>
+          {taskItems.map((task) => (
+            <li key={task.id} className={styles.activityRow}>
+              <span
+                className={[styles.actDot, styles.dotCobalt].join(' ')}
+                aria-hidden="true"
+              />
+              <span className={styles.actTitle}>
+                {taskKindLabel(task.kind)}
+              </span>
+              <span className={styles.actTime}>
+                {formatShortTimestamp(task.updated_at)}
+              </span>
+              <StatusBadge tone={TASK_STATUS_TONES[task.status]}>
+                {TASK_STATUS_LABELS[task.status]}
+              </StatusBadge>
+            </li>
+          ))}
+        </ul>
+      )}
     </Surface>
   )
 }

@@ -1,4 +1,4 @@
-"""Verify WCAG contrast for VERIX Color System V2.1 tokens."""
+"""Verify WCAG contrast for VERIX Atelier Color System tokens."""
 
 from __future__ import annotations
 
@@ -8,57 +8,40 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TOKENS = ROOT / "apps" / "frontend" / "src" / "design-system" / "styles" / "tokens.css"
 
-DARK_BLOCK = re.compile(r":root,\s*:root\[data-theme='dark'\]\s*\{(?P<body>.*?)\n\}", re.DOTALL)
-LIGHT_BLOCK = re.compile(r":root\[data-theme='light'\]\s*\{(?P<body>.*?)\n\}", re.DOTALL)
+LIGHT_BLOCK = re.compile(r":root,\s*:root\[data-theme='light'\]\s*\{(?P<body>.*?)\n\}", re.DOTALL)
+DARK_BLOCK = re.compile(r":root\[data-theme='dark'\]\s*\{(?P<body>.*?)\n\}", re.DOTALL)
 TOKEN = re.compile(r"(--vx-color-[a-z0-9-]+):\s*([^;]+);")
 VAR = re.compile(r"var\(--vx-color-([a-z0-9-]+)\)")
 HEX_VALUE = re.compile(r"#[0-9a-fA-F]{6}")
 
 Pair = tuple[str, str, str, float]
 
-# Token pairs that must remain readable for normal text, large text or UI boundaries.
 PAIRS: list[Pair] = [
     ("text-primary / canvas", "text-primary", "bg-canvas", 4.5),
-    ("text-primary / workspace", "text-primary", "surface-workspace", 4.5),
     ("text-primary / surface", "text-primary", "bg-surface", 4.5),
+    ("text-primary / surface-2", "text-primary", "bg-surface-2", 4.5),
+    ("text-primary / sidebar", "text-primary", "bg-sidebar", 4.5),
     ("text-secondary / canvas", "text-secondary", "bg-canvas", 4.5),
-    ("text-secondary / workspace", "text-secondary", "surface-workspace", 4.5),
     ("text-secondary / surface", "text-secondary", "bg-surface", 4.5),
-    ("text-primary / subtle", "text-primary", "surface-subtle", 4.5),
-    ("text-secondary / subtle", "text-secondary", "surface-subtle", 4.5),
-    ("text-primary / elevated", "text-primary", "surface-elevated", 4.5),
-    ("text-secondary / elevated", "text-secondary", "surface-elevated", 4.5),
-    ("on-feature / feature", "on-feature", "surface-feature", 4.5),
-    ("on-feature-muted / feature", "on-feature-muted", "surface-feature", 4.5),
+    ("text-secondary / surface-2", "text-secondary", "bg-surface-2", 4.5),
+    ("text-tertiary / surface", "text-tertiary", "bg-surface", 4.5),
+    ("text-inverse / ink", "text-inverse", "bg-ink", 4.5),
+    ("text-inverse-muted / ink", "text-inverse-muted", "bg-ink", 4.5),
+    ("ink-success / ink", "ink-success", "bg-ink", 4.5),
+    ("ink-danger / ink", "ink-danger", "bg-ink", 4.5),
     ("accent-foreground / accent", "accent-foreground", "accent-default", 4.5),
     ("accent-foreground / accent-hover", "accent-foreground", "accent-hover", 4.5),
     ("accent-foreground / accent-active", "accent-foreground", "accent-active", 4.5),
     ("link / canvas", "link", "bg-canvas", 4.5),
-    ("link / workspace", "link", "surface-workspace", 4.5),
-    ("link / content", "link", "bg-surface", 4.5),
-    ("link-hover / canvas", "link-hover", "bg-canvas", 4.5),
-    ("accent-auxiliary / canvas", "accent-auxiliary", "bg-canvas", 4.5),
-    ("on-brand / sidebar", "on-brand", "bg-sidebar", 4.5),
-    ("on-brand / sidebar canvas", "on-brand", "sidebar-canvas", 4.5),
-    ("on-brand-muted / sidebar canvas", "on-brand-muted", "sidebar-canvas", 4.5),
-    ("accent / sidebar canvas", "accent-default", "sidebar-canvas", 4.5),
-    ("accent / sidebar (brand headline)", "accent-default", "bg-sidebar", 4.5),
-    ("accent / feature (home metric)", "accent-default", "surface-feature", 4.5),
-    ("home hero ink / home hero base", "home-hero-ink", "home-hero-base", 4.5),
-    ("home hero muted / home hero base", "home-hero-muted", "home-hero-base", 4.5),
-    ("home accent / home hero base", "accent-default", "home-hero-base", 4.5),
-    ("on-brand-muted / sidebar", "on-brand-muted", "bg-sidebar", 4.5),
+    ("link / surface", "link", "bg-surface", 4.5),
+    ("link-hover / surface", "link-hover", "bg-surface", 4.5),
+    ("cobalt / surface", "cobalt", "bg-surface", 4.5),
+    ("viridian / surface", "viridian", "bg-surface", 4.5),
+    ("marigold / surface", "marigold", "bg-surface", 4.5),
+    ("berry / surface", "berry", "bg-surface", 4.5),
     ("focus-ring / canvas", "focus-ring", "bg-canvas", 3.0),
     ("focus-ring / surface", "focus-ring", "bg-surface", 3.0),
-    ("control border / canvas", "border-control", "bg-canvas", 3.0),
-    ("control border / surface", "border-control", "bg-surface", 3.0),
-    ("accent-border / canvas", "accent-border", "bg-canvas", 3.0),
-    ("auth hero ink / auth hero base", "auth-hero-ink", "auth-hero-base", 4.5),
-    ("auth hero muted / auth hero base", "auth-hero-muted", "auth-hero-base", 4.5),
-    ("auth accent / auth hero base", "accent-default", "auth-hero-base", 4.5),
-    ("auth panel text / auth panel", "text-primary", "auth-panel", 4.5),
-    ("auth panel secondary / auth panel", "text-secondary", "auth-panel", 4.5),
-    ("auth panel link / auth panel", "link", "auth-panel", 4.5),
+    ("border-control / surface", "border-control", "bg-surface", 3.0),
 ]
 
 STATUS = ("success", "failure", "warning", "info", "running", "neutral", "intelligence")
@@ -67,7 +50,7 @@ STATUS = ("success", "failure", "warning", "info", "running", "neutral", "intell
 def parse_tokens() -> dict[str, dict[str, str]]:
     text = TOKENS.read_text(encoding="utf-8")
     themes: dict[str, dict[str, str]] = {}
-    for name, pattern in (("dark", DARK_BLOCK), ("light", LIGHT_BLOCK)):
+    for name, pattern in (("light", LIGHT_BLOCK), ("dark", DARK_BLOCK)):
         match = pattern.search(text)
         if not match:
             raise SystemExit(f"Could not find the {name} token block.")
@@ -111,17 +94,13 @@ def parse_tokens() -> dict[str, dict[str, str]]:
 
 def rgb(hex_color: str) -> tuple[int, int, int]:
     value = hex_color.lstrip("#")
-    return (
-        int(value[0:2], 16),
-        int(value[2:4], 16),
-        int(value[4:6], 16),
-    )
+    return (int(value[0:2], 16), int(value[2:4], 16), int(value[4:6], 16))
 
 
 def blend(foreground: str, background: str, alpha: float) -> str:
     fg = rgb(foreground)
     bg = rgb(background)
-    mixed = tuple(round(fg[index] * alpha + bg[index] * (1 - alpha)) for index in range(3))
+    mixed = tuple(round(fg[i] * alpha + bg[i] * (1 - alpha)) for i in range(3))
     return "#" + "".join(f"{channel:02x}" for channel in mixed)
 
 
@@ -153,15 +132,6 @@ def run() -> tuple[list[str], int]:
                 f"{theme:5} {label:34} {value:5.2f}:1  >= {threshold:.1f}  "
                 f"{'PASS' if passed else 'FAIL'}"
             )
-
-        selected_nav = blend(tokens["accent-foreground"], tokens["bg-sidebar"], 0.10)
-        selected_value = ratio(tokens["accent-default"], selected_nav)
-        selected_passed = selected_value >= 4.5
-        failures += not selected_passed
-        rows.append(
-            f"{theme:5} {'accent / selected nav':34} {selected_value:5.2f}:1  "
-            f">= 4.5  {'PASS' if selected_passed else 'FAIL'}"
-        )
 
         for status in STATUS:
             foreground = tokens[f"status-{status}"]

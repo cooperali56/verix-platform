@@ -1,55 +1,76 @@
-import type { LucideIcon } from 'lucide-react'
-import { forwardRef, type InputHTMLAttributes, type ReactNode } from 'react'
+import { forwardRef, useId, useState, type InputHTMLAttributes } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
 
-import { Icon } from './icon'
 import styles from './input.module.css'
 
-export type InputSize = 'sm' | 'md' | 'lg' | 'xl'
-
-export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & {
-  size?: InputSize
-  invalid?: boolean
-  leadingIcon?: LucideIcon
-  trailing?: ReactNode
-  wrapperClassName?: string
+export type InputProps = InputHTMLAttributes<HTMLInputElement> & {
+  label?: string
+  error?: string
+  passwordToggle?: boolean
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   {
-    size = 'md',
-    invalid = false,
-    leadingIcon,
-    trailing,
-    wrapperClassName,
+    label,
+    error,
+    passwordToggle = false,
+    type = 'text',
+    id,
     className,
-    'aria-invalid': ariaInvalid,
     ...props
   },
   ref,
 ) {
-  const isInvalid = invalid || ariaInvalid === true || ariaInvalid === 'true'
+  const autoId = useId()
+  const inputId = id ?? autoId
+  const errorId = `${inputId}-error`
+  const [revealed, setRevealed] = useState(false)
+  const resolvedType =
+    passwordToggle && type === 'password'
+      ? revealed
+        ? 'text'
+        : 'password'
+      : type
 
   return (
-    <span
-      className={[styles.wrapper, wrapperClassName].filter(Boolean).join(' ')}
-      data-size={size}
-      data-invalid={isInvalid || undefined}
-      data-disabled={props.disabled || undefined}
-    >
-      {leadingIcon ? (
-        <span className={styles.leading} aria-hidden="true">
-          <Icon icon={leadingIcon} size="sm" />
-        </span>
+    <div className={[styles.field, className].filter(Boolean).join(' ')}>
+      {label ? (
+        <label className={styles.label} htmlFor={inputId}>
+          {label}
+        </label>
       ) : null}
-      <input
-        {...props}
-        ref={ref}
-        className={[styles.control, className].filter(Boolean).join(' ')}
-        aria-invalid={isInvalid || undefined}
-        data-leading={leadingIcon ? true : undefined}
-        data-trailing={trailing ? true : undefined}
-      />
-      {trailing ? <span className={styles.trailing}>{trailing}</span> : null}
-    </span>
+      <div className={styles.controlWrap}>
+        <input
+          ref={ref}
+          id={inputId}
+          type={resolvedType}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={error ? errorId : undefined}
+          className={[
+            styles.input,
+            error ? styles.invalid : '',
+            passwordToggle ? styles.withToggle : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          {...props}
+        />
+        {passwordToggle ? (
+          <button
+            type="button"
+            className={styles.toggleBtn}
+            onClick={() => setRevealed((current) => !current)}
+            aria-label={revealed ? '隐藏密码' : '显示密码'}
+          >
+            {revealed ? <EyeOff size={16} /> : <Eye size={16} />}
+          </button>
+        ) : null}
+      </div>
+      {error ? (
+        <p id={errorId} className={styles.error} role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
   )
 })

@@ -1,467 +1,401 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { RotateCcw, Save } from 'lucide-react'
 
 import {
-  Alert,
   Button,
-  ConfirmDialog,
+  Dialog,
+  EmptyState,
   ErrorState,
-  FormField,
   Input,
+  SegmentedControl,
   Skeleton,
-  Surface,
+  StatusBadge,
   useToast,
 } from '@/design-system'
 import { hasPermission, useAuth } from '@/modules/auth'
-import { isApiError } from '@/shared/api'
+import { isApiError, userMessage } from '@/shared/api/errors'
 import { usePlatformConfig } from '@/shared/config/platform-config'
-import { useApiResource } from '@/shared/hooks/use-api-resource'
-import { useUnsavedChanges } from '@/shared/lib/use-unsaved-changes'
+import { useDocumentTitle } from '@/shared/lib/use-document-title'
 
 import {
+  CHOICE_LABELS,
   CONFIG_LABELS,
   configuration,
   updateConfiguration,
+  type ConfigChange,
   type Configuration,
   type Definition,
 } from './api'
-import styles from './platform-settings.module.css'
+import { PlatformWorkspace } from './platform-workspace'
+import styles from './platform-workspace.module.css'
 
-const GENERAL_KEYS = [
-  'platform_name',
-  'default_theme',
-  'default_locale',
-  'default_density',
-] as const
-const SECURITY_KEYS = ['login_attempts'] as const
+type SectionMode = 'general' | 'security'
 
-const LOCALE_LABELS: Record<string, string> = {
-  'zh-CN': '简体中文',
-  'en-US': 'English',
+function matchesMode(def: Definition, mode: SectionMode): boolean {
+  if (mode === 'security') return def.group === 'security'
+  return def.group === 'platform' || def.group === 'defaults'
 }
 
-const DENSITY_LABELS: Record<string, string> = {
-  auto: '自动（标准）',
-  compact: '紧凑',
-  standard: '标准',
-  comfortable: '舒适',
-}
-
-export function GeneralConfigSection() {
-  return <ConfigSection title="平台默认值" keys={GENERAL_KEYS} />
-}
-
-export function SecurityConfigSection() {
-  return <ConfigSection title="登录保护" keys={SECURITY_KEYS} security />
-}
-
-function ConfigSection({
-  title,
-  keys,
-  security = false,
-}: {
-  title: string
-  keys: readonly string[]
-  security?: boolean
-}) {
-  const config = useApiResource(`platform-config:${title}`, configuration)
-
-  if (config.status === 'loading') {
-    return (
-      <Surface className={styles.panel}>
-        <Skeleton lines={6} />
-      </Surface>
-    )
-  }
-  if (config.status === 'error') {
-    return (
-      <Surface className={styles.panel}>
-        <ErrorState
-          title={`${title}加载失败`}
-          description={config.error.message}
-          onRetry={config.reload}
-        />
-      </Surface>
-    )
-  }
-  if (!config.data) {
-    return <ErrorState title="配置不可用" description="服务未返回完整配置。" />
-  }
-
-  return (
-    <ConfigForm
-      key={config.data.version}
-      title={title}
-      keys={keys}
-      security={security}
-      data={config.data}
-      onSaved={config.reload}
-    />
+function ConfigSectionPage({ mode }: { mode: SectionMode }) {
+  useDocumentTitle(
+    mode === 'security' ? '认证与安全 · VERIX' : '系统参数 · VERIX',
   )
-}
-
-function ConfigForm({
-  title,
-  keys,
-  security,
-  data,
-  onSaved,
-}: {
-  title: string
-  keys: readonly string[]
-  security: boolean
-  data: Configuration
-  onSaved: () => void
-}) {
   const { state } = useAuth()
   const { toast } = useToast()
   const platformConfig = usePlatformConfig()
-  const user = state.status === 'authenticated' ? state.user : null
-  const canUpdate =
-    hasPermission(user, 'config:update') && Boolean(user?.is_admin)
-  const canReadAudit = hasPermission(user, 'audit:read')
-  const [draft, setDraft] = useState<Record<string, string | number>>(() => {
-    const initial: Record<string, string | number> = {}
-    for (const key of keys) {
-      const value = data.values[key]
-      if (value !== undefined) initial[key] = value
-    }
-    return initial
-  })
+
+  const authUser = state.status === 'authenticated' ? state.user : null
+  const canUpdate = hasPermission(authUser, 'config:update')
+
+  const [config, setConfig] = useState<Configuration | null>(null)
+  const [draft, setDraft] = useState<Record<string, string | number>>({})
+  const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [confirm, setConfirm] = useState(false)
-  const definitions = data.definitions
-  const version = data.version
-  const values = data.values
-  const hasChanges = keys.some((key) => draft[key] !== values[key])
-  useUnsavedChanges(hasChanges)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [error, setError] = useState<{
+    message: string
+    requestId?: string
+  } | null>(null)
+  const [tick, setTick] = useState(0)
 
-  function changes(): Record<string, string | number> {
-    const result: Record<string, string | number> = {}
-    for (const key of keys) {
-      if (draft[key] !== values[key]) result[key] = draft[key] ?? ''
-    }
-    return result
-  }
+  const reload = useCallback(() => {
+    setTick((current) => current + 1)
+  }, [])
 
-  async function save(confirmSecurity = false) {
-    if (saving) return
-    const changed = changes()
-    if (Object.keys(changed).length === 0) {
-      toast({ tone: 'info', title: '没有待保存的修改' })
-      return
+  useEffect(() => {
+    const controller = new AbortController()
+    configuration(controller.signal)
+      .then((data) => {
+        setConfig(data)
+        setDraft(data.values)
+        setError(null)
+        setLoading(false)
+      })
+      .catch((caught: unknown) => {
+        if (controller.signal.aborted) return
+        setError({
+          message: userMessage(caught, '无法加载系统配置。'),
+          requestId: isApiError(caught) ? caught.requestId : undefined,
+        })
+        setLoading(false)
+      })
+    return () => controller.abort()
+  }, [tick])
+
+  const entries = useMemo(() => {
+    if (!config) return []
+    return Object.entries(config.definitions).filter(([, def]) =>
+      matchesMode(def, mode),
+    )
+  }, [config, mode])
+
+  const pendingChanges = useMemo(() => {
+    if (!config) return {} as Record<string, ConfigChange>
+    const changes: Record<string, ConfigChange> = {}
+    for (const [key] of entries) {
+      const nextValue = draft[key]
+      const currentValue = config.values[key]
+      if (nextValue !== undefined && nextValue !== currentValue) {
+        changes[key] = nextValue
+      }
     }
+    return changes
+  }, [config, draft, entries])
+
+  const dirtyKeys = Object.keys(pendingChanges)
+  const isDirty = dirtyKeys.length > 0
+
+  async function commitSave(confirmSecurity: boolean) {
+    if (!config || !isDirty) return
     setSaving(true)
-    setError(null)
     try {
-      await updateConfiguration(version, changed, confirmSecurity)
-      setConfirm(false)
-      onSaved()
+      const updated = await updateConfiguration(
+        config.version,
+        pendingChanges,
+        confirmSecurity,
+      )
+      setConfig(updated)
+      setDraft(updated.values)
+      setConfirmOpen(false)
       platformConfig.reload()
-      toast({ tone: 'success', title: '系统配置已保存' })
+      toast(`配置已保存（v${updated.version}）`, 'success')
     } catch (caught) {
-      const message = isApiError(caught)
-        ? caught.status === 409
-          ? '配置已被其他人更新，请刷新后重新修改。'
-          : caught.status === 422
-            ? '字段不符合后端约束，或安全变更缺少确认。'
-            : caught.message
-        : '系统配置保存失败。'
-      setError(message)
-      setConfirm(false)
+      toast(userMessage(caught, '保存配置失败，请刷新后重试。'), 'error')
     } finally {
       setSaving(false)
     }
   }
 
-  const changedKeys = keys.filter((key) => draft[key] !== values[key])
-  const changed = changes()
-  const changeSummary = changedKeys
-    .map(
-      (key) =>
-        `${CONFIG_LABELS[key] ?? key}：${formatValue(key, values[key])} → ${formatValue(
-          key,
-          changed[key],
-        )}`,
-    )
-    .join('；')
+  function handleSaveClick() {
+    if (mode === 'security') {
+      setConfirmOpen(true)
+      return
+    }
+    void commitSave(false)
+  }
 
-  return (
-    <>
-      <div className={styles.configLayout}>
-        <Surface className={styles.panel}>
-          <div className={styles.panelHead}>
-            <div>
-              <h2>{title}</h2>
-              <span className={styles.panelMeta}>
-                {security
-                  ? '高影响配置，保存前需确认'
-                  : '白名单配置，保存后立即生效'}
-              </span>
-            </div>
-          </div>
-          <form
-            className={styles.form}
-            onSubmit={(event) => {
-              event.preventDefault()
-              if (Object.keys(changed).length === 0) {
-                toast({ tone: 'info', title: '没有待保存的修改' })
-                return
-              }
-              setConfirm(true)
-            }}
-          >
-            <div className={styles.panelBody}>
-              <div className={styles.formSectionTitle}>
-                <h3>{security ? '密码与登录' : '基本参数'}</h3>
-              </div>
-              <div className={styles.formGrid}>
-                {keys.map((key) => (
-                  <ConfigField
-                    key={key}
-                    name={key}
-                    definition={definitions[key]}
-                    value={draft[key] ?? values[key] ?? ''}
-                    disabled={!canUpdate || saving}
-                    onChange={(value) =>
-                      setDraft((current) => ({ ...current, [key]: value }))
-                    }
-                  />
-                ))}
-              </div>
-              {hasChanges ? (
-                <div className={styles.diffBox}>
-                  <h3>待保存变更</h3>
-                  {changedKeys.map((key) => (
-                    <div className={styles.diffRow} key={key}>
-                      <span>{CONFIG_LABELS[key] ?? key}</span>
-                      <span className={styles.diffOld}>
-                        {formatValue(key, values[key])}
-                      </span>
-                      <span aria-hidden="true">→</span>
-                      <strong className={styles.diffNew}>
-                        {formatValue(key, changed[key])}
-                      </strong>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-              {!canUpdate ? (
-                <Alert
-                  tone="info"
-                  title="只读配置"
-                  description={
-                    hasPermission(user, 'config:update')
-                      ? '配置写入仅限超级管理员；当前账号可以查看但不能保存。'
-                      : '当前账号可以查看配置，但没有 config:update 权限。'
-                  }
-                />
-              ) : null}
-              {error ? (
-                <Alert tone="danger" title="配置未保存" description={error} />
-              ) : null}
-              {canUpdate ? (
-                <div className={styles.actions}>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={() => {
-                      setError(null)
-                      setDraft(() => {
-                        const reset: Record<string, string | number> = {}
-                        for (const key of keys) {
-                          const value = values[key]
-                          if (value !== undefined) reset[key] = value
-                        }
-                        return reset
-                      })
-                    }}
-                    disabled={saving}
-                  >
-                    重置
-                  </Button>
-                  <Button type="submit" loading={saving} disabled={!hasChanges}>
-                    保存修改
-                  </Button>
-                </div>
-              ) : null}
-            </div>
-          </form>
-        </Surface>
-
-        <aside className={styles.sidePanel}>
-          <Surface variant="subtle" className={styles.sideCard}>
-            <h3>配置状态</h3>
-            <dl>
-              <div>
-                <dt>配置版本</dt>
-                <dd>{version}</dd>
-              </div>
-              <div>
-                <dt>可编辑字段</dt>
-                <dd>{keys.length}</dd>
-              </div>
-              <div>
-                <dt>生效方式</dt>
-                <dd>保存后立即生效</dd>
-              </div>
-            </dl>
-          </Surface>
-          <Surface variant="subtle" className={styles.sideCard}>
-            <h3>相关入口</h3>
-            <div className={styles.sideLinks}>
-              {canReadAudit ? (
-                <Link className={styles.inlineLink} to="/app/platform/audit">
-                  审计日志
-                </Link>
-              ) : null}
-              <Link
-                className={styles.inlineLink}
-                to={
-                  security ? '/app/platform/general' : '/app/platform/security'
-                }
-              >
-                {security ? '系统参数' : '认证与安全'}
-              </Link>
-            </div>
-          </Surface>
-        </aside>
-      </div>
-
-      <ConfirmDialog
-        open={confirm}
-        title={security ? '确认安全配置变更' : '确认保存系统配置'}
-        description={
-          security
-            ? `${changeSummary}。该变更影响所有账号的登录安全策略，确认继续？`
-            : `${changeSummary}。保存后立即生效。`
-        }
-        confirmLabel="确认保存"
-        tone="default"
-        loading={saving}
-        onClose={() => {
-          if (!saving) setConfirm(false)
-        }}
-        onConfirm={() => void save(security)}
-      />
-    </>
+  const loginAttempts = Number(draft.login_attempts ?? 5)
+  const previewName = String(
+    draft.platform_name ?? config?.values.platform_name ?? 'VERIX',
   )
-}
+  const previewTheme = String(draft.default_theme ?? 'light')
+  const previewLocale = String(draft.default_locale ?? 'zh-CN')
+  const previewDensity = String(draft.default_density ?? 'standard')
 
-function formatValue(key: string, value: string | number | undefined): string {
-  if (value === undefined || value === '') return '—'
-  if (
-    key === 'default_theme' ||
-    key === 'default_locale' ||
-    key === 'default_density'
-  ) {
-    return choiceLabel(key, String(value))
-  }
-  return String(value)
-}
-
-function ConfigField({
-  name,
-  definition,
-  value,
-  disabled,
-  onChange,
-}: {
-  name: string
-  definition?: Definition
-  value: string | number
-  disabled: boolean
-  onChange: (value: string | number) => void
-}) {
-  const label = CONFIG_LABELS[name] ?? name
-  if (!definition) {
-    return (
-      <FormField id={`config-${name}`} label={label}>
-        <Input value={String(value)} disabled readOnly />
-      </FormField>
-    )
-  }
-  if (definition.kind === 'choice') {
-    return (
-      <FormField
-        id={`config-${name}`}
-        label={label}
-        hint={
-          name === 'default_locale'
-            ? '当前仅提供简体中文界面；English 资源未接入。'
-            : undefined
-        }
-      >
-        <select
-          id={`config-${name}`}
-          className={styles.select}
-          value={String(value)}
-          disabled={disabled}
-          onChange={(event) => onChange(event.target.value)}
-        >
-          {definition.choices.map((choice) => (
-            <option
-              key={choice}
-              value={choice}
-              disabled={name === 'default_locale' && choice === 'en-US'}
-            >
-              {choiceLabel(name, choice)}
-            </option>
-          ))}
-        </select>
-      </FormField>
-    )
-  }
   return (
-    <FormField
-      id={`config-${name}`}
-      label={label}
-      hint={
-        definition.kind === 'integer'
-          ? `取值范围 ${definition.min_value ?? '—'}–${definition.max_value ?? '—'}`
-          : definition.max_length
-            ? `最多 ${definition.max_length} 个字符`
-            : undefined
+    <PlatformWorkspace
+      actions={
+        canUpdate && isDirty ? (
+          <>
+            <Button
+              variant="secondary"
+              leadingIcon={RotateCcw}
+              disabled={saving}
+              onClick={() => {
+                if (config) setDraft(config.values)
+              }}
+            >
+              放弃更改
+            </Button>
+            <Button
+              variant="vermilion"
+              leadingIcon={Save}
+              loading={saving}
+              onClick={handleSaveClick}
+            >
+              保存变更 ({dirtyKeys.length})
+            </Button>
+          </>
+        ) : config ? (
+          <span className={styles.codePill}>配置版本 v{config.version}</span>
+        ) : null
       }
     >
-      <Input
-        id={`config-${name}`}
-        type={definition.kind === 'integer' ? 'number' : 'text'}
-        min={definition.min_value ?? undefined}
-        max={definition.max_value ?? undefined}
-        maxLength={definition.max_length ?? undefined}
-        value={String(value)}
-        disabled={disabled}
-        onChange={(event) =>
-          onChange(
-            definition.kind === 'integer'
-              ? Number(event.target.value)
-              : event.target.value,
-          )
+      {error ? (
+        <div className={`${styles.card} ${styles.pad}`}>
+          <ErrorState
+            title={error.message}
+            requestId={error.requestId}
+            onRetry={reload}
+          />
+        </div>
+      ) : loading ? (
+        <div className={`${styles.card} ${styles.pad}`}>
+          <Skeleton lines={5} />
+        </div>
+      ) : entries.length === 0 ? (
+        <div className={`${styles.card} ${styles.pad}`}>
+          <EmptyState title="当前分组暂无可配置项" />
+        </div>
+      ) : (
+        <>
+          {mode === 'security' ? (
+            <section className={styles.grid3} aria-label="安全策略概览">
+              <div
+                className={`${styles.card} ${styles.cardInk} ${styles.metricPad}`}
+              >
+                <div className={styles.metricTop}>
+                  <span>登录失败阈值</span>
+                  <span className={styles.inkBadgeOk}>已启用</span>
+                </div>
+                <div className={styles.metricVal}>
+                  {loginAttempts}
+                  <span className={styles.metricDenom}> 次锁定</span>
+                </div>
+                <div className={styles.track}>
+                  <div
+                    className={`${styles.fill} ${styles.dotInkSuccess}`}
+                    style={{ width: `${Math.min(100, loginAttempts * 10)}%` }}
+                  />
+                </div>
+              </div>
+              <div className={`${styles.card} ${styles.metricPad}`}>
+                <div className={styles.metricTop}>
+                  <span>会话凭据策略</span>
+                  <StatusBadge tone="info" dot>
+                    HttpOnly
+                  </StatusBadge>
+                </div>
+                <div
+                  className={`${styles.metricVal} ${styles.metricValCompact}`}
+                >
+                  Cookie + CSRF
+                </div>
+                <div className={styles.track}>
+                  <div
+                    className={`${styles.fill} ${styles.dotCobalt}`}
+                    style={{ width: '100%' }}
+                  />
+                </div>
+              </div>
+              <div className={`${styles.card} ${styles.metricPad}`}>
+                <div className={styles.metricTop}>
+                  <span>一次性恢复码</span>
+                  <StatusBadge tone="warning" dot>
+                    单次有效
+                  </StatusBadge>
+                </div>
+                <div className={styles.metricVal}>
+                  30<span className={styles.metricDenomLight}> 分钟</span>
+                </div>
+                <div className={styles.track}>
+                  <div
+                    className={`${styles.fill} ${styles.dotMarigold}`}
+                    style={{ width: '100%' }}
+                  />
+                </div>
+              </div>
+            </section>
+          ) : null}
+
+          <div className={mode === 'general' ? styles.gridConfig : undefined}>
+            <section className={`${styles.card} ${styles.cfgList}`}>
+              {entries.map(([key, def]) => {
+                const value = draft[key] ?? def.default
+                const modified =
+                  config !== null && draft[key] !== config.values[key]
+                const label = CONFIG_LABELS[key] ?? key
+
+                return (
+                  <div key={key} className={styles.cfgRow}>
+                    <div>
+                      <div className={styles.cfgLabel}>
+                        <span>{label}</span>
+                        {modified ? (
+                          <StatusBadge tone="running">已修改</StatusBadge>
+                        ) : null}
+                      </div>
+                      <div className={styles.cfgKey}>{key}</div>
+                    </div>
+
+                    <div className={styles.cfgControl}>
+                      {def.kind === 'choice' ? (
+                        <SegmentedControl
+                          size="sm"
+                          ariaLabel={label}
+                          options={def.choices.map((choice) => ({
+                            value: choice,
+                            label: CHOICE_LABELS[choice] ?? choice,
+                          }))}
+                          value={String(value)}
+                          onChange={(next) => {
+                            if (!canUpdate) return
+                            setDraft((prev) => ({ ...prev, [key]: next }))
+                          }}
+                        />
+                      ) : def.kind === 'integer' ? (
+                        <>
+                          <input
+                            type="range"
+                            className={styles.rangeInput}
+                            min={def.min_value ?? 1}
+                            max={def.max_value ?? 20}
+                            value={Number(value)}
+                            disabled={!canUpdate || saving}
+                            aria-label={label}
+                            onChange={(event) =>
+                              setDraft((prev) => ({
+                                ...prev,
+                                [key]: Number(event.target.value),
+                              }))
+                            }
+                          />
+                          <span className={styles.codePill}>{value}</span>
+                        </>
+                      ) : (
+                        <Input
+                          aria-label={label}
+                          value={String(value)}
+                          maxLength={def.max_length ?? 64}
+                          disabled={!canUpdate || saving}
+                          onChange={(event) =>
+                            setDraft((prev) => ({
+                              ...prev,
+                              [key]: event.target.value,
+                            }))
+                          }
+                        />
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </section>
+
+            {mode === 'general' ? (
+              <aside
+                className={`${styles.card} ${styles.cardInk} ${styles.metricPad}`}
+              >
+                <div className={styles.metricTop}>
+                  <span>实时生效预览</span>
+                  <span className={styles.inkBadgeOk}>
+                    v{config?.version ?? 0}
+                  </span>
+                </div>
+                <div className={styles.previewBox}>
+                  <div className={styles.previewBrand}>
+                    <span className={styles.previewMark} aria-hidden="true" />
+                    <span>{previewName || 'VERIX'}</span>
+                  </div>
+                  <div className={styles.previewMeta}>
+                    <span>theme: {previewTheme}</span>
+                    <span>·</span>
+                    <span>locale: {previewLocale}</span>
+                    <span>·</span>
+                    <span>density: {previewDensity}</span>
+                  </div>
+                </div>
+                <div className={styles.pigmentStrip} aria-hidden="true">
+                  <span className={styles.dotVermilion} />
+                  <span className={styles.dotCobalt} />
+                  <span className={styles.dotViridian} />
+                  <span className={styles.dotMarigold} />
+                  <span className={styles.dotBerry} />
+                </div>
+              </aside>
+            ) : null}
+          </div>
+        </>
+      )}
+
+      <Dialog
+        open={confirmOpen}
+        title="确认修改安全策略"
+        onClose={() => setConfirmOpen(false)}
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={saving}
+              onClick={() => setConfirmOpen(false)}
+            >
+              取消
+            </Button>
+            <Button
+              variant="vermilion"
+              size="sm"
+              loading={saving}
+              onClick={() => void commitSave(true)}
+            >
+              确认生效
+            </Button>
+          </>
         }
-      />
-    </FormField>
+      >
+        <p style={{ margin: 0 }}>
+          安全参数变更将立即影响全平台认证行为。确认提交本次 {dirtyKeys.length}{' '}
+          项变更吗？
+        </p>
+      </Dialog>
+    </PlatformWorkspace>
   )
 }
 
-function choiceLabel(name: string, value: string): string {
-  if (name === 'default_locale') {
-    if (value === 'en-US') return 'English（界面未接入）'
-    return LOCALE_LABELS[value] ?? value
-  }
-  if (name === 'default_density') return DENSITY_LABELS[value] ?? value
-  if (name === 'default_theme') {
-    return value === 'dark' ? '深色' : value === 'light' ? '浅色' : '跟随系统'
-  }
-  return value
+export function GeneralSettingsPage() {
+  return <ConfigSectionPage mode="general" />
 }
 
-export function ConfigurationSummary({
-  configuration: value,
-}: {
-  configuration?: Configuration
-}) {
-  if (!value) return null
-  return <span className={styles.muted}>版本 {value.version}</span>
+export function SecuritySettingsPage() {
+  return <ConfigSectionPage mode="security" />
 }

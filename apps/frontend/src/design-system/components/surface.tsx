@@ -2,8 +2,7 @@ import type { HTMLAttributes, ReactNode } from 'react'
 
 import styles from './surface.module.css'
 
-export type SurfaceVariant =
-  'standard' | 'feature' | 'subtle' | 'open' | 'elevated'
+export type SurfaceVariant = 'default' | 'subtle' | 'ink' | 'open'
 
 export type SurfaceProps = HTMLAttributes<HTMLDivElement> & {
   variant?: SurfaceVariant
@@ -11,18 +10,17 @@ export type SurfaceProps = HTMLAttributes<HTMLDivElement> & {
 }
 
 export function Surface({
-  variant = 'standard',
+  variant = 'default',
   className,
   children,
   ...props
 }: SurfaceProps) {
   return (
     <div
-      {...props}
       className={[styles.surface, styles[variant], className]
         .filter(Boolean)
         .join(' ')}
-      data-variant={variant}
+      {...props}
     >
       {children}
     </div>

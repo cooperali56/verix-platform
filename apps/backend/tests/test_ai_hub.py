@@ -3,7 +3,7 @@
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from typing import Any, cast
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock
 from uuid import uuid4
 
 from fastapi import FastAPI
@@ -13,11 +13,15 @@ from pytest import MonkeyPatch, mark, raises
 from verix import main
 from verix.core.config import Settings
 from verix.modules.ai_hub import domain
+from verix.modules.ai_hub.application import AssetService, CapabilityService, ResourceService
 from verix.modules.ai_hub.contracts import (
+    AssetMissing,
+    DependencyUnresolved,
     ExecutionRequest,
     ExecutionResult,
     InvalidConfiguration,
     ResolvedExecution,
+    ResourceConflict,
     RuntimeProvider,
     ScriptExecutionDenied,
 )
@@ -96,6 +100,28 @@ def test_skill_import_path_validation_blocks_traversal() -> None:
         with raises(InvalidConfiguration):
             domain.safe_skill_path(unsafe)
     assert domain.safe_skill_path("cheatsheet.md") == "cheatsheet.md"
+    with raises(InvalidConfiguration):
+        domain.validate_asset_config(
+            "skill", {"instructions": "x", "references": {"../secret.md": "bad"}}
+        )
+
+
+def test_resource_type_and_status_validation() -> None:
+    for value in (
+        "model_provider",
+        "http_connection",
+        "mcp_connection",
+        "secret_reference",
+        "execution_profile",
+    ):
+        assert domain.validate_resource_type(value) == value
+    with raises(InvalidConfiguration):
+        domain.validate_resource_type("arbitrary_type")
+
+    for status in ("draft", "ready", "published", "deprecated", "archived"):
+        assert domain.validate_asset_status(status) == status
+    with raises(InvalidConfiguration):
+        domain.validate_asset_status("deleted")
 
 
 def test_http_url_rejects_ssrf_targets_by_default() -> None:
@@ -226,11 +252,17 @@ async def test_ai_endpoints_require_credentials(config: Settings, monkeypatch: M
     async with client_for(app) as client:
         for path in (
             "/api/v1/ai/assets",
+            "/api/v1/ai/capabilities",
+            f"/api/v1/ai/capabilities/{uuid4()}/versions",
             "/api/v1/ai/resources",
             "/api/v1/ai/runs",
         ):
             response = await client.get(path, params={"project_id": str(uuid4())})
             assert response.status_code == 401, path
+        test_resp = await client.post(
+            f"/api/v1/ai/resources/{uuid4()}/test", params={"project_id": str(uuid4())}
+        )
+        assert test_resp.status_code == 401
 
 
 @mark.asyncio
@@ -326,3 +358,170 @@ def test_ai_permission_catalog_covers_module_permissions() -> None:
     assert Permission.AI_BUILDER_USE in ai_permissions
     assert Permission.AI_RUN_SUBMIT in ai_permissions
     assert cast(Any, Permission.AI_ASSET_WRITE) == "ai:asset:write"
+
+
+# ---------------------------------------------------------------------------
+# 项目隔离、重名冲突、删除保护与资源连通性测试
+# ---------------------------------------------------------------------------
+
+
+@mark.asyncio
+async def test_asset_versions_enforces_project_isolation() -> None:
+    db = AsyncMock()
+    db.scalar = AsyncMock(return_value=None)
+    service = AssetService(MagicMock())
+    with raises(AssetMissing):
+        await service.versions(db, uuid4(), project_id=uuid4())
+
+
+@mark.asyncio
+async def test_capability_create_and_publish_block_cross_project_asset() -> None:
+    db = AsyncMock()
+    db.scalar = AsyncMock(side_effect=[None, None])
+    service = CapabilityService(MagicMock())
+    with raises(InvalidConfiguration):
+        await service.create(
+            db,
+            uuid4(),
+            uuid4(),
+            "cap-cross",
+            None,
+            "agent",
+            {},
+            {},
+            uuid4(),
+        )
+
+    cap = MagicMock()
+    cap.asset_id = uuid4()
+    cap.execution_type = "agent"
+    db_pub = AsyncMock()
+    db_pub.scalar = AsyncMock(side_effect=[cap, None])
+    with raises(DependencyUnresolved):
+        await service.publish(
+            db_pub,
+            uuid4(),
+            uuid4(),
+            None,
+            AssetService(MagicMock()),
+            ResourceService(MagicMock()),
+        )
+
+
+@mark.asyncio
+async def test_duplicate_names_raise_resource_conflict() -> None:
+    existing_id = uuid4()
+
+    db_asset = AsyncMock()
+    db_asset.scalar = AsyncMock(return_value=existing_id)
+    with raises(ResourceConflict):
+        await AssetService(MagicMock()).create(
+            db_asset, uuid4(), uuid4(), "agent", "dup", None, {"instructions": "ok"}
+        )
+
+    db_res = AsyncMock()
+    db_res.scalar = AsyncMock(return_value=existing_id)
+    with raises(ResourceConflict):
+        await ResourceService(MagicMock()).create(
+            db_res,
+            uuid4(),
+            uuid4(),
+            "model_provider",
+            "dup",
+            None,
+            {"model": "m", "base_url": "https://api.example.com", "api_key_env": "LLM_API_KEY"},
+        )
+
+    db_cap = AsyncMock()
+    db_cap.scalar = AsyncMock(return_value=existing_id)
+    with raises(ResourceConflict):
+        await CapabilityService(MagicMock()).create(
+            db_cap, uuid4(), uuid4(), "dup", None, "direct_llm", {}, {}, None
+        )
+
+
+@mark.asyncio
+async def test_delete_blocks_when_referenced() -> None:
+    entity = MagicMock()
+    ref_id = uuid4()
+
+    db_asset = AsyncMock()
+    db_asset.scalar = AsyncMock(side_effect=[entity, ref_id])
+    with raises(ResourceConflict):
+        await AssetService(MagicMock()).delete(db_asset, uuid4(), uuid4())
+
+    db_res = AsyncMock()
+    db_res.scalar = AsyncMock(side_effect=[entity, ref_id])
+    with raises(ResourceConflict):
+        await ResourceService(MagicMock()).delete(db_res, uuid4(), uuid4())
+
+    db_cap = AsyncMock()
+    db_cap.scalar = AsyncMock(side_effect=[entity, ref_id])
+    with raises(ResourceConflict):
+        await CapabilityService(MagicMock()).delete(db_cap, uuid4(), uuid4())
+
+
+@mark.asyncio
+async def test_resource_patch_rejects_plaintext_api_key(
+    config: Settings, monkeypatch: MonkeyPatch
+) -> None:
+    async def isolated_audit(*args: object, **kwargs: object) -> None:
+        return None
+
+    monkeypatch.setattr(main, "independent_event", isolated_audit)
+    app = main.create_app(config)
+    async with client_for(app) as client:
+        response = await client.patch(
+            f"/api/v1/ai/resources/{uuid4()}",
+            params={"project_id": str(uuid4())},
+            headers={"Authorization": "Bearer test-only"},
+            json={"config": {"model": "m", "base_url": "https://x", "api_key": "sk-leak"}},
+        )
+        assert response.status_code == 422
+        assert response.json()["code"] == "validation_error"
+
+
+@mark.asyncio
+async def test_resource_test_connection_handles_missing_env_and_unsupported_types(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("MISSING_TEST_KEY", raising=False)
+    service = ResourceService(MagicMock())
+
+    model_row = MagicMock(
+        id=uuid4(),
+        business_number="RES-000001",
+        project_id=uuid4(),
+        owner_id=uuid4(),
+        type="model_provider",
+        name="m1",
+        description=None,
+        config={
+            "model": "gpt-4o-mini",
+            "base_url": "https://api.example.com/v1",
+            "api_key_env": "MISSING_TEST_KEY",
+        },
+        enabled=True,
+    )
+    db1 = AsyncMock()
+    db1.scalar = AsyncMock(return_value=model_row)
+    res1 = await service.test_connection(db1, model_row.project_id, model_row.id)
+    assert res1.ok is False
+    assert "MISSING_TEST_KEY" in res1.detail
+
+    secret_row = MagicMock(
+        id=uuid4(),
+        business_number="RES-000002",
+        project_id=uuid4(),
+        owner_id=uuid4(),
+        type="secret_reference",
+        name="s1",
+        description=None,
+        config={},
+        enabled=True,
+    )
+    db2 = AsyncMock()
+    db2.scalar = AsyncMock(return_value=secret_row)
+    res2 = await service.test_connection(db2, secret_row.project_id, secret_row.id)
+    assert res2.ok is False
+    assert "暂不支持" in res2.detail
